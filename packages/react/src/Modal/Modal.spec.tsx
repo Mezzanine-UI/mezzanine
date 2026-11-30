@@ -849,6 +849,98 @@ describe('<Modal />', () => {
       expect(document.activeElement).toBe(buttons[buttons.length - 1]);
     });
 
+    describe('without scrolling the page (#534)', () => {
+      /**
+       * jsdom never scrolls, so the contract is pinned on the call itself: every
+       * focus the trap moves must pass `preventScroll`. The spy is installed
+       * after test setup so only the trap's own calls are recorded.
+       */
+      const spyOnFocus = (): jest.SpyInstance =>
+        jest.spyOn(HTMLElement.prototype, 'focus');
+
+      const expectEveryFocusToPreventScroll = (spy: jest.SpyInstance): void => {
+        expect(spy).toHaveBeenCalled();
+        spy.mock.calls.forEach(([options]) => {
+          expect(options).toEqual({ preventScroll: true });
+        });
+      };
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it('should move focus in on open and restore it on close with preventScroll', async () => {
+        const { rerender } = render(<ModalHarness open={false} />);
+        const trigger = document.createElement('button');
+
+        trigger.textContent = 'trigger';
+        document.body.appendChild(trigger);
+        trigger.focus();
+
+        const openSpy = spyOnFocus();
+
+        rerender(<ModalHarness open />);
+
+        await waitFor(() => {
+          expect(document.activeElement?.textContent).toBe('first');
+        });
+
+        expectEveryFocusToPreventScroll(openSpy);
+        openSpy.mockRestore();
+
+        const closeSpy = spyOnFocus();
+
+        rerender(<ModalHarness open={false} />);
+
+        expect(document.activeElement).toBe(trigger);
+        expectEveryFocusToPreventScroll(closeSpy);
+
+        trigger.remove();
+      });
+
+      it('should wrap Tab and Shift+Tab with preventScroll', () => {
+        render(<ModalHarness open />);
+
+        const wrapper = document.querySelector<HTMLElement>(
+          '.mzn-modal__content-wrapper',
+        )!;
+        const buttons = Array.from(
+          wrapper.querySelectorAll<HTMLButtonElement>('button'),
+        );
+
+        buttons[buttons.length - 1].focus();
+
+        const tabSpy = spyOnFocus();
+
+        fireEvent.keyDown(document, { key: 'Tab' });
+
+        expect(document.activeElement).toBe(buttons[0]);
+        expectEveryFocusToPreventScroll(tabSpy);
+        tabSpy.mockRestore();
+
+        const shiftTabSpy = spyOnFocus();
+
+        fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+
+        expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+        expectEveryFocusToPreventScroll(shiftTabSpy);
+      });
+
+      it('should pin focus on an empty dialog with preventScroll', () => {
+        render(
+          <Modal modalType="standard" onClose={jest.fn()} open>
+            content
+          </Modal>,
+        );
+
+        const spy = spyOnFocus();
+
+        fireEvent.keyDown(document, { key: 'Tab' });
+
+        expectEveryFocusToPreventScroll(spy);
+      });
+    });
+
     it('should not let focus escape to an element outside the dialog', () => {
       const outside = document.createElement('button');
 
