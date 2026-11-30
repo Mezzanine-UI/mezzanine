@@ -1,6 +1,6 @@
 import { DropdownOption } from '@mezzanine-ui/core/dropdown/dropdown';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import Button from '../Button';
@@ -191,6 +191,64 @@ describe('<Dropdown />', () => {
       await waitFor(() => {
         expect(onClose).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('keyboard: Escape', () => {
+    it('should close the open list without letting Escape reach document (#533)', async () => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      const documentKeyDown = jest.fn();
+
+      render(
+        <Dropdown
+          options={mockOptions}
+          onClose={onClose}
+          inputPosition="outside"
+        >
+          <Button>Trigger</Button>
+        </Dropdown>,
+      );
+
+      const trigger = screen.getByText('Trigger');
+
+      await user.click(trigger);
+      await waitFor(() => {
+        expect(screen.getByText('Option 1')).toBeInTheDocument();
+      });
+
+      document.addEventListener('keydown', documentKeyDown);
+
+      try {
+        fireEvent.keyDown(trigger, { key: 'Escape' });
+      } finally {
+        document.removeEventListener('keydown', documentKeyDown);
+      }
+
+      await waitFor(() => {
+        expect(onClose).toHaveBeenCalled();
+      });
+      expect(documentKeyDown).not.toHaveBeenCalled();
+    });
+
+    it('should let Escape reach document when the list is closed', () => {
+      const documentKeyDown = jest.fn();
+
+      render(
+        <Dropdown options={mockOptions} inputPosition="outside">
+          <Button>Trigger</Button>
+        </Dropdown>,
+      );
+
+      document.addEventListener('keydown', documentKeyDown);
+
+      try {
+        fireEvent.keyDown(screen.getByText('Trigger'), { key: 'Escape' });
+      } finally {
+        document.removeEventListener('keydown', documentKeyDown);
+      }
+
+      expect(documentKeyDown).toHaveBeenCalledTimes(1);
     });
   });
 
