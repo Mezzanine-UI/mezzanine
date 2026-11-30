@@ -282,6 +282,38 @@ describe('MznDrawer', () => {
       trigger.remove();
     });
 
+    it('should move and restore focus without scrolling the page (#534)', async () => {
+      // jsdom never scrolls, so pin the contract on the call: every focus the
+      // trap moves must pass `preventScroll`. Spy after setup so only the
+      // trap's own calls are recorded.
+      const trigger = document.createElement('button');
+
+      trigger.textContent = 'trigger';
+      document.body.appendChild(trigger);
+      trigger.focus();
+
+      const fixture = await openFixture(FocusModelHost);
+      const focusSpy = jest.spyOn(HTMLElement.prototype, 'focus');
+
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      expect(document.activeElement?.textContent).toBe('first');
+
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(trigger);
+      expect(focusSpy).toHaveBeenCalled();
+      focusSpy.mock.calls.forEach(([options]) => {
+        expect(options).toEqual({ preventScroll: true });
+      });
+
+      focusSpy.mockRestore();
+      trigger.remove();
+    });
+
     it('should cycle Tab from the last focusable back to the first', async () => {
       await openFocusModelHost();
 
