@@ -1,10 +1,11 @@
-import { nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { h, nextTick } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown/dropdown';
 import { dropdownClasses } from '@mezzanine-ui/core/dropdown/dropdown';
 import { selectClasses } from '@mezzanine-ui/core/select';
 import { tagClasses } from '@mezzanine-ui/core/tag';
+import MznModal from '../modal/modal.vue';
 import { initializePortals, resetPortals } from '../portal/portal-registry';
 import MznSelect from './select.vue';
 import type { SelectValue } from './select.types';
@@ -119,6 +120,46 @@ describe('<MznSelect />', () => {
       await trigger.trigger('keydown', { code: 'Tab' });
 
       expect(wrapper.emitted('blur')).toHaveLength(1);
+    });
+  });
+
+  describe('inside a Modal (#533)', () => {
+    it('should close only the open list on the first Escape, then the Modal on the second', async () => {
+      const onModalClose = vi.fn();
+
+      mount(MznModal, {
+        attachTo: document.body,
+        props: { modalType: 'standard', onClose: onModalClose, open: true },
+        slots: {
+          default: () => h(MznSelect, { options, placeholder: 'Pick one' }),
+        },
+      });
+      await flushPromises();
+
+      const trigger = document.body.querySelector(
+        `.${selectClasses.trigger}`,
+      ) as HTMLElement;
+
+      trigger.click();
+      await nextTick();
+
+      expect(listbox()).not.toBeNull();
+
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+      await nextTick();
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      expect(
+        trigger.querySelector('input')?.getAttribute('aria-expanded'),
+      ).toBe('false');
+
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
     });
   });
 
