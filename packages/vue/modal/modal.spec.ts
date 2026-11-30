@@ -454,6 +454,108 @@ describe('<MznModal />', () => {
 
       expect(document.activeElement).toBe(input);
     });
+
+    describe('without scrolling the page (#534)', () => {
+      /**
+       * jsdom never scrolls, so the contract is pinned on the call itself: every
+       * focus the trap moves must pass `preventScroll`. The spy is installed
+       * after test setup so only the trap's own calls are recorded.
+       */
+      const spyOnFocus = () => vi.spyOn(HTMLElement.prototype, 'focus');
+
+      const expectEveryFocusToPreventScroll = (
+        spy: ReturnType<typeof spyOnFocus>,
+      ): void => {
+        expect(spy).toHaveBeenCalled();
+        spy.mock.calls.forEach(([options]) => {
+          expect(options).toEqual({ preventScroll: true });
+        });
+      };
+
+      const twoButtons = () => [
+        h('button', { type: 'button' }, 'first'),
+        h('button', { type: 'button' }, 'second'),
+      ];
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('should move focus in on open and restore it on close with preventScroll', async () => {
+        const trigger = document.createElement('button');
+
+        trigger.textContent = 'trigger';
+        document.body.appendChild(trigger);
+        trigger.focus();
+
+        const wrapper = mount(MznModal, {
+          attachTo: document.body,
+          props: { open: false, showDismissButton: false } as ModalProps,
+          slots: { default: twoButtons },
+        });
+
+        const openSpy = spyOnFocus();
+
+        await wrapper.setProps({ open: true });
+        await flushPromises();
+
+        expect(document.activeElement?.textContent).toBe('first');
+        expectEveryFocusToPreventScroll(openSpy);
+        openSpy.mockRestore();
+
+        const closeSpy = spyOnFocus();
+
+        await wrapper.setProps({ open: false });
+        await flushPromises();
+
+        expect(document.activeElement).toBe(trigger);
+        expectEveryFocusToPreventScroll(closeSpy);
+
+        wrapper.unmount();
+        trigger.remove();
+      });
+
+      it('should wrap Tab and Shift+Tab with preventScroll', async () => {
+        await renderModal(
+          { showDismissButton: false },
+          { default: twoButtons },
+        );
+
+        const buttons = queryAll(`.${classes.host} button`);
+
+        buttons[buttons.length - 1].focus();
+
+        const tabSpy = spyOnFocus();
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+        expect(document.activeElement).toBe(buttons[0]);
+        expectEveryFocusToPreventScroll(tabSpy);
+        tabSpy.mockRestore();
+
+        const shiftTabSpy = spyOnFocus();
+
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }),
+        );
+
+        expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+        expectEveryFocusToPreventScroll(shiftTabSpy);
+      });
+
+      it('should pin focus on an empty dialog with preventScroll', async () => {
+        await renderModal(
+          { showDismissButton: false },
+          { default: () => 'content' },
+        );
+
+        const spy = spyOnFocus();
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+        expectEveryFocusToPreventScroll(spy);
+      });
+    });
   });
 
   describe('disableScrollLock', () => {
