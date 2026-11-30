@@ -15,6 +15,18 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]',
 ].join(',');
 
+/**
+ * Moves focus without scrolling the page.
+ *
+ * When the trap first focuses, the overlay can still sit inside the page's
+ * scroll container (before it reaches the fixed portal layer), and the
+ * element restored on close is wherever the user left it. Neither move should
+ * scroll the page behind the overlay (#534).
+ */
+function focusWithoutScroll(element: HTMLElement): void {
+  element.focus({ preventScroll: true });
+}
+
 export interface FocusTrapOptions {
   /**
    * 要困住焦點的容器。以函式取得，因為浮層的宿主元素通常在開啟後才存在。
@@ -70,7 +82,7 @@ export class FocusTrapService {
       const [first] = this.getFocusableElements(host);
 
       // 沒有可聚焦內容時退回容器本身，焦點才不會留在浮層外面。
-      (first ?? host).focus();
+      focusWithoutScroll(first ?? host);
     };
 
     focusFirst();
@@ -104,7 +116,7 @@ export class FocusTrapService {
       if (!focusable.length) {
         // 容器內無處可去，就把焦點釘在容器上而不是逸出到頁面。
         event.preventDefault();
-        host.focus();
+        focusWithoutScroll(host);
 
         return;
       }
@@ -116,7 +128,7 @@ export class FocusTrapService {
       if (event.shiftKey) {
         if (activeElement === first || !host.contains(activeElement)) {
           event.preventDefault();
-          last.focus();
+          focusWithoutScroll(last);
         }
 
         return;
@@ -124,7 +136,7 @@ export class FocusTrapService {
 
       if (activeElement === last || !host.contains(activeElement)) {
         event.preventDefault();
-        first.focus();
+        focusWithoutScroll(first);
       }
     };
 
@@ -135,7 +147,7 @@ export class FocusTrapService {
       this.document.removeEventListener('keydown', onKeyDown);
 
       if (previouslyFocused && this.document.contains(previouslyFocused)) {
-        previouslyFocused.focus();
+        focusWithoutScroll(previouslyFocused);
       }
     };
   }

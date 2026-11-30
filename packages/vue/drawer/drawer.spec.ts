@@ -442,6 +442,38 @@ describe('<MznDrawer />', () => {
       expect(document.activeElement).toBe(trigger);
     });
 
+    it('should move and restore focus without scrolling the page (#534)', async () => {
+      // jsdom never scrolls, so pin the contract on the call: every focus the
+      // trap moves must pass `preventScroll`. Spy after setup so only the
+      // trap's own calls are recorded.
+      const trigger = document.createElement('button');
+
+      trigger.textContent = 'trigger';
+      document.body.appendChild(trigger);
+      trigger.focus();
+
+      const wrapper = render({ open: false }, twoButtons());
+      const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+
+      await wrapper.setProps({ open: true });
+      await flushPromises();
+
+      // Let the enter transition finish so `entered` can re-assert focus.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await flushPromises();
+
+      await wrapper.setProps({ open: false });
+      await flushPromises();
+
+      expect(document.activeElement).toBe(trigger);
+      expect(focusSpy).toHaveBeenCalled();
+      focusSpy.mock.calls.forEach(([options]) => {
+        expect(options).toEqual({ preventScroll: true });
+      });
+
+      focusSpy.mockRestore();
+    });
+
     it('should cycle Tab from the last focusable back to the first', async () => {
       render({}, twoButtons());
       await flushPromises();

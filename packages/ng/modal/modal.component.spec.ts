@@ -438,5 +438,113 @@ describe('MznModal', () => {
 
       expect(document.activeElement?.textContent).toBe('outside-fieldset');
     });
+
+    describe('without scrolling the page (#534)', () => {
+      /**
+       * jsdom never scrolls, so the contract is pinned on the call itself: every
+       * focus the trap moves must pass `preventScroll`. The spy is installed
+       * after test setup so only the trap's own calls are recorded.
+       */
+      function spyOnFocus(): jest.SpyInstance {
+        return jest.spyOn(HTMLElement.prototype, 'focus');
+      }
+
+      function expectEveryFocusToPreventScroll(spy: jest.SpyInstance): void {
+        expect(spy).toHaveBeenCalled();
+        spy.mock.calls.forEach(([options]) => {
+          expect(options).toEqual({ preventScroll: true });
+        });
+      }
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it('should move focus in on open and restore it on close with preventScroll', async () => {
+        TestBed.configureTestingModule({
+          imports: [NoopAnimationsModule, FocusModelHost],
+        });
+
+        const fixture = TestBed.createComponent(FocusModelHost);
+
+        fixture.detectChanges();
+
+        const trigger = document.createElement('button');
+
+        trigger.textContent = 'trigger';
+        document.body.appendChild(trigger);
+        trigger.focus();
+
+        const openSpy = spyOnFocus();
+
+        fixture.componentInstance.open.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+
+        expect(document.activeElement?.textContent).toBe('first');
+        expectEveryFocusToPreventScroll(openSpy);
+        openSpy.mockRestore();
+
+        const closeSpy = spyOnFocus();
+
+        fixture.componentInstance.open.set(false);
+        fixture.detectChanges();
+
+        expect(document.activeElement).toBe(trigger);
+        expectEveryFocusToPreventScroll(closeSpy);
+
+        trigger.remove();
+      });
+
+      it('should wrap Tab and Shift+Tab with preventScroll', async () => {
+        TestBed.configureTestingModule({
+          imports: [NoopAnimationsModule, FocusModelHost],
+        });
+
+        const fixture = TestBed.createComponent(FocusModelHost);
+
+        fixture.componentInstance.open.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+
+        const focusable = focusablesOf();
+
+        focusable[focusable.length - 1].focus();
+
+        const tabSpy = spyOnFocus();
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+        expect(document.activeElement).toBe(focusable[0]);
+        expectEveryFocusToPreventScroll(tabSpy);
+        tabSpy.mockRestore();
+
+        const shiftTabSpy = spyOnFocus();
+
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }),
+        );
+
+        expect(document.activeElement).toBe(focusable[focusable.length - 1]);
+        expectEveryFocusToPreventScroll(shiftTabSpy);
+      });
+
+      it('should pin focus on an empty dialog with preventScroll', async () => {
+        TestBed.configureTestingModule({
+          imports: [NoopAnimationsModule, TestMinimalComponent],
+        });
+
+        const fixture = TestBed.createComponent(TestMinimalComponent);
+
+        fixture.detectChanges();
+        await Promise.resolve();
+
+        const spy = spyOnFocus();
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+        expectEveryFocusToPreventScroll(spy);
+      });
+    });
   });
 });

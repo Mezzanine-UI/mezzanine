@@ -6,6 +6,7 @@ import {
 import { CloseIcon } from '@mezzanine-ui/icons';
 import userEvent from '@testing-library/user-event';
 import {
+  act,
   cleanup,
   cleanupHook,
   fireEvent,
@@ -1541,6 +1542,42 @@ describe('<Drawer />', () => {
       fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
 
       expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+    });
+
+    it('should move and restore focus without scrolling the page (#534)', async () => {
+      // jsdom never scrolls, so pin the contract on the call: every focus the
+      // trap moves must pass `preventScroll`. Spy after setup so only the
+      // trap's own calls are recorded.
+      const { rerender } = render(<DrawerHarness open={false} />);
+      const trigger = document.createElement('button');
+
+      trigger.textContent = 'trigger';
+      document.body.appendChild(trigger);
+      trigger.focus();
+
+      const focusSpy = jest.spyOn(HTMLElement.prototype, 'focus');
+
+      rerender(<DrawerHarness open />);
+
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe('first');
+      });
+
+      // Let the enter transition finish so `onEntered` can re-assert focus.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      });
+
+      rerender(<DrawerHarness open={false} />);
+
+      expect(document.activeElement).toBe(trigger);
+      expect(focusSpy).toHaveBeenCalled();
+      focusSpy.mock.calls.forEach(([options]) => {
+        expect(options).toEqual({ preventScroll: true });
+      });
+
+      focusSpy.mockRestore();
+      trigger.remove();
     });
 
     it('should not let focus escape to an element outside the drawer', () => {

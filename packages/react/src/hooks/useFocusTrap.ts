@@ -43,6 +43,18 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   });
 }
 
+/**
+ * Moves focus without scrolling the page.
+ *
+ * When the trap first focuses, the overlay can still sit inside the page's
+ * scroll container (before it reaches the fixed portal layer), and the
+ * element restored on close is wherever the user left it. Neither move should
+ * scroll the page behind the overlay (#534).
+ */
+function focusWithoutScroll(element: HTMLElement): void {
+  element.focus({ preventScroll: true });
+}
+
 export interface UseFocusTrapOptions {
   /**
    * 要困住焦點的容器。容器本身建議設 `tabIndex={-1}`，
@@ -109,7 +121,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
     const [firstFocusable] = getFocusableElements(container);
 
     // 沒有可聚焦內容時退回容器本身，焦點才不會留在浮層外面。
-    (firstFocusable ?? container).focus();
+    focusWithoutScroll(firstFocusable ?? container);
   }, [containerRef]);
 
   useEffect(() => {
@@ -150,7 +162,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
       previouslyFocusedRef.current = null;
 
       if (previous && document.contains(previous)) {
-        previous.focus();
+        focusWithoutScroll(previous);
       }
     };
   }, [containerRef, enabled, focusFirst]);
@@ -172,7 +184,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
       if (!focusable.length) {
         // 容器內無處可去，就把焦點釘在容器上而不是逸出到頁面。
         event.preventDefault();
-        container.focus();
+        focusWithoutScroll(container);
 
         return;
       }
@@ -184,7 +196,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
       if (event.shiftKey) {
         if (active === first || !container.contains(active)) {
           event.preventDefault();
-          last.focus();
+          focusWithoutScroll(last);
         }
 
         return;
@@ -192,7 +204,7 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
 
       if (active === last || !container.contains(active)) {
         event.preventDefault();
-        first.focus();
+        focusWithoutScroll(first);
       }
     };
   }, [containerRef, enabled, isTopStack]);
