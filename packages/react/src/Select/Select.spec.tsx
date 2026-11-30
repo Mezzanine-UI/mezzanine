@@ -12,6 +12,7 @@ import {
 } from '../../__test-utils__';
 import { describeForwardRefToHTMLElement } from '../../__test-utils__/common';
 import Icon from '../Icon';
+import Modal from '../Modal';
 import Select from './Select';
 import { SelectValue } from './typings';
 
@@ -602,6 +603,51 @@ describe('<Select />', () => {
       await waitFor(() => {
         expect(onChange).toHaveBeenCalledWith([]);
       });
+    });
+  });
+
+  describe('inside a Modal (#533)', () => {
+    const modalOptions: DropdownOption[] = [
+      { id: 'a', name: 'Alpha' },
+      { id: 'b', name: 'Beta' },
+    ];
+
+    it('should close only the open list on the first Escape, then the Modal on the second', async () => {
+      const onModalClose = jest.fn();
+      // Modal portals to document.body, so the render container stays empty.
+      render(
+        <Modal modalType="standard" onClose={onModalClose} open>
+          <Select options={modalOptions} placeholder="Pick one" />
+        </Modal>,
+      );
+      const textField = document.querySelector('.mzn-select .mzn-text-field');
+
+      expect(textField).toBeTruthy();
+
+      await act(async () => {
+        fireEvent.click(textField!);
+      });
+
+      const expandedHost = () => document.querySelector('[aria-expanded]');
+
+      await waitFor(() => {
+        expect(expandedHost()?.getAttribute('aria-expanded')).toBe('true');
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(textField!, { key: 'Escape' });
+      });
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(expandedHost()?.getAttribute('aria-expanded')).toBe('false');
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(textField!, { key: 'Escape' });
+      });
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
     });
   });
 

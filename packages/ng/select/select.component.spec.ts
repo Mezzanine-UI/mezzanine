@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { MznModal } from '@mezzanine-ui/ng/modal';
 import { MznSelect } from './select.component';
 
 const MOCK_OPTIONS: DropdownOption[] = [
@@ -45,6 +46,25 @@ function createFixture<T>(
   fixture.detectChanges();
 
   return { fixture, host: fixture.componentInstance };
+}
+
+@Component({
+  standalone: true,
+  imports: [MznModal, MznSelect],
+  template: `
+    <div mznModal modalType="standard" [open]="open" (closed)="onClosed()">
+      <div mznSelect [options]="options" placeholder="Pick one"></div>
+    </div>
+  `,
+})
+class ModalHostComponent {
+  closedCount = 0;
+  open = true;
+  options = MOCK_OPTIONS;
+
+  onClosed(): void {
+    this.closedCount += 1;
+  }
 }
 
 describe('MznSelect', () => {
@@ -200,5 +220,41 @@ describe('MznSelect', () => {
         root.querySelector('[mznSelect]')?.hasAttribute('aria-label'),
       ).toBe(false);
     });
+  });
+});
+
+describe('MznSelect inside a Modal (#533)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule, ModalHostComponent],
+    });
+  });
+
+  it('should close only the open list on the first Escape, then the Modal on the second', () => {
+    const { fixture, host } = createFixture(ModalHostComponent);
+    const trigger = document.querySelector<HTMLElement>('.mzn-select-trigger');
+    const pressEscape = (): void => {
+      trigger?.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+      fixture.detectChanges();
+    };
+
+    expect(trigger).toBeTruthy();
+
+    trigger?.click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(document.querySelectorAll('[role="option"]').length).toBe(3);
+
+    pressEscape();
+
+    expect(host.closedCount).toBe(0);
+    expect(document.querySelectorAll('[role="option"]').length).toBe(0);
+
+    pressEscape();
+
+    expect(host.closedCount).toBe(1);
   });
 });

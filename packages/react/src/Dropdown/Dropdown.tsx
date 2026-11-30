@@ -796,6 +796,10 @@ export default function Dropdown(props: DropdownProps) {
         }
         case 'Escape': {
           event.preventDefault();
+          // Escape is consumed by closing the list. Stop it here so a
+          // surrounding Modal / Drawer listening on `document` does not close
+          // in the same keystroke (matches AutoComplete).
+          event.stopPropagation();
           setOpen(false);
           break;
         }

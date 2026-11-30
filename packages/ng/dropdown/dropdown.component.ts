@@ -910,6 +910,10 @@ export class MznDropdown {
 
     if (key === 'Escape') {
       event.preventDefault();
+      // Escape is consumed by closing the list. Stop it here so a surrounding
+      // Modal / Drawer listening on `document` does not close in the same
+      // keystroke (matches MznAutocomplete).
+      event.stopPropagation();
       this.close.emit();
 
       return;

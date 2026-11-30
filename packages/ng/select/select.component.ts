@@ -32,6 +32,7 @@ import {
   SpinnerIcon,
 } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
+import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { MznDropdownItemCard } from '@mezzanine-ui/ng/dropdown';
 import { MznSpin } from '@mezzanine-ui/ng/spin';
 import { MznInputTriggerPopper } from '@mezzanine-ui/ng/_internal';
@@ -150,6 +151,7 @@ interface FlatOption {
         [isForceClearable]="isForceClearable()"
         [forceShowClearable]="forceShowClearable()"
         (cleared)="onClear($event)"
+        (keydown)="onTriggerKeyDown($event)"
         (triggerClicked)="toggleOpen()"
       >
         @if (mode() === 'multiple' && hasValue()) {
@@ -709,6 +711,23 @@ export class MznSelect implements ControlValueAccessor {
     this.internalValue.set(next);
     this.onChange(next);
     this.change.emit(this.findOptionById(option.id, opts) ?? option);
+  }
+
+  /**
+   * Escape closes the open list, as React gets from `Dropdown`. Propagation is
+   * stopped so a surrounding Modal / Drawer listening on `document` does not
+   * close in the same keystroke (#533).
+   */
+  protected onTriggerKeyDown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.isOpen() || isImeComposing(event)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.isOpen.set(false);
+    this.onTouched();
+    this.blur.emit();
   }
 
   protected toggleOpen(): void {

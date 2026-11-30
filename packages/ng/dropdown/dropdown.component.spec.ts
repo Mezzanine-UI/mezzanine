@@ -188,6 +188,47 @@ class DefaultShiftHostComponent {
   readonly options = MOCK_OPTIONS;
 }
 
+describe('MznDropdown Escape (#533)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule, TestHostComponent],
+    });
+  });
+
+  function openDropdown(): {
+    anchor: HTMLElement;
+    fixture: ReturnType<typeof TestBed.createComponent<TestHostComponent>>;
+    host: TestHostComponent;
+  } {
+    const { fixture, host } = createFixture(TestHostComponent);
+
+    host.open = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    return { anchor: host.anchorRef().nativeElement, fixture, host };
+  }
+
+  it('should close the open list without letting Escape reach document', () => {
+    const { anchor, host } = openDropdown();
+    const documentKeyDown = jest.fn();
+
+    document.addEventListener('keydown', documentKeyDown);
+
+    try {
+      anchor.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+    } finally {
+      document.removeEventListener('keydown', documentKeyDown);
+    }
+
+    expect(host.open).toBe(false);
+    expect(documentKeyDown).not.toHaveBeenCalled();
+  });
+});
+
 describe('MznDropdown shift', () => {
   const VIEWPORT_WIDTH = 1024;
   const MENU_WIDTH = 200;
