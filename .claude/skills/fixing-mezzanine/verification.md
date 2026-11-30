@@ -109,8 +109,10 @@ yarn parity -- <component>              # Angular: pass = same count as main (§
 Kill them when done:
 
 ```bash
-lsof -ti :6006,:6007,:6008 | xargs kill -9
+lsof -ti tcp:6006,6007,6008 | xargs kill -9
 ```
+
+Use the `tcp:` form with a bare port list: macOS `lsof` rejects `-i :6006,:6007`.
 
 ---
 

@@ -149,7 +149,7 @@ Rules:
   (`verification.md` §3) and report them as pre-existing in the PR.
 - Run the full suite of a package when the change touches shared code (core styles,
   hooks, `_internal`).
-- Kill every Storybook you started: `lsof -ti :6006,:6007,:6008 | xargs kill -9`.
+- Kill every Storybook you started: `lsof -ti tcp:6006,6007,6008 | xargs kill -9`.
 - Anything not run is reported as an unchecked `[ ]` item. Never claim a check that
   did not happen.
 
