@@ -1,4 +1,4 @@
-import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as LayoutStories from './layout.stories';
 
 <Meta of={LayoutStories} />
@@ -12,3 +12,18 @@ import * as LayoutStories from './layout.stories';
 [Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/ng/layout/layout.component.ts)
 
 <ArgTypes of={LayoutStories.Playground} />
+
+## 窄視窗
+
+`mznLayoutMain` 的內容最小寬度為 `--mzn-spacing-size-container-expanded`（720px）。視窗寬度小於導覽列加上此寬度時，內容會橫向捲動。不需覆寫元件樣式即可調整：
+
+- **讓內容縮小**：在 `mznLayout`（或任一祖先）設定 `--mzn-layout-main-content-min-inline-size`，例如 `0`。
+- **讓橫向捲軸保持可見**：在 `mznLayoutMain` 設定 `[scrollbarMaxHeight]="'100dvh'"`，主內容改在視窗高度內捲動，橫向捲軸固定在視窗底部（前提是 Layout 位於頁面頂端）。
+
+```html
+<div mznLayout style="--mzn-layout-main-content-min-inline-size: 0">
+  <div mznLayoutMain [scrollbarMaxHeight]="'100dvh'">…</div>
+</div>
+```
+
+<Canvas of={LayoutStories.NarrowViewport} />

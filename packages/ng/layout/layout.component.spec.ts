@@ -11,13 +11,16 @@ import { MznLayoutRightPanel } from './layout-right-panel.component';
   template: `
     <div mznLayout>
       <div mznLayoutLeftPanel [open]="leftOpen()">Left Panel</div>
-      <div mznLayoutMain>Main Content</div>
+      <div mznLayoutMain [scrollbarMaxHeight]="mainMaxHeight()"
+        >Main Content</div
+      >
       <div mznLayoutRightPanel [open]="rightOpen()">Right Panel</div>
     </div>
   `,
 })
 class TestHostComponent {
   readonly leftOpen = signal(false);
+  readonly mainMaxHeight = signal<string | undefined>(undefined);
   readonly rightOpen = signal(false);
 }
 
@@ -70,6 +73,19 @@ describe('MznLayout', () => {
     const content = main?.querySelector('.mzn-layout__main__content');
 
     expect(content?.textContent?.trim()).toBe('Main Content');
+  });
+
+  it('should limit the main scroll area to the given scrollbarMaxHeight', () => {
+    const { fixture, getLayoutElement, host } = createFixture();
+
+    host.mainMaxHeight.set('100dvh');
+    fixture.detectChanges();
+
+    const scrollContainer = getLayoutElement().querySelector(
+      '.mzn-layout__main',
+    )?.firstElementChild as HTMLElement | null;
+
+    expect(scrollContainer?.style.maxHeight).toBe('100dvh');
   });
 
   it('should render left panel when open', () => {

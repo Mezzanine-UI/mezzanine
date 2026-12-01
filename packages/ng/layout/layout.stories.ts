@@ -197,11 +197,107 @@ class LayoutDualPanelsComponent {
   }
 }
 
+@Component({
+  selector: 'story-layout-narrow-viewport',
+  standalone: true,
+  imports: [
+    MznLayout,
+    MznLayoutMain,
+    MznNavigation,
+    MznNavigationHeader,
+    MznNavigationOption,
+    MznNavigationFooter,
+  ],
+  template: `
+    <div
+      mznLayout
+      [style.--mzn-layout-main-content-min-inline-size]="
+        shrinkContent() ? '0' : null
+      "
+    >
+      <nav
+        mznNavigation
+        [activatedPath]="activatedPath()"
+        (optionClick)="onOptionClick($event)"
+      >
+        <header mznNavigationHeader>
+          <span title>Mezzanine</span>
+        </header>
+        <mzn-navigation-option
+          [icon]="HomeIcon"
+          title="首頁"
+        ></mzn-navigation-option>
+        <mzn-navigation-option [icon]="FileIcon" title="數據分析">
+          <mzn-navigation-option title="流量報表"></mzn-navigation-option>
+          <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
+        </mzn-navigation-option>
+        <mzn-navigation-option
+          [icon]="UserIcon"
+          title="會員管理"
+        ></mzn-navigation-option>
+        <footer mznNavigationFooter></footer>
+      </nav>
+      <div
+        mznLayoutMain
+        [scrollbarMaxHeight]="viewportHeight() ? '100dvh' : undefined"
+      >
+        <div style="height: 200vh; padding: var(--mzn-spacing-primitive-24);">
+          <div
+            style="align-items: center; display: flex; gap: var(--mzn-spacing-primitive-8); justify-content: space-between;"
+          >
+            <h1>Main Content</h1>
+            <button type="button">Header Action</button>
+          </div>
+          <p
+            >Narrow the window below the navigation width plus 720px. By default
+            the content keeps its minimum width and scrolls sideways.</p
+          >
+          <label style="display: block;">
+            <input
+              [checked]="shrinkContent()"
+              (change)="shrinkContent.set($any($event.target).checked)"
+              type="checkbox"
+            />
+            Set --mzn-layout-main-content-min-inline-size to 0
+          </label>
+          <label style="display: block;">
+            <input
+              [checked]="viewportHeight()"
+              (change)="viewportHeight.set($any($event.target).checked)"
+              type="checkbox"
+            />
+            Limit the main scroll area to the viewport height (maxHeight:
+            100dvh)
+          </label>
+        </div>
+      </div>
+    </div>
+  `,
+})
+class LayoutNarrowViewportComponent {
+  readonly HomeIcon = HomeIcon;
+  readonly FileIcon = FileIcon;
+  readonly UserIcon = UserIcon;
+  readonly activatedPath = signal(['首頁']);
+  readonly shrinkContent = signal(false);
+  readonly viewportHeight = signal(false);
+
+  onOptionClick(path: string[]): void {
+    if (path) {
+      this.activatedPath.set(path);
+    }
+  }
+}
+
 export default {
   title: 'Foundation/Layout',
   decorators: [
     moduleMetadata({
-      imports: [LayoutPlaygroundComponent, LayoutDualPanelsComponent],
+      imports: [
+        LayoutPlaygroundComponent,
+        LayoutDualPanelsComponent,
+        LayoutNarrowViewportComponent,
+      ],
     }),
   ],
 } satisfies Meta;
@@ -218,5 +314,13 @@ export const WithDualPanels: Story = {
   name: 'With Dual Panels (Left + Right)',
   render: () => ({
     template: `<story-layout-dual-panels />`,
+  }),
+};
+
+export const NarrowViewport: Story = {
+  name: 'Narrow Viewport',
+  parameters: { layout: 'fullscreen' },
+  render: () => ({
+    template: `<story-layout-narrow-viewport />`,
   }),
 };

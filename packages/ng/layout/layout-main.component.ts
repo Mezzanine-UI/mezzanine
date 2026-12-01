@@ -62,7 +62,12 @@ export class MznLayoutMain {
   readonly scrollbarDisabled = input(false);
 
   /**
-   * 捲軸容器最大高度。
+   * Maximum height of the scroll container.
+   *
+   * Set `'100dvh'` to scroll the main area within the viewport, which keeps its horizontal
+   * scrollbar at the bottom of the window on narrow screens. To let the content shrink below
+   * its default minimum width instead, set the `--mzn-layout-main-content-min-inline-size`
+   * CSS variable (e.g. `0`) on an ancestor.
    */
   readonly scrollbarMaxHeight = input<string>();
 
