@@ -12,6 +12,13 @@ export type NormalizedNode = {
   style: Record<string, string>;
   text?: string;
   children: NormalizedNode[];
+  /**
+   * Set on an Angular component host that renders its markup inside itself
+   * and adds nothing of its own (see `isTransparentHost` in SNAPSHOT_SOURCE):
+   * the component's name. `diffTree` may then compare the host's children in
+   * its place, when that is what lines the two trees up. Never compared.
+   */
+  transparent?: string;
 };
 
 export const STYLE_KEYS: readonly string[] = [
@@ -97,6 +104,11 @@ export const SNAPSHOT_SOURCE = `
   // Dropped, because they are framework plumbing with no React analogue:
   //   - \`ng-*\` (ng-pristine, ng-untouched, ng-valid, ng-dirty, ng-touched,
   //     ng-invalid, …) injected by Angular FormsModule on NgModel/NgForm hosts
+  //   - \`cdk-*\` (cdk-drop-list, cdk-drag, cdk-drop-list-disabled, …) state
+  //     classes the Angular CDK puts on the elements it manages. Angular uses
+  //     the CDK where React uses its own libraries (Table drag-and-drop is
+  //     react-beautiful-dnd there); the CDK's bookkeeping classes are not
+  //     Mezzanine styling and have nothing to correspond to.
   //   - Vue \`<Transition>\` state classes, both the default \`v-enter-from\`
   //     family and custom-named \`xxx-enter-active\` variants
   //
@@ -110,6 +122,7 @@ export const SNAPSHOT_SOURCE = `
       .filter(function (c) {
         if (!c) return false;
         if (c.indexOf('ng-') === 0) return false;
+        if (c.indexOf('cdk-') === 0) return false;
         if (VUE_TRANSITION_CLASS.test(c)) return false;
         return true;
       })
@@ -199,6 +212,8 @@ export const SNAPSHOT_SOURCE = `
       if (inheritedVars[name] !== vars[name]) own[name] = vars[name];
     }
     var node = { tag: el.tagName.toLowerCase(), attrs: normalizeAttrs(el), style: pickStyle(cs, own), children: [] };
+    var hostName = isTransparentHost(el, node.attrs, cs, own);
+    if (hostName) node.transparent = hostName;
     var children = Array.from(el.childNodes);
     for (var i = 0; i < children.length; i++) {
       var child = children[i];
@@ -211,15 +226,90 @@ export const SNAPSHOT_SOURCE = `
     return node;
   }
 
+  // Transparent Angular component hosts.
+  //
+  // An Angular component with an attribute selector (\`[mznDatePicker]\`) keeps
+  // its host element and renders its own markup inside it, where React renders
+  // that markup in place. Both are idiomatic and look the same, but the
+  // Angular tree is one level deeper, and because children are paired by
+  // position every node below the host was compared with the wrong
+  // counterpart: on main this cascade was over 90% of all style diffs, which
+  // buried the differences that are real.
+  //
+  // The snapshot keeps the host and only marks it (\`transparent\`); whether
+  // its children stand in for it is decided by \`diffTree\`, which can see
+  // what React has at that position. A host is marked only when it cannot
+  // affect what anyone sees or hears:
+  //   - Angular itself says it is a component host (\`ng.getComponent\`, which
+  //     exists only in a dev-mode Angular page, so React and Vue snapshots are
+  //     never marked);
+  //   - its tag carries no meaning: \`div\`, \`span\` or a custom element. A
+  //     \`<label>\` / \`<button>\` host is never marked, so e.g. a label nested
+  //     in a label is still reported;
+  //   - it carries no compared attribute (class, role, aria-*, data-*, …) and
+  //     sets no \`--mzn-*\` variable of its own;
+  //   - its box is neutral: \`display: contents\`, or block/inline with no
+  //     margin, padding, border, background or positioning;
+  //   - at least one child element carries an \`mzn-\` class, i.e. the host
+  //     really wraps Mezzanine markup.
+  var NEUTRAL_TAG = /^(div|span|[a-z][a-z0-9]*-[a-z0-9-]*)$/;
+  var ZERO_BOX = [
+    'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  ];
+  function componentName(el) {
+    var ng = window.ng;
+    if (!ng || typeof ng.getComponent !== 'function') return null;
+    var component = null;
+    try { component = ng.getComponent(el); } catch (e) { return null; }
+    if (!component) return null;
+    var name = (component.constructor && component.constructor.name) || el.tagName.toLowerCase();
+    return name.replace(/^_+/, '');
+  }
+  function hasNeutralBox(cs) {
+    if (cs.display === 'contents') return true;
+    if (cs.display !== 'block' && cs.display !== 'inline') return false;
+    if (cs.position !== 'static') return false;
+    if (cs.backgroundImage !== 'none') return false;
+    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') return false;
+    for (var z = 0; z < ZERO_BOX.length; z++) {
+      if (parseFloat(cs.getPropertyValue(ZERO_BOX[z])) !== 0) return false;
+    }
+    return true;
+  }
+  function wrapsMezzanineMarkup(el) {
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+      if (/(^|\\s)mzn-/.test(c.getAttribute('class') || '')) return true;
+    }
+    return false;
+  }
+  function isTransparentHost(el, attrs, cs, ownVars) {
+    if (!NEUTRAL_TAG.test(el.tagName.toLowerCase())) return null;
+    for (var a in attrs) {
+      if (a === 'class' && attrs[a] === '') continue;
+      return null;
+    }
+    for (var v in ownVars) return null;
+    if (!hasNeutralBox(cs)) return null;
+    if (!wrapsMezzanineMarkup(el)) return null;
+    return componentName(el);
+  }
+
   var root = document.querySelector('#storybook-root') || document.body;
   if (!root) return null;
   // Skip framework wrappers to align both sides. Angular's bootstrapped story
   // host is the wrapper: Storybook 9 named it <storybook-root>, Storybook 10
   // names it after the story id (<foundation-button--as-link>), so it is
   // detected by the \`ng-version\` attribute Angular stamps on every app root.
+  // Angular stories that need their own state render through a story-only
+  // component, by convention \`story-<component>-<scenario>\`, where the React
+  // story renders its markup directly. That element is story scaffolding, not
+  // part of the component, so it is skipped the same way.
   var WRAPPER_TAGS = new Set(['storybook-root']);
   function isWrapper(el) {
-    return WRAPPER_TAGS.has(el.tagName.toLowerCase()) || el.hasAttribute('ng-version');
+    var tag = el.tagName.toLowerCase();
+    return WRAPPER_TAGS.has(tag) || tag.indexOf('story-') === 0 || el.hasAttribute('ng-version');
   }
   var container = root;
   var first = container.firstElementChild;
