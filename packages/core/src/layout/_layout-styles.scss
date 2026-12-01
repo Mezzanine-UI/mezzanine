@@ -31,7 +31,13 @@
     overflow: hidden;
 
     &__content {
-      min-inline-size: spacing.semantic-variable(size, container, expanded);
+      // Consumers override `--mzn-layout-main-content-min-inline-size` (e.g. `0`) to
+      // let the content shrink on narrow viewports; unset, the expanded container
+      // size applies as before (#535).
+      min-inline-size: var(
+        --mzn-layout-main-content-min-inline-size,
+        #{spacing.semantic-variable(size, container, expanded)}
+      );
     }
   }
 

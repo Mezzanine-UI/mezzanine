@@ -57,6 +57,17 @@ describe('<MznLayout />', () => {
     );
   });
 
+  it('should limit the main scroll area to the max height passed via scrollbarProps', () => {
+    const wrapper = render({}, [
+      h(MznLayoutMain, { scrollbarProps: { maxHeight: '100dvh' } }),
+    ]);
+
+    const scrollContainer = wrapper.get(`.${classes.main}`).element
+      .firstElementChild as HTMLElement | null;
+
+    expect(scrollContainer?.style.maxHeight).toBe('100dvh');
+  });
+
   it('should order the panels around the main area whatever order they were written in', () => {
     const wrapper = render({}, [
       h(MznLayoutRightPanel, { open: true }),

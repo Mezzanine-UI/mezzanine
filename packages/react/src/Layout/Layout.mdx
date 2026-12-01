@@ -1,4 +1,9 @@
-import { Meta, ArgTypes, Description } from '@storybook/addon-docs/blocks';
+import {
+  ArgTypes,
+  Canvas,
+  Description,
+  Meta,
+} from '@storybook/addon-docs/blocks';
 import Layout from '.';
 import * as LayoutStories from './Layout.stories';
 
@@ -11,3 +16,22 @@ import * as LayoutStories from './Layout.stories';
 [Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/react/src/Layout/Layout.tsx)
 
 <ArgTypes of={Layout} />
+
+## Narrow viewports
+
+`Layout.Main` keeps its content at least `--mzn-spacing-size-container-expanded` wide (720px). When the window is narrower than the navigation plus that width, the content scrolls sideways. Two opt-ins change this without overriding component styles:
+
+- **Let the content shrink** — set `--mzn-layout-main-content-min-inline-size` on `Layout` (or any ancestor), e.g. `0`.
+- **Keep the horizontal scrollbar in view** — pass `scrollbarProps={{ maxHeight: '100dvh' }}` to `Layout.Main`. The main area then scrolls inside the viewport instead of the page, so its horizontal scrollbar sits at the bottom of the window. This assumes `Layout` starts at the top of the page.
+
+```tsx
+<Layout
+  style={
+    { '--mzn-layout-main-content-min-inline-size': '0' } as React.CSSProperties
+  }
+>
+  <Layout.Main scrollbarProps={{ maxHeight: '100dvh' }}>…</Layout.Main>
+</Layout>
+```
+
+<Canvas of={LayoutStories.NarrowViewport} />
