@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.11.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.11.0...@mezzanine-ui/react@1.11.1) (2026-12-01)
+
+### Bug Fixes
+
+- **react/dropdown:** keep Escape from closing a surrounding Modal ([#533](https://github.com/Mezzanine-UI/mezzanine/issues/533)) ([249fc8c](https://github.com/Mezzanine-UI/mezzanine/commit/249fc8cd8b3a896f2c8692b4c6050b2d699f9396))
+- **react/hooks:** focus without scrolling the page in useFocusTrap ([#534](https://github.com/Mezzanine-UI/mezzanine/issues/534)) ([a03a8cf](https://github.com/Mezzanine-UI/mezzanine/commit/a03a8cf4b399cb2db75bc1801c3885e2a1156a60))
+
 # [1.11.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.10.2...@mezzanine-ui/react@1.11.0) (2026-11-25)
 
 ### Bug Fixes

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.4.0...@mezzanine-ui/core@1.4.1) (2026-12-01)
+
+### Bug Fixes
+
+- **core/layout:** let consumers override the main content min width ([#535](https://github.com/Mezzanine-UI/mezzanine/issues/535)) ([3923e33](https://github.com/Mezzanine-UI/mezzanine/commit/3923e3399d0e01a937f21c70ba9d78c2bba277ae))
+
 # [1.4.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.3.3...@mezzanine-ui/core@1.4.0) (2026-11-25)
 
 ### Features

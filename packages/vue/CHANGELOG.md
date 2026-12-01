@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.16](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.15...@mezzanine-ui/vue@1.0.0-rc.16) (2026-12-01)
+
+### Bug Fixes
+
+- **vue/dropdown:** keep Escape from closing a surrounding Modal ([#533](https://github.com/Mezzanine-UI/mezzanine/issues/533)) ([cb91a07](https://github.com/Mezzanine-UI/mezzanine/commit/cb91a077c0009d835806a49bae35cb2f440bea80))
+- **vue/internal:** focus without scrolling the page in the focus trap ([#534](https://github.com/Mezzanine-UI/mezzanine/issues/534)) ([ee7079c](https://github.com/Mezzanine-UI/mezzanine/commit/ee7079cff75f4397a187d93706c8b2050ba9a4b7))
+
 # [1.0.0-rc.15](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.14...@mezzanine-ui/vue@1.0.0-rc.15) (2026-11-25)
 
 ### Bug Fixes

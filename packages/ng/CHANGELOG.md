@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.28](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.27...@mezzanine-ui/ng@1.0.0-rc.28) (2026-12-01)
+
+### Bug Fixes
+
+- **ng/dropdown:** keep Escape from closing a surrounding Modal ([#533](https://github.com/Mezzanine-UI/mezzanine/issues/533)) ([bee337f](https://github.com/Mezzanine-UI/mezzanine/commit/bee337f89aba4d4526f429b99592be1fafe4243f))
+- **ng/select:** close the open list on Escape ([#533](https://github.com/Mezzanine-UI/mezzanine/issues/533)) ([a3560d2](https://github.com/Mezzanine-UI/mezzanine/commit/a3560d2ad8fd1a90cc460aab9de63cc23d5cbdde))
+- **ng/services:** focus without scrolling the page in FocusTrapService ([#534](https://github.com/Mezzanine-UI/mezzanine/issues/534)) ([047574e](https://github.com/Mezzanine-UI/mezzanine/commit/047574ee76384fb1ac8fa6d5b467eddf87b3b883))
+
 # [1.0.0-rc.27](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.26...@mezzanine-ui/ng@1.0.0-rc.27) (2026-11-25)
 
 ### Bug Fixes
