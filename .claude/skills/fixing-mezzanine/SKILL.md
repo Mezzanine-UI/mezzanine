@@ -138,7 +138,7 @@ Run the gate in `verification.md`. Minimum, for every change:
 | Lint + types   | `yarn check <dir>` — **one per modified directory, never bare** | no new errors vs. `main`              |
 | Vue parity     | `yarn parity:vue -- <component>`                                | 0 diffs                               |
 | Vue static     | `yarn parity:vue:lint-api && yarn parity:vue:lint-styles`       | 0 problems                            |
-| Angular parity | `yarn parity -- <component>`                                    | diff count **identical to `main`**    |
+| Angular parity | `yarn parity -- <component> --baseline` (record `main` first)   | **`+0 new`** against `main` baseline  |
 | Real browser   | Storybook + Playwright (`verification.md` §5)                   | when the bug is visual / timing / hit |
 
 Rules:
@@ -210,7 +210,7 @@ Use `pr-template.md` exactly. Essentials:
 - [ ] New tests fail without the fix, pass with it (revert check done)
 - [ ] `yarn check` clean for each modified directory (only pre-existing errors remain)
 - [ ] Unit tests green in each touched package
-- [ ] `parity:vue` 0 diffs; Angular parity equal to `main` baseline
+- [ ] `parity:vue` 0 diffs; Angular parity `+0 new` against the `main` baseline
 - [ ] Real-browser check done when jsdom cannot see the bug
 - [ ] Storybooks killed
 - [ ] One commit per package, conventional scope, English
