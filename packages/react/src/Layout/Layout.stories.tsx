@@ -139,3 +139,84 @@ export const WithDualPanels: StoryObj<typeof Layout> = {
     );
   },
 };
+
+export const NarrowViewport: StoryObj<typeof Layout> = {
+  name: 'Narrow Viewport',
+  parameters: { layout: 'fullscreen' },
+  render: function NarrowViewport() {
+    const [activatedPath, setActivatedPath] = useState(['首頁']);
+    const [shrinkContent, setShrinkContent] = useState(false);
+    const [viewportHeight, setViewportHeight] = useState(false);
+
+    return (
+      <Layout
+        style={
+          shrinkContent
+            ? ({
+                '--mzn-layout-main-content-min-inline-size': '0',
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        <Navigation
+          activatedPath={activatedPath}
+          onOptionClick={(path) => {
+            if (path) setActivatedPath(path);
+          }}
+        >
+          <NavigationHeader title="Mezzanine" />
+          <NavigationOption icon={HomeIcon} title="首頁" />
+          <NavigationOption icon={FileIcon} title="數據分析">
+            <NavigationOption title="流量報表" />
+            <NavigationOption title="轉換率分析" />
+          </NavigationOption>
+          <NavigationOption icon={UserIcon} title="會員管理" />
+          <NavigationFooter />
+        </Navigation>
+        <Layout.Main
+          scrollbarProps={viewportHeight ? { maxHeight: '100dvh' } : undefined}
+        >
+          <div
+            style={{
+              height: '200vh',
+              padding: 'var(--mzn-spacing-primitive-24)',
+            }}
+          >
+            <div
+              style={{
+                alignItems: 'center',
+                display: 'flex',
+                gap: 'var(--mzn-spacing-primitive-8)',
+                justifyContent: 'space-between',
+              }}
+            >
+              <h1>Main Content</h1>
+              <button type="button">Header Action</button>
+            </div>
+            <p>
+              Narrow the window below the navigation width plus 720px. By
+              default the content keeps its minimum width and scrolls sideways.
+            </p>
+            <label style={{ display: 'block' }}>
+              <input
+                checked={shrinkContent}
+                onChange={(event) => setShrinkContent(event.target.checked)}
+                type="checkbox"
+              />{' '}
+              Set --mzn-layout-main-content-min-inline-size to 0
+            </label>
+            <label style={{ display: 'block' }}>
+              <input
+                checked={viewportHeight}
+                onChange={(event) => setViewportHeight(event.target.checked)}
+                type="checkbox"
+              />{' '}
+              Limit the main scroll area to the viewport height (maxHeight:
+              100dvh)
+            </label>
+          </div>
+        </Layout.Main>
+      </Layout>
+    );
+  },
+};

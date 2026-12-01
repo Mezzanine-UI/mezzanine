@@ -79,6 +79,19 @@ describe('<Layout />', () => {
     expect(main?.querySelector('[data-testid="main-content"]')).toBeTruthy();
   });
 
+  it('should limit the main scroll area to the max height passed via scrollbarProps', () => {
+    const { getHostHTMLElement } = render(
+      <Layout>
+        <LayoutMain scrollbarProps={{ maxHeight: '100dvh' }}>Main</LayoutMain>
+      </Layout>,
+    );
+
+    const main = getHostHTMLElement().querySelector(`.${classes.main}`);
+    const scrollContainer = main?.firstElementChild as HTMLElement | null;
+
+    expect(scrollContainer?.style.maxHeight).toBe('100dvh');
+  });
+
   it('should render children in order: nav → left panel → main → right panel', () => {
     const { getHostHTMLElement } = render(
       <Layout>
