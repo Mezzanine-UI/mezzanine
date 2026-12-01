@@ -59,17 +59,32 @@ function currentCommit(): string {
 }
 
 /**
- * Identity of a diff. Every field takes part, so a diff whose values change
- * (a width that moved from 8px off to 16px off) counts as one resolved and
- * one added rather than as unchanged.
+ * A whole-node value (`missing` / `extra`) reduced to what identifies it. The
+ * full snapshot of a node carries every computed style of its subtree, so a
+ * sub-pixel layout wobble made the same unmatched node look like a new diff.
+ */
+function nodeIdentity(value: unknown): unknown {
+  if (!value || typeof value !== 'object') return value ?? null;
+
+  const node = value as { tag?: unknown; attrs?: { class?: unknown } };
+
+  return [node.tag ?? null, node.attrs?.class ?? null];
+}
+
+/**
+ * Identity of a diff. For attribute, style, text and tag diffs every field
+ * takes part, so a value that changes (a width that moved from 8px off to
+ * 16px off) counts as one resolved and one added rather than as unchanged.
  */
 function key(diff: Diff): string {
+  const wholeNode = diff.kind === 'missing' || diff.kind === 'extra';
+
   return JSON.stringify([
     diff.story,
     diff.path,
     diff.kind,
-    diff.react ?? null,
-    diff.target ?? null,
+    wholeNode ? nodeIdentity(diff.react) : (diff.react ?? null),
+    wholeNode ? nodeIdentity(diff.target) : (diff.target ?? null),
   ]);
 }
 
