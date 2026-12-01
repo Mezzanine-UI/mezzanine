@@ -168,3 +168,27 @@ Demo：https://storybook.mezzanine-ui.org/
 
 - **Angular 缺 `inputLeftProps` / `inputRightProps`**：我查了 `packages/ng/date-time-range-picker/date-time-range-picker.component.ts`，裡面完全沒有這兩個 input。也就是說，Angular 不是「有傳但沒生效」，而是根本沒提供這兩個 input，這是一個 parity 缺口。所以 ng note 沒有寫這條修正，建議之後補上。
 - **注音問題值得對外說一句**：會用 Picker 的台灣使用者，很多人用的是微軟注音。之前在中文模式下打不了日期，必須先切換輸入法，升級後就可以直接輸入。如果有團隊回報過這個問題，可以直接告訴他們升級。
+
+---
+
+### README 版號
+
+已更新 README 並推上 main：`<hash>` docs: bump the README's releases（core 1.4.0、react 1.11.0、ng rc.27、vue rc.15）。
+
+---
+
+### ⚠️ npm dist-tag（RC 版本）
+
+這次有 RC 版本：`@mezzanine-ui/ng@1.0.0-rc.27`、`@mezzanine-ui/vue@1.0.0-rc.15`。請用 npm dist-tag 修正 npm 上的 rc 版號，讓 `rc` 指向這次的版本：
+
+```bash
+npm dist-tag add @mezzanine-ui/ng@1.0.0-rc.27 rc
+```
+
+```bash
+npm dist-tag add @mezzanine-ui/vue@1.0.0-rc.15 rc
+```
+
+ng 與 vue 都還沒有 stable 版，`latest` 只能停在 RC，不需另外修正。
+
+npm 發佈後常有延遲，`npm view` 一時看不到新版本或 tag 是正常的；指令可重複執行，直接跑即可。完成後可用 `npm view @mezzanine-ui/<pkg> dist-tags` 確認。

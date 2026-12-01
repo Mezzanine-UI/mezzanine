@@ -5,7 +5,9 @@ description: >-
   minimal Slack umbrella summary, replied in Traditional Chinese). Use when the
   user sends "Release:" followed by a list of @mezzanine-ui/<pkg>@<version>
   entries, or says "release X.Y.Z" / "release ng rc.N" / "幫我產生 release note",
-  or asks to compare versions or document changes between tags.
+  or asks to compare versions or document changes between tags. Also bumps the
+  root README's "Current releases" versions, commits and pushes that to main, and
+  ends with an npm dist-tag reminder for RC packages.
 ---
 
 # Mezzanine UI Release Notes
@@ -71,7 +73,9 @@ questions — the list is complete. Do not add packages the user did not list
    - A fix in React with no mirror commit in `ng` / `vue` → do **not** claim it in that note;
      report it in the chat as an unverified parity gap (grep the component to confirm).
    - `ng` / `vue` notes start their summary with ``Mirrors React `x.y.z`: …`` when they mirror that release.
-5. **Write the reply** using `templates.md` exactly.
+5. **Bump the README, commit and push to `main`** — §7. Do this without asking: the
+   user's release request is the go-ahead for this one commit and push.
+6. **Write the reply** using `templates.md` exactly, ending with the dist-tag reminder (§8).
 
 ---
 
@@ -85,6 +89,10 @@ Chat prose is **Traditional Chinese (繁體中文)**. The release notes themselv
 4. Per-package notes, each under a heading `### N. \`@mezzanine-ui/<pkg>@<version>\``and each wrapped in its **own four-backtick**` ```markdown ` fence (notes contain inner `` code blocks; three backticks would break copying). Separate notes with `---`.
 5. `### Umbrella summary（Slack 用）` followed by the summary in a **plain** ` ``` ` fence.
 6. `---` then a 繁中 `補充` section: parity gaps, semver mismatches, undeclared breaking changes, things worth telling users. Omit only if there is truly nothing to add.
+7. `---` then `### README 版號`: one 繁中 line with the commit hash and what was bumped, or why
+   nothing was committed / pushed (§7).
+8. `---` then `### ⚠️ npm dist-tag（RC 版本）` **as the very last thing in the reply**, whenever
+   at least one listed version contains `-rc.` (§8). Omit it only when no RC package is listed.
 
 ### Package order
 
@@ -202,7 +210,106 @@ Demo：https://storybook.mezzanine-ui.org/
 
 ---
 
-## 7. Tone
+## 7. README version bump → commit → push `main`
+
+The root `README.md` lists the current releases in a JSON block under `## 📦 Version`:
+
+```json
+{
+  "@mezzanine-ui/core": "1.4.0",
+  "@mezzanine-ui/react": "1.11.0",
+  "@mezzanine-ui/ng": "1.0.0-rc.27",
+  "@mezzanine-ui/vue": "1.0.0-rc.15",
+  "@mezzanine-ui/system": "1.0.2",
+  "@mezzanine-ui/icons": "1.0.2"
+}
+```
+
+Only this block carries versions; `packages/*/README.md` have none, so do not touch them.
+
+Steps:
+
+1. **Preflight.** `git status --porcelain --untracked-files=no` must be empty. If tracked files
+   are modified, stop, skip §7 and explain in the reply's `### README 版號` — never stash,
+   commit or discard someone else's work. Note the current branch so you can return to it.
+2. **Confirm each listed version is released** by its git tag (`git tag -l '@mezzanine-ui/<pkg>@<version>'`,
+   already fetched in workflow step 1). The tag is the source of truth: npm often lags right after
+   a publish, so do **not** skip a package because `npm view` cannot find it yet. A version with
+   no git tag even after `git fetch --all --tags` → leave its line unchanged and say so in the reply.
+3. **Update `main`.**
+   ```bash
+   git checkout main && git pull --ff-only
+   ```
+   If the pull is not a fast-forward, stop and report — do not merge or rebase local `main`.
+4. **Edit** only the lines of the listed packages inside that JSON block. Keep the key order and
+   formatting; leave unlisted packages (`system`, `icons`, …) as they are. If every listed line
+   already shows the new version, skip steps 5–6 and say "README 已是最新版號，未 commit".
+5. **Commit** only the README, following the repo's history for this commit:
+   ```bash
+   git add README.md
+   git commit -m "docs: bump the README's releases" -m "<pkg> <version>, <pkg> <version>, … matching the packages' package.json, release tags and npm." -m "<Co-Authored-By line the harness asks for>"
+   ```
+   Body lists packages in umbrella order (`core` → `react` → `ng` → `vue` → `system` → `icons`),
+   e.g. `core 1.4.1, react 1.11.1, ng 1.0.0-rc.28 and vue 1.0.0-rc.16, matching …`.
+6. **Push** straight to `main` (this commit is the one exception to "branch first"):
+   ```bash
+   git push origin main
+   ```
+   Rejected as non-fast-forward → `git pull --rebase origin main` once and push again. Conflicts
+   or a second rejection → stop and report. **Never** `--force`.
+7. **Return** to the branch noted in step 1 (`git checkout <branch>`).
+
+Report in the reply: `### README 版號` → e.g.
+`` 已更新 README 並推上 main：`abc1234` docs: bump the README's releases（core 1.4.1、react 1.11.1、ng rc.28、vue rc.16）。 ``
+
+---
+
+## 8. npm dist-tag reminder (RC packages)
+
+`yarn release` / `release:stable` publish with the `latest` dist-tag. When an RC package ships
+in the same run, the `rc` tag does not move to the new RC, so the user fixes it by hand with
+`npm dist-tag`.
+
+**Do not base this section on `npm view`.** npm often lags right after a publish: the new version
+or its tags may not show up yet, and tags that already look right may have just been fixed by the
+user. Whatever `npm view` prints (or fails to print), always give the commands — they are
+idempotent, so re-running them is harmless.
+
+End the reply with this section (繁中 prose, one command per `bash` fence, only for the RC
+packages in this release):
+
+````markdown
+### ⚠️ npm dist-tag（RC 版本）
+
+這次有 RC 版本：`@mezzanine-ui/ng@1.0.0-rc.28`、`@mezzanine-ui/vue@1.0.0-rc.16`。請用 npm dist-tag 修正 npm 上的 rc 版號，讓 `rc` 指向這次的版本：
+
+```bash
+npm dist-tag add @mezzanine-ui/ng@1.0.0-rc.28 rc
+```
+
+```bash
+npm dist-tag add @mezzanine-ui/vue@1.0.0-rc.16 rc
+```
+
+npm 發佈後常有延遲，`npm view` 一時看不到新版本或 tag 是正常的；指令可重複執行，直接跑即可。完成後可用 `npm view @mezzanine-ui/<pkg> dist-tags` 確認。
+````
+
+Rules:
+
+- Always list `npm dist-tag add @mezzanine-ui/<pkg>@<rcVersion> rc` for every listed `-rc.`
+  package. Never drop a command or write "已正確，可略過" because of what `npm view` shows.
+- If the package already has a stable release (a non-prerelease git tag
+  `@mezzanine-ui/<pkg>@X.Y.Z` exists — check with `git tag -l`, not npm), also give
+  `npm dist-tag add @mezzanine-ui/<pkg>@<highest stable tag> latest`, since publishing the RC with
+  `latest` would have moved `latest` onto it. If the package has never had a stable release
+  (`ng`, `vue` today), `latest` necessarily stays on an RC: say so in one line, no command.
+- **Never run `npm dist-tag` yourself.** It changes the public registry and needs the user's npm
+  login / OTP; only print the commands.
+- No RC package in the release → omit this section entirely.
+
+---
+
+## 9. Tone
 
 - Audience: app developers consuming the package, not maintainers.
 - Be specific (prop names, values, scenarios); never "improved behaviour".

@@ -60,7 +60,32 @@ Copy these skeletons exactly. `{…}` are placeholders; delete any section that 
 補充：
 
 - **{主題}**：{繁中說明：parity 缺口、semver 不一致、未宣告的 breaking change、值得對外說的事}
+
+---
+
+### README 版號
+
+{繁中一行：已更新 README 並推上 main：`{hash}` docs: bump the README's releases（{pkg 版號清單}）。— 或說明為何沒有 commit / push}
+
+---
+
+### ⚠️ npm dist-tag（RC 版本）
+
+這次有 RC 版本：{`@mezzanine-ui/{pkg}@{rcVersion}` 清單}。請用 npm dist-tag 修正 npm 上的 rc 版號，讓 `rc` 指向這次的版本：
+
+```bash
+npm dist-tag add @mezzanine-ui/{pkg}@{rcVersion} rc
+```
+
+{只有已發過 stable 的套件：另一個 bash fence `npm dist-tag add @mezzanine-ui/{pkg}@{highestStable} latest`。從未有 stable 的套件（ng / vue）：一行說明 `latest` 只能停在 RC。}
+
+npm 發佈後常有延遲，`npm view` 一時看不到新版本或 tag 是正常的；指令可重複執行，直接跑即可。完成後可用 `npm view @mezzanine-ui/<pkg> dist-tags` 確認。
 `````
+
+Notes:
+
+- `### README 版號` is always present (SKILL §7).
+- `### ⚠️ npm dist-tag（RC 版本）` is the **last** section, only when the release lists an `-rc.` version (SKILL §8). One `bash` fence per command, always printed regardless of what `npm view` shows (npm lags after publishing); add a `… latest` restore command for packages that already have a stable git tag.
 
 ---
 
