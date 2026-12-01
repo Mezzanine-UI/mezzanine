@@ -154,3 +154,70 @@ export const WithDualPanels: StoryObj<typeof MznLayout> = {
     `,
   }),
 };
+
+export const NarrowViewport: StoryObj<typeof MznLayout> = {
+  name: 'Narrow Viewport',
+  parameters: { layout: 'fullscreen' },
+  render: () => ({
+    components: STORY_COMPONENTS,
+    setup: () => {
+      const activatedPath = ref(['首頁']);
+      const shrinkContent = ref(false);
+      const viewportHeight = ref(false);
+
+      return {
+        FileIcon,
+        HomeIcon,
+        UserIcon,
+        activatedPath,
+        onOptionClick: (path?: string[]): void => {
+          if (path) activatedPath.value = path;
+        },
+        shrinkContent,
+        viewportHeight,
+      };
+    },
+    template: `
+      <MznLayout
+        :style="shrinkContent ? { '--mzn-layout-main-content-min-inline-size': '0' } : undefined"
+      >
+        <MznNavigation :activatedPath="activatedPath" @option-click="onOptionClick">
+          <MznNavigationHeader title="Mezzanine" />
+          <MznNavigationOption :icon="HomeIcon" title="首頁" />
+          <MznNavigationOption :icon="FileIcon" title="數據分析">
+            <MznNavigationOption title="流量報表" />
+            <MznNavigationOption title="轉換率分析" />
+          </MznNavigationOption>
+          <MznNavigationOption :icon="UserIcon" title="會員管理" />
+          <MznNavigationFooter />
+        </MznNavigation>
+        <MznLayoutMain
+          :scrollbarProps="viewportHeight ? { maxHeight: '100dvh' } : undefined"
+        >
+          <div style="height: 200vh; padding: var(--mzn-spacing-primitive-24)">
+            <div
+              style="align-items: center; display: flex; gap: var(--mzn-spacing-primitive-8); justify-content: space-between"
+            >
+              <h1>Main Content</h1>
+              <button type="button">Header Action</button>
+            </div>
+            <p>
+              Narrow the window below the navigation width plus 720px. By
+              default the content keeps its minimum width and scrolls
+              sideways.
+            </p>
+            <label style="display: block">
+              <input v-model="shrinkContent" type="checkbox" />
+              Set --mzn-layout-main-content-min-inline-size to 0
+            </label>
+            <label style="display: block">
+              <input v-model="viewportHeight" type="checkbox" />
+              Limit the main scroll area to the viewport height (maxHeight:
+              100dvh)
+            </label>
+          </div>
+        </MznLayoutMain>
+      </MznLayout>
+    `,
+  }),
+};
