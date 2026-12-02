@@ -122,6 +122,28 @@ class ReadOnlyHostComponent {
   selected: string | ReadonlyArray<string> = 'apple';
 }
 
+@Component({
+  standalone: true,
+  imports: [MznAutocomplete, FormsModule],
+  template: `
+    <div
+      mznAutocomplete
+      [id]="id"
+      [mode]="mode"
+      [name]="name"
+      [options]="options"
+      [(ngModel)]="selected"
+    ></div>
+  `,
+})
+class NameIdHostComponent {
+  id: string | undefined = undefined;
+  mode: 'single' | 'multiple' = 'single';
+  name: string | undefined = undefined;
+  options = MOCK_OPTIONS;
+  selected: string | ReadonlyArray<string> = '';
+}
+
 function createFixture<T>(
   component: new () => T,
   overrides: Partial<T> = {},
@@ -518,5 +540,40 @@ describe('MznAutocomplete', () => {
         fixture.nativeElement.querySelector('button[mznClearActions]'),
       ).toBeNull();
     });
+  });
+  describe('name / id attributes', () => {
+    const modes = [{ mode: 'single' as const }, { mode: 'multiple' as const }];
+
+    // Property-binding `null` to `input.name` / `input.id` stringifies it, so
+    // an unset input used to submit a form field literally named "null".
+    it.each(modes)(
+      'should omit name and id when not provided in $mode mode',
+      ({ mode }) => {
+        const { fixture } = createFixture(NameIdHostComponent, { mode });
+        const input = fixture.nativeElement.querySelector(
+          'input',
+        ) as HTMLInputElement;
+
+        expect(input.hasAttribute('name')).toBe(false);
+        expect(input.hasAttribute('id')).toBe(false);
+      },
+    );
+
+    it.each(modes)(
+      'should forward name and id when provided in $mode mode',
+      ({ mode }) => {
+        const { fixture } = createFixture(NameIdHostComponent, {
+          id: 'fruit-input',
+          mode,
+          name: 'fruit',
+        });
+        const input = fixture.nativeElement.querySelector(
+          'input',
+        ) as HTMLInputElement;
+
+        expect(input.getAttribute('name')).toBe('fruit');
+        expect(input.getAttribute('id')).toBe('fruit-input');
+      },
+    );
   });
 });
