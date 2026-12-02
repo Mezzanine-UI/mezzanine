@@ -51,6 +51,14 @@ describe('MznDatePicker trigger accessibility', () => {
     fixture.destroy();
   });
 
+  it('should label the suffix icon "Open calendar", as React', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '.mzn-text-field__suffix i[mznIcon], .mzn-text-field__suffix [mznIcon]',
+    ) as HTMLElement | null;
+
+    expect(icon?.getAttribute('aria-label')).toBe('Open calendar');
+  });
+
   it('should mark the trigger frame as presentation', () => {
     const frame = fixture.nativeElement.querySelector('.mzn-picker');
 

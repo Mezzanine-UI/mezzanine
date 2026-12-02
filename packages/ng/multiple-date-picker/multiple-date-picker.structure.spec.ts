@@ -50,6 +50,14 @@ describe('MznMultipleDatePicker structure', () => {
   const root = (): HTMLElement =>
     fixture.nativeElement.querySelector('.mzn-multiple-date-picker');
 
+  it('should label the suffix icon "Open calendar", as React', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '.mzn-text-field__suffix i[mznIcon], .mzn-text-field__suffix [mznIcon]',
+    ) as HTMLElement | null;
+
+    expect(icon?.getAttribute('aria-label')).toBe('Open calendar');
+  });
+
   it('should render host, trigger and text-field classes on one element', () => {
     expect(root().classList).toContain('mzn-multiple-date-picker-trigger');
     expect(root().classList).toContain('mzn-text-field');

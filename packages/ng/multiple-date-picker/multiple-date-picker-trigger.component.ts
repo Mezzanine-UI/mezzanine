@@ -198,6 +198,7 @@ export interface DateValue {
       <i
         mznIcon
         suffix
+        aria-label="Open calendar"
         [clickable]="!disabled() && !readOnly()"
         [icon]="calendarIcon"
         (click)="onSuffixClick($event)"

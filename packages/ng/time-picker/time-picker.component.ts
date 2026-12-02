@@ -86,7 +86,13 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       (inputKeydown)="onKeydown($event)"
       (valueChanged)="onTriggerValueChange($event)"
     >
-      <i mznIcon suffix [icon]="clockIcon" (click)="togglePanel($event)"></i>
+      <i
+        mznIcon
+        suffix
+        aria-label="Open time picker"
+        [icon]="clockIcon"
+        (click)="togglePanel($event)"
+      ></i>
     </div>
     <div
       mznTimePickerPanel
