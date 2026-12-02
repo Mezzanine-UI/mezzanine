@@ -133,6 +133,18 @@ describe('MznFormField', () => {
     expect(getEl().querySelector('label')?.textContent).toContain('使用者名稱');
   });
 
+  it('should render a single label carrying both label and label-area classes', () => {
+    const { getEl } = createFixture({ label: '使用者名稱' });
+    const labels = getEl().querySelectorAll('label');
+
+    // React renders one <label> with both classes; a label nested in a
+    // label is invalid HTML.
+    expect(labels).toHaveLength(1);
+    expect(labels[0].classList).toContain('mzn-form-field__label');
+    expect(labels[0].classList).toContain('mzn-form-field__label-area');
+    expect(labels[0].htmlFor).toBe('test-field');
+  });
+
   it('should not render label when not provided', () => {
     const { getEl } = createFixture();
 
