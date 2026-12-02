@@ -117,6 +117,28 @@ class TestResponsiveHostComponent {}
 
 // ─── Test Suite ────────────────────────────────────────────────────────────
 
+@Component({
+  standalone: true,
+  imports: [MznContentHeader],
+  template: `
+    <header mznContentHeader title="Title">
+      <div contentHeaderActions>
+        <button class="plain">Plain</button>
+        <button class="submit" type="submit">Submit</button>
+        @if (showLate) {
+          <button class="late">Late</button>
+        }
+      </div>
+      <div contentHeaderUtilities>
+        <button class="utility">Utility</button>
+      </div>
+    </header>
+  `,
+})
+class ButtonTypeHostComponent {
+  showLate = false;
+}
+
 describe('MznContentHeader', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -316,5 +338,40 @@ describe('MznContentHeaderResponsive', () => {
 
       expect(button.getAttribute('aria-label')).toBe('返回');
     });
+  });
+});
+
+describe('MznContentHeader button types (as React)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [ButtonTypeHostComponent] });
+  });
+
+  // React's ContentHeader renders its action / utility buttons with
+  // type="button", so they never submit a surrounding form.
+  it('should give projected buttons type="button" unless they set one', () => {
+    const fixture = TestBed.createComponent(ButtonTypeHostComponent);
+
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.plain')?.getAttribute('type')).toBe('button');
+    expect(el.querySelector('.utility')?.getAttribute('type')).toBe('button');
+    expect(el.querySelector('.submit')?.getAttribute('type')).toBe('submit');
+  });
+
+  it('should also cover buttons projected later', () => {
+    const fixture = TestBed.createComponent(ButtonTypeHostComponent);
+
+    fixture.detectChanges();
+    fixture.componentInstance.showLate = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.late')
+        ?.getAttribute('type'),
+    ).toBe('button');
   });
 });

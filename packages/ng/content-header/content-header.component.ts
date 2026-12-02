@@ -1,7 +1,10 @@
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
 } from '@angular/core';
@@ -185,6 +188,22 @@ export type ContentHeaderTitleComponent =
   `,
 })
 export class MznContentHeader {
+  constructor() {
+    // React's ContentHeader renders its back button and the action / utility
+    // buttons with type="button", so they never submit a surrounding form.
+    // Projected buttons can appear later (consumer `@if`), so check after
+    // every render; a type the consumer wrote is kept.
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+
+    afterEveryRender(() => {
+      host
+        .querySelectorAll<HTMLButtonElement>(
+          `.${classes.backButton} button:not([type]), .${classes.actionArea} button:not([type])`,
+        )
+        .forEach((button) => button.setAttribute('type', 'button'));
+    });
+  }
+
   protected readonly actionAreaClass = classes.actionArea;
   protected readonly backButtonClass = classes.backButton;
   protected readonly chevronLeftIcon = ChevronLeftIcon;
