@@ -56,6 +56,7 @@ const OFFSET_MAIN_AXIS = getCSSVariablePixelValue('--mzn-spacing-gap-base', 8);
     <div style="display: flex; gap: 10px;">
       <div
         mznPopper
+        [disablePortal]="false"
         [anchor]="hoverAnchor()"
         [open]="hoverAnchor() !== null"
         [disableFlip]="true"
@@ -85,6 +86,7 @@ const OFFSET_MAIN_AXIS = getCSSVariablePixelValue('--mzn-spacing-gap-base', 8);
       </button>
       <div
         mznPopper
+        [disablePortal]="false"
         [anchor]="clickAnchor()"
         [open]="clickAnchor() !== null"
         [disableFlip]="true"
@@ -118,6 +120,7 @@ export const Basic: Story = {
     >
       <div
         mznPopper
+        [disablePortal]="false"
         [anchor]="anchor()"
         [open]="anchor() !== null"
         [placement]="placement()"
@@ -252,6 +255,7 @@ export const Placement: Story = {
     >
       <div
         mznPopper
+        [disablePortal]="false"
         [anchor]="anchor()"
         [open]="anchor() !== null"
         [placement]="placement()"
@@ -401,6 +405,7 @@ export const WithArrow: Story = {
       </span>
       <div
         mznPopper
+        [disablePortal]="false"
         [anchor]="anchor()"
         [open]="anchor() !== null"
         placement="top"
@@ -446,9 +451,10 @@ export const WithMiddleware: Story = {
 // ─── DisablePortal ──────────────────────────────────────────────────
 
 /**
- * MznPopper 目前沒有 portal 行為(always in-place),跟 React `disablePortal`
- * 語義等同。這個 story 仍保留以對齊 React 的 story 目錄,並示範
- * `position: relative` 父層下的就地定位。
+ * Mirrors React's DisablePortal story: the popper stays in place and is
+ * positioned inside a `position: relative` parent. The other stories set
+ * `[disablePortal]="false"` to portal like React, where portalling is the
+ * default; the Angular Popper itself defaults to in place.
  */
 @Component({
   selector: 'story-popper-disable-portal',
@@ -458,6 +464,7 @@ export const WithMiddleware: Story = {
     <div style="display: flex; gap: 10px; position: relative;">
       <div
         mznPopper
+        [disablePortal]="true"
         [anchor]="anchor()"
         [open]="anchor() !== null"
         placement="bottom"
