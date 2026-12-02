@@ -295,6 +295,53 @@ describe('MznCalendar', () => {
     });
   });
 
+  describe('ARIA parity with React', () => {
+    const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+    it('should mark weekday headers as column headers', () => {
+      const headers = el().querySelectorAll(
+        '[mznCalendarDayOfWeek] [mznCalendarCell]',
+      );
+
+      expect(headers.length).toBe(7);
+      headers.forEach((header) =>
+        expect(header.getAttribute('role')).toBe('columnheader'),
+      );
+    });
+
+    it('should leave the navigation buttons without aria-disabled while enabled', () => {
+      const buttons = el().querySelectorAll('[mznCalendarControls] button');
+
+      expect(buttons.length).toBeGreaterThan(0);
+      buttons.forEach((button) =>
+        expect(button.hasAttribute('aria-disabled')).toBe(false),
+      );
+    });
+
+    it('should leave year cells without aria-disabled when no predicate is given', () => {
+      host.mode.set('year');
+      fixture.detectChanges();
+
+      const cells = el().querySelectorAll('[mznCalendarYears] button');
+
+      expect(cells.length).toBeGreaterThan(0);
+      cells.forEach((cell) =>
+        expect(cell.hasAttribute('aria-disabled')).toBe(false),
+      );
+    });
+
+    it('should treat an empty value as nothing selected', () => {
+      host.selected.set([] as unknown as DateType);
+      fixture.detectChanges();
+
+      const pressed = Array.from(
+        el().querySelectorAll('[mznCalendarDays] button'),
+      ).map((button) => button.getAttribute('aria-pressed'));
+
+      expect(pressed.includes(null)).toBe(true);
+    });
+  });
+
   it('should render day buttons', () => {
     const el: HTMLElement = fixture.nativeElement;
     const buttons = el.querySelectorAll('[mznCalendarDays] button');

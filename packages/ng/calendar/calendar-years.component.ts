@@ -54,9 +54,9 @@ import { MznCalendarCell } from './calendar-cell.component';
           <button
             type="button"
             [disabled]="item.disabled"
-            [attr.aria-disabled]="item.disabled"
+            [attr.aria-disabled]="isYearDisabled() ? item.disabled : null"
             [attr.aria-pressed]="
-              item.disabled ? false : value() ? item.active : null
+              item.disabled ? false : value()?.length ? item.active : null
             "
             [class]="item.buttonClass"
             (click)="onYearClick(item.date)"

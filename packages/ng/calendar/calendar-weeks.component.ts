@@ -66,7 +66,7 @@ import { MznCalendarDayOfWeek } from './calendar-day-of-week.component';
           [attr.aria-pressed]="
             item.disabled || item.inactive
               ? false
-              : value()
+              : value()?.length
                 ? item.weekIncluded
                 : null
           "

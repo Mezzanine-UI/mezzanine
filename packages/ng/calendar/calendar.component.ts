@@ -162,7 +162,7 @@ export interface MznCalendarBoardProps {
             <button
               type="button"
               [disabled]="disabledMonthSwitch()"
-              [attr.aria-disabled]="disabledMonthSwitch()"
+              [attr.aria-disabled]="disabledMonthSwitch() || null"
               [attr.aria-label]="'Select month, currently ' + displayMonth()"
               (click)="onMonthControlClick()"
               >{{ displayMonth() }}</button
@@ -170,7 +170,7 @@ export interface MznCalendarBoardProps {
             <button
               type="button"
               [disabled]="disabledYearSwitch()"
-              [attr.aria-disabled]="disabledYearSwitch()"
+              [attr.aria-disabled]="disabledYearSwitch() || null"
               [attr.aria-label]="'Select year, currently ' + displayYear()"
               (click)="onYearControlClick()"
               >{{ displayYear() }}</button
@@ -179,7 +179,7 @@ export interface MznCalendarBoardProps {
             <button
               type="button"
               [disabled]="disabledYearSwitch()"
-              [attr.aria-disabled]="disabledYearSwitch()"
+              [attr.aria-disabled]="disabledYearSwitch() || null"
               [attr.aria-label]="'Select year, currently ' + displayYear()"
               (click)="onYearControlClick()"
               >{{ displayYear() }}</button

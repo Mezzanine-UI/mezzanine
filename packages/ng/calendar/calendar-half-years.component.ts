@@ -59,9 +59,9 @@ import { MznCalendarCell } from './calendar-cell.component';
             <button
               type="button"
               [disabled]="item.disabled"
-              [attr.aria-disabled]="item.disabled"
+              [attr.aria-disabled]="isHalfYearDisabled() ? item.disabled : null"
               [attr.aria-pressed]="
-                item.disabled ? false : value() ? item.active : null
+                item.disabled ? false : value()?.length ? item.active : null
               "
               [attr.aria-label]="item.ariaLabel"
               [class]="item.buttonClass"

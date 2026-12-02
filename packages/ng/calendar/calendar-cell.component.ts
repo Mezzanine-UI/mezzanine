@@ -29,7 +29,9 @@ import clsx from 'clsx';
     '[attr.isRangeEnd]': 'null',
     '[attr.isWeekend]': 'null',
     '[attr.withAnnotation]': 'null',
-    '[attr.role]': 'null',
+    // React's CalendarCell renders `role={role}` (weekday headers are
+    // `columnheader`).
+    '[attr.role]': 'role() ?? null',
   },
   template: `<span [class]="innerClass"><ng-content /></span>`,
 })
