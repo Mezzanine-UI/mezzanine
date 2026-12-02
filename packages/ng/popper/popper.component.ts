@@ -284,13 +284,15 @@ export class MznPopper {
     });
 
     this.destroyRef.onDestroy(() => {
-      // Angular removes the host from wherever it currently is; the
-      // placeholder left at its original place is ours to clean up.
-      this.portalPlaceholder?.remove();
+      // Only a portalled host is ours to remove (it no longer sits inside the
+      // view Angular tears down), together with the placeholder left at its
+      // original place. An in-place host is left to Angular, which may keep
+      // it for a leave animation.
+      if (!this.portalPlaceholder) return;
+
+      this.portalPlaceholder.remove();
       this.portalPlaceholder = null;
-      if (this.hostElRef.nativeElement.isConnected) {
-        this.hostElRef.nativeElement.remove();
-      }
+      this.hostElRef.nativeElement.remove();
     });
 
     // Ensure host bindings update when open/position signals change
