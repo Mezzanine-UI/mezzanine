@@ -247,17 +247,17 @@ export const Sizes: Story = {
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <h2 mznTypography variant="h2">Static</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="static" label="Tag" size="main" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Main</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Main</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="static" label="Tag" size="sub" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Sub</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Sub</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="static" label="Tag" size="minor" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Minor</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Minor</p>
               </div>
             </div>
           </div>
@@ -265,17 +265,17 @@ export const Sizes: Story = {
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <h2 mznTypography variant="h2">Counter</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="counter" label="Tag" size="main" [count]="5" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Main</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Main</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="counter" label="Tag" size="sub" [count]="5" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Sub</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Sub</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="counter" label="Tag" size="minor" [count]="5" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Minor</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Minor</p>
               </div>
             </div>
           </div>
@@ -283,17 +283,17 @@ export const Sizes: Story = {
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <h2 mznTypography variant="h2">Overflow Counter</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="overflow-counter" size="main" [count]="5" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Main</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Main</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="overflow-counter" size="sub" [count]="5" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Sub</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Sub</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="overflow-counter" size="minor" [count]="5" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Minor</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Minor</p>
               </div>
             </div>
           </div>
@@ -303,17 +303,17 @@ export const Sizes: Story = {
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <h2 mznTypography variant="h2">Dismissable</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="dismissable" label="Tag" size="main" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Main</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Main</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="dismissable" label="Tag" size="sub" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Sub</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Sub</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span mznTag type="dismissable" label="Tag" size="minor" ></span>
-                <span style="font-size: 12px; color: #6b7280;">Minor</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Minor</p>
               </div>
             </div>
           </div>
@@ -321,17 +321,17 @@ export const Sizes: Story = {
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <h2 mznTypography variant="h2">Addable</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="addable" label="Tag" size="main" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Main</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Main</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="addable" label="Tag" size="sub" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Sub</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Sub</p>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button mznTag type="addable" label="Tag" size="minor" ></button>
-                <span style="font-size: 12px; color: #6b7280;">Minor</span>
+                <p mznTypography variant="body" style="margin-inline: auto;">Minor</p>
               </div>
             </div>
           </div>

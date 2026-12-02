@@ -3,6 +3,7 @@ import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { ChevronDownIcon } from '@mezzanine-ui/icons';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTag } from '@mezzanine-ui/ng/tag';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznOverflowTooltip } from './overflow-tooltip.component';
 import { MznOverflowCounterTag } from './overflow-counter-tag.component';
 
@@ -202,7 +203,7 @@ export const States: Story = {
 @Component({
   selector: 'story-overflow-tooltip-placement',
   standalone: true,
-  imports: [MznOverflowTooltip],
+  imports: [MznOverflowTooltip, MznTypography],
   template: `
     <div
       style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 24px;"
@@ -220,9 +221,7 @@ export const States: Story = {
             item.placement.startsWith('bottom') ? '80px' : '0'
           "
         >
-          <span style="font-size: 12px; color: #888;">{{
-            item.placement
-          }}</span>
+          <span mznTypography variant="caption">{{ item.placement }}</span>
           <div
             #triggerEl
             style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; font-size: 14px; white-space: nowrap;"
@@ -270,7 +269,7 @@ export const Placement: Story = {
 @Component({
   selector: 'story-overflow-tooltip-placement-on-click',
   standalone: true,
-  imports: [MznIcon, MznOverflowCounterTag, MznTag],
+  imports: [MznIcon, MznOverflowCounterTag, MznTag, MznTypography],
   template: `
     <div
       style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 24px;"
@@ -288,9 +287,7 @@ export const Placement: Story = {
             item.placement.startsWith('bottom') ? '100px' : '0'
           "
         >
-          <span style="font-size: 12px; color: #888;">{{
-            item.placement
-          }}</span>
+          <span mznTypography variant="caption">{{ item.placement }}</span>
           <div
             style="display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; min-width: 200px; height: 36px; box-sizing: border-box;"
           >

@@ -788,10 +788,11 @@ class WithSortingStoryComponent {
     readonly order: SortOrderType;
   } | null>({ key: 'name', order: 'ascend' });
 
-  readonly controlledDataSource = signal<readonly SortingRowType[]>(
-    // Initial state matches React: sortOrder starts on { key: 'name', order: 'ascend' }.
-    [...this.baseData].sort((a, b) => a.name.localeCompare(b.name)),
-  );
+  // As in React, the indicator starts on { key: 'name', order: 'ascend' } but
+  // the rows keep their original order until a sort is triggered.
+  readonly controlledDataSource = signal<readonly SortingRowType[]>([
+    ...this.baseData,
+  ]);
 
   readonly columns = computed((): TableColumn[] => {
     const current = this.sortOrder();
