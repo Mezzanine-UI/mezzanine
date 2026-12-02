@@ -32,6 +32,13 @@ class TestHostComponent {
   onClick = jest.fn();
 }
 
+@Component({
+  standalone: true,
+  imports: [MznTag],
+  template: `<span mznTag label="Plain" type="static"></span>`,
+})
+class UnsetDisabledHostComponent {}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ComponentFixture<TestHostComponent>;
   host: TestHostComponent;
@@ -53,7 +60,7 @@ function createFixture(overrides: Partial<TestHostComponent> = {}): {
 describe('MznTag', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestHostComponent],
+      imports: [TestHostComponent, UnsetDisabledHostComponent],
     });
   });
 
@@ -124,5 +131,30 @@ describe('MznTag', () => {
     const { getEl } = createFixture({ type: 'counter', count: 5 });
 
     expect(getEl().querySelector('[mznBadge]')).toBeTruthy();
+  });
+  describe('aria-disabled', () => {
+    // Mirrors React's `aria-disabled={disabled}`: omitted while `disabled` is
+    // not set, stringified once it is.
+    it('should omit aria-disabled when disabled is not set', () => {
+      const fixture = TestBed.createComponent(UnsetDisabledHostComponent);
+
+      fixture.detectChanges();
+
+      const tag = fixture.nativeElement.querySelector('[mznTag]');
+
+      expect(tag.hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it.each([
+      { disabled: false, expected: 'false' },
+      { disabled: true, expected: 'true' },
+    ])(
+      'should set aria-disabled="$expected" when disabled is $disabled',
+      ({ disabled, expected }) => {
+        const { getEl } = createFixture({ disabled });
+
+        expect(getEl().getAttribute('aria-disabled')).toBe(expected);
+      },
+    );
   });
 });

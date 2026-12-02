@@ -60,8 +60,7 @@ import { MznBadge } from '@mezzanine-ui/ng/badge';
     // transparent in layout. Preserves backward compatibility for any host
     // that can't switch element by type.
     '[style.display]': "isButtonFallback() ? 'contents' : null",
-    '[attr.aria-disabled]':
-      "isButtonType() ? null : (disabled() ? 'true' : 'false')",
+    '[attr.aria-disabled]': 'ariaDisabled()',
     '(click)': 'onHostClick($event)',
     '[attr.label]': 'null',
     '[attr.size]': 'null',
@@ -151,10 +150,11 @@ export class MznTag {
   readonly count = input<number>();
 
   /**
-   * 是否禁用。
-   * @default false
+   * 是否禁用。Left unset, the tag carries no `aria-disabled`, as React's
+   * `aria-disabled={disabled}` renders nothing for `undefined`.
+   * @default undefined
    */
-  readonly disabled = input(false);
+  readonly disabled = input<boolean | undefined>(undefined);
 
   /**
    * 是否啟用中。
@@ -177,6 +177,16 @@ export class MznTag {
   /** Whether this tag type renders as a button in React (addable /
    *  overflow-counter). Drives content shape (icon + label) and the
    *  suppression of `aria-disabled` in favour of native `disabled`. */
+  /** React's `aria-disabled={disabled}` on the span root: nothing while
+   *  `disabled` is unset; button-typed tags use native `disabled` instead. */
+  protected readonly ariaDisabled = computed((): 'true' | 'false' | null => {
+    const disabled = this.disabled();
+
+    if (this.isButtonType() || disabled === undefined) return null;
+
+    return disabled ? 'true' : 'false';
+  });
+
   protected readonly isButtonType = computed(
     (): boolean =>
       this.type() === 'addable' || this.type() === 'overflow-counter',
@@ -225,7 +235,7 @@ export class MznTag {
    *  button for the button-typed span fallback). */
   private readonly tagClasses = computed((): string =>
     clsx(classes.host, classes.size(this.size()), classes.type(this.type()), {
-      [classes.disabled]: this.disabled(),
+      [classes.disabled]: !!this.disabled(),
       [classes.active]: this.active(),
       [classes.readOnly]: this.readOnly(),
     }),
