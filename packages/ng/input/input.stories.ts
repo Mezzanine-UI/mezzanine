@@ -6,6 +6,7 @@ import { CopyIcon, UserIcon } from '@mezzanine-ui/icons';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import { MznInput } from './input.component';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 
 /**
  * Wrapper component for SearchInput story to provide interactive state.
@@ -480,6 +481,7 @@ const meta: Meta<MznInput> = {
         BrowserAnimationsModule,
         MznInput,
         MznIcon,
+        MznTypography,
         StorySearchInput,
         StoryMeasureInput,
         StoryPasswordInput,
@@ -549,33 +551,37 @@ export const BaseInput: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">Base Input</p>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Normal</p>
-          <div mznInput placeholder="請輸入文字" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">With Value</p>
-          <div mznInput value="Example" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Error</p>
-          <div mznInput placeholder="請輸入文字" [error]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Disabled</p>
-          <div mznInput placeholder="請輸入文字" [disabled]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Read Only</p>
-          <div mznInput placeholder="請輸入文字" value="Example" [readonly]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
-          <div mznInput size="sub" placeholder="請輸入文字" ></div>
-        </div>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">Base Input</h2>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
+          <div mznInput placeholder="請輸入文字"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Value</h3>
+          <div mznInput value="Example"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
+          <div mznInput placeholder="請輸入文字" [error]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
+          <div mznInput placeholder="請輸入文字" [disabled]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read Only</h3>
+          <div mznInput placeholder="請輸入文字" value="Example" [readonly]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
+          <div mznInput size="sub" placeholder="請輸入文字"></div>
+        </section>
       </div>
     `,
   }),
@@ -587,32 +593,35 @@ export const WithAffixInput: Story = {
     props: { UserIcon: UserIcon as IconDefinition },
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">With Affix Input</p>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Icon Leading</p>
-          <div mznInput variant="affix" [prefixIcon]="UserIcon" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Prefix</p>
-          <div mznInput variant="affix" prefixText="Prefix" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Suffix</p>
-          <div mznInput variant="affix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Prefix &amp; Suffix</p>
-          <div mznInput variant="affix" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
-          <div mznInput variant="affix" size="sub" [prefixIcon]="UserIcon" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" prefixText="Prefix" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" suffixText="Suffix" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">With Affix Input</h2>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Icon Leading</h3>
+          <div mznInput variant="affix" [prefixIcon]="UserIcon" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Prefix</h3>
+          <div mznInput variant="affix" prefixText="Prefix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Suffix</h3>
+          <div mznInput variant="affix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Prefix &amp; Suffix</h3>
+          <div mznInput variant="affix" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0; display: flex; flex-direction: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
+          <div mznInput variant="affix" size="sub" [prefixIcon]="UserIcon" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" prefixText="Prefix" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" suffixText="Suffix" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
       </div>
     `,
   }),

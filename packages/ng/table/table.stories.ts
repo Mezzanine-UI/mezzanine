@@ -925,11 +925,8 @@ interface SelectionRowType extends TableDataSource {
   `,
 })
 class WithRowSelectionStoryComponent {
-  readonly baseColumns: TableColumn[] = [
-    { key: 'name', title: 'Name', dataIndex: 'name', width: 150 },
-    { key: 'age', title: 'Age', width: 100 },
-    { key: 'address', title: 'Address', dataIndex: 'address' },
-  ];
+  // Same columns as React's shared `baseColumns`.
+  readonly baseColumns: TableColumn[] = basicColumns;
 
   /** Mirrors React `baseData` — a few rows have age > 40 so the radio's
    *  `isSelectionDisabled: (r) => r.age > 40` predicate actually disables
@@ -1111,11 +1108,8 @@ interface BulkActionsRowType extends TableDataSource {
   `,
 })
 class WithBulkActionsStoryComponent {
-  readonly baseColumns: TableColumn[] = [
-    { key: 'name', title: 'Name', dataIndex: 'name', width: 150 },
-    { key: 'age', title: 'Age', width: 100 },
-    { key: 'address', title: 'Address', dataIndex: 'address' },
-  ];
+  // Same columns as React's shared `baseColumns`.
+  readonly baseColumns: TableColumn[] = basicColumns;
 
   private readonly originData: readonly BulkActionsRowType[] = Array.from(
     { length: 100 },
@@ -1292,11 +1286,8 @@ interface PaginationRowType extends TableDataSource {
   `,
 })
 class WithPaginationStoryComponent {
-  readonly baseColumns: TableColumn[] = [
-    { key: 'name', title: 'Name', dataIndex: 'name', width: 150 },
-    { key: 'age', title: 'Age', width: 100 },
-    { key: 'address', title: 'Address', dataIndex: 'address' },
-  ];
+  // Same columns as React's shared `baseColumns`.
+  readonly baseColumns: TableColumn[] = basicColumns;
 
   private readonly itemsPerPage = signal(10);
   readonly currentPage = signal(1);
@@ -1421,11 +1412,8 @@ export const WithPagination: Story = {
   `,
 })
 class ExpansionStoryComponent {
-  readonly baseColumns: TableColumn[] = [
-    { key: 'name', title: 'Name', dataIndex: 'name', width: 150 },
-    { key: 'age', title: 'Age', width: 100 },
-    { key: 'address', title: 'Address', dataIndex: 'address' },
-  ];
+  // Same columns as React's shared `baseColumns`.
+  readonly baseColumns: TableColumn[] = basicColumns;
 
   readonly dataSource = expansionBaseData;
 

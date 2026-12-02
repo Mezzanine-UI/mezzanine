@@ -245,7 +245,7 @@ export const Sizes: Story = {
       <div style="display: flex; gap: 72px;">
         <div style="display: flex; flex-direction: column; gap: 48px;">
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            <h2>Static</h2>
+            <h2 mznTypography variant="h2">Static</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <span mznTag type="static" label="Tag" size="main" ></span>
@@ -263,7 +263,7 @@ export const Sizes: Story = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            <h2>Counter</h2>
+            <h2 mznTypography variant="h2">Counter</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <span mznTag type="counter" label="Tag" size="main" [count]="5" ></span>
@@ -281,7 +281,7 @@ export const Sizes: Story = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            <h2>Overflow Counter</h2>
+            <h2 mznTypography variant="h2">Overflow Counter</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <button mznTag type="overflow-counter" size="main" [count]="5" ></button>
@@ -301,7 +301,7 @@ export const Sizes: Story = {
 
         <div style="display: flex; flex-direction: column; gap: 48px;">
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            <h2>Dismissable</h2>
+            <h2 mznTypography variant="h2">Dismissable</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <span mznTag type="dismissable" label="Tag" size="main" ></span>
@@ -319,7 +319,7 @@ export const Sizes: Story = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 16px;">
-            <h2>Addable</h2>
+            <h2 mznTypography variant="h2">Addable</h2>
             <div style="display: flex; gap: 36px; align-items: flex-end;">
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <button mznTag type="addable" label="Tag" size="main" ></button>

@@ -103,7 +103,7 @@ export const Playground: Story = {
   standalone: true,
   imports: [MznProgress, MznTag, MznTypography],
   host: {
-    style: 'display: block; padding-bottom: 48px;',
+    style: 'display: block;',
   },
   template: `
     <!-- Section: Type -->
@@ -116,7 +116,7 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div mznTag label="Progress" size="main" type="static"></div>
+          <span mznTag label="Progress" size="main" type="static"></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: 20px; flex-direction: row;"
           >
@@ -126,12 +126,12 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div
+          <span
             mznTag
             label="Without Progress Status"
             size="main"
             type="static"
-          ></div>
+          ></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: 20px; flex-direction: row;"
           >
@@ -141,7 +141,7 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div mznTag label="With Icon" size="main" type="static"></div>
+          <span mznTag label="With Icon" size="main" type="static"></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: 20px; flex-direction: row;"
           >
@@ -162,7 +162,7 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div mznTag label="Enabled" size="main" type="static"></div>
+          <span mznTag label="Enabled" size="main" type="static"></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: auto; flex-direction: column;"
           >
@@ -195,7 +195,7 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div mznTag label="Success" size="main" type="static"></div>
+          <span mznTag label="Success" size="main" type="static"></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: auto; flex-direction: column;"
           >
@@ -239,7 +239,7 @@ export const Playground: Story = {
         <div
           style="display: flex; flex-direction: column; gap: 8px; width: 33%; height: auto; background-color: #F3F4F6; padding: 32px;"
         >
-          <div mznTag label="Error" size="main" type="static"></div>
+          <span mznTag label="Error" size="main" type="static"></span>
           <div
             style="display: flex; justify-content: center; align-items: center; height: auto; flex-direction: column;"
           >
