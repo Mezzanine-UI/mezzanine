@@ -57,7 +57,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           title="Previous Year"
           (click)="doublePrev.emit()"
         >
-          <i mznIcon [icon]="doubleChevronLeftIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="doubleChevronLeftIcon"></i>
         </button>
       }
       @if (showPrev()) {
@@ -70,7 +70,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           title="Previous Month"
           (click)="prev.emit()"
         >
-          <i mznIcon [icon]="chevronLeftIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="chevronLeftIcon"></i>
         </button>
       }
       @if (!showPrev() && !showDoublePrev()) {
@@ -91,7 +91,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           title="Next Month"
           (click)="next.emit()"
         >
-          <i mznIcon [icon]="chevronRightIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="chevronRightIcon"></i>
         </button>
       }
       @if (showDoubleNext()) {
@@ -104,7 +104,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           title="Next Year"
           (click)="doubleNext.emit()"
         >
-          <i mznIcon [icon]="doubleChevronRightIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="doubleChevronRightIcon"></i>
         </button>
       }
       @if (!showNext() && !showDoubleNext()) {

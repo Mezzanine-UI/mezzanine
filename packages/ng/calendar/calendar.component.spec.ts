@@ -330,6 +330,15 @@ describe('MznCalendar', () => {
       );
     });
 
+    it('should hide the navigation icons from assistive technology', () => {
+      const icons = el().querySelectorAll('[mznCalendarControls] button i');
+
+      expect(icons.length).toBeGreaterThan(0);
+      icons.forEach((icon) =>
+        expect(icon.getAttribute('aria-hidden')).toBe('true'),
+      );
+    });
+
     it('should treat an empty value as nothing selected', () => {
       host.selected.set([] as unknown as DateType);
       fixture.detectChanges();
