@@ -121,7 +121,8 @@ let selectionCardAutoIdCounter = 0;
             >{{ text() }}</p
           >
           @if (supportingText()) {
-            <p
+            <!-- React's Typography renders the caption variant as a <span>. -->
+            <span
               mznTypography
               variant="caption"
               color="text-neutral"
@@ -130,7 +131,7 @@ let selectionCardAutoIdCounter = 0;
               [attr.id]="supportingTextId"
               [class]="supportingTextClass"
               [style.max-width]="supportingTextMaxWidth()"
-              >{{ supportingText() }}</p
+              >{{ supportingText() }}</span
             >
           }
         </div>

@@ -95,6 +95,16 @@ describe('MznSelectionCard', () => {
     expect(text).toContain('Description');
   });
 
+  it('should render the supporting text as a span like React caption Typography', () => {
+    const { fixture } = createFixture(TestHostComponent);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '.mzn-selection-card__supporting-text',
+      )?.tagName,
+    ).toBe('SPAN');
+  });
+
   it('should render radio input', () => {
     const { fixture } = createFixture(TestHostComponent);
     const input = fixture.nativeElement.querySelector('input[type="radio"]');
