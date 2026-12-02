@@ -146,6 +146,21 @@ describe('MznCheckbox', () => {
       expect(input(fixture).hasAttribute('aria-disabled')).toBe(false);
     });
 
+    it('should hide the check mark from assistive technology', () => {
+      const { fixture, host } = createFixture(TestHostComponent);
+
+      host.checked = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      const mark = fixture.nativeElement.querySelector(
+        '.mzn-checkbox__icon, i[mznIcon]',
+      ) as HTMLElement | null;
+
+      expect(mark?.getAttribute('aria-hidden')).toBe('true');
+    });
+
     it('should announce checked and disabled', () => {
       const { fixture, host } = createFixture(TestHostComponent);
 

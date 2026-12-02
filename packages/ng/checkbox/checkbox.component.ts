@@ -149,6 +149,7 @@ export interface CheckboxEditableInput {
             @if (resolvedChecked()) {
               <i
                 mznIcon
+                aria-hidden="true"
                 [icon]="checkIcon"
                 [class]="chipIconClass"
                 color="brand"
@@ -157,10 +158,11 @@ export interface CheckboxEditableInput {
             }
           } @else {
             @if (indeterminate()) {
-              <span [class]="indeterminateLineClass"></span>
+              <span aria-hidden="true" [class]="indeterminateLineClass"></span>
             } @else if (resolvedChecked()) {
               <i
                 mznIcon
+                aria-hidden="true"
                 [icon]="checkIcon"
                 [class]="iconClass"
                 color="fixed-light"
