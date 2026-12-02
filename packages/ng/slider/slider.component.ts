@@ -130,7 +130,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
             [attr.aria-valuemin]="min()"
             [attr.aria-valuemax]="max()"
             [attr.aria-valuenow]="rangeValue()[0]"
-            [attr.aria-disabled]="disabled()"
+            [attr.aria-disabled]="disabled() ?? null"
             [attr.aria-label]="'Slider Handler 0'"
             (mousedown)="onHandlerMouseDown($event, 0)"
             (touchstart)="onHandlerTouchStart($event, 0)"
@@ -149,7 +149,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
             [attr.aria-valuemin]="min()"
             [attr.aria-valuemax]="max()"
             [attr.aria-valuenow]="rangeValue()[1]"
-            [attr.aria-disabled]="disabled()"
+            [attr.aria-disabled]="disabled() ?? null"
             [attr.aria-label]="'Slider Handler 1'"
             (mousedown)="onHandlerMouseDown($event, 1)"
             (touchstart)="onHandlerTouchStart($event, 1)"
@@ -169,7 +169,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
             [attr.aria-valuemin]="min()"
             [attr.aria-valuemax]="max()"
             [attr.aria-valuenow]="singleValue()"
-            [attr.aria-disabled]="disabled()"
+            [attr.aria-disabled]="disabled() ?? null"
             [attr.aria-label]="'Slider Handler'"
             (mousedown)="onHandlerMouseDown($event, -1)"
             (touchstart)="onHandlerTouchStart($event, -1)"
@@ -223,8 +223,12 @@ export class MznSlider implements ControlValueAccessor {
   /** 當前值（非受控模式用 ngModel，受控模式用此 input）。 */
   readonly value = input<SliderValue>();
 
-  /** 是否禁用。 @default false */
-  readonly disabled = input(false);
+  /**
+   * 是否禁用。Left unset, the handles carry no `aria-disabled`, as React's
+   * `aria-disabled={disabled}`.
+   * @default undefined
+   */
+  readonly disabled = input<boolean | undefined>(undefined);
 
   /** 最大值。 @default 100 */
   readonly max = input(100);
