@@ -231,16 +231,27 @@ export const SNAPSHOT_SOURCE = `
     var hostName = isTransparentHost(el, node.attrs, cs, own);
     if (hostName) node.transparent = hostName;
     var children = Array.from(el.childNodes);
+    // Adjacent text nodes are one run of text on screen. JSX splits
+    // \`{name} ({count})\` into four nodes where an Angular interpolation makes
+    // one, so runs are joined (whitespace collapsed) before they are compared.
+    var textRun = null;
+    function flushText() {
+      if (textRun === null) return;
+      var t = textRun.replace(/\\s+/g, ' ').trim();
+      if (t) node.children.push({ tag: '#text', attrs: {}, style: {}, text: t, children: [] });
+      textRun = null;
+    }
     for (var i = 0; i < children.length; i++) {
       var child = children[i];
       if (child.nodeType === 1) {
+        flushText();
         if (isEmptyScaffold(child)) emptyScaffolds++;
         else node.children.push(walk(child, vars));
       } else if (child.nodeType === 3) {
-        var t = (child.textContent || '').trim();
-        if (t) node.children.push({ tag: '#text', attrs: {}, style: {}, text: t, children: [] });
+        textRun = (textRun || '') + (child.textContent || '');
       }
     }
+    flushText();
     return node;
   }
 
@@ -333,10 +344,10 @@ export const SNAPSHOT_SOURCE = `
     for (var v in ownVars) return null;
     if (!hasNeutralBox(cs)) return null;
     var component = componentName(el);
-    // A custom element that hosts an Angular component (a story's
-    // \`<mzn-alert-banner-info-demo>\`) never has a React counterpart, so it
-    // may wrap anything; a \`<div>\` / \`<span>\` must wrap Mezzanine markup.
-    if (!(component && tag.indexOf('-') > 0) && !wrapsMezzanineMarkup(el)) return null;
+    // An Angular component host (a story's \`<mzn-alert-banner-info-demo>\` or
+    // \`<div storyProgressLine>\`) never has a React counterpart, so it may wrap
+    // anything; a plain \`<div>\` / \`<span>\` must wrap Mezzanine markup.
+    if (!component && !wrapsMezzanineMarkup(el)) return null;
     // Plain wrappers qualify on either side too: React wraps a trigger in a
     // classless \`<div>\` where Angular does not (Cascader), the mirror image
     // of an Angular host. \`diffTree\` only ever looks through one when that

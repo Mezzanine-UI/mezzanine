@@ -559,6 +559,23 @@ function diffTree(
   flattened: string[] = [],
 ): void {
   if (!a && !b) return;
+  // A story rendered as a fragment has several roots (`#roots`); the other
+  // port often renders the same nodes inside one story component. A
+  // transparent wrapper facing `#roots` stands for its children as roots.
+  const asRoots = (node: NormalizedNode): NormalizedNode => ({
+    tag: '#roots',
+    attrs: {},
+    style: {},
+    children: node.children,
+  });
+
+  if (a?.tag === '#roots' && b && b.tag !== '#roots' && b.transparent) {
+    flattened.push(b.transparent);
+    b = asRoots(b);
+  } else if (b?.tag === '#roots' && a && a.tag !== '#roots' && a.transparent) {
+    flattened.push(`react:${a.transparent}`);
+    a = asRoots(a);
+  }
   // At the snapshot root there is no sibling list to re-pair in, so a
   // transparent wrapper with a single child simply stands aside for it.
   for (
