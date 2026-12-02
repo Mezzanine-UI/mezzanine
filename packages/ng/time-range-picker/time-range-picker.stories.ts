@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import dayjs from 'dayjs';
@@ -8,6 +8,7 @@ import {
   MZN_CALENDAR_CONFIG,
   createCalendarConfig,
 } from '@mezzanine-ui/ng/calendar';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznTimeRangePicker } from './time-range-picker.component';
 
 const meta: Meta<MznTimeRangePicker> = {
@@ -32,8 +33,11 @@ type Story = StoryObj<MznTimeRangePicker>;
 @Component({
   selector: 'story-time-range-picker-playground',
   standalone: true,
-  imports: [MznTimeRangePicker],
+  imports: [MznTimeRangePicker, MznTypography],
   template: `
+    <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">
+      current value: {{ currentValue() }}
+    </h3>
     <div
       mznTimeRangePicker
       [clearable]="clearable()"
@@ -69,6 +73,19 @@ class TimeRangePickerPlaygroundComponent {
   readonly readOnly = input(false);
   readonly secondStep = input(1);
   readonly value = signal<RangePickerValue | undefined>(undefined);
+  // Same text as React's `formatValue`.
+  readonly currentValue = computed((): string => {
+    const value = this.value();
+
+    if (!value) return '';
+
+    const [from, to] = value;
+    const format = this.format() ?? 'HH:mm:ss';
+    const fromText = from ? dayjs(from).format(format) : '-';
+    const toText = to ? dayjs(to).format(format) : '-';
+
+    return `${fromText} ~ ${toText}`;
+  });
 }
 
 export const Playground: Story = {

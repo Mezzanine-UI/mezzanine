@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import dayjs from 'dayjs';
@@ -31,8 +31,11 @@ type Story = StoryObj;
 @Component({
   selector: 'story-time-picker-playground',
   standalone: true,
-  imports: [MznTimePicker],
+  imports: [MznTimePicker, MznTypography],
   template: `
+    <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">
+      current value: {{ currentValue() }}
+    </h3>
     <div
       mznTimePicker
       [clearable]="clearable"
@@ -70,6 +73,11 @@ class TimePickerPlaygroundComponent {
   secondStep = 1;
   size: 'main' | 'sub' = 'main';
   readonly value = signal<string | undefined>(undefined);
+  readonly currentValue = computed((): string => {
+    const value = this.value();
+
+    return value ? dayjs(value).format(this.format ?? 'HH:mm:ss') : '';
+  });
 }
 
 export const Playground: Story = {

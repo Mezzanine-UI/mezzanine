@@ -247,11 +247,9 @@ export const Sizes: Story = {
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">{{
           m.label
         }}</h3>
-        <p mznTypography variant="body" style="margin: 0 0 4px 0;">
-          origin value: {{ m.value ?? '' }}
-        </p>
         <p mznTypography variant="body" style="margin: 0 0 8px 0;">
-          format value: {{ m.formatted }}
+          origin value: {{ m.value ?? '' }}{{ newline }}format value:
+          {{ m.formatted }}
         </p>
         <div
           mznDatePicker
@@ -265,6 +263,9 @@ export const Sizes: Story = {
   `,
 })
 class ModesStoryComponent {
+  /** Typography keeps line breaks (`white-space: pre-line`), as in React's text. */
+  protected readonly newline = '\n';
+
   private readonly config = inject(MZN_CALENDAR_CONFIG);
 
   readonly modes = [

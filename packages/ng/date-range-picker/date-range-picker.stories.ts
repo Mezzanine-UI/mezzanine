@@ -382,11 +382,10 @@ export const Sizes: Story = {
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">{{
           m.label
         }}</h3>
-        <p mznTypography variant="body" style="margin: 0 0 4px 0;">
-          origin value: [{{ m.value?.[0] || '' }}, {{ m.value?.[1] || '' }}]
-        </p>
         <p mznTypography variant="body" style="margin: 0 0 12px 0;">
-          format value: [{{ formatOne(m.mode, m.value?.[0]) }},
+          origin value: [{{ m.value?.[0] || '' }}, {{ m.value?.[1] || '' }}]{{
+            newline
+          }}format value: [{{ formatOne(m.mode, m.value?.[0]) }},
           {{ formatOne(m.mode, m.value?.[1]) }}]
         </p>
         <div
@@ -403,6 +402,9 @@ export const Sizes: Story = {
   `,
 })
 class DateRangePickerModesStoryComponent {
+  /** Typography keeps line breaks (`white-space: pre-line`), as in React's text. */
+  protected readonly newline = '\n';
+
   private readonly config = inject(MZN_CALENDAR_CONFIG);
 
   readonly modes: Array<{

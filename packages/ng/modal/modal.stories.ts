@@ -25,6 +25,7 @@ const meta: Meta = {
         MznModalBodyForVerification,
         MznModalFooter,
         MznModalHeader,
+        MznTypography,
       ],
     }),
   ],
@@ -504,8 +505,8 @@ export const ModalHeaderCombinations: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <div>
-          <p style="margin: 0 0 8px;">No Icon</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <p mznTypography variant="body" color="text-neutral-strong">No Icon</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
             <button mznButton variant="base-primary" (click)="openIndex.set(0)">Title</button>
             <button mznButton variant="base-primary" (click)="openIndex.set(1)">Title (Center)</button>
             <button mznButton variant="base-primary" (click)="openIndex.set(2)">Title + Supporting</button>
@@ -513,8 +514,8 @@ export const ModalHeaderCombinations: Story = {
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px;">Vertical Icon</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <p mznTypography variant="body" color="text-neutral-strong">Vertical Icon</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
             <button mznButton variant="base-primary" (click)="openIndex.set(4)">Title</button>
             <button mznButton variant="base-primary" (click)="openIndex.set(5)">Title (Center)</button>
             <button mznButton variant="base-primary" (click)="openIndex.set(6)">Title + Supporting</button>
@@ -522,8 +523,8 @@ export const ModalHeaderCombinations: Story = {
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px;">Horizontal Icon</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <p mznTypography variant="body" color="text-neutral-strong">Horizontal Icon</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
             <button mznButton variant="base-primary" (click)="openIndex.set(8)">Title</button>
             <button mznButton variant="base-primary" (click)="openIndex.set(9)">Title + Supporting</button>
           </div>
