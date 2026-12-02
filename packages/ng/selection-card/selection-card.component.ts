@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor } from '@angular/forms';
 import {
   selectionCardClasses as classes,
@@ -24,6 +25,8 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 
 const SELECTION_ICON_SIZE = 26;
+
+let selectionCardAutoIdCounter = 0;
 
 /**
  * 選擇卡片元件。
@@ -62,13 +65,31 @@ const SELECTION_ICON_SIZE = 26;
     '[attr.text]': 'null',
     '[attr.textMaxWidth]': 'null',
     '[attr.value]': 'null',
+    // A `<label>` host is the card itself, as React's root `<label>` is. Any
+    // other host keeps rendering its own inner `<label>` (see the template).
+    '[class]': 'hostIsLabel ? hostClasses() : null',
+    '[attr.for]': 'hostIsLabel ? inputId : null',
+    '[attr.aria-disabled]': 'hostIsLabel && disabled() ? true : null',
+    '(click)': 'onHostClick($event)',
   },
   standalone: true,
-  imports: [MznIcon, MznTypography],
+  imports: [MznIcon, MznTypography, NgTemplateOutlet],
   providers: [provideValueAccessor(MznSelectionCard)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [class]="hostClasses()" (click)="onClick.emit($event)">
+    @if (hostIsLabel) {
+      <ng-container [ngTemplateOutlet]="card" />
+    } @else {
+      <label
+        [attr.aria-disabled]="disabled() ? true : null"
+        [attr.for]="inputId"
+        [class]="hostClasses()"
+        (click)="onClick.emit($event)"
+      >
+        <ng-container [ngTemplateOutlet]="card" />
+      </label>
+    }
+    <ng-template #card>
       <div [class]="containerClass">
         @if (image()) {
           <img
@@ -94,6 +115,7 @@ const SELECTION_ICON_SIZE = 26;
             color="text-neutral-solid"
             display="block"
             [ellipsis]="true"
+            [attr.id]="textId"
             [class]="textClass"
             [style.max-width]="textMaxWidth()"
             >{{ text() }}</p
@@ -105,6 +127,7 @@ const SELECTION_ICON_SIZE = 26;
               color="text-neutral"
               display="block"
               [ellipsis]="true"
+              [attr.id]="supportingTextId"
               [class]="supportingTextClass"
               [style.max-width]="supportingTextMaxWidth()"
               >{{ supportingText() }}</p
@@ -114,6 +137,12 @@ const SELECTION_ICON_SIZE = 26;
       </div>
       @if (!readonly()) {
         <input
+          [attr.aria-checked]="
+            checked() !== undefined ? resolvedChecked() : null
+          "
+          [attr.aria-describedby]="supportingText() ? supportingTextId : null"
+          [attr.aria-labelledby]="textId"
+          [id]="inputId"
           [type]="selector()"
           [class]="inputClass"
           [checked]="resolvedChecked()"
@@ -125,13 +154,26 @@ const SELECTION_ICON_SIZE = 26;
           (blur)="onBlur()"
         />
       }
-    </label>
+    </ng-template>
   `,
 })
 export class MznSelectionCard
   implements AfterViewInit, OnDestroy, ControlValueAccessor
 {
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
+
+  /**
+   * Whether the consumer put the directive on a `<label>` (the documented
+   * usage). Then the host carries the card's classes and `for`, matching
+   * React's DOM; nesting a second `<label>` inside it was invalid HTML.
+   */
+  protected readonly hostIsLabel =
+    this.hostElRef.nativeElement.tagName === 'LABEL';
+
+  /** Mirrors React's `useId()`-based ids: input, then `-text` / `-supporting-text`. */
+  protected readonly inputId = `mzn-selection-card-${++selectionCardAutoIdCounter}`;
+  protected readonly textId = `${this.inputId}-text`;
+  protected readonly supportingTextId = `${this.inputId}-supporting-text`;
   private radioGroupHandler: ((e: Event) => void) | null = null;
 
   /** 是否勾選（受控模式，持續覆寫內部狀態）。 */
@@ -281,6 +323,10 @@ export class MznSelectionCard
       document.removeEventListener('change', this.radioGroupHandler, true);
       this.radioGroupHandler = null;
     }
+  }
+
+  protected onHostClick(event: MouseEvent): void {
+    if (this.hostIsLabel) this.onClick.emit(event);
   }
 
   protected onInputChange(event: Event): void {
