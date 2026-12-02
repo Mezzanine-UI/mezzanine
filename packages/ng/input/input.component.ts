@@ -145,6 +145,7 @@ export type InputVariant =
       }
       <div
         mznTextField
+        role="presentation"
         [active]="active()"
         [class]="fieldClasses()"
         [clearable]="isClearable()"
@@ -181,7 +182,7 @@ export type InputVariant =
           [attr.placeholder]="placeholder()"
           [attr.aria-disabled]="disabled()"
           [attr.aria-multiline]="false"
-          [attr.aria-readonly]="readonlyState()"
+          [attr.aria-readonly]="readonlyState() || null"
           [attr.min]="min()"
           [attr.max]="max()"
           [attr.step]="step()"

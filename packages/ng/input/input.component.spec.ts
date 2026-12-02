@@ -279,6 +279,28 @@ describe('MznInput', () => {
     });
   });
 
+  // === Accessibility parity with React ===
+
+  it('should mark the text-field frame as presentation', () => {
+    const { getEl } = createFixture(TestHostComponent);
+
+    expect(getEl().querySelector('.mzn-text-field')?.getAttribute('role')).toBe(
+      'presentation',
+    );
+  });
+
+  it('should only announce aria-readonly when read-only', () => {
+    const { fixture, getInput } = createFixture(TestHostComponent);
+
+    expect(getInput().hasAttribute('aria-readonly')).toBe(false);
+
+    fixture.componentInstance.readonlyVal = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(getInput().getAttribute('aria-readonly')).toBe('true');
+  });
+
   // === Basic rendering ===
 
   it('should create', () => {
