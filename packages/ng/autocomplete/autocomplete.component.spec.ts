@@ -549,6 +549,52 @@ describe('MznAutocomplete', () => {
     ).toBe('DIV');
   });
 
+  describe('combobox semantics (as React)', () => {
+    const trigger = (root: HTMLElement): HTMLElement =>
+      root.querySelector('.mzn-select-trigger') as HTMLElement;
+
+    it.each([{ mode: 'single' as const }, { mode: 'multiple' as const }])(
+      'should make the input the combobox in $mode mode',
+      ({ mode }) => {
+        const { fixture } = createFixture(NameIdHostComponent, { mode });
+        const root = fixture.nativeElement as HTMLElement;
+        const input = root.querySelector('input') as HTMLInputElement;
+
+        expect(input.getAttribute('role')).toBe('combobox');
+        expect(input.getAttribute('aria-autocomplete')).toBe('list');
+        expect(input.getAttribute('aria-haspopup')).toBe('listbox');
+        expect(input.getAttribute('aria-expanded')).toBe('false');
+        expect(input.getAttribute('aria-controls')).toBeTruthy();
+        expect(input.getAttribute('aria-owns')).toBe(
+          input.getAttribute('aria-controls'),
+        );
+
+        // The frame is presentational; only the input is a combobox.
+        expect(trigger(root).getAttribute('role')).toBe('presentation');
+        expect(trigger(root).hasAttribute('aria-haspopup')).toBe(false);
+        expect(trigger(root).hasAttribute('aria-expanded')).toBe(false);
+      },
+    );
+
+    it('should point aria-controls at the open listbox', () => {
+      const { fixture } = createFixture(TestHostComponent);
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+
+      input.dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      expect(
+        document
+          .getElementById(input.getAttribute('aria-controls')!)
+          ?.getAttribute('role'),
+      ).toBe('listbox');
+    });
+  });
+
   describe('name / id attributes', () => {
     const modes = [{ mode: 'single' as const }, { mode: 'multiple' as const }];
 

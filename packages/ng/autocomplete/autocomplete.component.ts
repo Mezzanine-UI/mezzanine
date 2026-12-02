@@ -75,6 +75,8 @@ export function getFullParsedList(
   return parts.filter((p) => p.length > 0);
 }
 
+let autocompleteListboxSeq = 0;
+
 /**
  * 自動完成選擇器元件,結合文字輸入與下拉選單過濾。
  *
@@ -172,7 +174,12 @@ export function getFullParsedList(
   },
   template: `
     @if (inputPosition() === 'outside') {
-      <div #triggerEl [class]="triggerClasses()" (click)="onTriggerClick()">
+      <div
+        #triggerEl
+        role="presentation"
+        [class]="triggerClasses()"
+        (click)="onTriggerClick()"
+      >
         @if (hasPrefix()) {
           <div [class]="prefixClass">
             <ng-content select="[mznAutocompletePrefix]" />
@@ -272,6 +279,12 @@ export function getFullParsedList(
             <div [class]="tagsInputClass">
               <input
                 #inputEl
+                [attr.aria-controls]="listboxId"
+                [attr.aria-expanded]="isOpen()"
+                [attr.aria-owns]="listboxId"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                role="combobox"
                 type="search"
                 [attr.id]="id() ?? null"
                 [placeholder]="hasValue() ? '' : placeholder()"
@@ -291,6 +304,12 @@ export function getFullParsedList(
           <!-- Single mode: simple input -->
           <input
             #inputEl
+            [attr.aria-controls]="listboxId"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-owns]="listboxId"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            role="combobox"
             type="text"
             [class]="triggerInputClass"
             [attr.id]="id() ?? null"
@@ -395,6 +414,7 @@ export function getFullParsedList(
         placement="bottom-start"
         [actionText]="createActionDisplayText()"
         [anchor]="triggerElRef()!"
+        [listboxId]="listboxId"
         [emptyText]="emptyText()"
         [followText]="searchText()"
         [globalPortal]="true"
@@ -703,6 +723,13 @@ export class MznAutocomplete
   // ────────────────────────────────────────────
 
   protected readonly isOpenInternal = signal(false);
+
+  /**
+   * Id of the outside dropdown's listbox. The input is the combobox and
+   * points at it through `aria-controls` / `aria-owns`, as React's
+   * AutoComplete does with its menu id.
+   */
+  protected readonly listboxId = `mzn-autocomplete-listbox-${++autocompleteListboxSeq}`;
   protected readonly searchText = signal('');
   protected readonly internalValue = signal<ReadonlyArray<string>>([]);
   /**
