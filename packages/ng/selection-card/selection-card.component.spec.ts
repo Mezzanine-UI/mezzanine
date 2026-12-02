@@ -58,6 +58,21 @@ class TestLabelHostComponent {
   disabled = false;
 }
 
+@Component({
+  standalone: true,
+  imports: [MznSelectionCard],
+  template: `
+    <label
+      for="consumer-target"
+      mznSelectionCard
+      selector="checkbox"
+      text="Custom for"
+      value="c"
+    ></label>
+  `,
+})
+class TestStaticForComponent {}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -76,6 +91,7 @@ describe('MznSelectionCard', () => {
         TestHostComponent,
         TestLabelHostComponent,
         TestReadonlyComponent,
+        TestStaticForComponent,
       ],
     });
   });
@@ -158,6 +174,16 @@ describe('MznSelectionCard', () => {
       expect(hostEl.classList).toContain('mzn-selection-card--horizontal');
       expect(hostEl.classList).toContain('consumer-card');
       expect(hostEl.htmlFor).toBe(input.id);
+    });
+
+    it('should keep a for attribute the consumer wrote on the host', () => {
+      const { fixture } = createFixture(TestStaticForComponent);
+
+      expect(
+        fixture.nativeElement
+          .querySelector('label[mznSelectionCard]')
+          .getAttribute('for'),
+      ).toBe('consumer-target');
     });
 
     it('should toggle once per click and keep the onClick behaviour', () => {
