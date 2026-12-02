@@ -171,6 +171,7 @@ async function snapshotStory(
       for (
         let first = host.firstElementChild;
         first &&
+        host.children.length === 1 &&
         (first.tagName.toLowerCase() === 'storybook-root' ||
           first.tagName.toLowerCase().startsWith('story-') ||
           first.hasAttribute('ng-version'));

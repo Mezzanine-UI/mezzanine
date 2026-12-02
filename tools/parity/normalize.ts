@@ -372,7 +372,9 @@ export const SNAPSHOT_SOURCE = `
   }
   var container = root;
   var first = container.firstElementChild;
-  while (first && isWrapper(first) && first.firstElementChild) {
+  // Only a sole child is a wrapper: a story component that renders several
+  // \`<story-*>\` sections must keep all of them as roots.
+  while (first && isWrapper(first) && first.firstElementChild && container.children.length === 1) {
     container = first;
     first = first.firstElementChild;
   }
