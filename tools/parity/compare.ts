@@ -164,14 +164,20 @@ async function snapshotStory(
       // Skip Angular's story host wrapper if present: <storybook-root> in
       // Storybook 9, a story-id-named element in Storybook 10. Both carry the
       // `ng-version` attribute Angular stamps on every bootstrapped root.
+      // A story-only `<story-*>` component is skipped too, as the normalizer
+      // does: it exists before its own template has rendered, so stopping at
+      // it snapshotted UploadPictureCard's stories while still empty.
       let host: Element = root;
-      const first = host.firstElementChild;
-      if (
+      for (
+        let first = host.firstElementChild;
         first &&
         (first.tagName.toLowerCase() === 'storybook-root' ||
-          first.hasAttribute('ng-version'))
-      )
+          first.tagName.toLowerCase().startsWith('story-') ||
+          first.hasAttribute('ng-version'));
+        first = host.firstElementChild
+      ) {
         host = first;
+      }
       return !!host.firstElementChild;
     },
     null,
@@ -431,51 +437,117 @@ function sameNode(a: NormalizedNode, b: NormalizedNode): boolean {
   return a.tag === b.tag && (a.attrs.class ?? '') === (b.attrs.class ?? '');
 }
 
+/** A React Dropdown root: `div.mzn-dropdown` wrapping its trigger. */
+function isDropdownWrapper(node: NormalizedNode): boolean {
+  return (
+    node.tag === 'div' &&
+    (node.attrs.class ?? '').split(' ').includes('mzn-dropdown')
+  );
+}
+
+type Alignment = {
+  /** Label for the report, e.g. `MznDatePicker`, `react:<div>`. */
+  label: string;
+  react: NormalizedNode[];
+  target: NormalizedNode[];
+};
+
 /**
- * The host's name when a transparent target host should be compared through
- * its children rather than as itself, otherwise `null`: React has something else at this position, and that
- * something is exactly what the host's first child is. When React has its own
- * wrapper here — Dropdown's `div.mzn-dropdown`, a story's plain `<div>` — the
- * host keeps its place, so expanding can only ever improve the pairing.
+ * How to re-pair `react` and `target` when they are not the same node, or
+ * `null` to compare them as they are. Every rule only applies when the result
+ * is exactly what the other side has at this position, so it can only ever
+ * improve the pairing:
+ *
+ * - a transparent wrapper (see `isTransparentHost` in normalize.ts) — an
+ *   Angular component host or a plain `<div>` / `<span>` on either side —
+ *   whose first child is what the other side has here is compared through;
+ * - React's Dropdown root `div.mzn-dropdown{trigger, …}` against Angular's
+ *   `trigger` followed by a `div.mzn-dropdown` sibling (Angular's Dropdown
+ *   host sits beside the trigger instead of around it) is split into the
+ *   trigger and a `synthetic` shell, so each part meets its counterpart.
  */
-function expandableHost(
-  react: NormalizedNode | null,
+function realign(
+  react: NormalizedNode,
   target: NormalizedNode,
-): string | null {
-  const first = target.children[0];
+  targetNext: NormalizedNode | null,
+): Alignment | null {
+  if (sameNode(react, target)) return null;
 
-  if (!target.transparent || !react || !first) return null;
-  if (sameNode(react, target) || !sameNode(react, first)) return null;
+  const targetFirst = target.children[0];
 
-  return target.transparent;
+  if (target.transparent && targetFirst && sameNode(react, targetFirst)) {
+    return {
+      label: target.transparent,
+      react: [react],
+      target: target.children,
+    };
+  }
+
+  const reactFirst = react.children[0];
+
+  if (react.transparent && reactFirst && sameNode(reactFirst, target)) {
+    return {
+      label: `react:${react.transparent}`,
+      react: react.children,
+      target: [target],
+    };
+  }
+
+  if (
+    isDropdownWrapper(react) &&
+    reactFirst &&
+    sameNode(reactFirst, target) &&
+    targetNext &&
+    sameNode(react, targetNext)
+  ) {
+    const shell: NormalizedNode = {
+      ...react,
+      children: react.children.slice(1),
+      synthetic: true,
+    };
+
+    return {
+      label: 'Dropdown wrapper',
+      react: [reactFirst, shell],
+      target: [target],
+    };
+  }
+
+  return null;
 }
 
 /**
- * Pair `react` children with `target` children, replacing a transparent host
- * by its children wherever `expandableHost` says that lines the lists up.
- * Every expanded host's name is appended to `flattened`.
+ * Pair two child lists position by position, applying `realign` wherever the
+ * nodes at a position differ. Returns equally long lists (`null` where one
+ * side has run out); every rule applied is appended to `flattened`.
  */
 function alignChildren(
   react: NormalizedNode[],
   target: NormalizedNode[],
   flattened: string[],
-): NormalizedNode[] {
-  const aligned: NormalizedNode[] = [];
-  const queue = [...target];
+): [Array<NormalizedNode | null>, Array<NormalizedNode | null>] {
+  const reactOut: Array<NormalizedNode | null> = [];
+  const targetOut: Array<NormalizedNode | null> = [];
+  const reactQueue = [...react];
+  const targetQueue = [...target];
 
-  for (let next = queue.shift(); next; next = queue.shift()) {
-    const host = expandableHost(react[aligned.length] ?? null, next);
+  while (reactQueue.length > 0 || targetQueue.length > 0) {
+    const r = reactQueue[0];
+    const t = targetQueue[0];
+    const alignment = r && t ? realign(r, t, targetQueue[1] ?? null) : null;
 
-    if (host) {
-      flattened.push(host);
-      queue.unshift(...next.children);
+    if (alignment) {
+      flattened.push(alignment.label);
+      reactQueue.splice(0, 1, ...alignment.react);
+      targetQueue.splice(0, 1, ...alignment.target);
       continue;
     }
 
-    aligned.push(next);
+    reactOut.push(reactQueue.shift() ?? null);
+    targetOut.push(targetQueue.shift() ?? null);
   }
 
-  return aligned;
+  return [reactOut, targetOut];
 }
 
 function diffTree(
@@ -487,15 +559,17 @@ function diffTree(
   flattened: string[] = [],
 ): void {
   if (!a && !b) return;
-  // A transparent host at the snapshot root (or one a parent could not align)
-  // stands aside for its only child.
+  // At the snapshot root there is no sibling list to re-pair in, so a
+  // transparent wrapper with a single child simply stands aside for it.
   for (
-    let host = b && b.children.length === 1 ? expandableHost(a, b) : null;
-    b && host;
-    host = b.children.length === 1 ? expandableHost(a, b) : null
+    let alignment = a && b ? realign(a, b, null) : null;
+    a && b && alignment;
+    alignment = realign(a, b, null)
   ) {
-    flattened.push(host);
-    b = b.children[0];
+    if (alignment.react.length !== 1 || alignment.target.length !== 1) break;
+    flattened.push(alignment.label);
+    a = alignment.react[0];
+    b = alignment.target[0];
   }
   if (!a) {
     out.push({ story, path: pathStr, kind: 'extra', target: b });
@@ -551,9 +625,9 @@ function diffTree(
       });
     }
   }
-  // styles
+  // styles — not for a split Dropdown shell, whose box wrapped the trigger
   const styleKeys = new Set([...Object.keys(a.style), ...Object.keys(b.style)]);
-  for (const k of [...styleKeys].sort()) {
+  for (const k of a.synthetic ? [] : [...styleKeys].sort()) {
     if (a.style[k] !== b.style[k]) {
       out.push({
         story,
@@ -565,11 +639,14 @@ function diffTree(
     }
   }
   // children
-  const bChildren = alignChildren(a.children, b.children, flattened);
-  const max = Math.max(a.children.length, bChildren.length);
-  for (let i = 0; i < max; i += 1) {
-    const ac = a.children[i] ?? null;
-    const bc = bChildren[i] ?? null;
+  const [aChildren, bChildren] = alignChildren(
+    a.children,
+    b.children,
+    flattened,
+  );
+  for (let i = 0; i < aChildren.length; i += 1) {
+    const ac = aChildren[i];
+    const bc = bChildren[i];
     const tag = (ac ?? bc)?.tag ?? '?';
     diffTree(story, nodePath(pathStr, i, tag), ac, bc, out, flattened);
   }
@@ -607,7 +684,7 @@ async function runComponent(
   const reactPage = await reactCtx.newPage();
   const targetPage = await targetCtx.newPage();
   const allDiffs: Diff[] = [];
-  /** Story name → the target's component hosts `diffTree` compared through. */
+  /** Story name → wrappers `diffTree` re-paired and portal roots left out. */
   const flattened = new Map<string, string[]>();
   const compDir = resolve(cfg.outDir, component);
   rmSync(compDir, { recursive: true, force: true });
@@ -634,6 +711,20 @@ async function runComponent(
       const storyDiffs: Diff[] = [];
       const storyFlattened: string[] = [];
       diffTree(story, '/', r, n, storyDiffs, storyFlattened);
+      for (const [side, snapshot] of [
+        ['react', r],
+        [cfg.id, n],
+      ] as const) {
+        const dormant = snapshot?.meta?.dormantPortalRoots ?? 0;
+        const scaffolds = snapshot?.meta?.emptyScaffolds ?? 0;
+
+        for (let i = 0; i < dormant; i += 1) {
+          storyFlattened.push(`${side}: dormant portal root`);
+        }
+        for (let i = 0; i < scaffolds; i += 1) {
+          storyFlattened.push(`${side}: empty scaffold`);
+        }
+      }
       if (storyFlattened.length > 0) flattened.set(story, storyFlattened);
       // Vue only. Turning argTypes comparison on for the Angular target would
       // change an acceptance criterion that port has already been signed off
@@ -733,7 +824,7 @@ function flattenedNotes(flattened: Map<string, string[]>): string[] {
   if (flattened.size === 0) return [];
 
   const lines = [
-    `Transparent ${cfg.label} component hosts flattened before comparing (see normalize.ts / diffTree):`,
+    'Re-paired or left out before comparing (see normalize.ts / diffTree):',
   ];
 
   for (const [story, hosts] of [...flattened.entries()].sort()) {
@@ -928,7 +1019,7 @@ async function main(): Promise<void> {
 
   if (totalFlattened > 0) {
     footer.push(
-      `Transparent ${cfg.label} hosts flattened: ${totalFlattened} (listed in each report.txt)`,
+      `Wrappers re-paired / dormant portal roots left out: ${totalFlattened} (listed in each report.txt)`,
     );
   }
   if (shouldSaveBaseline) {

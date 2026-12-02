@@ -19,6 +19,17 @@ export type NormalizedNode = {
    * its place, when that is what lines the two trees up. Never compared.
    */
   transparent?: string;
+  /**
+   * Set by `diffTree` on the shell left when a React Dropdown wrapper is split
+   * around its trigger: its box wrapped the trigger, which the Angular sibling
+   * never does, so only its attributes are compared.
+   */
+  synthetic?: boolean;
+  /**
+   * Only on the snapshot's top node: what was left out as dormant — closed
+   * portal roots and empty scaffolding (see `isEmptyScaffold`).
+   */
+  meta?: { dormantPortalRoots: number; emptyScaffolds: number };
 };
 
 export const STYLE_KEYS: readonly string[] = [
@@ -165,7 +176,12 @@ export const SNAPSHOT_SOURCE = `
       if (name === 'value' && VALUE_ATTR_HOSTS.has(tag)) continue;
       if (!(name.indexOf('aria-') === 0 || name.indexOf('data-') === 0 || KEEP_GENERIC.has(name))) continue;
       var value = attr.value;
-      if (name === 'class') value = normalizeClass(value);
+      if (name === 'class') {
+        value = normalizeClass(value);
+        // \`class=""\` and no class attribute are the same element to the
+        // browser; Angular's \`[class]\` binding leaves the empty attribute.
+        if (value === '') continue;
+      }
       else if (ID_REF_ATTRS.has(name) && value) value = '<id>';
       else if (value && GENERATED_ID.test(value)) value = '<id>';
       else if (value && OBJECT_URL.test(value)) value = '<blob>';
@@ -217,13 +233,39 @@ export const SNAPSHOT_SOURCE = `
     var children = Array.from(el.childNodes);
     for (var i = 0; i < children.length; i++) {
       var child = children[i];
-      if (child.nodeType === 1) node.children.push(walk(child, vars));
-      else if (child.nodeType === 3) {
+      if (child.nodeType === 1) {
+        if (isEmptyScaffold(child)) emptyScaffolds++;
+        else node.children.push(walk(child, vars));
+      } else if (child.nodeType === 3) {
         var t = (child.textContent || '').trim();
         if (t) node.children.push({ tag: '#text', attrs: {}, style: {}, text: t, children: [] });
       }
     }
     return node;
+  }
+
+  // Empty scaffolding: an element whose whole subtree has no area, no text
+  // and not one compared attribute (class, role, aria-*, data-*, type, name,
+  // …). Nothing in it can be seen, read, focused or submitted; it is a host a
+  // closed component left behind — an Angular Modal or Backdrop host outside
+  // the portal renders \`<div><div></div></div>\` while closed, React nothing.
+  // A hidden \`<input>\` still has its \`type\`, so it is always compared.
+  var emptyScaffolds = 0;
+  function isEmptyScaffold(el) {
+    if ((el.textContent || '').trim() !== '') return false;
+    var all = [el].concat(Array.from(el.querySelectorAll('*')));
+    for (var e = 0; e < all.length; e++) {
+      for (var k in normalizeAttrs(all[e])) return false;
+    }
+    return hasNoArea(el);
+  }
+  function hasNoArea(el) {
+    var rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return false;
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+      if (!hasNoArea(c)) return false;
+    }
+    return true;
   }
 
   // Transparent Angular component hosts.
@@ -240,9 +282,9 @@ export const SNAPSHOT_SOURCE = `
   // its children stand in for it is decided by \`diffTree\`, which can see
   // what React has at that position. A host is marked only when it cannot
   // affect what anyone sees or hears:
-  //   - Angular itself says it is a component host (\`ng.getComponent\`, which
-  //     exists only in a dev-mode Angular page, so React and Vue snapshots are
-  //     never marked);
+  //   - it is an Angular component host (\`ng.getComponent\`, dev-mode Angular
+  //     only) — named after the component — or a plain \`<div>\` / \`<span>\`
+  //     wrapper on either side, named after its tag;
   //   - its tag carries no meaning: \`div\`, \`span\` or a custom element. A
   //     \`<label>\` / \`<button>\` host is never marked, so e.g. a label nested
   //     in a label is still reported;
@@ -285,15 +327,21 @@ export const SNAPSHOT_SOURCE = `
     return false;
   }
   function isTransparentHost(el, attrs, cs, ownVars) {
-    if (!NEUTRAL_TAG.test(el.tagName.toLowerCase())) return null;
-    for (var a in attrs) {
-      if (a === 'class' && attrs[a] === '') continue;
-      return null;
-    }
+    var tag = el.tagName.toLowerCase();
+    if (!NEUTRAL_TAG.test(tag)) return null;
+    for (var a in attrs) return null;
     for (var v in ownVars) return null;
     if (!hasNeutralBox(cs)) return null;
-    if (!wrapsMezzanineMarkup(el)) return null;
-    return componentName(el);
+    var component = componentName(el);
+    // A custom element that hosts an Angular component (a story's
+    // \`<mzn-alert-banner-info-demo>\`) never has a React counterpart, so it
+    // may wrap anything; a \`<div>\` / \`<span>\` must wrap Mezzanine markup.
+    if (!(component && tag.indexOf('-') > 0) && !wrapsMezzanineMarkup(el)) return null;
+    // Plain wrappers qualify on either side too: React wraps a trigger in a
+    // classless \`<div>\` where Angular does not (Cascader), the mirror image
+    // of an Angular host. \`diffTree\` only ever looks through one when that
+    // is what pairs the two trees up.
+    return component || '<' + tag + '>';
   }
 
   var root = document.querySelector('#storybook-root') || document.body;
@@ -331,7 +379,10 @@ export const SNAPSHOT_SOURCE = `
   var rootNodes = Array.from(container.childNodes);
   for (var r = 0; r < rootNodes.length; r++) {
     var rootNode = rootNodes[r];
-    if (rootNode.nodeType === 1) roots.push(walk(rootNode, seed));
+    if (rootNode.nodeType === 1) {
+      if (isEmptyScaffold(rootNode)) emptyScaffolds++;
+      else roots.push(walk(rootNode, seed));
+    }
     else if (rootNode.nodeType === 3) {
       var rootText = (rootNode.textContent || '').trim();
       if (rootText) roots.push({ tag: '#text', attrs: {}, style: {}, text: rootText, children: [] });
@@ -344,17 +395,38 @@ export const SNAPSHOT_SOURCE = `
   // comparing nothing but its anchor. The containers are walked as extra
   // roots, in the order the registry creates them, and skipped when empty so
   // no story's snapshot shape changes unless it actually portals something.
+  //
+  // A closed overlay is left out. The ports disagree on whether one stays in
+  // the DOM — React keeps a closed Backdrop mounted (\`aria-hidden\`, no pointer
+  // events) so it can fade; Angular drops it but leaves an empty portal host
+  // per Modal — and neither can be seen, heard or clicked. A portal root is
+  // dormant when it is hidden from assistive technology and takes no pointer
+  // events, or when nothing in it has an area to paint.
+  function isDormant(el) {
+    var cs = window.getComputedStyle(el);
+    if (el.getAttribute('aria-hidden') === 'true' && cs.pointerEvents === 'none') return true;
+    return hasNoArea(el);
+  }
+  var dormantPortalRoots = 0;
   var PORTAL_CONTAINER_IDS = ['mzn-portal-container', 'mzn-alert-container'];
   for (var p = 0; p < PORTAL_CONTAINER_IDS.length; p++) {
     var portalContainer = document.getElementById(PORTAL_CONTAINER_IDS[p]);
     if (!portalContainer) continue;
     var portalNodes = Array.from(portalContainer.childNodes);
     for (var q = 0; q < portalNodes.length; q++) {
-      if (portalNodes[q].nodeType === 1) roots.push(walk(portalNodes[q], seed));
+      if (portalNodes[q].nodeType !== 1) continue;
+      if (isDormant(portalNodes[q])) {
+        dormantPortalRoots++;
+        continue;
+      }
+      roots.push(walk(portalNodes[q], seed));
     }
   }
-  if (roots.length === 1) return roots[0];
-  return { tag: '#roots', attrs: {}, style: {}, children: roots };
+  var top = roots.length === 1 ? roots[0] : { tag: '#roots', attrs: {}, style: {}, children: roots };
+  if (dormantPortalRoots || emptyScaffolds) {
+    top.meta = { dormantPortalRoots: dormantPortalRoots, emptyScaffolds: emptyScaffolds };
+  }
+  return top;
 }
 `;
 
