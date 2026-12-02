@@ -23,6 +23,7 @@ import {
   type Placement,
   type Strategy,
 } from '@floating-ui/dom';
+import { MznPortalRegistry } from '@mezzanine-ui/ng/portal';
 
 /** Popper 支援的定位方向。 */
 export type PopperPlacement = Placement;
@@ -104,7 +105,9 @@ const SIDE_TO_STATIC: Record<string, { property: string; value: string }> = {
     '[attr.data-popper-placement]': 'currentPlacement()',
     '[attr.anchor]': 'null',
     '[attr.arrowOptions]': 'null',
+    '[attr.container]': 'null',
     '[attr.disableFlip]': 'null',
+    '[attr.disablePortal]': 'null',
     '[attr.middleware]': 'null',
     '[attr.offsetOptions]': 'null',
     '[attr.open]': 'null',
@@ -135,6 +138,10 @@ export class MznPopper {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
+  private readonly portalRegistry = inject(MznPortalRegistry);
+
+  /** Marks the host's original place while it is portalled. */
+  private portalPlaceholder: Comment | null = null;
 
   protected readonly arrowWidth = ARROW_WIDTH;
   protected readonly arrowHeight = ARROW_HEIGHT;
@@ -153,6 +160,26 @@ export class MznPopper {
    * 箭頭設定。
    */
   readonly arrowOptions = input<PopperArrowOptions>();
+
+  /**
+   * Element to portal into when `disablePortal` is `false`, as React's
+   * `container`. Without it the Mezzanine portal container
+   * (`#mzn-portal-container`) is used.
+   * @default null
+   */
+  readonly container = input<HTMLElement | ElementRef<HTMLElement> | null>(
+    null,
+  );
+
+  /**
+   * Whether the popper stays where it is declared instead of moving into a
+   * portal container. React portals by default (`disablePortal = false`);
+   * the Angular Popper keeps its existing in-place rendering by default, so
+   * existing layouts do not change. Set `false` to portal like React — for
+   * example when an ancestor's `overflow: hidden` would clip the popper.
+   * @default true
+   */
+  readonly disablePortal = input(true);
 
   /**
    * 額外的 floating-ui middleware。
@@ -239,6 +266,33 @@ export class MznPopper {
   });
 
   constructor() {
+    effect(() => {
+      const containerRaw = this.container();
+
+      if (this.disablePortal()) {
+        this.restoreFromPortal();
+
+        return;
+      }
+
+      const target =
+        containerRaw instanceof ElementRef
+          ? containerRaw.nativeElement
+          : (containerRaw ?? this.portalRegistry.getContainer('default'));
+
+      this.moveIntoPortal(target);
+    });
+
+    this.destroyRef.onDestroy(() => {
+      // Angular removes the host from wherever it currently is; the
+      // placeholder left at its original place is ours to clean up.
+      this.portalPlaceholder?.remove();
+      this.portalPlaceholder = null;
+      if (this.hostElRef.nativeElement.isConnected) {
+        this.hostElRef.nativeElement.remove();
+      }
+    });
+
     // Ensure host bindings update when open/position signals change
     effect(() => {
       this.open();
@@ -322,6 +376,31 @@ export class MznPopper {
     this.destroyRef.onDestroy(() => {
       this.cleanup();
     });
+  }
+
+  private moveIntoPortal(target: HTMLElement): void {
+    const host = this.hostElRef.nativeElement;
+
+    if (!this.portalPlaceholder) {
+      if (!host.parentNode) return;
+      this.portalPlaceholder = document.createComment('mzn-popper');
+      host.parentNode.insertBefore(this.portalPlaceholder, host);
+    }
+
+    if (host.parentNode !== target) target.appendChild(host);
+  }
+
+  private restoreFromPortal(): void {
+    const placeholder = this.portalPlaceholder;
+
+    if (!placeholder) return;
+
+    placeholder.parentNode?.insertBefore(
+      this.hostElRef.nativeElement,
+      placeholder,
+    );
+    placeholder.remove();
+    this.portalPlaceholder = null;
   }
 
   private cleanup(): void {

@@ -25,6 +25,30 @@ class TestHostComponent {
   offsetOptions?: { mainAxis?: number };
 }
 
+@Component({
+  standalone: true,
+  imports: [MznPopper],
+  template: `
+    <section class="original-parent">
+      <button #anchor>Anchor</button>
+      <div
+        mznPopper
+        [anchor]="anchorEl()"
+        [container]="container"
+        [disablePortal]="disablePortal"
+        [open]="true"
+      >
+        <div class="popper-content">Portalled</div>
+      </div>
+    </section>
+  `,
+})
+class PortalHostComponent {
+  readonly anchorEl = viewChild.required<ElementRef<HTMLElement>>('anchor');
+  container: HTMLElement | null = null;
+  disablePortal = true;
+}
+
 function createFixture(
   overrides: Partial<
     Pick<TestHostComponent, 'open' | 'placement' | 'offsetOptions'>
@@ -51,7 +75,7 @@ function createFixture(
 describe('MznPopper', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestHostComponent],
+      imports: [PortalHostComponent, TestHostComponent],
     });
   });
 
@@ -102,5 +126,61 @@ describe('MznPopper', () => {
     const { fixture } = createFixture({ open: true });
 
     expect(() => fixture.destroy()).not.toThrow();
+  });
+  describe('portal (opt-in)', () => {
+    const popperOf = (): HTMLElement =>
+      document.querySelector('[mznPopper]') as HTMLElement;
+
+    afterEach(() => {
+      document.getElementById('mzn-portal-container')?.replaceChildren();
+    });
+
+    it('should render in place by default', () => {
+      const fixture = TestBed.createComponent(PortalHostComponent);
+
+      fixture.detectChanges();
+
+      expect(popperOf().parentElement?.classList).toContain('original-parent');
+    });
+
+    it('should move into the Mezzanine portal container when disablePortal is false', () => {
+      const fixture = TestBed.createComponent(PortalHostComponent);
+
+      fixture.componentInstance.disablePortal = false;
+      fixture.detectChanges();
+
+      expect(popperOf().parentElement?.id).toBe('mzn-portal-container');
+    });
+
+    it('should honour a custom container and return in place when portalling is turned off', () => {
+      const fixture = TestBed.createComponent(PortalHostComponent);
+      const custom = document.createElement('div');
+
+      document.body.appendChild(custom);
+      fixture.componentInstance.container = custom;
+      fixture.componentInstance.disablePortal = false;
+      fixture.detectChanges();
+
+      expect(popperOf().parentElement).toBe(custom);
+
+      fixture.componentInstance.disablePortal = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expect(popperOf().parentElement?.classList).toContain('original-parent');
+      custom.remove();
+    });
+
+    it('should leave nothing behind in the portal container when destroyed', () => {
+      const fixture = TestBed.createComponent(PortalHostComponent);
+
+      fixture.componentInstance.disablePortal = false;
+      fixture.detectChanges();
+      fixture.destroy();
+
+      expect(
+        document.querySelector('#mzn-portal-container [mznPopper]'),
+      ).toBeNull();
+    });
   });
 });
