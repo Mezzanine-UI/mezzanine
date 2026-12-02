@@ -84,7 +84,6 @@ import {
   template: `
     <div
       mznMultipleDatePickerTrigger
-      #triggerEl
       [active]="isOpen()"
       [clearable]="clearable()"
       [disabled]="disabled()"
@@ -224,11 +223,11 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   protected readonly mainWithFooterClass = calendarClasses.mainWithFooter;
   protected readonly noShadowCalendarClass = calendarClasses.noShadowHost;
 
-  private readonly triggerRef = viewChild<
-    MznMultipleDatePickerTrigger,
-    ElementRef
-  >('triggerEl', { read: ElementRef });
-  protected readonly triggerElement = computed(() => this.triggerRef());
+  private readonly triggerRef = viewChild(MznMultipleDatePickerTrigger);
+  // The trigger host is `display: contents`; anchor to its rendered field.
+  protected readonly triggerElement = computed(() =>
+    this.triggerRef()?.fieldElement(),
+  );
 
   readonly isOpen = signal(false);
 

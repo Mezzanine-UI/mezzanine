@@ -65,8 +65,10 @@ export interface DateValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MznIcon, MznTextField, MznTag, MznTagGroup, MznOverflowCounterTag],
   host: {
-    '[class]': 'hostClasses()',
-    '[style.display]': '"inline-flex"',
+    // React renders one root: its TextField carries the host, trigger and
+    // text-field classes. This host stays out of layout and the classes go
+    // on the inner text field below.
+    '[style.display]': '"contents"',
     '[attr.active]': 'null',
     '[attr.clearable]': 'null',
     '[attr.disabled]': 'null',
@@ -81,9 +83,11 @@ export interface DateValue {
   },
   template: `
     <div
+      #fieldEl
       mznTextField
-      style="width: 100%"
       [active]="active()"
+      [class.mzn-multiple-date-picker]="true"
+      [class.mzn-multiple-date-picker--full-width]="fullWidth()"
       [class.mzn-multiple-date-picker-trigger]="true"
       [class.mzn-multiple-date-picker-trigger--selected]="hasValue()"
       [class.mzn-multiple-date-picker-trigger--disabled]="disabled()"
@@ -348,11 +352,15 @@ export class MznMultipleDatePickerTrigger implements AfterViewInit {
     this.overflowValues().map((v) => v.name),
   );
 
-  protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, {
-      [classes.hostFullWidth]: this.fullWidth(),
-    }),
-  );
+  /**
+   * The rendered field — the element that has a box. The host is
+   * `display: contents`, so anything that needs a position (the calendar
+   * popper's anchor) must use this instead.
+   */
+  // `#fieldEl` sits on the MznTextField component, so read the element.
+  readonly fieldElement = viewChild.required('fieldEl', {
+    read: ElementRef<HTMLElement>,
+  });
 
   protected readonly tagsWrapperClasses = computed((): string =>
     clsx(classes.triggerTagsWrapper, {
