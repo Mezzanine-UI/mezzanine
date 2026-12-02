@@ -383,6 +383,7 @@ function throttleRaf(
               }
               @for (col of columns(); track col.key; let colIndex = $index) {
                 <th
+                  [attr.aria-sort]="getAriaSort(col)"
                   [class]="getHeaderCellClasses(col)"
                   [style]="fixedOffsetStyleMap().get(col.key) ?? {}"
                   scope="col"
@@ -2657,6 +2658,14 @@ export class MznTable {
       [tableClasses.cellFixedShadow]:
         !!col.fixed && !!this.shadowMap().get(col.key),
     });
+  }
+
+  /** Same mapping as React's TableHeader: only a sorted column is announced. */
+  protected getAriaSort(col: TableColumn): 'ascending' | 'descending' | null {
+    if (col.sortOrder === 'ascend') return 'ascending';
+    if (col.sortOrder === 'descend') return 'descending';
+
+    return null;
   }
 
   protected getHeaderCellActionsClasses(col: TableColumn): string {

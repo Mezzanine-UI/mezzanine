@@ -175,6 +175,25 @@ describe('MznTable', () => {
     expect(expanded?.getAttribute('data-row-key')).toBe('1-expanded');
   });
 
+  it('should announce the sort order on header cells', () => {
+    const { fixture, host, el } = createFixture();
+
+    host.columns.set([
+      { key: 'name', title: 'Name', dataIndex: 'name', sortOrder: 'ascend' },
+      { key: 'age', title: 'Age', dataIndex: 'age', sortOrder: 'descend' },
+      { key: 'city', title: 'City', dataIndex: 'city' },
+    ]);
+    fixture.detectChanges();
+
+    const headers = Array.from(el.querySelectorAll('thead th'));
+
+    expect(headers.map((th) => th.getAttribute('aria-sort'))).toEqual([
+      'ascending',
+      'descending',
+      null,
+    ]);
+  });
+
   it('should render body rows from dataSource', () => {
     const { el } = createFixture();
     const rows = el.querySelectorAll('.mzn-table__body__row');
