@@ -59,8 +59,8 @@ import { MznCalendarCell } from './calendar-cell.component';
             <button
               type="button"
               [disabled]="item.disabled"
-              [attr.aria-disabled]="item.disabled"
-              [attr.aria-pressed]="value() ? item.active : null"
+              [attr.aria-disabled]="isQuarterDisabled() ? item.disabled : null"
+              [attr.aria-pressed]="value()?.length ? item.active : null"
               [attr.aria-label]="item.ariaLabel"
               [class]="item.buttonClass"
               (click)="onQuarterClick(item.date)"

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   signal,
 } from '@angular/core';
@@ -11,6 +12,7 @@ import {
   ToggleSize,
 } from '@mezzanine-ui/core/toggle';
 import clsx from 'clsx';
+import { MZN_FORM_CONTROL } from '@mezzanine-ui/ng/form';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 
@@ -46,7 +48,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       <input
         type="checkbox"
         [attr.aria-checked]="resolvedChecked()"
-        [attr.aria-disabled]="resolvedDisabled()"
+        [attr.aria-disabled]="ariaDisabled()"
         [attr.checked]="resolvedChecked() ? '' : null"
         [class]="inputClass"
         [checked]="resolvedChecked()"
@@ -76,8 +78,12 @@ export class MznToggle implements ControlValueAccessor {
   /** 是否勾選。 */
   readonly checked = input<boolean>();
 
-  /** 是否禁用。 */
-  readonly disabled = input(false);
+  /**
+   * 是否禁用。Left unset, no `aria-disabled` is rendered outside a form field,
+   * as React's `aria-disabled={disabled}`.
+   * @default undefined
+   */
+  readonly disabled = input<boolean | undefined>(undefined);
 
   /** 主要標籤文字。 */
   readonly label = input<string>();
@@ -96,8 +102,21 @@ export class MznToggle implements ControlValueAccessor {
   );
 
   readonly resolvedDisabled = computed(
-    (): boolean => this.disabled() || this.internalDisabled(),
+    (): boolean => !!this.disabled() || this.internalDisabled(),
   );
+
+  private readonly formControl = inject(MZN_FORM_CONTROL, { optional: true });
+
+  /**
+   * React renders `aria-disabled={disabled}` with `disabled` falling back to
+   * the form field's: "false" only once one of them sets it, nothing
+   * otherwise. Reflects the toggle's actual state.
+   */
+  protected readonly ariaDisabled = computed((): 'true' | 'false' | null => {
+    if (this.resolvedDisabled()) return 'true';
+
+    return this.disabled() !== undefined || this.formControl ? 'false' : null;
+  });
 
   // Defensive fallback: if a parent binds `[size]="undefined"` (e.g. a
   // wrapper that declares its own optional size input without a default),

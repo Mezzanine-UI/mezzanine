@@ -30,6 +30,15 @@ class TestHostComponent {
   suffixIcon?: typeof PlusIcon;
 }
 
+@Component({
+  standalone: true,
+  imports: [MznSlider, FormsModule],
+  template: `<div mznSlider [(ngModel)]="value"></div>`,
+})
+class UnsetDisabledHostComponent {
+  value = 30;
+}
+
 async function createFixture(
   overrides: Partial<TestHostComponent> = {},
 ): Promise<{
@@ -56,7 +65,7 @@ async function createFixture(
 describe('MznSlider', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestHostComponent],
+      imports: [TestHostComponent, UnsetDisabledHostComponent],
     }).compileComponents();
   });
 
@@ -176,6 +185,29 @@ describe('MznSlider', () => {
 
       // Should have slider css vars on the host
       expect(el.style.cssText).toBeTruthy();
+    });
+  });
+  describe('aria-disabled (as React)', () => {
+    it('should omit aria-disabled on the handle while disabled is not set', async () => {
+      const fixture = TestBed.createComponent(UnsetDisabledHostComponent);
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const handle = fixture.nativeElement.querySelector('[role="slider"]');
+
+      expect(handle?.hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('should announce an explicit disabled value', async () => {
+      const { getSlider } = await createFixture({ disabled: false });
+
+      expect(
+        getSlider()
+          .querySelector('[role="slider"]')
+          ?.getAttribute('aria-disabled'),
+      ).toBe('false');
     });
   });
 });

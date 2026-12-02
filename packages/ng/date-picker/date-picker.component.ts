@@ -140,6 +140,7 @@ export type { MznDatePickerCalendarProps };
       <i
         mznIcon
         suffix
+        aria-label="Open calendar"
         [icon]="calendarIcon"
         (click)="toggleCalendar($event)"
       ></i>

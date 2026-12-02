@@ -52,12 +52,12 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           type="button"
           [class]="buttonClass"
           [disabled]="disableOnDoublePrev()"
-          [attr.aria-disabled]="disableOnDoublePrev()"
+          [attr.aria-disabled]="disableOnDoublePrev() || null"
           aria-label="Go to previous year"
           title="Previous Year"
           (click)="doublePrev.emit()"
         >
-          <i mznIcon [icon]="doubleChevronLeftIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="doubleChevronLeftIcon"></i>
         </button>
       }
       @if (showPrev()) {
@@ -65,12 +65,12 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           type="button"
           [class]="buttonClass"
           [disabled]="disableOnPrev()"
-          [attr.aria-disabled]="disableOnPrev()"
+          [attr.aria-disabled]="disableOnPrev() || null"
           aria-label="Go to previous month"
           title="Previous Month"
           (click)="prev.emit()"
         >
-          <i mznIcon [icon]="chevronLeftIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="chevronLeftIcon"></i>
         </button>
       }
       @if (!showPrev() && !showDoublePrev()) {
@@ -86,12 +86,12 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           type="button"
           [class]="buttonClass"
           [disabled]="disableOnNext()"
-          [attr.aria-disabled]="disableOnNext()"
+          [attr.aria-disabled]="disableOnNext() || null"
           aria-label="Go to next month"
           title="Next Month"
           (click)="next.emit()"
         >
-          <i mznIcon [icon]="chevronRightIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="chevronRightIcon"></i>
         </button>
       }
       @if (showDoubleNext()) {
@@ -99,12 +99,12 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           type="button"
           [class]="buttonClass"
           [disabled]="disableOnDoubleNext()"
-          [attr.aria-disabled]="disableOnDoubleNext()"
+          [attr.aria-disabled]="disableOnDoubleNext() || null"
           aria-label="Go to next year"
           title="Next Year"
           (click)="doubleNext.emit()"
         >
-          <i mznIcon [icon]="doubleChevronRightIcon"></i>
+          <i mznIcon aria-hidden="true" [icon]="doubleChevronRightIcon"></i>
         </button>
       }
       @if (!showNext() && !showDoubleNext()) {

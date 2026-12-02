@@ -92,6 +92,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       <i
         mznIcon
         suffix
+        aria-label="Open time picker"
         [clickable]="true"
         [icon]="clockIcon"
         (click)="togglePanel($event)"

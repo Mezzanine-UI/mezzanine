@@ -67,6 +67,14 @@ describe('MznTimePicker', () => {
     await fixture.whenStable();
   });
 
+  it('should label the suffix icon "Open time picker", as React', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '.mzn-text-field__suffix [mznIcon]',
+    ) as HTMLElement | null;
+
+    expect(icon?.getAttribute('aria-label')).toBe('Open time picker');
+  });
+
   it('should render picker trigger', () => {
     expect(
       fixture.nativeElement.querySelector('[mznPickerTrigger]'),

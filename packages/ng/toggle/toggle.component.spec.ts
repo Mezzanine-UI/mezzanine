@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { MznFormField } from '@mezzanine-ui/ng/form';
 import { MznToggle } from './toggle.component';
 
 @Component({
@@ -21,6 +22,24 @@ class TestHostComponent {
 })
 class TestDisabledComponent {}
 
+@Component({
+  standalone: true,
+  imports: [MznToggle],
+  template: `<div mznToggle [disabled]="false" label="Enabled"></div>`,
+})
+class TestExplicitEnabledComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznFormField, MznToggle],
+  template: `
+    <div mznFormField label="Field" name="field">
+      <div mznToggle label="In field"></div>
+    </div>
+  `,
+})
+class TestInFormFieldComponent {}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -35,7 +54,12 @@ function createFixture<T>(component: new () => T): {
 describe('MznToggle', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestHostComponent, TestDisabledComponent],
+      imports: [
+        TestDisabledComponent,
+        TestExplicitEnabledComponent,
+        TestHostComponent,
+        TestInFormFieldComponent,
+      ],
     });
   });
 
@@ -92,5 +116,30 @@ describe('MznToggle', () => {
     const el = fixture.nativeElement.querySelector('.mzn-toggle');
 
     expect(el.classList.contains('mzn-toggle--checked')).toBe(true);
+  });
+  describe('aria-disabled (as React)', () => {
+    const ariaDisabled = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement
+        .querySelector('input[type="checkbox"]')!
+        .getAttribute('aria-disabled');
+
+    it('should omit aria-disabled while disabled is not set', () => {
+      expect(ariaDisabled(createFixture(TestHostComponent).fixture)).toBeNull();
+    });
+
+    it('should announce an explicit or form-field enabled state as "false"', () => {
+      expect(
+        ariaDisabled(createFixture(TestExplicitEnabledComponent).fixture),
+      ).toBe('false');
+      expect(
+        ariaDisabled(createFixture(TestInFormFieldComponent).fixture),
+      ).toBe('false');
+    });
+
+    it('should announce a disabled toggle as "true"', () => {
+      expect(ariaDisabled(createFixture(TestDisabledComponent).fixture)).toBe(
+        'true',
+      );
+    });
   });
 });

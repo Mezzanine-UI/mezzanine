@@ -56,6 +56,18 @@ describe('MznDateRangePicker trigger accessibility', () => {
     fixture.destroy();
   });
 
+  // React's DateRangePicker passes its own unlabelled calendar icon to the
+  // range trigger, so — unlike the other pickers — its icon has no
+  // aria-label. Mirrored as-is; the gap is React's.
+  it('should leave the suffix icon unlabelled, as React does', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '.mzn-text-field__suffix [mznIcon]',
+    ) as HTMLElement | null;
+
+    expect(icon).not.toBeNull();
+    expect(icon?.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('should mark the trigger frame as presentation', () => {
     const frame = fixture.nativeElement.querySelector('.mzn-picker');
 

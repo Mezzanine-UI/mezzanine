@@ -78,7 +78,7 @@ export interface CalendarDayAnnotation {
                 [attr.aria-pressed]="
                   day.disabled || day.inactive
                     ? false
-                    : value()
+                    : value()?.length
                       ? day.active
                       : null
                 "
