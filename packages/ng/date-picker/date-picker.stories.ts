@@ -22,7 +22,7 @@ const meta: Meta<MznDatePicker> = {
   component: MznDatePicker,
   decorators: [
     moduleMetadata({
-      imports: [FormsModule],
+      imports: [FormsModule, MznTypography],
       providers: [
         {
           provide: MZN_CALENDAR_CONFIG,
@@ -182,19 +182,19 @@ export const Basic: Story = {
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Normal</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
         <div mznDatePicker [(ngModel)]="date" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Disabled</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
         <div mznDatePicker [disabled]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Error</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
         <div mznDatePicker [error]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Read only</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read only</h3>
         <div mznDatePicker [readOnly]="true" ></div>
       </div>
     `,
@@ -313,11 +313,11 @@ export const Sizes: Story = {
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Main</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Main</h3>
         <div mznDatePicker [(ngModel)]="dateMain" size="main" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Sub</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Sub</h3>
         <div mznDatePicker [(ngModel)]="dateSub" size="sub" ></div>
       </div>
     `,

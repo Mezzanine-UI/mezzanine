@@ -27,7 +27,7 @@ const meta: Meta<MznDateRangePicker> = {
   component: MznDateRangePicker,
   decorators: [
     moduleMetadata({
-      imports: [FormsModule],
+      imports: [FormsModule, MznTypography],
       providers: [
         {
           provide: MZN_CALENDAR_CONFIG,
@@ -249,19 +249,19 @@ export const Basic: Story = {
     props: { range: undefined },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Normal</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
         <div mznDateRangePicker [(ngModel)]="range" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Disabled</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
         <div mznDateRangePicker [disabled]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Error</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
         <div mznDateRangePicker [error]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Read only</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read only</h3>
         <div mznDateRangePicker [readOnly]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
       </div>
     `,
@@ -361,11 +361,11 @@ export const Sizes: Story = {
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Main</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Main</h3>
         <div mznDateRangePicker [(ngModel)]="rangeMain" size="main" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Sub</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Sub</h3>
         <div mznDateRangePicker [(ngModel)]="rangeSub" size="sub" ></div>
       </div>
     `,
@@ -1041,7 +1041,7 @@ export const ConfirmMode: Story = {
     },
     template: `
       <div style="margin: 0 0 48px 0; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px">
-        <p style="margin: 0 0 16px 0"><strong>1. Immediate Mode (Default)</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 16px 0;">1. Immediate Mode (Default)</h3>
         <p style="margin: 0 0 12px 0">confirmMode="immediate" — onChange is triggered immediately after selecting both dates.</p>
         <div style="margin: 0 0 24px 0">
           <div mznDateRangePicker
@@ -1054,7 +1054,7 @@ export const ConfirmMode: Story = {
         </div>
       </div>
       <div style="margin: 0 0 48px 0; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px">
-        <p style="margin: 0 0 16px 0"><strong>2. Manual Mode</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 16px 0;">2. Manual Mode</h3>
         <p style="margin: 0 0 12px 0">confirmMode="manual" — onChange is only triggered when clicking "Confirm".</p>
         <div style="margin: 0 0 24px 0">
           <div mznDateRangePicker
