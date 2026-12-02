@@ -349,7 +349,10 @@ export const SNAPSHOT_SOURCE = `
     // An Angular component host (a story's \`<mzn-alert-banner-info-demo>\` or
     // \`<div storyProgressLine>\`) never has a React counterpart, so it may wrap
     // anything; a plain \`<div>\` / \`<span>\` must wrap Mezzanine markup.
-    if (!component && !wrapsMezzanineMarkup(el)) return null;
+    // \`display: contents\` generates no box at all, so such a wrapper is
+    // equivalent to its children whatever they are (Checkbox projects its
+    // label text through \`<span style="display: contents">\`).
+    if (!component && cs.display !== 'contents' && !wrapsMezzanineMarkup(el)) return null;
     // Plain wrappers qualify on either side too: React wraps a trigger in a
     // classless \`<div>\` where Angular does not (Cascader), the mirror image
     // of an Angular host. \`diffTree\` only ever looks through one when that
