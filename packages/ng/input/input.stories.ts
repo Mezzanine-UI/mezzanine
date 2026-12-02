@@ -6,6 +6,7 @@ import { CopyIcon, UserIcon } from '@mezzanine-ui/icons';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import { MznInput } from './input.component';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 
 /**
  * Wrapper component for SearchInput story to provide interactive state.
@@ -13,14 +14,12 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
 @Component({
   selector: 'story-search-input',
   standalone: true,
-  imports: [MznInput],
+  imports: [MznInput, MznTypography],
   template: `
     <div style="display: flex; flex-direction: column; gap: 24px;">
-      <div>
-        <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;"
-          >Search Input</p
-        >
-      </div>
+      <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
+        >Search Input</h2
+      >
       <div>
         <p style="margin: 0 0 12px 0;"
           >Default (with SearchIcon and clearable)</p
@@ -34,23 +33,29 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
           (valueChange)="searchValue = $event"
         ></div>
       </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Not Clearable</p>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Not Clearable</h3
+        >
         <div
           mznInput
           variant="search"
           [clearable]="false"
           placeholder="搜尋..."
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Sizes - Main</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Sizes - Main</h3
+        >
         <div mznInput variant="search" size="main" placeholder="搜尋..."></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Sizes - Sub</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Sizes - Sub</h3
+        >
         <div mznInput variant="search" size="sub" placeholder="搜尋..."></div>
-      </div>
+      </section>
     </div>
   `,
 })
@@ -64,18 +69,16 @@ class StorySearchInput {
 @Component({
   selector: 'story-measure-input',
   standalone: true,
-  imports: [MznInput],
+  imports: [MznInput, MznTypography],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-width: 300px;"
     >
-      <div>
-        <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;"
-          >Measure Input</p
-        >
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Prefix</p>
+      <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
+        >Measure Input</h2
+      >
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Prefix</h3>
         <div
           mznInput
           variant="measure"
@@ -83,9 +86,9 @@ class StorySearchInput {
           value="1000"
           placeholder="0"
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Suffix</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Suffix</h3>
         <div
           mznInput
           variant="measure"
@@ -95,13 +98,15 @@ class StorySearchInput {
           [step]="100"
           value="100"
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Text Only</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Text Only</h3
+        >
         <div mznInput variant="measure" value="175"></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Spinner</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Spinner</h3>
         <div
           mznInput
           variant="measure"
@@ -112,15 +117,17 @@ class StorySearchInput {
           [showSpinner]="true"
           (valueChange)="spinNumber = $event"
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Size Main</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Size Main</h3
+        >
         <div mznInput variant="measure" size="main" value="70"></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Size Sub</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
         <div mznInput variant="measure" size="sub" value="70"></div>
-      </div>
+      </section>
     </div>
   `,
 })
@@ -134,22 +141,24 @@ class StoryMeasureInput {
 @Component({
   selector: 'story-password-input',
   standalone: true,
-  imports: [MznInput],
+  imports: [MznInput, MznTypography],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-width: 300px;"
     >
-      <div>
-        <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;"
-          >Password Input</p
+      <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
+        >Password Input</h2
+      >
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Basic Password</h3
         >
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Basic Password</p>
         <div mznInput variant="password" placeholder="請輸入密碼"></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">With Password Strength Indicator</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >With Password Strength Indicator</h3
+        >
         <div
           mznInput
           variant="password"
@@ -159,25 +168,27 @@ class StoryMeasureInput {
           [passwordStrengthIndicator]="passwordStrengthIndicator"
           (valueChange)="onPasswordChange($event)"
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Size Main</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Size Main</h3
+        >
         <div
           mznInput
           variant="password"
           size="main"
           placeholder="請輸入密碼"
         ></div>
-      </div>
-      <div>
-        <p style="margin: 0 0 12px 0;">Size Sub</p>
+      </section>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
         <div
           mznInput
           variant="password"
           size="sub"
           placeholder="請輸入密碼"
         ></div>
-      </div>
+      </section>
     </div>
   `,
 })
@@ -228,18 +239,20 @@ class StoryPasswordInput {
 @Component({
   selector: 'story-formatter-parser',
   standalone: true,
-  imports: [MznInput],
+  imports: [MznInput, MznTypography],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-width: 400px;"
     >
-      <div>
-        <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;"
-          >Formatter+Parser</p
+      <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
+        >Formatter+Parser</h2
+      >
+      <section
+        style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;"
+      >
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Currency Format (Thousand Separator)</h3
         >
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <p style="margin: 0 0 12px 0;">Currency Format (Thousand Separator)</p>
         <div
           mznInput
           variant="measure"
@@ -253,7 +266,7 @@ class StoryPasswordInput {
         <p style="margin: 0; font-size: 12px; color: #666;">
           Raw value: {{ currencyValue }}
         </p>
-      </div>
+      </section>
     </div>
   `,
 })
@@ -289,18 +302,20 @@ class StoryFormatterParser {
 @Component({
   selector: 'story-select-input',
   standalone: true,
-  imports: [MznInput],
+  imports: [MznInput, MznTypography],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-width: 400px;"
     >
-      <div>
-        <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;"
-          >Select Input</p
+      <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
+        >Select Input</h2
+      >
+      <section
+        style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;"
+      >
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Domain Selector</h3
         >
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <p style="margin: 0 0 12px 0;">Domain Selector</p>
         <div
           mznInput
           variant="select"
@@ -328,9 +343,13 @@ class StoryFormatterParser {
           [selectOptions]="domainOptions"
           (selectOptionSelected)="bothValue = $event.id"
         ></div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <p style="margin: 0 0 12px 0;">Size Main</p>
+      </section>
+      <section
+        style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;"
+      >
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Size Main</h3
+        >
         <div
           mznInput
           variant="select"
@@ -340,9 +359,11 @@ class StoryFormatterParser {
           [selectOptions]="domainOptions"
           (selectOptionSelected)="sizeMainValue = $event.id"
         ></div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <p style="margin: 0 0 12px 0;">Size Sub</p>
+      </section>
+      <section
+        style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;"
+      >
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
         <div
           mznInput
           variant="select"
@@ -352,7 +373,7 @@ class StoryFormatterParser {
           [selectOptions]="domainOptions"
           (selectOptionSelected)="sizeSubValue = $event.id"
         ></div>
-      </div>
+      </section>
     </div>
   `,
 })
@@ -382,7 +403,7 @@ class StorySelectInput {
 @Component({
   selector: 'story-form-binding',
   standalone: true,
-  imports: [MznInput, FormsModule, ReactiveFormsModule],
+  imports: [MznInput, MznTypography, FormsModule, ReactiveFormsModule],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-width: 360px;"
@@ -416,24 +437,30 @@ class StorySelectInput {
         >
       </div>
 
-      <div>
-        <p style="margin: 0 0 12px 0;">Template-driven（[(ngModel)]）</p>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Template-driven（[(ngModel)]）</h3
+        >
         <div mznInput placeholder="請輸入" [(ngModel)]="ngModelValue"></div>
         <p style="margin: 8px 0 0 0; color: #1a4d8f;"
           >Model：<b>{{ ngModelValue || '(空)' }}</b></p
         >
-      </div>
+      </section>
 
-      <div>
-        <p style="margin: 0 0 12px 0;">Reactive Forms（[formControl]）</p>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Reactive Forms（[formControl]）</h3
+        >
         <div mznInput placeholder="請輸入" [formControl]="ctrl"></div>
         <p style="margin: 8px 0 0 0; color: #1a4d8f;"
           >Form value：<b>{{ ctrl.value || '(空)' }}</b></p
         >
-      </div>
+      </section>
 
-      <div>
-        <p style="margin: 0 0 12px 0;">Number 變體（[(ngModel)]）</p>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Number 變體（[(ngModel)]）</h3
+        >
         <div
           mznInput
           variant="number"
@@ -444,10 +471,12 @@ class StorySelectInput {
         <p style="margin: 8px 0 0 0; color: #1a4d8f;"
           >Quantity：<b>{{ qtyValue || '(空)' }}</b></p
         >
-      </div>
+      </section>
 
-      <div>
-        <p style="margin: 0 0 12px 0;">Measure 變體（[(ngModel)]）</p>
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Measure 變體（[(ngModel)]）</h3
+        >
         <div
           mznInput
           variant="measure"
@@ -457,7 +486,7 @@ class StorySelectInput {
         <p style="margin: 8px 0 0 0; color: #1a4d8f;"
           >Measure：<b>{{ measureValue || '(空)' }}</b></p
         >
-      </div>
+      </section>
     </div>
   `,
 })
@@ -480,6 +509,7 @@ const meta: Meta<MznInput> = {
         BrowserAnimationsModule,
         MznInput,
         MznIcon,
+        MznTypography,
         StorySearchInput,
         StoryMeasureInput,
         StoryPasswordInput,
@@ -549,33 +579,37 @@ export const BaseInput: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">Base Input</p>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Normal</p>
-          <div mznInput placeholder="請輸入文字" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">With Value</p>
-          <div mznInput value="Example" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Error</p>
-          <div mznInput placeholder="請輸入文字" [error]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Disabled</p>
-          <div mznInput placeholder="請輸入文字" [disabled]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Read Only</p>
-          <div mznInput placeholder="請輸入文字" value="Example" [readonly]="true" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
-          <div mznInput size="sub" placeholder="請輸入文字" ></div>
-        </div>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">Base Input</h2>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
+          <div mznInput placeholder="請輸入文字"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Value</h3>
+          <div mznInput value="Example"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
+          <div mznInput placeholder="請輸入文字" [error]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
+          <div mznInput placeholder="請輸入文字" [disabled]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read Only</h3>
+          <div mznInput placeholder="請輸入文字" value="Example" [readonly]="true"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
+          <div mznInput size="sub" placeholder="請輸入文字"></div>
+        </section>
       </div>
     `,
   }),
@@ -587,32 +621,35 @@ export const WithAffixInput: Story = {
     props: { UserIcon: UserIcon as IconDefinition },
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">With Affix Input</p>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Icon Leading</p>
-          <div mznInput variant="affix" [prefixIcon]="UserIcon" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Prefix</p>
-          <div mznInput variant="affix" prefixText="Prefix" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Suffix</p>
-          <div mznInput variant="affix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Prefix &amp; Suffix</p>
-          <div mznInput variant="affix" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
-          <div mznInput variant="affix" size="sub" [prefixIcon]="UserIcon" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" prefixText="Prefix" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" suffixText="Suffix" placeholder="Placeholder" ></div>
-          <div mznInput variant="affix" size="sub" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder" ></div>
-        </div>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">With Affix Input</h2>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Icon Leading</h3>
+          <div mznInput variant="affix" [prefixIcon]="UserIcon" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Prefix</h3>
+          <div mznInput variant="affix" prefixText="Prefix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Suffix</h3>
+          <div mznInput variant="affix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Prefix &amp; Suffix</h3>
+          <div mznInput variant="affix" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
+
+        <section style="margin: 0 0 24px 0; display: flex; flex-direction: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
+          <div mznInput variant="affix" size="sub" [prefixIcon]="UserIcon" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" prefixText="Prefix" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" suffixText="Suffix" placeholder="Placeholder"></div>
+          <div mznInput variant="affix" size="sub" prefixText="Prefix" suffixText="Suffix" placeholder="Placeholder"></div>
+        </section>
       </div>
     `,
   }),
@@ -630,21 +667,19 @@ export const NumberInput: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px; width: 120px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">Number Input</p>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Basic Number</p>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">Number Input</h2>
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Basic Number</h3>
           <div mznInput variant="number" placeholder="0" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">With Min/Max</p>
+        </section>
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Min/Max</h3>
           <div mznInput variant="number" [min]="0" [max]="100" value="50" ></div>
-        </div>
-        <div>
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
+        </section>
+        <section style="margin: 0 0 24px 0;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
           <div mznInput variant="number" [step]="0.5" value="1.5" size="sub" ></div>
-        </div>
+        </section>
       </div>
     `,
   }),
@@ -696,34 +731,32 @@ export const ActionInput: Story = {
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px; max-width: 300px;">
-        <div>
-          <p style="margin: 0 0 12px 0; font-size: 18px; font-weight: bold;">Action Input</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Copy Action</p>
+        <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;">Action Input</h2>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Copy Action</h3>
           <div mznInput variant="action" value="https://example.com/share/abc123" [actionButton]="copyAction" ></div>
           <div mznInput variant="action" value="https://example.com/share/abc123" [actionButton]="prefixCopyAction" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Disabled Button</p>
+        </section>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled Button</h3>
           <div mznInput variant="action" value="content" [disabled]="true" [actionButton]="copyAction" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Readonly with Action Disabled (Default)</p>
+        </section>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Readonly with Action Disabled (Default)</h3>
           <div mznInput variant="action" value="content" [readonly]="true" [actionButton]="readonlyActionDefault" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Readonly with Action Enabled</p>
+        </section>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Readonly with Action Enabled</h3>
           <div mznInput variant="action" value="content" [readonly]="true" [actionButton]="readonlyActionEnabled" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Size Main</p>
+        </section>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Main</h3>
           <div mznInput variant="action" size="main" value="example" [actionButton]="copyAction" ></div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="margin: 0 0 12px 0;">Size Sub</p>
+        </section>
+        <section style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;">
+          <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
           <div mznInput variant="action" size="sub" value="example" [actionButton]="copyAction" ></div>
-        </div>
+        </section>
       </div>
     `,
   }),

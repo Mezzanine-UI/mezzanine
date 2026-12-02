@@ -383,6 +383,7 @@ function throttleRaf(
               }
               @for (col of columns(); track col.key; let colIndex = $index) {
                 <th
+                  [attr.aria-sort]="getAriaSort(col)"
                   [class]="getHeaderCellClasses(col)"
                   [style]="fixedOffsetStyleMap().get(col.key) ?? {}"
                   scope="col"
@@ -540,8 +541,15 @@ function throttleRaf(
             let idx = $index
           ) {
             <tr
+              [attr.aria-rowindex]="idx + 1"
+              [attr.aria-selected]="
+                resolvedSelectedKeys().has(getRowKeyOf(record))
+              "
+              [attr.data-index]="idx"
+              [attr.data-row-key]="getRowKeyOf(record)"
               [class]="rowClassesMap().get(idx) ?? ''"
               [style.height]="resolvedRowHeight()"
+              tabindex="0"
               (click)="onRowClick(record)"
               (mouseleave)="onRowMouseLeave()"
               cdkDrag
@@ -853,7 +861,10 @@ function throttleRaf(
               }
             </tr>
             @if (isExpandableEnabled() && isExpanded(record)) {
-              <tr [class]="getExpandedRowClasses(record)">
+              <tr
+                [attr.data-row-key]="getRowKeyOf(record) + '-expanded'"
+                [class]="getExpandedRowClasses(record)"
+              >
                 <td
                   [attr.colspan]="totalColumns()"
                   [class]="expandedRowCellClass"
@@ -2541,7 +2552,12 @@ export class MznTable {
 
       const count = Math.max(this.loadingRowsCount(), 1);
 
-      return Array.from({ length: count }, (_, idx) => ({ key: `${idx}` }));
+      // Prefixed like React's skeleton rows: a bare index would collide with
+      // real record keys ('0', '1', …), so a placeholder could render as
+      // selected or expanded while the data it stands for is still loading.
+      return Array.from({ length: count }, (_, idx) => ({
+        key: `skeleton-${idx}`,
+      }));
     },
   );
 
@@ -2642,6 +2658,14 @@ export class MznTable {
       [tableClasses.cellFixedShadow]:
         !!col.fixed && !!this.shadowMap().get(col.key),
     });
+  }
+
+  /** Same mapping as React's TableHeader: only a sorted column is announced. */
+  protected getAriaSort(col: TableColumn): 'ascending' | 'descending' | null {
+    if (col.sortOrder === 'ascend') return 'ascending';
+    if (col.sortOrder === 'descend') return 'descending';
+
+    return null;
   }
 
   protected getHeaderCellActionsClasses(col: TableColumn): string {

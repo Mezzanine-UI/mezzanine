@@ -74,4 +74,5 @@ dependency-graph.html
 # Parity harness output
 tools/parity/.out/
 tools/parity/.out-vue/
+tools/parity/.baseline/
 tools/parity/node_modules/

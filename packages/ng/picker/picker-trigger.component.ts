@@ -53,6 +53,9 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    // The text-field frame is presentational; the inputs carry the semantics
+    // (React's PickerTrigger renders TextField with role="presentation").
+    '[attr.role]': "'presentation'",
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '[attr.clearable]': 'null',
@@ -73,6 +76,9 @@ import {
   template: `
     <div
       mznFormattedInput
+      [ariaMultiline]="false"
+      [ariaReadonly]="readOnly() || undefined"
+      [ariaRequired]="required()"
       [disabled]="disabled()"
       [errorMessages]="errorMessages()"
       [format]="format()"
@@ -225,7 +231,8 @@ export class MznPickerTrigger implements AfterViewInit {
       this.size() === 'sub' ? textFieldClasses.sub : textFieldClasses.main,
       this.hostClassModifier(),
       {
-        [textFieldClasses.slimGap]: this.clearable(),
+        // React passes `clearable={!readOnly && clearable}` to its TextField.
+        [textFieldClasses.slimGap]: this.clearable() && !this.readOnly(),
         [textFieldClasses.clearable]: !this.readOnly() && this.clearable(),
         [textFieldClasses.clearing]: this.shouldShowClearable(),
         [textFieldClasses.disabled]: this.disabled(),

@@ -50,6 +50,9 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    // The text-field frame is presentational; the inputs carry the semantics
+    // (React's PickerTrigger renders TextField with role="presentation").
+    '[attr.role]': "'presentation'",
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '[attr.clearable]': 'null',
@@ -77,7 +80,10 @@ import {
       <div [class]="separatorInputClass">
         <div
           mznFormattedInput
-          [attr.aria-label]="'Date input'"
+          ariaLabel="Date input"
+          [ariaMultiline]="false"
+          [ariaReadonly]="readOnly() || undefined"
+          [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="errorMessagesLeft()"
           [format]="formatLeft()"
@@ -96,7 +102,10 @@ import {
       <div [class]="separatorInputClass">
         <div
           mznFormattedInput
-          [attr.aria-label]="'Time input'"
+          ariaLabel="Time input"
+          [ariaMultiline]="false"
+          [ariaReadonly]="readOnly() || undefined"
+          [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="errorMessagesRight()"
           [format]="formatRight()"

@@ -12,6 +12,24 @@ export type NormalizedNode = {
   style: Record<string, string>;
   text?: string;
   children: NormalizedNode[];
+  /**
+   * Set on an Angular component host that renders its markup inside itself
+   * and adds nothing of its own (see `isTransparentHost` in SNAPSHOT_SOURCE):
+   * the component's name. `diffTree` may then compare the host's children in
+   * its place, when that is what lines the two trees up. Never compared.
+   */
+  transparent?: string;
+  /**
+   * Set by `diffTree` on the shell left when a React Dropdown wrapper is split
+   * around its trigger: its box wrapped the trigger, which the Angular sibling
+   * never does, so only its attributes are compared.
+   */
+  synthetic?: boolean;
+  /**
+   * Only on the snapshot's top node: what was left out as dormant — closed
+   * portal roots and empty scaffolding (see `isEmptyScaffold`).
+   */
+  meta?: { dormantPortalRoots: number; emptyScaffolds: number };
 };
 
 export const STYLE_KEYS: readonly string[] = [
@@ -97,6 +115,11 @@ export const SNAPSHOT_SOURCE = `
   // Dropped, because they are framework plumbing with no React analogue:
   //   - \`ng-*\` (ng-pristine, ng-untouched, ng-valid, ng-dirty, ng-touched,
   //     ng-invalid, …) injected by Angular FormsModule on NgModel/NgForm hosts
+  //   - \`cdk-*\` (cdk-drop-list, cdk-drag, cdk-drop-list-disabled, …) state
+  //     classes the Angular CDK puts on the elements it manages. Angular uses
+  //     the CDK where React uses its own libraries (Table drag-and-drop is
+  //     react-beautiful-dnd there); the CDK's bookkeeping classes are not
+  //     Mezzanine styling and have nothing to correspond to.
   //   - Vue \`<Transition>\` state classes, both the default \`v-enter-from\`
   //     family and custom-named \`xxx-enter-active\` variants
   //
@@ -110,6 +133,7 @@ export const SNAPSHOT_SOURCE = `
       .filter(function (c) {
         if (!c) return false;
         if (c.indexOf('ng-') === 0) return false;
+        if (c.indexOf('cdk-') === 0) return false;
         if (VUE_TRANSITION_CLASS.test(c)) return false;
         return true;
       })
@@ -135,7 +159,9 @@ export const SNAPSHOT_SOURCE = `
   // sides, so a tree option's checkbox differed only by which generator wrote
   // it. Matched on the value's shape — React's \`_r_0_\` / \`:r0:\`, Vue's
   // \`v-0\`, Angular's \`cdk-*\` — so a real name is still compared.
-  var GENERATED_ID = /^(?:_r_[0-9a-z]+_|:r[0-9a-z]+:|v-[0-9]+|cdk-[0-9a-z-]*[0-9]+)$/;
+  // A random UUID suffix (Angular's Uploader names its input
+  // \`mzn-uploader-<uuid>\`) is generated too, and differs on every run.
+  var GENERATED_ID = /^(?:_r_[0-9a-z]+_|:r[0-9a-z]+:|v-[0-9]+|cdk-[0-9a-z-]*[0-9]+|[a-z][a-z0-9-]*-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
   // An object URL is minted per call: it carries the page's own origin — which
   // differs by port between the two Storybooks — and a fresh uuid that is not
   // even stable between two runs of the same app. Only its presence is
@@ -152,7 +178,12 @@ export const SNAPSHOT_SOURCE = `
       if (name === 'value' && VALUE_ATTR_HOSTS.has(tag)) continue;
       if (!(name.indexOf('aria-') === 0 || name.indexOf('data-') === 0 || KEEP_GENERIC.has(name))) continue;
       var value = attr.value;
-      if (name === 'class') value = normalizeClass(value);
+      if (name === 'class') {
+        value = normalizeClass(value);
+        // \`class=""\` and no class attribute are the same element to the
+        // browser; Angular's \`[class]\` binding leaves the empty attribute.
+        if (value === '') continue;
+      }
       else if (ID_REF_ATTRS.has(name) && value) value = '<id>';
       else if (value && GENERATED_ID.test(value)) value = '<id>';
       else if (value && OBJECT_URL.test(value)) value = '<blob>';
@@ -199,16 +230,134 @@ export const SNAPSHOT_SOURCE = `
       if (inheritedVars[name] !== vars[name]) own[name] = vars[name];
     }
     var node = { tag: el.tagName.toLowerCase(), attrs: normalizeAttrs(el), style: pickStyle(cs, own), children: [] };
+    var hostName = isTransparentHost(el, node.attrs, cs, own);
+    if (hostName) node.transparent = hostName;
     var children = Array.from(el.childNodes);
+    // Adjacent text nodes are one run of text on screen. JSX splits
+    // \`{name} ({count})\` into four nodes where an Angular interpolation makes
+    // one, so runs are joined (whitespace collapsed) before they are compared.
+    var textRun = null;
+    function flushText() {
+      if (textRun === null) return;
+      var t = textRun.replace(/\\s+/g, ' ').trim();
+      if (t) node.children.push({ tag: '#text', attrs: {}, style: {}, text: t, children: [] });
+      textRun = null;
+    }
     for (var i = 0; i < children.length; i++) {
       var child = children[i];
-      if (child.nodeType === 1) node.children.push(walk(child, vars));
-      else if (child.nodeType === 3) {
-        var t = (child.textContent || '').trim();
-        if (t) node.children.push({ tag: '#text', attrs: {}, style: {}, text: t, children: [] });
+      if (child.nodeType === 1) {
+        flushText();
+        if (isEmptyScaffold(child)) emptyScaffolds++;
+        else node.children.push(walk(child, vars));
+      } else if (child.nodeType === 3) {
+        textRun = (textRun || '') + (child.textContent || '');
       }
     }
+    flushText();
     return node;
+  }
+
+  // Empty scaffolding: an element whose whole subtree has no area, no text
+  // and not one compared attribute (class, role, aria-*, data-*, type, name,
+  // …). Nothing in it can be seen, read, focused or submitted; it is a host a
+  // closed component left behind — an Angular Modal or Backdrop host outside
+  // the portal renders \`<div><div></div></div>\` while closed, React nothing.
+  // A hidden \`<input>\` still has its \`type\`, so it is always compared.
+  var emptyScaffolds = 0;
+  function isEmptyScaffold(el) {
+    if ((el.textContent || '').trim() !== '') return false;
+    var all = [el].concat(Array.from(el.querySelectorAll('*')));
+    for (var e = 0; e < all.length; e++) {
+      for (var k in normalizeAttrs(all[e])) return false;
+    }
+    return hasNoArea(el);
+  }
+  function hasNoArea(el) {
+    var rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return false;
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+      if (!hasNoArea(c)) return false;
+    }
+    return true;
+  }
+
+  // Transparent Angular component hosts.
+  //
+  // An Angular component with an attribute selector (\`[mznDatePicker]\`) keeps
+  // its host element and renders its own markup inside it, where React renders
+  // that markup in place. Both are idiomatic and look the same, but the
+  // Angular tree is one level deeper, and because children are paired by
+  // position every node below the host was compared with the wrong
+  // counterpart: on main this cascade was over 90% of all style diffs, which
+  // buried the differences that are real.
+  //
+  // The snapshot keeps the host and only marks it (\`transparent\`); whether
+  // its children stand in for it is decided by \`diffTree\`, which can see
+  // what React has at that position. A host is marked only when it cannot
+  // affect what anyone sees or hears:
+  //   - it is an Angular component host (\`ng.getComponent\`, dev-mode Angular
+  //     only) — named after the component — or a plain \`<div>\` / \`<span>\`
+  //     wrapper on either side, named after its tag;
+  //   - its tag carries no meaning: \`div\`, \`span\` or a custom element. A
+  //     \`<label>\` / \`<button>\` host is never marked, so e.g. a label nested
+  //     in a label is still reported;
+  //   - it carries no compared attribute (class, role, aria-*, data-*, …) and
+  //     sets no \`--mzn-*\` variable of its own;
+  //   - its box is neutral: \`display: contents\`, or block/inline with no
+  //     margin, padding, border, background or positioning;
+  //   - at least one child element carries an \`mzn-\` class, i.e. the host
+  //     really wraps Mezzanine markup.
+  var NEUTRAL_TAG = /^(div|span|[a-z][a-z0-9]*-[a-z0-9-]*)$/;
+  var ZERO_BOX = [
+    'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  ];
+  function componentName(el) {
+    var ng = window.ng;
+    if (!ng || typeof ng.getComponent !== 'function') return null;
+    var component = null;
+    try { component = ng.getComponent(el); } catch (e) { return null; }
+    if (!component) return null;
+    var name = (component.constructor && component.constructor.name) || el.tagName.toLowerCase();
+    return name.replace(/^_+/, '');
+  }
+  function hasNeutralBox(cs) {
+    if (cs.display === 'contents') return true;
+    if (cs.display !== 'block' && cs.display !== 'inline') return false;
+    if (cs.position !== 'static') return false;
+    if (cs.backgroundImage !== 'none') return false;
+    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') return false;
+    for (var z = 0; z < ZERO_BOX.length; z++) {
+      if (parseFloat(cs.getPropertyValue(ZERO_BOX[z])) !== 0) return false;
+    }
+    return true;
+  }
+  function wrapsMezzanineMarkup(el) {
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+      if (/(^|\\s)mzn-/.test(c.getAttribute('class') || '')) return true;
+    }
+    return false;
+  }
+  function isTransparentHost(el, attrs, cs, ownVars) {
+    var tag = el.tagName.toLowerCase();
+    if (!NEUTRAL_TAG.test(tag)) return null;
+    for (var a in attrs) return null;
+    for (var v in ownVars) return null;
+    if (!hasNeutralBox(cs)) return null;
+    var component = componentName(el);
+    // An Angular component host (a story's \`<mzn-alert-banner-info-demo>\` or
+    // \`<div storyProgressLine>\`) never has a React counterpart, so it may wrap
+    // anything; a plain \`<div>\` / \`<span>\` must wrap Mezzanine markup.
+    // \`display: contents\` generates no box at all, so such a wrapper is
+    // equivalent to its children whatever they are (Checkbox projects its
+    // label text through \`<span style="display: contents">\`).
+    if (!component && cs.display !== 'contents' && !wrapsMezzanineMarkup(el)) return null;
+    // Plain wrappers qualify on either side too: React wraps a trigger in a
+    // classless \`<div>\` where Angular does not (Cascader), the mirror image
+    // of an Angular host. \`diffTree\` only ever looks through one when that
+    // is what pairs the two trees up.
+    return component || '<' + tag + '>';
   }
 
   var root = document.querySelector('#storybook-root') || document.body;
@@ -217,13 +366,20 @@ export const SNAPSHOT_SOURCE = `
   // host is the wrapper: Storybook 9 named it <storybook-root>, Storybook 10
   // names it after the story id (<foundation-button--as-link>), so it is
   // detected by the \`ng-version\` attribute Angular stamps on every app root.
+  // Angular stories that need their own state render through a story-only
+  // component, by convention \`story-<component>-<scenario>\`, where the React
+  // story renders its markup directly. That element is story scaffolding, not
+  // part of the component, so it is skipped the same way.
   var WRAPPER_TAGS = new Set(['storybook-root']);
   function isWrapper(el) {
-    return WRAPPER_TAGS.has(el.tagName.toLowerCase()) || el.hasAttribute('ng-version');
+    var tag = el.tagName.toLowerCase();
+    return WRAPPER_TAGS.has(tag) || tag.indexOf('story-') === 0 || el.hasAttribute('ng-version');
   }
   var container = root;
   var first = container.firstElementChild;
-  while (first && isWrapper(first) && first.firstElementChild) {
+  // Only a sole child is a wrapper: a story component that renders several
+  // \`<story-*>\` sections must keep all of them as roots.
+  while (first && isWrapper(first) && first.firstElementChild && container.children.length === 1) {
     container = first;
     first = first.firstElementChild;
   }
@@ -241,7 +397,10 @@ export const SNAPSHOT_SOURCE = `
   var rootNodes = Array.from(container.childNodes);
   for (var r = 0; r < rootNodes.length; r++) {
     var rootNode = rootNodes[r];
-    if (rootNode.nodeType === 1) roots.push(walk(rootNode, seed));
+    if (rootNode.nodeType === 1) {
+      if (isEmptyScaffold(rootNode)) emptyScaffolds++;
+      else roots.push(walk(rootNode, seed));
+    }
     else if (rootNode.nodeType === 3) {
       var rootText = (rootNode.textContent || '').trim();
       if (rootText) roots.push({ tag: '#text', attrs: {}, style: {}, text: rootText, children: [] });
@@ -254,17 +413,38 @@ export const SNAPSHOT_SOURCE = `
   // comparing nothing but its anchor. The containers are walked as extra
   // roots, in the order the registry creates them, and skipped when empty so
   // no story's snapshot shape changes unless it actually portals something.
+  //
+  // A closed overlay is left out. The ports disagree on whether one stays in
+  // the DOM — React keeps a closed Backdrop mounted (\`aria-hidden\`, no pointer
+  // events) so it can fade; Angular drops it but leaves an empty portal host
+  // per Modal — and neither can be seen, heard or clicked. A portal root is
+  // dormant when it is hidden from assistive technology and takes no pointer
+  // events, or when nothing in it has an area to paint.
+  function isDormant(el) {
+    var cs = window.getComputedStyle(el);
+    if (el.getAttribute('aria-hidden') === 'true' && cs.pointerEvents === 'none') return true;
+    return hasNoArea(el);
+  }
+  var dormantPortalRoots = 0;
   var PORTAL_CONTAINER_IDS = ['mzn-portal-container', 'mzn-alert-container'];
   for (var p = 0; p < PORTAL_CONTAINER_IDS.length; p++) {
     var portalContainer = document.getElementById(PORTAL_CONTAINER_IDS[p]);
     if (!portalContainer) continue;
     var portalNodes = Array.from(portalContainer.childNodes);
     for (var q = 0; q < portalNodes.length; q++) {
-      if (portalNodes[q].nodeType === 1) roots.push(walk(portalNodes[q], seed));
+      if (portalNodes[q].nodeType !== 1) continue;
+      if (isDormant(portalNodes[q])) {
+        dormantPortalRoots++;
+        continue;
+      }
+      roots.push(walk(portalNodes[q], seed));
     }
   }
-  if (roots.length === 1) return roots[0];
-  return { tag: '#roots', attrs: {}, style: {}, children: roots };
+  var top = roots.length === 1 ? roots[0] : { tag: '#roots', attrs: {}, style: {}, children: roots };
+  if (dormantPortalRoots || emptyScaffolds) {
+    top.meta = { dormantPortalRoots: dormantPortalRoots, emptyScaffolds: emptyScaffolds };
+  }
+  return top;
 }
 `;
 

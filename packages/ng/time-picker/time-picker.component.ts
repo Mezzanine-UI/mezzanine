@@ -75,6 +75,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       [placeholder]="placeholder()"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
+      [required]="required()"
       [clearable]="clearable()"
       [error]="error()"
       [fullWidth]="fullWidth()"

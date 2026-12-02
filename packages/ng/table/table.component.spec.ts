@@ -20,6 +20,7 @@ import type {
       [dataSource]="dataSource()"
       [emptyText]="emptyText()"
       [expandable]="expandable()"
+      [loading]="loading()"
       [rowSelection]="rowSelection()"
       [selectedRowKeys]="selectedRowKeys()"
       [size]="size()"
@@ -45,6 +46,7 @@ class TestHostComponent {
 
   readonly emptyText = signal('No data');
   readonly expandable = signal(false);
+  readonly loading = signal(false);
   readonly rowSelection = signal(false);
   readonly selectedRowKeys = signal<readonly string[]>([]);
   readonly size = signal<TableSize>('main');
@@ -93,6 +95,103 @@ describe('MznTable', () => {
     expect(headers).toHaveLength(2);
     expect(headers[0]!.textContent).toContain('Name');
     expect(headers[1]!.textContent).toContain('Age');
+  });
+
+  it('should expose row position, selection and focus on body rows', () => {
+    const { fixture, host, el } = createFixture();
+
+    host.rowSelection.set(true);
+    host.selectedRowKeys.set(['2']);
+    fixture.detectChanges();
+
+    const rows = Array.from(
+      el.querySelectorAll<HTMLTableRowElement>('.mzn-table__body__row'),
+    );
+
+    expect(
+      rows.map((row) => ({
+        ariaRowIndex: row.getAttribute('aria-rowindex'),
+        ariaSelected: row.getAttribute('aria-selected'),
+        dataIndex: row.getAttribute('data-index'),
+        dataRowKey: row.getAttribute('data-row-key'),
+        tabIndex: row.getAttribute('tabindex'),
+      })),
+    ).toEqual([
+      {
+        ariaRowIndex: '1',
+        ariaSelected: 'false',
+        dataIndex: '0',
+        dataRowKey: '1',
+        tabIndex: '0',
+      },
+      {
+        ariaRowIndex: '2',
+        ariaSelected: 'true',
+        dataIndex: '1',
+        dataRowKey: '2',
+        tabIndex: '0',
+      },
+      {
+        ariaRowIndex: '3',
+        ariaSelected: 'false',
+        dataIndex: '2',
+        dataRowKey: '3',
+        tabIndex: '0',
+      },
+    ]);
+  });
+
+  it('should not let loading placeholders collide with record keys', () => {
+    const { fixture, host, el } = createFixture();
+
+    host.rowSelection.set(true);
+    host.selectedRowKeys.set(['0', '1']);
+    host.loading.set(true);
+    fixture.detectChanges();
+
+    const rows = Array.from(
+      el.querySelectorAll<HTMLTableRowElement>('.mzn-table__body__row'),
+    );
+
+    expect(rows.length).toBeGreaterThan(0);
+    rows.forEach((row, index) => {
+      expect(row.getAttribute('data-row-key')).toBe(`skeleton-${index}`);
+      expect(row.getAttribute('aria-selected')).toBe('false');
+      expect(row.classList).not.toContain('mzn-table__body__row--selected');
+    });
+  });
+
+  it('should mark expanded rows with the parent row key', () => {
+    const { fixture, host, el } = createFixture();
+
+    host.expandable.set(true);
+    fixture.detectChanges();
+
+    (el.querySelector('tbody .mzn-table__expand-icon') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const expanded = el.querySelector('.mzn-table__expanded-row');
+
+    expect(expanded?.getAttribute('data-row-key')).toBe('1-expanded');
+  });
+
+  it('should announce the sort order on header cells', () => {
+    const { fixture, host, el } = createFixture();
+
+    host.columns.set([
+      { key: 'name', title: 'Name', dataIndex: 'name', sortOrder: 'ascend' },
+      { key: 'age', title: 'Age', dataIndex: 'age', sortOrder: 'descend' },
+      { key: 'city', title: 'City', dataIndex: 'city' },
+    ]);
+    fixture.detectChanges();
+
+    const headers = Array.from(el.querySelectorAll('thead th'));
+
+    expect(headers.map((th) => th.getAttribute('aria-sort'))).toEqual([
+      'ascending',
+      'descending',
+      null,
+    ]);
   });
 
   it('should render body rows from dataSource', () => {

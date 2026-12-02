@@ -302,7 +302,7 @@ export const All: Story = {
                 @for (item of category.icons; track item.name) {
                   <div style="width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; cursor: pointer;">
                     <i mznIcon [icon]="item.def" [size]="24" ></i>
-                    <div style="font-size: 12px; word-break: break-word;">{{ item.name }}</div>
+                    <div style="font-size: 12px; word-break: break-word;">{{ item.def.name }}</div>
                   </div>
                 }
               </div>

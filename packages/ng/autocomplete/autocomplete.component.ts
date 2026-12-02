@@ -273,10 +273,10 @@ export function getFullParsedList(
               <input
                 #inputEl
                 type="search"
-                [id]="id() ?? null"
+                [attr.id]="id() ?? null"
                 [placeholder]="hasValue() ? '' : placeholder()"
                 [disabled]="disabled()"
-                [name]="name() ?? null"
+                [attr.name]="name() ?? null"
                 [readOnly]="readOnly()"
                 [required]="required()"
                 [value]="searchText()"
@@ -293,11 +293,11 @@ export function getFullParsedList(
             #inputEl
             type="text"
             [class]="triggerInputClass"
-            [id]="id() ?? null"
+            [attr.id]="id() ?? null"
             [placeholder]="inputPlaceholder()"
             [disabled]="disabled()"
             [readOnly]="readOnly()"
-            [name]="name() ?? null"
+            [attr.name]="name() ?? null"
             [required]="required()"
             [value]="displayValue()"
             (blur)="onInputBlur()"

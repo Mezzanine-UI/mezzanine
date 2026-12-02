@@ -77,6 +77,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       [inputToPlaceholder]="placeholder() || 'HH:mm:ss'"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
+      [required]="required()"
       [clearable]="clearable()"
       [error]="error()"
       [fullWidth]="fullWidth()"

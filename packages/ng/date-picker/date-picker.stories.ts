@@ -1,11 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import {
   CalendarLocale,
   CalendarMode,
+  DateType,
   getDefaultModeFormat,
 } from '@mezzanine-ui/core/calendar';
+import CalendarMethodsDayjs from '@mezzanine-ui/core/calendarMethodsDayjs';
+import CalendarMethodsLuxon from '@mezzanine-ui/core/calendarMethodsLuxon';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   MZN_CALENDAR_CONFIG,
@@ -19,7 +22,7 @@ const meta: Meta<MznDatePicker> = {
   component: MznDatePicker,
   decorators: [
     moduleMetadata({
-      imports: [FormsModule],
+      imports: [FormsModule, MznTypography],
       providers: [
         {
           provide: MZN_CALENDAR_CONFIG,
@@ -179,42 +182,126 @@ export const Basic: Story = {
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Normal</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
         <div mznDatePicker [(ngModel)]="date" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Disabled</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
         <div mznDatePicker [disabled]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Error</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
         <div mznDatePicker [error]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Read only</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read only</h3>
         <div mznDatePicker [readOnly]="true" ></div>
       </div>
     `,
   }),
 };
 
+// ─── Method ─────────────────────────────────────────────────────────
+// One section per calendar method, each providing its own config — the
+// counterpart of React's CalendarConfigProviderMoment / Dayjs / Luxon.
+
+const METHOD_SECTION_TEMPLATE = `
+  <div style="margin: 0 0 24px 0;">
+    <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">{{ label }}</h3>
+    <div
+      mznDatePicker
+      [value]="value()"
+      (dateChanged)="valueChange.emit($event)"
+    ></div>
+  </div>
+`;
+
+abstract class MethodSection {
+  abstract readonly label: string;
+  readonly value = input<DateType | undefined>(undefined);
+  readonly valueChange = output<DateType | undefined>();
+}
+
+@Component({
+  selector: 'story-date-picker-method-moment',
+  standalone: true,
+  imports: [MznDatePicker, MznTypography],
+  providers: [
+    {
+      provide: MZN_CALENDAR_CONFIG,
+      useValue: createCalendarConfig(CalendarMethodsMoment),
+    },
+  ],
+  template: METHOD_SECTION_TEMPLATE,
+})
+class MethodMomentSectionComponent extends MethodSection {
+  readonly label = 'CalendarMethodsMoment';
+}
+
+@Component({
+  selector: 'story-date-picker-method-dayjs',
+  standalone: true,
+  imports: [MznDatePicker, MznTypography],
+  providers: [
+    {
+      provide: MZN_CALENDAR_CONFIG,
+      useValue: createCalendarConfig(CalendarMethodsDayjs),
+    },
+  ],
+  template: METHOD_SECTION_TEMPLATE,
+})
+class MethodDayjsSectionComponent extends MethodSection {
+  readonly label = 'CalendarMethodsDayjs';
+}
+
+@Component({
+  selector: 'story-date-picker-method-luxon',
+  standalone: true,
+  imports: [MznDatePicker, MznTypography],
+  providers: [
+    {
+      provide: MZN_CALENDAR_CONFIG,
+      useValue: createCalendarConfig(CalendarMethodsLuxon),
+    },
+  ],
+  template: METHOD_SECTION_TEMPLATE,
+})
+class MethodLuxonSectionComponent extends MethodSection {
+  readonly label = 'CalendarMethodsLuxon';
+}
+
+@Component({
+  selector: 'story-date-picker-method',
+  standalone: true,
+  imports: [
+    MethodDayjsSectionComponent,
+    MethodLuxonSectionComponent,
+    MethodMomentSectionComponent,
+  ],
+  template: `
+    <story-date-picker-method-moment
+      [value]="value()"
+      (valueChange)="value.set($event)"
+    />
+    <story-date-picker-method-dayjs
+      [value]="value()"
+      (valueChange)="value.set($event)"
+    />
+    <story-date-picker-method-luxon
+      [value]="value()"
+      (valueChange)="value.set($event)"
+    />
+  `,
+})
+class MethodStoryComponent {
+  /** Starts on today, as React's story does. */
+  readonly value = signal<DateType | undefined>(new Date().toISOString());
+}
+
 export const Method: Story = {
+  decorators: [moduleMetadata({ imports: [MethodStoryComponent] })],
   render: () => ({
-    props: { date: undefined as string | undefined },
-    template: `
-      <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>CalendarMethodsMoment</strong></p>
-        <div mznDatePicker [(ngModel)]="date" ></div>
-      </div>
-      <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>CalendarMethodsMoment</strong></p>
-        <div mznDatePicker [(ngModel)]="date" ></div>
-      </div>
-      <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>CalendarMethodsLuxon</strong></p>
-        <div mznDatePicker [(ngModel)]="date" ></div>
-      </div>
-    `,
+    template: `<story-date-picker-method />`,
   }),
 };
 
@@ -226,11 +313,11 @@ export const Sizes: Story = {
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Main</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Main</h3>
         <div mznDatePicker [(ngModel)]="dateMain" size="main" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Size: Sub</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size: Sub</h3>
         <div mznDatePicker [(ngModel)]="dateSub" size="sub" ></div>
       </div>
     `,
@@ -247,11 +334,9 @@ export const Sizes: Story = {
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">{{
           m.label
         }}</h3>
-        <p mznTypography variant="body" style="margin: 0 0 4px 0;">
-          origin value: {{ m.value ?? '' }}
-        </p>
         <p mznTypography variant="body" style="margin: 0 0 8px 0;">
-          format value: {{ m.formatted }}
+          origin value: {{ m.value ?? '' }}{{ newline }}format value:
+          {{ m.formatted }}
         </p>
         <div
           mznDatePicker
@@ -265,6 +350,9 @@ export const Sizes: Story = {
   `,
 })
 class ModesStoryComponent {
+  /** Typography keeps line breaks (`white-space: pre-line`), as in React's text. */
+  protected readonly newline = '\n';
+
   private readonly config = inject(MZN_CALENDAR_CONFIG);
 
   readonly modes = [

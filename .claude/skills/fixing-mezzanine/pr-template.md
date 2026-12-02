@@ -51,7 +51,7 @@ Closes #<issue>
 - [x] Reverting the fix: <exactly which new tests fail>
 - [x] `yarn check` on <dirs> — <result; list pre-existing errors as such>
 - [x] `yarn parity:vue -- <component>` — 0 diffs
-- [x] `yarn parity -- <component>` (Angular) — <n> diffs, identical to `main`
+- [x] `yarn parity -- <component> --baseline` (Angular) — +0 new, -<m> resolved against `main`
 - [x] <Real-browser check and its measured result>
 - [ ] <Anything not run — say so>
 

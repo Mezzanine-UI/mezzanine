@@ -95,6 +95,31 @@ describe('MznRadio', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Label');
   });
+
+  describe('ARIA state (as React)', () => {
+    const input = (fixture: { nativeElement: HTMLElement }): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input[type="radio"]')!;
+
+    it('should announce unchecked and enabled', () => {
+      const { fixture } = createFixture(TestHostComponent);
+
+      expect(input(fixture).getAttribute('aria-checked')).toBe('false');
+      expect(input(fixture).getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it('should announce checked and disabled', () => {
+      const { fixture, host } = createFixture(TestHostComponent);
+
+      host.checked = true;
+      host.disabled = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(input(fixture).getAttribute('aria-checked')).toBe('true');
+      expect(input(fixture).getAttribute('aria-disabled')).toBe('true');
+    });
+  });
 });
 
 describe('MznRadioGroup', () => {

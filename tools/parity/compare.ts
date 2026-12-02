@@ -10,18 +10,22 @@
  *   yarn parity:vue -- <component-kebab>          # Vue, one component
  *   yarn parity:vue:all                           # Vue, everything
  *
+ * Baselines (see baseline.ts), combinable with all of the above:
+ *   --save-baseline   record this run's diffs per component
+ *   --baseline        report only what changed against the recorded run
+ *
  * Pre-conditions:
  *   - React Storybook   on http://localhost:6006  (PARITY_REACT_URL)
  *   - Angular Storybook on http://localhost:6007  (PARITY_NG_URL)
  *   - Vue Storybook     on http://localhost:6008  (PARITY_VUE_URL)
  *
  * Exit code: 0 iff every diff is empty (or suppressed by the target's
- * deviations file).
+ * deviations file). With `--baseline`: 0 iff no component gained a diff.
  */
 
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser, type Page, type Route } from 'playwright';
 
 import {
   ARGS_SOURCE,
@@ -33,6 +37,7 @@ import {
 import { loadDeviations, isSuppressed } from './deviations.ts';
 import { renderReport } from './report.ts';
 import { diffApi } from './api.ts';
+import { compareWithBaseline, saveBaseline } from './baseline.ts';
 
 const REACT_URL = process.env.PARITY_REACT_URL ?? 'http://localhost:6006';
 
@@ -106,6 +111,40 @@ function componentSlug(title: string): string {
     .replace(/[^a-z0-9-]/g, '');
 }
 
+/** A 1×1 transparent PNG served in place of every remote image. */
+const PLACEHOLDER_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/**
+ * Serve remote images from memory instead of the network.
+ *
+ * A story that points at a real URL (SelectionCard uses
+ * `https://rytass.com/logo.png`) otherwise depends on whether that request
+ * has finished — or succeeded at all — when the snapshot is taken: one run
+ * captured React's image at 0px tall and Vue's at 274px, a 54-diff gap that
+ * said nothing about either port. Both sides now get the same placeholder,
+ * instantly. Images served by the Storybooks themselves (localhost, `data:`
+ * and `blob:` URLs) are untouched.
+ */
+async function stubRemoteImage(route: Route): Promise<void> {
+  const request = route.request();
+  const { hostname, protocol } = new URL(request.url());
+  const isRemote =
+    (protocol === 'http:' || protocol === 'https:') &&
+    hostname !== 'localhost' &&
+    hostname !== '127.0.0.1';
+
+  if (isRemote && request.resourceType() === 'image') {
+    await route.fulfill({ body: PLACEHOLDER_PNG, contentType: 'image/png' });
+
+    return;
+  }
+
+  await route.continue();
+}
+
 async function snapshotStory(
   page: Page,
   baseUrl: string,
@@ -125,20 +164,53 @@ async function snapshotStory(
       // Skip Angular's story host wrapper if present: <storybook-root> in
       // Storybook 9, a story-id-named element in Storybook 10. Both carry the
       // `ng-version` attribute Angular stamps on every bootstrapped root.
+      // A story-only `<story-*>` component is skipped too, as the normalizer
+      // does: it exists before its own template has rendered, so stopping at
+      // it snapshotted UploadPictureCard's stories while still empty.
       let host: Element = root;
-      const first = host.firstElementChild;
-      if (
+      for (
+        let first = host.firstElementChild;
         first &&
+        host.children.length === 1 &&
         (first.tagName.toLowerCase() === 'storybook-root' ||
-          first.hasAttribute('ng-version'))
-      )
+          first.tagName.toLowerCase().startsWith('story-') ||
+          first.hasAttribute('ng-version'));
+        first = host.firstElementChild
+      ) {
         host = first;
+      }
       return !!host.firstElementChild;
     },
     null,
     { timeout: 15000 },
   );
   await page.evaluate(() => document.fonts.ready);
+  // An image that is still loading has no intrinsic size yet, so its box —
+  // and every ancestor sized by it — depends on how far the request got.
+  // Wait for each one to load or fail (capped, so a hung request cannot stall
+  // the run).
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const pending = Array.from(document.images).filter(
+          (image) => !image.complete,
+        );
+        const timer = setTimeout(() => resolve(), 3000);
+
+        void Promise.all(
+          pending.map(
+            (image) =>
+              new Promise<void>((done) => {
+                image.addEventListener('load', () => done(), { once: true });
+                image.addEventListener('error', () => done(), { once: true });
+              }),
+          ),
+        ).then(() => {
+          clearTimeout(timer);
+          resolve();
+        });
+      }),
+  );
   // Suppress CSS transitions/animations so getComputedStyle() does not return
   // mid-animation interpolated values. Storybook's .sb-show-main applies a
   // `transition: color` for theme switching; in fresh story loads it causes
@@ -319,8 +391,15 @@ function diffArgs(
   }
 }
 
-/** The instant every page in a run reports as "now". */
-const RUN_TIMESTAMP = Date.now();
+/**
+ * The instant every page reports as "now" — the same in every run, not just
+ * within one. A per-run `Date.now()` kept the two Storybooks of one run in
+ * step, but two runs of the same commit then rendered different times and
+ * dates, so a `--baseline` comparison reported TimePicker's digits as new
+ * diffs. Picked with no repeated digit in the time, so no segment of a
+ * formatted value can coincide with another.
+ */
+const RUN_TIMESTAMP = Date.UTC(2025, 2, 14, 1, 26, 53, 789);
 
 /**
  * Installed into both pages before any of their own scripts. `new Date()` and
@@ -354,14 +433,162 @@ function nodePath(prefix: string, idx: number, tag: string): string {
   return `${prefix}/${tag}[${idx}]`;
 }
 
+/** Same element kind with the same normalized classes. */
+function sameNode(a: NormalizedNode, b: NormalizedNode): boolean {
+  return a.tag === b.tag && (a.attrs.class ?? '') === (b.attrs.class ?? '');
+}
+
+/** A React Dropdown root: `div.mzn-dropdown` wrapping its trigger. */
+function isDropdownWrapper(node: NormalizedNode): boolean {
+  return (
+    node.tag === 'div' &&
+    (node.attrs.class ?? '').split(' ').includes('mzn-dropdown')
+  );
+}
+
+type Alignment = {
+  /** Label for the report, e.g. `MznDatePicker`, `react:<div>`. */
+  label: string;
+  react: NormalizedNode[];
+  target: NormalizedNode[];
+};
+
+/**
+ * How to re-pair `react` and `target` when they are not the same node, or
+ * `null` to compare them as they are. Every rule only applies when the result
+ * is exactly what the other side has at this position, so it can only ever
+ * improve the pairing:
+ *
+ * - a transparent wrapper (see `isTransparentHost` in normalize.ts) — an
+ *   Angular component host or a plain `<div>` / `<span>` on either side —
+ *   whose first child is what the other side has here is compared through;
+ * - React's Dropdown root `div.mzn-dropdown{trigger, …}` against Angular's
+ *   `trigger` followed by a `div.mzn-dropdown` sibling (Angular's Dropdown
+ *   host sits beside the trigger instead of around it) is split into the
+ *   trigger and a `synthetic` shell, so each part meets its counterpart.
+ */
+function realign(
+  react: NormalizedNode,
+  target: NormalizedNode,
+  targetNext: NormalizedNode | null,
+): Alignment | null {
+  if (sameNode(react, target)) return null;
+
+  const targetFirst = target.children[0];
+
+  if (target.transparent && targetFirst && sameNode(react, targetFirst)) {
+    return {
+      label: target.transparent,
+      react: [react],
+      target: target.children,
+    };
+  }
+
+  const reactFirst = react.children[0];
+
+  if (react.transparent && reactFirst && sameNode(reactFirst, target)) {
+    return {
+      label: `react:${react.transparent}`,
+      react: react.children,
+      target: [target],
+    };
+  }
+
+  if (
+    isDropdownWrapper(react) &&
+    reactFirst &&
+    sameNode(reactFirst, target) &&
+    targetNext &&
+    sameNode(react, targetNext)
+  ) {
+    const shell: NormalizedNode = {
+      ...react,
+      children: react.children.slice(1),
+      synthetic: true,
+    };
+
+    return {
+      label: 'Dropdown wrapper',
+      react: [reactFirst, shell],
+      target: [target],
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Pair two child lists position by position, applying `realign` wherever the
+ * nodes at a position differ. Returns equally long lists (`null` where one
+ * side has run out); every rule applied is appended to `flattened`.
+ */
+function alignChildren(
+  react: NormalizedNode[],
+  target: NormalizedNode[],
+  flattened: string[],
+): [Array<NormalizedNode | null>, Array<NormalizedNode | null>] {
+  const reactOut: Array<NormalizedNode | null> = [];
+  const targetOut: Array<NormalizedNode | null> = [];
+  const reactQueue = [...react];
+  const targetQueue = [...target];
+
+  while (reactQueue.length > 0 || targetQueue.length > 0) {
+    const r = reactQueue[0];
+    const t = targetQueue[0];
+    const alignment = r && t ? realign(r, t, targetQueue[1] ?? null) : null;
+
+    if (alignment) {
+      flattened.push(alignment.label);
+      reactQueue.splice(0, 1, ...alignment.react);
+      targetQueue.splice(0, 1, ...alignment.target);
+      continue;
+    }
+
+    reactOut.push(reactQueue.shift() ?? null);
+    targetOut.push(targetQueue.shift() ?? null);
+  }
+
+  return [reactOut, targetOut];
+}
+
 function diffTree(
   story: string,
   pathStr: string,
   a: NormalizedNode | null,
   b: NormalizedNode | null,
   out: Diff[],
+  flattened: string[] = [],
 ): void {
   if (!a && !b) return;
+  // A story rendered as a fragment has several roots (`#roots`); the other
+  // port often renders the same nodes inside one story component. A
+  // transparent wrapper facing `#roots` stands for its children as roots.
+  const asRoots = (node: NormalizedNode): NormalizedNode => ({
+    tag: '#roots',
+    attrs: {},
+    style: {},
+    children: node.children,
+  });
+
+  if (a?.tag === '#roots' && b && b.tag !== '#roots' && b.transparent) {
+    flattened.push(b.transparent);
+    b = asRoots(b);
+  } else if (b?.tag === '#roots' && a && a.tag !== '#roots' && a.transparent) {
+    flattened.push(`react:${a.transparent}`);
+    a = asRoots(a);
+  }
+  // At the snapshot root there is no sibling list to re-pair in, so a
+  // transparent wrapper with a single child simply stands aside for it.
+  for (
+    let alignment = a && b ? realign(a, b, null) : null;
+    a && b && alignment;
+    alignment = realign(a, b, null)
+  ) {
+    if (alignment.react.length !== 1 || alignment.target.length !== 1) break;
+    flattened.push(alignment.label);
+    a = alignment.react[0];
+    b = alignment.target[0];
+  }
   if (!a) {
     out.push({ story, path: pathStr, kind: 'extra', target: b });
     return;
@@ -416,9 +643,9 @@ function diffTree(
       });
     }
   }
-  // styles
+  // styles — not for a split Dropdown shell, whose box wrapped the trigger
   const styleKeys = new Set([...Object.keys(a.style), ...Object.keys(b.style)]);
-  for (const k of [...styleKeys].sort()) {
+  for (const k of a.synthetic ? [] : [...styleKeys].sort()) {
     if (a.style[k] !== b.style[k]) {
       out.push({
         story,
@@ -430,12 +657,16 @@ function diffTree(
     }
   }
   // children
-  const max = Math.max(a.children.length, b.children.length);
-  for (let i = 0; i < max; i += 1) {
-    const ac = a.children[i] ?? null;
-    const bc = b.children[i] ?? null;
+  const [aChildren, bChildren] = alignChildren(
+    a.children,
+    b.children,
+    flattened,
+  );
+  for (let i = 0; i < aChildren.length; i += 1) {
+    const ac = aChildren[i];
+    const bc = bChildren[i];
     const tag = (ac ?? bc)?.tag ?? '?';
-    diffTree(story, nodePath(pathStr, i, tag), ac, bc, out);
+    diffTree(story, nodePath(pathStr, i, tag), ac, bc, out, flattened);
   }
 }
 
@@ -445,7 +676,7 @@ async function runComponent(
   pascalName: string,
   reactIds: IndexEntry[],
   targetEntries: Map<string, IndexEntry>,
-): Promise<{ component: string; diffs: Diff[] }> {
+): Promise<{ component: string; diffs: Diff[]; flattenedHosts: number }> {
   const reactCtx = await browser.newContext();
   const targetCtx = await browser.newContext();
 
@@ -458,19 +689,21 @@ async function runComponent(
    * either port. One timestamp is chosen per run and installed before any
    * page script runs, so `moment()`, `dayjs()` and friends all see it.
    *
-   * Vue only, like the argTypes comparison below: the Angular baseline was
-   * signed off against a live clock and stays that way until it is evaluated
-   * on its own.
+   * Applied to every target. It started out Vue-only because the Angular
+   * baseline had been signed off against a live clock, but a live clock is
+   * exactly what made Angular's time stories change between two runs of the
+   * same commit, so a branch could not be compared with main.
    */
-  if (cfg.id === 'vue') {
-    for (const ctx of [reactCtx, targetCtx]) {
-      await ctx.addInitScript({ content: freezeClockSource(RUN_TIMESTAMP) });
-    }
+  for (const ctx of [reactCtx, targetCtx]) {
+    await ctx.addInitScript({ content: freezeClockSource(RUN_TIMESTAMP) });
+    await ctx.route('**/*', stubRemoteImage);
   }
 
   const reactPage = await reactCtx.newPage();
   const targetPage = await targetCtx.newPage();
   const allDiffs: Diff[] = [];
+  /** Story name → wrappers `diffTree` re-paired and portal roots left out. */
+  const flattened = new Map<string, string[]>();
   const compDir = resolve(cfg.outDir, component);
   rmSync(compDir, { recursive: true, force: true });
   mkdirSync(compDir, { recursive: true });
@@ -494,7 +727,23 @@ async function runComponent(
         snapshotStory(targetPage, cfg.url, entry.id),
       ]);
       const storyDiffs: Diff[] = [];
-      diffTree(story, '/', r, n, storyDiffs);
+      const storyFlattened: string[] = [];
+      diffTree(story, '/', r, n, storyDiffs, storyFlattened);
+      for (const [side, snapshot] of [
+        ['react', r],
+        [cfg.id, n],
+      ] as const) {
+        const dormant = snapshot?.meta?.dormantPortalRoots ?? 0;
+        const scaffolds = snapshot?.meta?.emptyScaffolds ?? 0;
+
+        for (let i = 0; i < dormant; i += 1) {
+          storyFlattened.push(`${side}: dormant portal root`);
+        }
+        for (let i = 0; i < scaffolds; i += 1) {
+          storyFlattened.push(`${side}: empty scaffold`);
+        }
+      }
+      if (storyFlattened.length > 0) flattened.set(story, storyFlattened);
       // Vue only. Turning argTypes comparison on for the Angular target would
       // change an acceptance criterion that port has already been signed off
       // against, so it stays off there until it is evaluated on its own.
@@ -570,13 +819,45 @@ async function runComponent(
   );
   writeFileSync(
     resolve(compDir, 'report.txt'),
-    renderReport(component, filtered, cfg.label),
+    renderReport(component, filtered, cfg.label, flattenedNotes(flattened)),
   );
   writeFileSync(
     resolve(compDir, 'diffs.json'),
     JSON.stringify(filtered, null, 2),
   );
-  return { component, diffs: filtered };
+  const flattenedHosts = [...flattened.values()].reduce(
+    (sum, hosts) => sum + hosts.length,
+    0,
+  );
+
+  return { component, diffs: filtered, flattenedHosts };
+}
+
+/**
+ * One report line per story that had transparent component hosts lifted out
+ * of its target snapshot, so a reader can tell the tree was reshaped and by
+ * which components.
+ */
+function flattenedNotes(flattened: Map<string, string[]>): string[] {
+  if (flattened.size === 0) return [];
+
+  const lines = [
+    'Re-paired or left out before comparing (see normalize.ts / diffTree):',
+  ];
+
+  for (const [story, hosts] of [...flattened.entries()].sort()) {
+    const counts = new Map<string, number>();
+
+    for (const host of hosts) counts.set(host, (counts.get(host) ?? 0) + 1);
+
+    const list = [...counts.entries()]
+      .map(([host, count]) => (count > 1 ? `${host} ×${count}` : host))
+      .join(', ');
+
+    lines.push(`  - ${story}: ${list}`);
+  }
+
+  return lines;
 }
 
 function slug(name: string): string {
@@ -644,7 +925,14 @@ async function main(): Promise<void> {
   cfg = TARGETS[targetId];
 
   const all = args.includes('--all');
+  const shouldSaveBaseline = args.includes('--save-baseline');
+  const shouldCompareBaseline = args.includes('--baseline');
   const component = args.find((a) => !a.startsWith('--'));
+
+  if (shouldSaveBaseline && shouldCompareBaseline) {
+    console.error('Pass either --save-baseline or --baseline, not both.');
+    process.exit(2);
+  }
   if (!all && !component) {
     console.error(
       'Usage: yarn parity -- <component>   |   yarn parity:all\n' +
@@ -665,7 +953,16 @@ async function main(): Promise<void> {
   const components = all ? [...reactByComp.keys()].sort() : [component!];
   const browser = await chromium.launch();
   let totalDiffs = 0;
-  const summary: { component: string; count: number }[] = [];
+  let totalAdded = 0;
+  let totalResolved = 0;
+  let totalFlattened = 0;
+  const withoutBaseline: string[] = [];
+  const summary: {
+    component: string;
+    count: number;
+    added?: number;
+    resolved?: number;
+  }[] = [];
   for (const c of components) {
     const reactIds = reactByComp.get(c) ?? [];
     if (reactIds.length === 0) {
@@ -676,17 +973,58 @@ async function main(): Promise<void> {
       (targetByComp.get(c) ?? []).map((e) => [e.id, e] as const),
     );
     const pascalName = pascalNameForSlug(reactIds);
-    const { diffs } = await runComponent(
+    const { diffs, flattenedHosts } = await runComponent(
       browser,
       c,
       pascalName,
       reactIds,
       targetEntries,
     );
-    summary.push({ component: c, count: diffs.length });
     totalDiffs += diffs.length;
+    totalFlattened += flattenedHosts;
+
+    if (shouldSaveBaseline) saveBaseline(cfg.id, c, diffs);
+
+    const baseline = shouldCompareBaseline
+      ? compareWithBaseline(cfg.id, c, diffs)
+      : null;
+
+    if (shouldCompareBaseline && !baseline) withoutBaseline.push(c);
+
+    if (baseline) {
+      const compDir = resolve(cfg.outDir, c);
+
+      totalAdded += baseline.added.length;
+      totalResolved += baseline.resolved.length;
+      summary.push({
+        component: c,
+        count: diffs.length,
+        added: baseline.added.length,
+        resolved: baseline.resolved.length,
+      });
+      writeFileSync(
+        resolve(compDir, 'baseline.txt'),
+        [
+          `Compared with the baseline recorded on ${baseline.commit}.`,
+          '',
+          renderReport(`${c} — new since baseline`, baseline.added, cfg.label),
+          renderReport(
+            `${c} — resolved since baseline`,
+            baseline.resolved,
+            cfg.label,
+          ),
+        ].join('\n'),
+      );
+    } else {
+      summary.push({ component: c, count: diffs.length });
+    }
+
     console.log(
-      `${diffs.length === 0 ? 'OK' : 'XX'} ${c}: ${diffs.length} diff(s)`,
+      baseline
+        ? `${baseline.added.length === 0 ? 'OK' : 'XX'} ${c}: ` +
+            `+${baseline.added.length} new, -${baseline.resolved.length} resolved ` +
+            `(${diffs.length} total, baseline ${baseline.commit})`
+        : `${diffs.length === 0 ? 'OK' : 'XX'} ${c}: ${diffs.length} diff(s)`,
     );
   }
   await browser.close();
@@ -695,7 +1033,37 @@ async function main(): Promise<void> {
     resolve(cfg.outDir, 'summary.json'),
     JSON.stringify(summary, null, 2),
   );
-  console.log(`\nTotal diffs (react vs ${cfg.label}): ${totalDiffs}`);
+  const footer = [`\nTotal diffs (react vs ${cfg.label}): ${totalDiffs}`];
+
+  if (totalFlattened > 0) {
+    footer.push(
+      `Wrappers re-paired / dormant portal roots left out: ${totalFlattened} (listed in each report.txt)`,
+    );
+  }
+  if (shouldSaveBaseline) {
+    footer.push(`Baseline saved to tools/parity/.baseline/${cfg.id}/`);
+  }
+  if (shouldCompareBaseline) {
+    footer.push(
+      `Against baseline: +${totalAdded} new, -${totalResolved} resolved`,
+    );
+    if (withoutBaseline.length > 0) {
+      footer.push(
+        `No baseline for: ${withoutBaseline.join(', ')} — judged on absolute count. ` +
+          'Record one on main with --save-baseline.',
+      );
+    }
+  }
+  console.log(footer.join('\n'));
+
+  if (shouldCompareBaseline) {
+    // No baseline means nothing to subtract, so every diff counts as new.
+    const unbaselined = summary
+      .filter((s) => withoutBaseline.includes(s.component))
+      .reduce((sum, s) => sum + s.count, 0);
+
+    process.exit(totalAdded + unbaselined === 0 ? 0 : 1);
+  }
   process.exit(totalDiffs === 0 ? 0 : 1);
 }
 

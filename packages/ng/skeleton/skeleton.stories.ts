@@ -30,7 +30,7 @@ export const Basic: Story = {
             <div mznSkeleton variant="body" ></div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <p mznTypography variant="label-primary" style="flex-shrink: 0;">variant: label-primary</p>
+            <span mznTypography variant="label-primary" style="flex-shrink: 0;">variant: label-primary</span>
             <div mznSkeleton variant="label-primary" ></div>
           </div>
         </div>

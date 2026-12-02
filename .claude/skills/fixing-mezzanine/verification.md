@@ -67,8 +67,10 @@ Known pre-existing failures at the time of writing (re-measure — do not trust 
   imports, in files you did not touch.
 - `yarn check packages/react/src/Table` → `Table.stories.tsx` typing errors (`"body2"`).
 - `yarn check packages/vue/drawer` → a Vue ESLint rule matching `Drawer.stories.tsx`.
-- `yarn parity -- <component>` (Angular) → non-zero diffs on most components (story wrapper
-  tags, output naming, `data-*` attributes). Pass condition is **equal to `main`**.
+- `yarn parity -- <component>` (Angular) → non-zero diffs on most components (host
+  structure, story markup, output naming, `data-*` attributes). Do not compare counts by
+  hand: record `main` with `--save-baseline` and check your branch with `--baseline`
+  (§4). Pass condition is **`+0 new`**.
 
 Report them as: "ESLint passes; TypeScript still has the 6 pre-existing `TS6059` errors,
 same as `main`, unrelated to this change".
@@ -93,8 +95,30 @@ yarn parity:vue -- <component>          # pass: 0 diffs
 yarn parity:vue:lint-api                # pass: 0 problems
 yarn parity:vue:lint-styles             # pass: 0 problems (no <style> in .vue)
 yarn parity:stories                     # story scenarios aligned across frameworks
-yarn parity -- <component>              # Angular: pass = same count as main (§3)
+yarn parity -- <component> --baseline   # Angular: pass = "+0 new" (see below)
 ```
+
+Angular still has pre-existing diffs, so it is judged against a baseline recorded on
+`main` rather than on its absolute count:
+
+```bash
+git stash && git checkout main
+yarn parity -- <component> --save-baseline     # writes tools/parity/.baseline/ng/
+git checkout - && git stash pop
+yarn parity -- <component> --baseline          # "+N new, -M resolved"; exit 0 iff +0 new
+```
+
+`tools/parity/.out/<component>/baseline.txt` lists exactly which diffs are new and which
+were resolved. Report both numbers in the PR. `--save-baseline` / `--baseline` work with
+`parity:all` and with `--target vue` too.
+
+- **Run one parity process at a time.** Running Angular and Vue (or two components) in
+  parallel loads the machine enough to change render timing; Vue went from 0 to 17 diffs
+  that way. A baseline recorded under load is not comparable either.
+- In the report, "Transparent Angular component hosts flattened" lists the attribute-selector
+  hosts (`[mznDatePicker]`, …) the harness compared through their children. Only neutral
+  `div`/`span`/custom-element hosts qualify; a `<label>` or `<button>` host is always
+  compared as itself.
 
 - Component names are the story folder names in kebab-case (`date-picker`,
   `date-range-picker`, `button`, `table`, `tooltip`).
@@ -175,6 +199,6 @@ Write what was run and what came out, with numbers:
 - [x] Reverting the fix: exactly the 8 new focus-model specs fail in each framework
 - [x] `yarn check` on `packages/react/src/Drawer`, `packages/vue/drawer`, `packages/ng/drawer` — no errors in changed files (pre-existing: …)
 - [x] `yarn parity:vue -- drawer` — 0 diffs
-- [x] `yarn parity -- drawer` (Angular) — 23 diffs, identical to `main`
+- [x] `yarn parity -- drawer --baseline` (Angular) — +0 new, -0 resolved against `main`
 - [ ] Manual keyboard check in Storybook — not done
 ```

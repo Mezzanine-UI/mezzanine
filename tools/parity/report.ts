@@ -19,11 +19,14 @@ export function renderReport(
   component: string,
   diffs: Diff[],
   targetLabel = 'Angular',
+  notes: string[] = [],
 ): string {
   const KIND_LABEL = kindLabels(targetLabel);
   const targetKey = targetLabel.toLowerCase();
   if (diffs.length === 0) {
-    return `# ${component}\n\nPARITY OK — no diffs.\n`;
+    const noteBlock = notes.length > 0 ? `\n${notes.join('\n')}\n` : '';
+
+    return `# ${component}\n\nPARITY OK — no diffs.\n${noteBlock}`;
   }
   const byStory = new Map<string, Diff[]>();
   for (const d of diffs) {
@@ -37,6 +40,7 @@ export function renderReport(
     `${diffs.length} diff(s) across ${byStory.size} story(ies).`,
     ``,
   ];
+  if (notes.length > 0) lines.push(...notes, ``);
   for (const [story, items] of [...byStory.entries()].sort()) {
     lines.push(`## ${story}  (${items.length})`);
     for (const d of items) {

@@ -124,283 +124,281 @@ export const Severity: Story = {
   standalone: true,
   imports: [FormsModule, MznCheckbox, MznTag, MznTypography],
   template: `
-    <div>
-      <p>Check</p>
-      <div style="display: flex; gap: 36px; align-items: flex-start;">
+    <p>Check</p>
+    <div style="display: flex; gap: 36px; align-items: flex-start;">
+      <div
+        style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+      >
+        <span mznTag type="static" label="Main" size="main"></span>
         <div
-          style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+          style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
         >
-          <span mznTag type="static" label="Main" size="main"></span>
           <div
-            style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
           >
+            <p mznTypography variant="body">Normal:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [(ngModel)]="mainNormal"
+              name="mainNormal"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Normal:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="mainNormal"
-                name="mainNormal"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">Checked:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="mainChecked"
-                name="mainChecked"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">Indeterminate:</p>
-              <div
-                mznCheckbox
-                [indeterminate]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">Disabled:</p>
-              <div mznCheckbox [disabled]="true" description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">With editable input:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="mainEditInput"
-                name="mainEditInput"
-                description="Supporting text"
-                [withEditInput]="true"
-                >Checkbox Label</div
-              >
-            </div>
           </div>
-        </div>
-        <div
-          style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
-        >
-          <span mznTag type="static" label="Sub" size="main"></span>
           <div
-            style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
           >
+            <p mznTypography variant="body">Checked:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [(ngModel)]="mainChecked"
+              name="mainChecked"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Normal:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="subNormal"
-                name="subNormal"
-                size="sub"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Indeterminate:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [indeterminate]="true"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Checked:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="subChecked"
-                name="subChecked"
-                size="sub"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Disabled:</p>
+            <div mznCheckbox [disabled]="true" description="Supporting text"
+              >Checkbox Label</div
+            >
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">With editable input:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [(ngModel)]="mainEditInput"
+              name="mainEditInput"
+              description="Supporting text"
+              [withEditInput]="true"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Indeterminate:</p>
-              <div
-                mznCheckbox
-                [indeterminate]="true"
-                size="sub"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">Disabled:</p>
-              <div
-                mznCheckbox
-                [disabled]="true"
-                size="sub"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
-            >
-              <p mznTypography variant="body">With editable input:</p>
-              <div
-                mznCheckbox
-                [(ngModel)]="subEditInput"
-                name="subEditInput"
-                size="sub"
-                description="Supporting text"
-                [withEditInput]="true"
-                >Checkbox Label</div
-              >
-            </div>
           </div>
         </div>
       </div>
-      <p>Checkbox in Chip mode</p>
-      <div style="display: flex; gap: 36px; align-items: flex-start;">
+      <div
+        style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+      >
+        <span mznTag type="static" label="Sub" size="main"></span>
         <div
-          style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+          style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
         >
-          <span mznTag type="static" label="Chip Main" size="main"></span>
           <div
-            style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
           >
+            <p mznTypography variant="body">Normal:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [(ngModel)]="subNormal"
+              name="subNormal"
+              size="sub"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Normal:</p>
-              <div mznCheckbox mode="chip" description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Checked:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [(ngModel)]="subChecked"
+              name="subChecked"
+              size="sub"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Checked:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                [checked]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Indeterminate:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              [indeterminate]="true"
+              size="sub"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Disabled:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                [disabled]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Disabled:</p>
+            <div
+              mznCheckbox
+              [disabled]="true"
+              size="sub"
+              description="Supporting text"
+              >Checkbox Label</div
+            >
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">With editable input:</p>
+            <div
+              mznCheckbox
+              [(ngModel)]="subEditInput"
+              name="subEditInput"
+              size="sub"
+              description="Supporting text"
+              [withEditInput]="true"
+              >Checkbox Label</div
+            >
           </div>
         </div>
+      </div>
+    </div>
+    <p>Checkbox in Chip mode</p>
+    <div style="display: flex; gap: 36px; align-items: flex-start;">
+      <div
+        style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+      >
+        <span mznTag type="static" label="Chip Main" size="main"></span>
         <div
-          style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+          style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
         >
-          <span mznTag type="static" label="Chip Sub" size="main"></span>
           <div
-            style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
           >
-            <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+            <p mznTypography variant="body">Normal:</p>
+            <div mznCheckbox mode="chip" description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Normal:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="sub"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Checked:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              mode="chip"
+              [checked]="true"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Checked:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="sub"
-                [checked]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Disabled:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              mode="chip"
+              [disabled]="true"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Disabled:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="sub"
-                [disabled]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
           </div>
         </div>
+      </div>
+      <div
+        style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+      >
+        <span mznTag type="static" label="Chip Sub" size="main"></span>
         <div
-          style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+          style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
         >
-          <span mznTag type="static" label="Chip Minor" size="main"></span>
           <div
-            style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
           >
+            <p mznTypography variant="body">Normal:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              mode="chip"
+              size="sub"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Normal:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="minor"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Checked:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              mode="chip"
+              size="sub"
+              [checked]="true"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Checked:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="minor"
-                [checked]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Disabled:</p>
             <div
-              style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+              mznCheckbox
+              mode="chip"
+              size="sub"
+              [disabled]="true"
+              description="Supporting text"
+              >Checkbox Label</div
             >
-              <p mznTypography variant="body">Disabled:</p>
-              <div
-                mznCheckbox
-                mode="chip"
-                size="minor"
-                [disabled]="true"
-                description="Supporting text"
-                >Checkbox Label</div
-              >
-            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        style="display: flex; flex-direction: column; gap: 8px; width: 33%; padding: 32px; background-color: #F3F4F6;"
+      >
+        <span mznTag type="static" label="Chip Minor" size="main"></span>
+        <div
+          style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;"
+        >
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Normal:</p>
+            <div
+              mznCheckbox
+              mode="chip"
+              size="minor"
+              description="Supporting text"
+              >Checkbox Label</div
+            >
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Checked:</p>
+            <div
+              mznCheckbox
+              mode="chip"
+              size="minor"
+              [checked]="true"
+              description="Supporting text"
+              >Checkbox Label</div
+            >
+          </div>
+          <div
+            style="display: flex; flex-direction: column; width: 100%; margin-bottom: 16px;"
+          >
+            <p mznTypography variant="body">Disabled:</p>
+            <div
+              mznCheckbox
+              mode="chip"
+              size="minor"
+              [disabled]="true"
+              description="Supporting text"
+              >Checkbox Label</div
+            >
           </div>
         </div>
       </div>

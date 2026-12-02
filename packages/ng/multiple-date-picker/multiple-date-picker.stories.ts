@@ -153,7 +153,7 @@ export const Basic: Story = {
             }
           </ul>
         } @else {
-          <p mznTypography variant="caption" style="margin: 0 0 12px 0;">No dates selected</p>
+          <span mznTypography variant="caption" style="margin: 0 0 12px 0;">No dates selected</span>
         }
       </div>
     `,

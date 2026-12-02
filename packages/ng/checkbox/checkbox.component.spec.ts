@@ -46,6 +46,13 @@ class TestChipComponent {
   checked = true;
 }
 
+@Component({
+  standalone: true,
+  imports: [MznCheckbox],
+  template: `<div mznCheckbox [value]="'plain'">Plain</div>`,
+})
+class TestUnsetDisabledComponent {}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -60,7 +67,12 @@ function createFixture<T>(component: new () => T): {
 describe('MznCheckbox', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestHostComponent, TestGroupComponent, TestChipComponent],
+      imports: [
+        TestChipComponent,
+        TestGroupComponent,
+        TestHostComponent,
+        TestUnsetDisabledComponent,
+      ],
     });
   });
 
@@ -115,6 +127,37 @@ describe('MznCheckbox', () => {
     const { fixture } = createFixture(TestHostComponent);
 
     expect(fixture.nativeElement.textContent).toContain('Label');
+  });
+
+  describe('ARIA state (as React)', () => {
+    const input = (fixture: { nativeElement: HTMLElement }): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input[type="checkbox"]')!;
+
+    it('should announce unchecked and enabled', () => {
+      const { fixture } = createFixture(TestHostComponent);
+
+      expect(input(fixture).getAttribute('aria-checked')).toBe('false');
+      expect(input(fixture).getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it('should omit aria-disabled while disabled is not set', () => {
+      const { fixture } = createFixture(TestUnsetDisabledComponent);
+
+      expect(input(fixture).hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('should announce checked and disabled', () => {
+      const { fixture, host } = createFixture(TestHostComponent);
+
+      host.checked = true;
+      host.disabled = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(input(fixture).getAttribute('aria-checked')).toBe('true');
+      expect(input(fixture).getAttribute('aria-disabled')).toBe('true');
+    });
   });
 });
 

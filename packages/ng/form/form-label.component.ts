@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   input,
 } from '@angular/core';
@@ -34,12 +37,23 @@ import { FormControl, MZN_FORM_CONTROL } from './form-control';
     '[attr.informationIcon]': 'null',
     '[attr.informationText]': 'null',
     '[attr.optionalMarker]': 'null',
+    // A `<label>` host is the label itself, as React's FormLabel root is.
+    // Any other host keeps rendering its own inner `<label>`.
+    // Static name required in host metadata: formFieldClasses.label.
+    '[class.mzn-form-field__label]': 'hostIsLabel',
   },
   standalone: true,
-  imports: [MznIcon, MznTooltip],
+  imports: [MznIcon, MznTooltip, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [class]="labelClasses()" [attr.for]="htmlFor()">
+    @if (hostIsLabel) {
+      <ng-container [ngTemplateOutlet]="content" />
+    } @else {
+      <label [class]="labelClasses()" [attr.for]="htmlFor()">
+        <ng-container [ngTemplateOutlet]="content" />
+      </label>
+    }
+    <ng-template #content>
       @if (isRequired()) {
         <span [class]="classes.labelRequiredMarker">*</span>
       }
@@ -60,11 +74,37 @@ import { FormControl, MZN_FORM_CONTROL } from './form-control';
         ></i>
       }
       <span [class]="classes.labelColon">:</span>
-    </label>
+    </ng-template>
   `,
 })
 export class MznFormLabel {
   protected readonly classes = classes;
+
+  /**
+   * Whether the directive sits on a `<label>` (the documented usage, and what
+   * MznFormField renders). Then the host is the label, matching React's DOM;
+   * nesting a second `<label>` inside it was invalid HTML.
+   */
+  private readonly hostEl: HTMLElement = inject(ElementRef).nativeElement;
+
+  protected readonly hostIsLabel = this.hostEl.tagName === 'LABEL';
+
+  /** A `for` the consumer wrote on the host itself; never overwritten. */
+  private readonly consumerFor = this.hostEl.getAttribute('for');
+
+  constructor() {
+    // A `<label>` host is the label, so `htmlFor` goes on the host. Set it
+    // only when given, so a static `for` the consumer wrote keeps working.
+    effect(() => {
+      const htmlFor = this.htmlFor();
+
+      if (!this.hostIsLabel) return;
+
+      if (htmlFor) this.hostEl.setAttribute('for', htmlFor);
+      else if (this.consumerFor === null) this.hostEl.removeAttribute('for');
+      else this.hostEl.setAttribute('for', this.consumerFor);
+    });
+  }
 
   private readonly formControl = inject<FormControl>(MZN_FORM_CONTROL, {
     optional: true,

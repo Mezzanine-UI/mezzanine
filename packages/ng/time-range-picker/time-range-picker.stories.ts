@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import dayjs from 'dayjs';
@@ -8,6 +8,7 @@ import {
   MZN_CALENDAR_CONFIG,
   createCalendarConfig,
 } from '@mezzanine-ui/ng/calendar';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznTimeRangePicker } from './time-range-picker.component';
 
 const meta: Meta<MznTimeRangePicker> = {
@@ -15,7 +16,7 @@ const meta: Meta<MznTimeRangePicker> = {
   component: MznTimeRangePicker,
   decorators: [
     moduleMetadata({
-      imports: [FormsModule, MznTimeRangePicker],
+      imports: [FormsModule, MznTimeRangePicker, MznTypography],
       providers: [
         {
           provide: MZN_CALENDAR_CONFIG,
@@ -32,8 +33,11 @@ type Story = StoryObj<MznTimeRangePicker>;
 @Component({
   selector: 'story-time-range-picker-playground',
   standalone: true,
-  imports: [MznTimeRangePicker],
+  imports: [MznTimeRangePicker, MznTypography],
   template: `
+    <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">
+      current value: {{ currentValue() }}
+    </h3>
     <div
       mznTimeRangePicker
       [clearable]="clearable()"
@@ -69,6 +73,19 @@ class TimeRangePickerPlaygroundComponent {
   readonly readOnly = input(false);
   readonly secondStep = input(1);
   readonly value = signal<RangePickerValue | undefined>(undefined);
+  // Same text as React's `formatValue`.
+  readonly currentValue = computed((): string => {
+    const value = this.value();
+
+    if (!value) return '';
+
+    const [from, to] = value;
+    const format = this.format() ?? 'HH:mm:ss';
+    const fromText = from ? dayjs(from).format(format) : '-';
+    const toText = to ? dayjs(to).format(format) : '-';
+
+    return `${fromText} ~ ${toText}`;
+  });
 }
 
 export const Playground: Story = {
@@ -223,7 +240,7 @@ export const Basic: Story = {
     props: { range: undefined },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Value: {{ range | json }}</strong></p>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Value: {{ range | json }}</h3>
         <div mznTimeRangePicker [(ngModel)]="range" ></div>
       </div>
     `,
@@ -234,7 +251,7 @@ export const HideSecond: Story = {
   render: () => ({
     props: { range: undefined },
     template: `
-      <p style="margin: 0 0 12px 0"><strong>Hide Second (HH:mm format)</strong></p>
+      <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Hide Second (HH:mm format)</h3>
       <div mznTimeRangePicker [(ngModel)]="range" format="HH:mm" [hideSecond]="true" ></div>
     `,
   }),
@@ -244,7 +261,7 @@ export const WithSteps: Story = {
   render: () => ({
     props: { range: undefined },
     template: `
-      <p style="margin: 0 0 12px 0"><strong>With Steps (Hour: 2, Minute: 15, Second: 30)</strong></p>
+      <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Steps (Hour: 2, Minute: 15, Second: 30)</h3>
       <div mznTimeRangePicker [(ngModel)]="range" [hourStep]="2" [minuteStep]="15" [secondStep]="30" ></div>
     `,
   }),
@@ -253,21 +270,25 @@ export const WithSteps: Story = {
 export const States: Story = {
   render: () => ({
     props: {
-      now: dayjs().toISOString(),
-      later: dayjs().add(1, 'hour').toISOString(),
+      // Same values as React's story: 09:00:00 – 17:30:00 today.
+      defaultValue: [
+        dayjs().hour(9).minute(0).second(0).toISOString(),
+        dayjs().hour(17).minute(30).second(0).toISOString(),
+      ],
+      errorValue: undefined,
     },
     template: `
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Disabled</strong></p>
-        <div mznTimeRangePicker [value]="[now, later]" [disabled]="true" ></div>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
+        <div mznTimeRangePicker [value]="defaultValue" [disabled]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>Read Only</strong></p>
-        <div mznTimeRangePicker [value]="[now, later]" [readOnly]="true" ></div>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read Only</h3>
+        <div mznTimeRangePicker [value]="defaultValue" [readOnly]="true" ></div>
       </div>
       <div style="margin: 0 0 24px 0">
-        <p style="margin: 0 0 12px 0"><strong>With Error State</strong></p>
-        <div mznTimeRangePicker [value]="[now, later]" [error]="true" ></div>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Error State</h3>
+        <div mznTimeRangePicker [(ngModel)]="errorValue" [error]="true" ></div>
       </div>
     `,
   }),
@@ -280,9 +301,9 @@ export const Sizes: Story = {
       range2: undefined,
     },
     template: `
-      <p style="margin: 12px 0"><strong>Size: Main</strong></p>
+      <h3 mznTypography variant="h3" style="margin: 12px 0;">Size: Main</h3>
       <div mznTimeRangePicker [(ngModel)]="range1" ></div>
-      <p style="margin: 12px 0"><strong>Size: Sub</strong></p>
+      <h3 mznTypography variant="h3" style="margin: 12px 0;">Size: Sub</h3>
       <div mznTimeRangePicker [(ngModel)]="range2" size="sub" ></div>
     `,
   }),

@@ -63,7 +63,13 @@ import { MznCalendarDayOfWeek } from './calendar-day-of-week.component';
           [class]="item.rowButtonClass"
           [disabled]="item.disabled"
           [attr.aria-disabled]="item.disabled"
-          [attr.aria-pressed]="item.weekIncluded"
+          [attr.aria-pressed]="
+            item.disabled || item.inactive
+              ? false
+              : value()
+                ? item.weekIncluded
+                : null
+          "
           [attr.aria-label]="item.ariaLabel"
           (click)="onWeekClick(item.weekFirstDate)"
           (mouseenter)="weekHover.emit(item.weekFirstDate)"
