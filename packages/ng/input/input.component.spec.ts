@@ -301,6 +301,14 @@ describe('MznInput', () => {
     expect(getInput().getAttribute('aria-readonly')).toBe('true');
   });
 
+  it('should render the suffix as a div, like React TextField', () => {
+    const { getEl } = createFixture(TestHostComponent, { suffixText: 'kg' });
+
+    expect(getEl().querySelector('.mzn-text-field__suffix')?.tagName).toBe(
+      'DIV',
+    );
+  });
+
   // === Basic rendering ===
 
   it('should create', () => {

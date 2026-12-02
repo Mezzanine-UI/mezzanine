@@ -318,9 +318,9 @@ export function getFullParsedList(
             (clicked)="onClear(); $event.stopPropagation()"
           ></button>
         }
-        <span [class]="suffixClass">
+        <div [class]="suffixClass">
           <i mznIcon [icon]="chevronDownIcon" [class]="suffixIconClasses()"></i>
-        </span>
+        </div>
       </div>
     } @else {
       <div #triggerEl [class]="insideTriggerClasses()">

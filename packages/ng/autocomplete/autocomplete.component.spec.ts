@@ -541,6 +541,14 @@ describe('MznAutocomplete', () => {
       ).toBeNull();
     });
   });
+  it('should render the suffix as a div, like React TextField', () => {
+    const { fixture } = createFixture(TestHostComponent);
+
+    expect(
+      fixture.nativeElement.querySelector('.mzn-text-field__suffix')?.tagName,
+    ).toBe('DIV');
+  });
+
   describe('name / id attributes', () => {
     const modes = [{ mode: 'single' as const }, { mode: 'multiple' as const }];
 
