@@ -90,6 +90,8 @@ export interface RadioWithInputConfig {
             <input
               #radioInputEl
               type="radio"
+              [attr.aria-checked]="resolvedChecked()"
+              [attr.aria-disabled]="resolvedDisabled()"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
               [name]="resolvedName()"
@@ -131,6 +133,8 @@ export interface RadioWithInputConfig {
             </span>
             <input
               type="radio"
+              [attr.aria-checked]="resolvedChecked()"
+              [attr.aria-disabled]="resolvedDisabled()"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
               [name]="resolvedName()"
