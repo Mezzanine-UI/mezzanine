@@ -133,6 +133,8 @@ export interface CheckboxEditableInput {
         <div [class]="inputContentClass">
           <input
             type="checkbox"
+            [attr.aria-checked]="indeterminate() ? 'mixed' : resolvedChecked()"
+            [attr.aria-disabled]="ariaDisabled()"
             [class]="inputClass"
             [id]="resolvedId()"
             [checked]="resolvedChecked()"
@@ -303,8 +305,12 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   /** 是否勾選（獨立使用時）。 */
   readonly checked = input<boolean>();
 
-  /** 是否禁用。 */
-  readonly disabled = input(false);
+  /**
+   * 是否禁用。Left unset, the checkbox follows its group and carries no
+   * `aria-disabled` of its own, as React's `disabled = disabledFromGroup`.
+   * @default undefined
+   */
+  readonly disabled = input<boolean | undefined>(undefined);
 
   /** 是否為錯誤狀態。 */
   readonly error = input(false);
@@ -405,8 +411,21 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   });
 
   readonly resolvedDisabled = computed(
-    (): boolean => this.effectiveGroup()?.disabled() || this.disabled(),
+    (): boolean => !!(this.effectiveGroup()?.disabled() || this.disabled()),
   );
+
+  /**
+   * React renders `aria-disabled={disabled}` with `disabled` falling back to
+   * the group's: nothing while neither sets it. The Angular group always
+   * reports a boolean, so an enabled group counts as "not set".
+   */
+  protected readonly ariaDisabled = computed((): 'true' | 'false' | null => {
+    const own = this.disabled();
+
+    if (own !== undefined) return own ? 'true' : 'false';
+
+    return this.effectiveGroup()?.disabled() ? 'true' : null;
+  });
 
   readonly resolvedMode = computed(
     (): CheckboxMode => this.effectiveGroup()?.mode() ?? this.mode(),

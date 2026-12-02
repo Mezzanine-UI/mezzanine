@@ -104,12 +104,15 @@ export interface CheckboxGroupLevelConfig {
     '[attr.size]': 'null',
     '[attr.name]': 'null',
   },
+  // The level checkbox gets `levelDisabled() || undefined`, as React passes
+  // `disabled || level?.disabled`: an enabled level leaves `disabled` unset,
+  // so the checkbox carries no `aria-disabled`.
   template: `
     @if (shouldRenderLevelOutside()) {
       <div
         mznCheckbox
         [checked]="levelState().checked"
-        [disabled]="levelDisabled()"
+        [disabled]="levelDisabled() || undefined"
         [indeterminate]="levelState().indeterminate"
         [mode]="levelMode()"
         (change)="onLevelInputChange($event)"
@@ -122,7 +125,7 @@ export interface CheckboxGroupLevelConfig {
           mznCheckbox
           [checked]="levelState().checked"
           [detached]="true"
-          [disabled]="levelDisabled()"
+          [disabled]="levelDisabled() || undefined"
           [indeterminate]="levelState().indeterminate"
           [mode]="levelMode()"
           (change)="onLevelInputChange($event)"
