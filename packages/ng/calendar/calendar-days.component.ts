@@ -75,7 +75,13 @@ export interface CalendarDayAnnotation {
                 type="button"
                 [disabled]="day.disabled"
                 [attr.aria-disabled]="day.disabled"
-                [attr.aria-pressed]="day.active"
+                [attr.aria-pressed]="
+                  day.disabled || day.inactive
+                    ? false
+                    : value()
+                      ? day.active
+                      : null
+                "
                 [attr.aria-current]="day.isToday ? 'date' : null"
                 [class]="day.buttonClass"
                 (click)="onDayClick(day.date)"

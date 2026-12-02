@@ -258,6 +258,43 @@ describe('MznCalendar', () => {
     expect(dayOfWeek?.textContent).toContain('Sat');
   });
 
+  describe('aria-pressed (as React)', () => {
+    const pressedOf = (selector: string): Array<string | null> =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          selector,
+        ),
+      ).map((button) => button.getAttribute('aria-pressed'));
+
+    it.each([
+      ['day', '[mznCalendarDays] button'],
+      ['month', '[mznCalendarMonths] button'],
+      ['year', '[mznCalendarYears] button'],
+    ])(
+      'should leave current-%s cells without aria-pressed while nothing is selected',
+      (mode, selector) => {
+        host.mode.set(mode);
+        fixture.detectChanges();
+
+        // React's `value && …` is `undefined` while nothing is selected, so
+        // enabled cells of the current period carry no aria-pressed; only
+        // disabled / out-of-period cells evaluate to `false`.
+        expect(pressedOf(selector).some((value) => value === null)).toBe(true);
+        expect(pressedOf(selector).includes('true')).toBe(false);
+      },
+    );
+
+    it('should mark the selected day pressed and the others not', () => {
+      host.selected.set('2024-06-15T00:00:00.000Z');
+      fixture.detectChanges();
+
+      const pressed = pressedOf('[mznCalendarDays] button');
+
+      expect(pressed.filter((value) => value === 'true')).toHaveLength(1);
+      expect(pressed.includes(null)).toBe(false);
+    });
+  });
+
   it('should render day buttons', () => {
     const el: HTMLElement = fixture.nativeElement;
     const buttons = el.querySelectorAll('[mznCalendarDays] button');
