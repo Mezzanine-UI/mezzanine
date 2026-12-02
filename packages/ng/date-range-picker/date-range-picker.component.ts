@@ -82,6 +82,7 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
     '[attr.mode]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.referenceDate]': 'null',
+    '[attr.required]': 'null',
     '[attr.size]': 'null',
     '[attr.validateFrom]': 'null',
     '[attr.validateTo]': 'null',
@@ -102,6 +103,7 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
       [inputToPlaceholder]="inputToPlaceholder()"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
+      [required]="required()"
       [clearable]="clearable()"
       [error]="error()"
       [fullWidth]="fullWidth()"
@@ -276,6 +278,13 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
    * 日曆初始顯示的參考日期。未設定時使用已選範圍的起始日或當前時間。
    */
   readonly referenceDate = input<DateType | undefined>(undefined);
+
+  /**
+   * Whether a value is required, as React's `required`; announced on the input
+   * as `aria-required`.
+   * @default false
+   */
+  readonly required = input(false);
 
   /** 尺寸。 @default 'main' */
   readonly size = input<TextFieldSize>('main');

@@ -109,6 +109,7 @@ export type { MznDatePickerCalendarProps };
     '[attr.placeholder]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.referenceDate]': 'null',
+    '[attr.required]': 'null',
     '[attr.value]': 'null',
   },
   standalone: true,
@@ -124,6 +125,7 @@ export type { MznDatePickerCalendarProps };
       [placeholder]="placeholder()"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
+      [required]="required()"
       [clearable]="clearable()"
       [error]="error()"
       [fullWidth]="fullWidth()"
@@ -267,6 +269,13 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
 
   /** 參考日期。 */
   readonly referenceDate = input<DateType | undefined>(undefined);
+
+  /**
+   * Whether a value is required, as React's `required`; announced on the input
+   * as `aria-required`.
+   * @default false
+   */
+  readonly required = input(false);
 
   /** 外部值（受控模式）。 */
   readonly value = input<DateType | undefined>(undefined);
