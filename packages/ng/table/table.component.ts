@@ -540,8 +540,15 @@ function throttleRaf(
             let idx = $index
           ) {
             <tr
+              [attr.aria-rowindex]="idx + 1"
+              [attr.aria-selected]="
+                resolvedSelectedKeys().has(getRowKeyOf(record))
+              "
+              [attr.data-index]="idx"
+              [attr.data-row-key]="getRowKeyOf(record)"
               [class]="rowClassesMap().get(idx) ?? ''"
               [style.height]="resolvedRowHeight()"
+              tabindex="0"
               (click)="onRowClick(record)"
               (mouseleave)="onRowMouseLeave()"
               cdkDrag
@@ -853,7 +860,10 @@ function throttleRaf(
               }
             </tr>
             @if (isExpandableEnabled() && isExpanded(record)) {
-              <tr [class]="getExpandedRowClasses(record)">
+              <tr
+                [attr.data-row-key]="getRowKeyOf(record) + '-expanded'"
+                [class]="getExpandedRowClasses(record)"
+              >
                 <td
                   [attr.colspan]="totalColumns()"
                   [class]="expandedRowCellClass"
@@ -2541,7 +2551,12 @@ export class MznTable {
 
       const count = Math.max(this.loadingRowsCount(), 1);
 
-      return Array.from({ length: count }, (_, idx) => ({ key: `${idx}` }));
+      // Prefixed like React's skeleton rows: a bare index would collide with
+      // real record keys ('0', '1', …), so a placeholder could render as
+      // selected or expanded while the data it stands for is still loading.
+      return Array.from({ length: count }, (_, idx) => ({
+        key: `skeleton-${idx}`,
+      }));
     },
   );
 
