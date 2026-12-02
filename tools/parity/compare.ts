@@ -438,6 +438,22 @@ function sameNode(a: NormalizedNode, b: NormalizedNode): boolean {
   return a.tag === b.tag && (a.attrs.class ?? '') === (b.attrs.class ?? '');
 }
 
+/**
+ * Whether `other` is reached by descending through a chain of transparent
+ * wrappers starting at `node` — e.g. an Angular picker host whose first child
+ * is its trigger host, whose first child is the field React renders directly.
+ */
+function reachesThroughTransparent(
+  node: NormalizedNode,
+  other: NormalizedNode,
+): boolean {
+  const first = node.children[0];
+
+  if (!node.transparent || !first) return false;
+
+  return sameNode(first, other) || reachesThroughTransparent(first, other);
+}
+
 /** A React Dropdown root: `div.mzn-dropdown` wrapping its trigger. */
 function isDropdownWrapper(node: NormalizedNode): boolean {
   return (
@@ -474,9 +490,7 @@ function realign(
 ): Alignment | null {
   if (sameNode(react, target)) return null;
 
-  const targetFirst = target.children[0];
-
-  if (target.transparent && targetFirst && sameNode(react, targetFirst)) {
+  if (target.transparent && reachesThroughTransparent(target, react)) {
     return {
       label: target.transparent,
       react: [react],
@@ -486,7 +500,7 @@ function realign(
 
   const reactFirst = react.children[0];
 
-  if (react.transparent && reactFirst && sameNode(reactFirst, target)) {
+  if (react.transparent && reachesThroughTransparent(react, target)) {
     return {
       label: `react:${react.transparent}`,
       react: react.children,

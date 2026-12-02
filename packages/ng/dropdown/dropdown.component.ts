@@ -736,6 +736,17 @@ export class MznDropdown {
 
       if (!anchorEl || this.isInline()) return;
 
+      // A consumer that renders its own combobox inside the anchor (the
+      // AutoComplete input) owns the combobox ARIA, as React's SelectTrigger
+      // routes it to its input; the anchor frame stays presentational.
+      if (anchorEl.querySelector('[role="combobox"]')) {
+        anchorEl.removeAttribute('aria-haspopup');
+        anchorEl.removeAttribute('aria-expanded');
+        anchorEl.removeAttribute('aria-controls');
+
+        return;
+      }
+
       anchorEl.setAttribute('aria-haspopup', 'listbox');
       anchorEl.setAttribute('aria-expanded', String(this.open()));
       anchorEl.setAttribute(
