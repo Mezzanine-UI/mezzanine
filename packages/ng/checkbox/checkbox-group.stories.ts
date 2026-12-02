@@ -228,7 +228,7 @@ export const VerticalChips: Story = {
         [level]="levelConfig"
       >
         @for (opt of options; track opt.id) {
-          <div mznCheckbox [value]="opt.id" [disabled]="opt.disabled ?? false"
+          <div mznCheckbox [value]="opt.id" [disabled]="opt.disabled"
             >Checkbox Label</div
           >
         }
@@ -290,7 +290,7 @@ export const ChipsWithLevelControl: Story = {
         [level]="levelConfig"
       >
         @for (opt of options; track opt.id) {
-          <div mznCheckbox [value]="opt.id" [disabled]="opt.disabled ?? false"
+          <div mznCheckbox [value]="opt.id" [disabled]="opt.disabled"
             >Checkbox Label</div
           >
         }
