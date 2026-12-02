@@ -171,6 +171,22 @@ describe('MznPopper', () => {
       custom.remove();
     });
 
+    it('should leave removal to Angular when it never portalled', () => {
+      const fixture = TestBed.createComponent(PortalHostComponent);
+
+      fixture.detectChanges();
+
+      const host = popperOf();
+      const removeSpy = jest.spyOn(Element.prototype, 'remove');
+
+      fixture.destroy();
+
+      // In place, Angular decides when the host goes (e.g. after a leave
+      // animation); the popper must not pull it out of the DOM itself.
+      expect(removeSpy.mock.contexts).not.toContain(host);
+      removeSpy.mockRestore();
+    });
+
     it('should leave nothing behind in the portal container when destroyed', () => {
       const fixture = TestBed.createComponent(PortalHostComponent);
 

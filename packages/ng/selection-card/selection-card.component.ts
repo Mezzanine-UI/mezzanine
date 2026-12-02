@@ -68,7 +68,6 @@ let selectionCardAutoIdCounter = 0;
     // A `<label>` host is the card itself, as React's root `<label>` is. Any
     // other host keeps rendering its own inner `<label>` (see the template).
     '[class]': 'hostIsLabel ? hostClasses() : null',
-    '[attr.for]': 'hostIsLabel ? inputId : null',
     '[attr.aria-disabled]': 'hostIsLabel && disabled() ? true : null',
     '(click)': 'onHostClick($event)',
   },
@@ -175,6 +174,16 @@ export class MznSelectionCard
   protected readonly inputId = `mzn-selection-card-${++selectionCardAutoIdCounter}`;
   protected readonly textId = `${this.inputId}-text`;
   protected readonly supportingTextId = `${this.inputId}-supporting-text`;
+
+  constructor() {
+    // A `<label>` host is the card, pointed at its input like React's
+    // `htmlFor`. A `for` the consumer already wrote on the host is kept.
+    const host = this.hostElRef.nativeElement;
+
+    if (this.hostIsLabel && !host.hasAttribute('for')) {
+      host.setAttribute('for', this.inputId);
+    }
+  }
   private radioGroupHandler: ((e: Event) => void) | null = null;
 
   /** 是否勾選（受控模式，持續覆寫內部狀態）。 */
