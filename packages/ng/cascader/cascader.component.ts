@@ -242,6 +242,11 @@ export class MznCascader implements AfterViewInit {
     return full;
   });
 
+  /** Whether the shown path is collapsed (`A / ... / C`), as React's `shouldCollapse`. */
+  private readonly isCollapsed = computed(
+    (): boolean => this.collapsedDisplayValue() !== this.fullDisplayValue(),
+  );
+
   protected readonly hasValue = computed((): boolean => {
     const val = this.value();
 
@@ -312,6 +317,22 @@ export class MznCascader implements AfterViewInit {
       void display;
       queueMicrotask(() => this.checkOverflow());
     });
+
+    // React sets `title` on the trigger input to the full path while it is
+    // collapsed, so the whole value stays readable on hover.
+    effect(() => {
+      const inputEl =
+        this.triggerElRef()?.nativeElement.querySelector('input') ?? null;
+      const title = this.isCollapsed() ? this.fullDisplayValue() : null;
+
+      if (!inputEl) return;
+
+      if (title === null) {
+        inputEl.removeAttribute('title');
+      } else {
+        inputEl.setAttribute('title', title);
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -325,6 +346,15 @@ export class MznCascader implements AfterViewInit {
   }
 
   private checkOverflow(): void {
+    const val = this.value();
+
+    // Measure only when the path could collapse, as React does: otherwise
+    // the measurer keeps its inherited font and nothing can overflow.
+    if (this.isOpen() || !val || val.length < 3) {
+      this.isOverflowing.set(false);
+      return;
+    }
+
     const measureEl = this.measureElRef()?.nativeElement;
     const triggerEl = this.triggerElRef()?.nativeElement;
     const inputEl = triggerEl?.querySelector('input');

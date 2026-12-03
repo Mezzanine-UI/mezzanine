@@ -219,4 +219,71 @@ describe('MznCascader', () => {
 
     expect(getPanels()).toBeNull();
   });
+
+  describe('collapsed path title', () => {
+    const offsetWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetWidth',
+    );
+    const clientWidth = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'clientWidth',
+    );
+
+    afterEach(() => {
+      if (offsetWidth) {
+        Object.defineProperty(
+          HTMLElement.prototype,
+          'offsetWidth',
+          offsetWidth,
+        );
+      }
+      if (clientWidth) {
+        Object.defineProperty(Element.prototype, 'clientWidth', clientWidth);
+      }
+    });
+
+    const selectDeepPath = (host: TestHostComponent): void => {
+      host.value.set([
+        MOCK_OPTIONS[0],
+        MOCK_OPTIONS[0].children![0],
+        MOCK_OPTIONS[0].children![0].children![0],
+      ]);
+    };
+
+    it('sets title to the full path on the input when the path is collapsed, as React', async () => {
+      // jsdom has no layout: make the measured path wider than the input.
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get: () => 500,
+      });
+      Object.defineProperty(Element.prototype, 'clientWidth', {
+        configurable: true,
+        get: () => 100,
+      });
+
+      const { host, fixture, getTriggerInput } = createFixture();
+
+      selectDeepPath(host);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(getTriggerInput().value).toBe('Option 1 / ... / Option 1-1-1');
+      expect(getTriggerInput().getAttribute('title')).toBe(
+        'Option 1 / Option 1-1 / Option 1-1-1',
+      );
+    });
+
+    it('sets no title while the whole path fits', async () => {
+      const { host, fixture, getTriggerInput } = createFixture();
+
+      selectDeepPath(host);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(getTriggerInput().hasAttribute('title')).toBe(false);
+    });
+  });
 });
