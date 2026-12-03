@@ -233,3 +233,28 @@ describe('MznDatePicker', () => {
     expect(input?.disabled).toBe(true);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznDatePicker],
+  template: `<div mznDatePicker></div>`,
+})
+class NoPlaceholderHost {}
+
+describe('MznDatePicker without a placeholder', () => {
+  it('should render no placeholder attribute, as React leaves it unset', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NoPlaceholderHost],
+      providers: [{ provide: MZN_CALENDAR_CONFIG, useValue: mockConfig }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(NoPlaceholderHost);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input');
+
+    expect(input?.hasAttribute('placeholder')).toBe(false);
+  });
+});

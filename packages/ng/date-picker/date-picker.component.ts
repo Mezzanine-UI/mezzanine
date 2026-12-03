@@ -122,7 +122,7 @@ export type { MznDatePickerCalendarProps };
       #triggerEl
       [format]="resolvedFormat()"
       [value]="displayValue()"
-      [placeholder]="placeholder()"
+      [placeholder]="placeholder() || undefined"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       [required]="required()"
