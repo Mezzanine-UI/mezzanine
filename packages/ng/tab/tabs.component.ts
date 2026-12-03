@@ -5,7 +5,9 @@ import {
   Component,
   computed,
   contentChildren,
+  DestroyRef,
   effect,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -154,6 +156,23 @@ export class MznTabs implements AfterViewInit {
   private viewInitialized = false;
 
   constructor() {
+    // Keep a native `change` event from a form control projected into a tab
+    // away from `(change)` handlers: they would otherwise receive both the
+    // `change` output's payload and the bubbling native `Event`. Registered
+    // here, before the consumer's template listeners, so stopping immediate
+    // propagation reaches them. The control's own listeners have already run.
+    // A host-metadata listener cannot be used: it would also be called with
+    // this component's own `change` output payload.
+    const hostElement =
+      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const stopNativeChange = (event: Event): void =>
+      event.stopImmediatePropagation();
+
+    hostElement.addEventListener('change', stopNativeChange);
+    inject(DestroyRef).onDestroy(() =>
+      hostElement.removeEventListener('change', stopNativeChange),
+    );
+
     // React-equivalent of useLayoutEffect([activeKey, direction])
     // Reactively update active bar when activeKey or direction changes
     effect(() => {

@@ -125,3 +125,47 @@ describe('MznTabs', () => {
     expect(host.activeKey).toBe(1);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznTabs, MznTabItem],
+  template: `
+    <div (change)="ancestorEvents.push($event)">
+      <div mznTabs [activeKey]="0" (change)="changes.push($event)">
+        <div mznTabItem [key]="0">
+          <input class="projected" (change)="inputEvents.push($event)" />
+        </div>
+        <button mznTabItem [key]="1">Tab 2</button>
+      </div>
+    </div>
+  `,
+})
+class ProjectedControlTestHostComponent {
+  ancestorEvents: unknown[] = [];
+  changes: unknown[] = [];
+  inputEvents: unknown[] = [];
+}
+
+describe('MznTabs native change from projected content', () => {
+  it('does not reach (change) handlers, while the control still handles it', () => {
+    const fixture = TestBed.createComponent(ProjectedControlTestHostComponent);
+
+    fixture.detectChanges();
+
+    const host = fixture.componentInstance;
+    const root = fixture.nativeElement as HTMLElement;
+
+    root
+      .querySelector('.projected')!
+      .dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(host.inputEvents).toHaveLength(1);
+    expect(host.changes).toEqual([]);
+    expect(host.ancestorEvents).toEqual([]);
+
+    root.querySelectorAll<HTMLElement>('[mznTabItem]')[1].click();
+    fixture.detectChanges();
+
+    expect(host.changes).toEqual([{ activeKey: 1, index: 1 }]);
+  });
+});
