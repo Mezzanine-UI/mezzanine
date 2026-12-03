@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import { CopyIcon, EyeIcon } from '@mezzanine-ui/icons';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import { InputVariant, MznInput } from './input.component';
@@ -228,6 +229,33 @@ class TestDefaultValueHostComponent {
 
 // --- Helpers ---
 
+@Component({
+  standalone: true,
+  imports: [MznInput],
+  template: `
+    <div
+      mznInput
+      variant="select"
+      [disabled]="disabled"
+      [selectButton]="selectButton"
+      [selectOptions]="options"
+      (selectOptionSelected)="onSelect($event)"
+    ></div>
+  `,
+})
+class TestSelectHostComponent {
+  disabled = false;
+  options: ReadonlyArray<DropdownOption> = [
+    { id: 'https://', name: 'https://' },
+    { id: 'http://', name: 'http://' },
+  ];
+  selectButton: {
+    readonly position?: 'prefix' | 'suffix' | 'both';
+    readonly value?: string;
+  } = { position: 'prefix', value: 'https://' };
+  onSelect = jest.fn();
+}
+
 function createFixture<T extends object>(
   component: new (...args: unknown[]) => T,
   overrides?: Partial<T>,
@@ -278,6 +306,7 @@ describe('MznInput', () => {
         TestNumberHostComponent,
         TestMeasureHostComponent,
         TestActionHostComponent,
+        TestSelectHostComponent,
         TestPasswordHostComponent,
         TestReactiveFormComponent,
         TestFormatterParserHostComponent,
@@ -1019,6 +1048,23 @@ describe('MznInput', () => {
       expect(host).toBeTruthy();
     });
 
+    it.each(['prefix', 'suffix'] as const)(
+      'should host the %s action button on a <button> that is a direct child of .mzn-input (as React)',
+      (position) => {
+        const { getEl } = createFixture(TestActionHostComponent, {
+          actionButton: { position, label: 'Copy', onClick: jest.fn() },
+        });
+        const button = getEl().querySelector(
+          '.mzn-input > button.mzn-input__action-button',
+        ) as HTMLButtonElement | null;
+
+        expect(button).toBeTruthy();
+        expect(button?.type).toBe('button');
+        expect(button?.title).toBe('Copy');
+        expect(button?.hasAttribute('mznInputActionButton')).toBe(true);
+      },
+    );
+
     it('should call onClick when action button clicked', () => {
       const onClick = jest.fn();
       const { getEl, fixture } = createFixture(TestActionHostComponent, {
@@ -1031,7 +1077,7 @@ describe('MznInput', () => {
       });
 
       const button = getEl().querySelector(
-        '[mznInputActionButton] button',
+        'button[mznInputActionButton]',
       ) as HTMLButtonElement;
 
       button.click();
@@ -1045,7 +1091,7 @@ describe('MznInput', () => {
         disabled: true,
       });
       const button = getEl().querySelector(
-        '[mznInputActionButton] button',
+        'button[mznInputActionButton]',
       ) as HTMLButtonElement;
 
       expect(button.disabled).toBe(true);
@@ -1056,7 +1102,7 @@ describe('MznInput', () => {
         readonlyVal: true,
       });
       const button = getEl().querySelector(
-        '[mznInputActionButton] button',
+        'button[mznInputActionButton]',
       ) as HTMLButtonElement;
 
       expect(button.disabled).toBe(true);
@@ -1074,10 +1120,73 @@ describe('MznInput', () => {
         },
       });
       const button = getEl().querySelector(
-        '[mznInputActionButton] button',
+        'button[mznInputActionButton]',
       ) as HTMLButtonElement;
 
       expect(button.disabled).toBe(false);
+    });
+  });
+
+  // === variant: select ===
+
+  describe('variant: select', () => {
+    const getTriggers = (el: HTMLElement): HTMLButtonElement[] =>
+      Array.from(
+        el.querySelectorAll<HTMLButtonElement>(
+          '.mzn-input > .mzn-dropdown > button.mzn-input__select-button',
+        ),
+      );
+
+    it.each([
+      { position: 'prefix' as const, count: 1 },
+      { position: 'suffix' as const, count: 1 },
+      { position: 'both' as const, count: 2 },
+    ])(
+      'should render $position select button(s) as div.mzn-dropdown > button directly inside .mzn-input (as React)',
+      ({ position, count }) => {
+        const { getEl } = createFixture(TestSelectHostComponent, {
+          selectButton: { position, value: 'https://' },
+        });
+
+        expect(getTriggers(getEl())).toHaveLength(count);
+        expect(getTriggers(getEl())[0].title).toBe('https://');
+      },
+    );
+
+    it('should open the dropdown on click and emit the selected option', () => {
+      const { fixture, getEl, host } = createFixture(TestSelectHostComponent);
+      const [trigger] = getTriggers(getEl());
+
+      trigger.click();
+      fixture.detectChanges();
+
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+      const items = document.querySelectorAll<HTMLElement>('[role="option"]');
+
+      expect(items.length).toBe(2);
+
+      items[1].click();
+      fixture.detectChanges();
+
+      expect(host.onSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'http://' }),
+      );
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should not open when the input is disabled', () => {
+      const { fixture, getEl } = createFixture(TestSelectHostComponent, {
+        disabled: true,
+      });
+      const [trigger] = getTriggers(getEl());
+
+      expect(trigger.disabled).toBe(true);
+
+      trigger.click();
+      fixture.detectChanges();
+
+      expect(document.querySelectorAll('[role="option"]').length).toBe(0);
     });
   });
 

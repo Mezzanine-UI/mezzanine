@@ -9,6 +9,7 @@ import {
   output,
   signal,
   viewChild,
+  WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
@@ -18,6 +19,7 @@ import { type Placement } from '@floating-ui/dom';
 import { EyeIcon, EyeInvisibleIcon, SearchIcon } from '@mezzanine-ui/icons';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
+import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTextField } from '@mezzanine-ui/ng/text-field';
 import {
@@ -27,7 +29,7 @@ import {
 } from '@mezzanine-ui/ng/utils';
 import { MznInputSpinnerButton } from './spinner-button.component';
 import { MznInputActionButton } from './action-button.component';
-import { MznInputSelectButton } from './select-button.component';
+import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
 import { MznPasswordStrengthIndicator } from './password-strength-indicator.component';
 
 /** Input 的變體類型。 */
@@ -69,9 +71,10 @@ export type InputVariant =
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MznDropdown,
     MznIcon,
     MznInputActionButton,
-    MznInputSelectButton,
+    MznInputSelectButtonTrigger,
     MznInputSpinnerButton,
     MznPasswordStrengthIndicator,
     MznTextField,
@@ -121,29 +124,46 @@ export type InputVariant =
   template: `
     <div [class]="hostClasses()">
       @if (actionButtonPosition() === 'prefix') {
-        <div
+        <button
           mznInputActionButton
           [disabled]="actionButtonDisabled()"
           [icon]="actionButton()?.icon"
           [label]="actionButton()?.label ?? 'Copy'"
           [size]="size()"
           (clicked)="actionButton()?.onClick?.()"
-        ></div>
+        ></button>
       }
       @if (
         selectButtonPosition() === 'prefix' || selectButtonPosition() === 'both'
       ) {
+        <!--
+          Mirrors React: Dropdown wraps the select <button> directly inside
+          .mzn-input (div.mzn-dropdown > button), so core's external-action
+          border / radius rules apply.
+        -->
         <div
-          mznInputSelectButton
-          [disabled]="selectButton()?.disabled || disabled()"
-          [dropdownMaxHeight]="dropdownMaxHeight()"
-          [dropdownPlacement]="dropdownPlacement()"
-          [dropdownWidth]="dropdownWidth()"
-          [options]="selectOptions()"
-          [size]="size()"
+          mznDropdown
+          [anchor]="prefixSelectTrigger.elementRef"
+          [customWidth]="dropdownWidth()"
+          [maxHeight]="dropdownMaxHeight()"
+          [open]="prefixSelectOpen()"
+          [options]="selectOptions() ?? []"
+          [placement]="dropdownPlacement()"
           [value]="selectButton()?.value"
-          (selected)="onSelectOption($event)"
-        ></div>
+          [zIndex]="1000"
+          (close)="prefixSelectOpen.set(false)"
+          (select)="onSelectButtonOption(prefixSelectOpen, $event)"
+        >
+          <button
+            mznInputSelectButtonTrigger
+            #prefixSelectTrigger
+            [disabled]="selectButtonDisabled()"
+            [open]="prefixSelectOpen()"
+            [size]="size()"
+            [value]="selectButton()?.value"
+            (click)="toggleSelectButton(prefixSelectOpen)"
+          ></button>
+        </div>
       }
       <div
         mznTextField
@@ -241,29 +261,46 @@ export type InputVariant =
         }
       </div>
       @if (actionButtonPosition() === 'suffix') {
-        <div
+        <button
           mznInputActionButton
           [disabled]="actionButtonDisabled()"
           [icon]="actionButton()?.icon"
           [label]="actionButton()?.label ?? 'Copy'"
           [size]="size()"
           (clicked)="actionButton()?.onClick?.()"
-        ></div>
+        ></button>
       }
       @if (
         selectButtonPosition() === 'suffix' || selectButtonPosition() === 'both'
       ) {
+        <!--
+          Mirrors React: Dropdown wraps the select <button> directly inside
+          .mzn-input (div.mzn-dropdown > button), so core's external-action
+          border / radius rules apply.
+        -->
         <div
-          mznInputSelectButton
-          [disabled]="selectButton()?.disabled || disabled()"
-          [dropdownMaxHeight]="dropdownMaxHeight()"
-          [dropdownPlacement]="dropdownPlacement()"
-          [dropdownWidth]="dropdownWidth()"
-          [options]="selectOptions()"
-          [size]="size()"
+          mznDropdown
+          [anchor]="suffixSelectTrigger.elementRef"
+          [customWidth]="dropdownWidth()"
+          [maxHeight]="dropdownMaxHeight()"
+          [open]="suffixSelectOpen()"
+          [options]="selectOptions() ?? []"
+          [placement]="dropdownPlacement()"
           [value]="selectButton()?.value"
-          (selected)="onSelectOption($event)"
-        ></div>
+          [zIndex]="1000"
+          (close)="suffixSelectOpen.set(false)"
+          (select)="onSelectButtonOption(suffixSelectOpen, $event)"
+        >
+          <button
+            mznInputSelectButtonTrigger
+            #suffixSelectTrigger
+            [disabled]="selectButtonDisabled()"
+            [open]="suffixSelectOpen()"
+            [size]="size()"
+            [value]="selectButton()?.value"
+            (click)="toggleSelectButton(suffixSelectOpen)"
+          ></button>
+        </div>
       }
     </div>
     @if (showPasswordStrengthIndicator() && variant() === 'password') {
@@ -781,7 +818,28 @@ export class MznInput implements ControlValueAccessor, OnInit {
     this.spinDown.emit();
   }
 
-  protected onSelectOption(option: DropdownOption): void {
+  /** Open state of the prefix select button's dropdown. */
+  protected readonly prefixSelectOpen = signal(false);
+
+  /** Open state of the suffix select button's dropdown. */
+  protected readonly suffixSelectOpen = signal(false);
+
+  protected readonly selectButtonDisabled = computed(
+    (): boolean => !!this.selectButton()?.disabled || this.disabled(),
+  );
+
+  /** Toggles a select button's dropdown; mirrors `MznInputSelectButton`. */
+  protected toggleSelectButton(open: WritableSignal<boolean>): void {
+    if (this.selectButtonDisabled() || !this.selectOptions()?.length) return;
+
+    open.update((value) => !value);
+  }
+
+  protected onSelectButtonOption(
+    open: WritableSignal<boolean>,
+    option: DropdownOption,
+  ): void {
     this.selectOptionSelected.emit(option);
+    open.set(false);
   }
 }
