@@ -35,3 +35,17 @@ import * as LayoutStories from './Layout.stories';
 ```
 
 <Canvas of={LayoutStories.NarrowViewport} />
+
+## Width limits
+
+`Layout.LeftPanel` and `Layout.RightPanel` resize between `minWidth` (default `240`) and `maxWidth` (no limit by default). Dragging, the arrow keys and `defaultWidth` all stay inside that range, and the divider announces it through `aria-valuemin` / `aria-valuemax`. A panel never grows past the space the main area can give up, whatever `maxWidth` is.
+
+Use these props rather than CSS `min-inline-size` / `max-inline-size` on the panel: CSS only stops the panel visually, so the width the panel keeps internally runs on past the limit.
+
+```tsx
+<Layout.RightPanel defaultWidth={400} maxWidth={560} minWidth={360} open>
+  …
+</Layout.RightPanel>
+```
+
+<Canvas of={LayoutStories.WidthLimits} />
