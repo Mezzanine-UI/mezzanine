@@ -344,7 +344,11 @@ function throttleRaf(
             }
           }
           @if (actions(); as act) {
-            <col [style.width]="formatWidth(act.width)" />
+            <!-- React spreads actions into the merged actions column, so its minWidth reaches the col. -->
+            <col
+              [style.width]="formatWidth(act.width)"
+              [style.min-width]="formatWidth(act.minWidth)"
+            />
           }
         </colgroup>
         @if (showHeader()) {
