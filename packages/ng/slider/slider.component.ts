@@ -76,16 +76,17 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
   },
   template: `
     @if (withInput() && isRange()) {
-      <div [class]="inputClass">
-        <div
-          mznInput
-          variant="number"
-          [inputType]="'number'"
-          [value]="startInputValue()"
-          (valueChange)="onStartInputValueChange($event)"
-          [disabled]="disabled()"
-        ></div>
-      </div>
+      <!-- Like React's Input className: the slider class sits on the
+           input container itself, not on an extra wrapper. -->
+      <div
+        mznInput
+        variant="number"
+        [class]="inputClass"
+        [inputType]="'number'"
+        [value]="startInputValue()"
+        (valueChange)="onStartInputValueChange($event)"
+        [disabled]="disabled()"
+      ></div>
     }
     @if (prefixIcon()) {
       <span
@@ -190,16 +191,17 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       }
     </div>
     @if (withInput()) {
-      <div [class]="inputClass">
-        <div
-          mznInput
-          variant="number"
-          [inputType]="'number'"
-          [value]="endInputValue()"
-          (valueChange)="onEndInputValueChange($event)"
-          [disabled]="disabled()"
-        ></div>
-      </div>
+      <!-- Like React's Input className: the slider class sits on the
+           input container itself, not on an extra wrapper. -->
+      <div
+        mznInput
+        variant="number"
+        [class]="inputClass"
+        [inputType]="'number'"
+        [value]="endInputValue()"
+        (valueChange)="onEndInputValueChange($event)"
+        [disabled]="disabled()"
+      ></div>
     }
     @if (suffixIcon()) {
       <span
