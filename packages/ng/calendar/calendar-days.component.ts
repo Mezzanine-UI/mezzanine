@@ -75,6 +75,7 @@ export interface CalendarDayAnnotation {
                 type="button"
                 [disabled]="day.disabled"
                 [attr.aria-disabled]="day.disabled"
+                [attr.aria-label]="day.ariaLabel"
                 [attr.aria-pressed]="
                   day.disabled || day.inactive
                     ? false
@@ -212,6 +213,25 @@ export class MznCalendarDays {
         const isToday = c.isSameDate(date, now);
         const annotation = annotationFn ? annotationFn(date) : undefined;
 
+        // Accessible date label for screen readers, built exactly as React
+        // CalendarDays does.
+        const dateObj = new Date(date);
+        const dayName = dateObj.toLocaleDateString(locale, {
+          weekday: 'long',
+        });
+        const monthName = dateObj.toLocaleDateString(locale, {
+          month: 'long',
+        });
+        const ariaLabel = [
+          `${dayName}, ${monthName} ${dateObj.getDate()}, ${dateObj.getFullYear()}`,
+          isToday && 'Today',
+          active && 'Selected',
+          disabled && 'Not available',
+          inactive && 'Outside current month',
+        ]
+          .filter(Boolean)
+          .join(', ');
+
         return {
           dateNum,
           date,
@@ -226,6 +246,7 @@ export class MznCalendarDays {
           isToday,
           hasAnnotation: !!annotationFn,
           annotation,
+          ariaLabel,
           buttonClass: clsx(classes.button, {
             [classes.buttonInRange]: inRange,
             [classes.buttonActive]: active,

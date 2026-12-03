@@ -339,6 +339,52 @@ describe('MznCalendar', () => {
       );
     });
 
+    const labelsOf = (selector: string): Array<string | null> =>
+      Array.from(el().querySelectorAll(selector)).map((button) =>
+        button.getAttribute('aria-label'),
+      );
+
+    it('should label every day cell like React CalendarDays', () => {
+      host.selected.set('2024-06-20T00:00:00.000Z');
+      fixture.detectChanges();
+
+      const labels = labelsOf('[mznCalendarDays] button');
+
+      expect(labels.length).toBeGreaterThan(28);
+      labels.forEach((label) =>
+        expect(label).toMatch(/^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, \d{4}/),
+      );
+      expect(labels).toContain('Thursday, June 20, 2024, Selected');
+      expect(
+        labels.some((label) => label?.endsWith(', Outside current month')),
+      ).toBe(true);
+    });
+
+    it('should label month cells with the full month name and year', () => {
+      host.mode.set('month');
+      host.isMonthDisabled.set(
+        (date: DateType): boolean => new Date(date).getMonth() === 0,
+      );
+      fixture.detectChanges();
+
+      const labels = labelsOf('[mznCalendarMonths] button');
+
+      expect(labels).toHaveLength(12);
+      expect(labels[0]).toBe('January 2024, Not available');
+      expect(labels[5]).toBe('June 2024');
+    });
+
+    it('should label year cells as "Year N"', () => {
+      host.mode.set('year');
+      fixture.detectChanges();
+
+      const labels = labelsOf('[mznCalendarYears] button');
+
+      expect(labels.length).toBeGreaterThan(0);
+      expect(labels).toContain('Year 2024');
+      labels.forEach((label) => expect(label).toMatch(/^Year \d{4}$/));
+    });
+
     it('should treat an empty value as nothing selected', () => {
       host.selected.set([] as unknown as DateType);
       fixture.detectChanges();
