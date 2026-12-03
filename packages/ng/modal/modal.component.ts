@@ -42,7 +42,7 @@ let modalTitleSeq = 0;
  * ```html
  * import { MznModal, MznModalHeader, MznModalFooter } from '@mezzanine-ui/ng/modal';
  *
- * <div mznModal [open]="isOpen" (closed)="isOpen = false">
+ * <div mznModal [open]="isOpen" (close)="isOpen = false">
  *   <div mznModalHeader title="確認刪除" supportingText="此操作無法復原"></div>
  *   <div class="mzn-modal__body-container">
  *     <p>確定要刪除嗎？</p>
@@ -62,6 +62,7 @@ let modalTitleSeq = 0;
   selector: '[mznModal]',
   host: {
     '[attr.backdropClassName]': 'null',
+    '[attr.container]': 'null',
     '[attr.dialogStyle]': 'null',
     '[attr.disableCloseOnBackdropClick]': 'null',
     '[attr.disableCloseOnEscapeKeyDown]': 'null',
@@ -116,6 +117,7 @@ let modalTitleSeq = 0;
       mznBackdrop
       [open]="open()"
       [class]="backdropClassName()"
+      [container]="container()"
       [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
       [disablePortal]="disablePortal()"
       [disableScrollLock]="disableScrollLock()"
@@ -148,7 +150,7 @@ let modalTitleSeq = 0;
               mznClearActions
               [class]="closeIconClass"
               variant="base"
-              (clicked)="closed.emit()"
+              (clicked)="emitClose()"
             ></button>
           }
         </div>
@@ -170,6 +172,16 @@ export class MznModal {
 
   /** 套用在 Backdrop 容器上的自訂 CSS class。 */
   readonly backdropClassName = input<string>();
+
+  /**
+   * Custom portal container for the backdrop; forwarded to `MznBackdrop`.
+   * Accepts an `HTMLElement` or `ElementRef<HTMLElement>`; falls back to the
+   * global portal container when unset. Mirrors React `container`.
+   * @default null
+   */
+  readonly container = input<HTMLElement | ElementRef<HTMLElement> | null>(
+    null,
+  );
 
   /** 是否禁用點擊遮罩關閉。 */
   readonly disableCloseOnBackdropClick = input(false);
@@ -235,7 +247,16 @@ export class MznModal {
   /** 遮罩點擊事件。 */
   readonly backdropClick = output<void>();
 
-  /** 關閉事件。 */
+  /**
+   * Emitted when the modal asks to close: backdrop click, Escape key or the
+   * dismiss button. Mirrors React `onClose`.
+   */
+  readonly close = output<void>();
+
+  /**
+   * 關閉事件。
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   protected readonly hostClasses = computed((): string =>
@@ -280,7 +301,7 @@ export class MznModal {
 
         const escapeCleanup = this.escapeKey.listen(() => {
           if (!this.disableCloseOnEscapeKeyDown() && entry.isTop()) {
-            this.closed.emit();
+            this.emitClose();
           }
         });
 
@@ -304,6 +325,12 @@ export class MznModal {
   }
 
   protected onBackdropClose(): void {
+    this.emitClose();
+  }
+
+  /** Emits `close` and its deprecated twin `closed` at the same moment. */
+  protected emitClose(): void {
+    this.close.emit();
     this.closed.emit();
   }
 }

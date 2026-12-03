@@ -46,7 +46,7 @@ export interface AlertBannerAction {
  *   severity="warning"
  *   message="系統將於 30 分鐘後維護"
  *   [closable]="true"
- *   (closed)="onClose()"
+ *   (close)="onClose()"
  * ></div>
  * ```
  */
@@ -165,7 +165,16 @@ export class MznAlertBanner {
    */
   readonly reference = input<string | number | undefined>(undefined);
 
-  /** 關閉事件。 */
+  /**
+   * Emitted after the close button is clicked and the exit animation has
+   * finished. Mirrors React `onClose`.
+   */
+  readonly close = output<void>();
+
+  /**
+   * 關閉事件。
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   readonly visible = signal(true);
@@ -205,6 +214,7 @@ export class MznAlertBanner {
   protected handleClose(): void {
     this.animateExit(() => {
       this.visible.set(false);
+      this.close.emit();
       this.closed.emit();
     });
   }

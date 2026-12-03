@@ -137,7 +137,7 @@ import {
       [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
       [disablePortal]="disablePortal()"
       role="presentation"
-      (closed)="closed.emit()"
+      (closed)="emitClose()"
       (backdropClick)="backdropClick.emit()"
     >
       <div
@@ -153,7 +153,7 @@ import {
         @if (isHeaderDisplay()) {
           <div [class]="headerClass">
             {{ headerTitle() }}
-            <button mznClearActions (clicked)="closed.emit()"></button>
+            <button mznClearActions (clicked)="emitClose()"></button>
           </div>
         }
 
@@ -545,7 +545,16 @@ export class MznDrawer {
   /** Secondary 按鈕點擊事件。對應 React `bottomOnSecondaryActionClick`。 */
   readonly bottomSecondaryActionClick = output<void>();
 
-  /** 關閉事件（遮罩點擊或 Escape 鍵）。對應 React `onClose`。 */
+  /**
+   * Emitted when the drawer asks to close: backdrop click, Escape key or the
+   * header close button. Mirrors React `onClose`.
+   */
+  readonly close = output<void>();
+
+  /**
+   * 關閉事件（遮罩點擊或 Escape 鍵）。對應 React `onClose`。
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   /** 篩選區域自訂按鈕點擊事件。對應 React `filterAreaOnCustomButtonClick`。 */
@@ -652,7 +661,7 @@ export class MznDrawer {
 
         const escapeCleanup = this.escapeKey.listen(() => {
           if (!this.disableCloseOnEscapeKeyDown() && entry.isTop()) {
-            this.closed.emit();
+            this.emitClose();
           }
         });
 
@@ -678,5 +687,11 @@ export class MznDrawer {
   protected onFilterOptionSelected(option: DropdownOption): void {
     this.filterAreaSelect.emit(option);
     this.filterDropdownOpen.set(false);
+  }
+
+  /** Emits `close` and its deprecated twin `closed` at the same moment. */
+  protected emitClose(): void {
+    this.close.emit();
+    this.closed.emit();
   }
 }

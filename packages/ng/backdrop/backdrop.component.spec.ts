@@ -15,6 +15,7 @@ import { MznBackdrop } from './backdrop.component';
       [disableScrollLock]="disableScrollLock"
       [disablePortal]="true"
       (backdropClick)="onBackdropClick()"
+      (close)="onClose()"
       (closed)="onClosed()"
     >
       <div class="backdrop-content">Content</div>
@@ -27,6 +28,7 @@ class TestHostComponent {
   disableCloseOnBackdropClick = false;
   disableScrollLock = true;
   onBackdropClick = jest.fn();
+  onClose = jest.fn();
   onClosed = jest.fn();
 }
 
@@ -109,7 +111,7 @@ describe('MznBackdrop', () => {
     expect(getHostElement().querySelector('.backdrop-content')).toBeTruthy();
   });
 
-  it('should emit backdropClick and closed on backdrop click', () => {
+  it('should emit backdropClick, close and closed on backdrop click', () => {
     const { getHostElement, host } = createFixture({ open: true });
     const backdrop = getHostElement().querySelector(
       '.mzn-backdrop__backdrop',
@@ -118,10 +120,11 @@ describe('MznBackdrop', () => {
     backdrop.click();
 
     expect(host.onBackdropClick).toHaveBeenCalledTimes(1);
+    expect(host.onClose).toHaveBeenCalledTimes(1);
     expect(host.onClosed).toHaveBeenCalledTimes(1);
   });
 
-  it('should not emit closed when disableCloseOnBackdropClick is true', () => {
+  it('should not emit close or closed when disableCloseOnBackdropClick is true', () => {
     const { getHostElement, host } = createFixture({
       open: true,
       disableCloseOnBackdropClick: true,
@@ -133,6 +136,7 @@ describe('MznBackdrop', () => {
     backdrop.click();
 
     expect(host.onBackdropClick).toHaveBeenCalledTimes(1);
+    expect(host.onClose).not.toHaveBeenCalled();
     expect(host.onClosed).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,7 @@ import { MznAlertBanner, AlertBannerAction } from './alert-banner.component';
       [message]="message"
       [closable]="closable"
       [actions]="actions"
+      (close)="onClose()"
       (closed)="onClosed()"
     ></div>
   `,
@@ -22,6 +23,7 @@ class TestHostComponent {
   message = 'Test alert';
   closable = true;
   actions: AlertBannerAction[] = [];
+  onClose = jest.fn();
   onClosed = jest.fn();
 }
 
@@ -126,5 +128,27 @@ describe('MznAlertBanner', () => {
 
     expect(actionBtns.length).toBe(2);
     consoleSpy.mockRestore();
+  });
+
+  it('should emit close and closed after the exit animation', () => {
+    jest.useFakeTimers();
+
+    try {
+      const { getHostElement, host } = createFixture();
+      const closeBtn = getHostElement().querySelector(
+        '.mzn-alert-banner__close',
+      ) as HTMLElement;
+
+      closeBtn.click();
+
+      expect(host.onClose).not.toHaveBeenCalled();
+
+      jest.runAllTimers();
+
+      expect(host.onClose).toHaveBeenCalledTimes(1);
+      expect(host.onClosed).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

@@ -68,6 +68,28 @@ class FocusModelHost {
 })
 class FocusHeaderHost {}
 
+/** Drawer that records `close` and the deprecated `closed` twin. */
+@Component({
+  standalone: true,
+  imports: [MznDrawer],
+  template: `
+    <div
+      mznDrawer
+      [open]="true"
+      [disablePortal]="true"
+      headerTitle="Title"
+      isHeaderDisplay
+      (close)="events.push('close')"
+      (closed)="events.push('closed')"
+    >
+      <p>Body</p>
+    </div>
+  `,
+})
+class CloseEventsHost {
+  events: string[] = [];
+}
+
 /** Drawer with nothing focusable inside. */
 @Component({
   standalone: true,
@@ -352,6 +374,49 @@ describe('MznDrawer', () => {
       expect(document.activeElement?.textContent).toBe('first');
 
       outside.remove();
+    });
+  });
+
+  describe('close output', () => {
+    function openCloseEventsHost(): {
+      fixture: ReturnType<typeof TestBed.createComponent<CloseEventsHost>>;
+      host: CloseEventsHost;
+    } {
+      const result = createFixture(CloseEventsHost);
+
+      result.fixture.detectChanges();
+
+      return result;
+    }
+
+    it('should emit close and closed when the header close button is clicked', () => {
+      const { fixture, host } = openCloseEventsHost();
+
+      (
+        fixture.nativeElement.querySelector('.mzn-clear-actions') as HTMLElement
+      ).click();
+
+      expect(host.events).toEqual(['close', 'closed']);
+    });
+
+    it('should emit close and closed when the backdrop is clicked', () => {
+      const { fixture, host } = openCloseEventsHost();
+
+      (
+        fixture.nativeElement.querySelector(
+          '.mzn-backdrop__backdrop',
+        ) as HTMLElement
+      ).click();
+
+      expect(host.events).toEqual(['close', 'closed']);
+    });
+
+    it('should emit close and closed on Escape', () => {
+      const { host } = openCloseEventsHost();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+      expect(host.events).toEqual(['close', 'closed']);
     });
   });
 });

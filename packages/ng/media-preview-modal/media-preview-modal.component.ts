@@ -96,6 +96,7 @@ export type MediaPreviewItem = string | TemplateRef<unknown>;
       [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
       [disablePortal]="disablePortal()"
       [disableScrollLock]="disableScrollLock()"
+      (backdropClick)="backdropClick.emit()"
       (closed)="onBackdropClose()"
     >
       <div mznScale [in]="open()" class="mzn-modal__content-wrapper">
@@ -137,7 +138,7 @@ export type MediaPreviewItem = string | TemplateRef<unknown>;
           type="embedded"
           variant="contrast"
           ariaLabel="Close"
-          (clicked)="closed.emit()"
+          (clicked)="emitClose()"
         ></button>
 
         @if (hasMultipleItems()) {
@@ -263,7 +264,16 @@ export class MznMediaPreviewModal {
 
   // ─── Outputs ─────────────────────────────────────────────────
 
-  /** Emitted when the modal is closed. */
+  /** Emitted when the backdrop is clicked, whether or not that closes the modal. */
+  readonly backdropClick = output<void>();
+
+  /** Emitted when the modal is closed. Mirrors React `onClose`. */
+  readonly close = output<void>();
+
+  /**
+   * Emitted when the modal is closed.
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   /** Emitted when the index changes (uncontrolled mode). */
@@ -328,7 +338,7 @@ export class MznMediaPreviewModal {
 
         const escapeCleanup = this.escapeKey.listen(() => {
           if (!this.disableCloseOnEscapeKeyDown() && entry.isTop()) {
-            this.closed.emit();
+            this.emitClose();
           }
         });
 
@@ -423,9 +433,14 @@ export class MznMediaPreviewModal {
 
   // ─── Methods ──────────────────────────────────────────────────
 
+  protected emitClose(): void {
+    this.close.emit();
+    this.closed.emit();
+  }
+
   protected onBackdropClose(): void {
     if (!this.disableCloseOnBackdropClick()) {
-      this.closed.emit();
+      this.emitClose();
     }
   }
 
