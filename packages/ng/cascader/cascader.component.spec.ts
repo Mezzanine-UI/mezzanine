@@ -286,4 +286,74 @@ describe('MznCascader', () => {
       expect(getTriggerInput().hasAttribute('title')).toBe(false);
     });
   });
+
+  describe('clearable (mirrors React isForceClearable)', () => {
+    const selectPath = (host: TestHostComponent): void => {
+      host.value.set([MOCK_OPTIONS[0], MOCK_OPTIONS[0].children![1]]);
+    };
+
+    const getClearButton = (
+      fixture: ComponentFixture<TestHostComponent>,
+    ): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.mzn-text-field__clear-icon');
+
+    it('renders the clear button when clearable with a value', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      expect(getClearButton(fixture)).toBeTruthy();
+    });
+
+    it('renders no clear button without a value, when disabled or not clearable', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+
+      selectPath(host);
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+
+      host.disabled.set(false);
+      host.clearable.set(false);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+    });
+
+    it('emits an empty path when clicked', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      getClearButton(fixture)!.click();
+      fixture.detectChanges();
+
+      // `value` is controlled by the host, so the emit is the contract.
+      expect(host.onValueChange).toHaveBeenCalledWith([]);
+    });
+
+    it('closes an open panel when cleared, as React', () => {
+      const { host, fixture, getTrigger, getPanels } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      getTrigger().click();
+      fixture.detectChanges();
+      expect(getPanels()).toBeTruthy();
+
+      getClearButton(fixture)!.click();
+      fixture.detectChanges();
+
+      expect(getPanels()).toBeNull();
+    });
+  });
 });

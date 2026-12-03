@@ -86,11 +86,13 @@ interface PanelDescriptor {
       mznSelectTrigger
       [class.mzn-cascader-trigger--partial]="isPartial()"
       [active]="isOpen()"
-      [clearable]="clearable() && !disabled() && !readOnly() && hasValue()"
       [disabled]="disabled()"
       [displayText]="collapsedDisplayValue()"
       [error]="error()"
       [hasValue]="hasValue()"
+      [isForceClearable]="
+        clearable() && !disabled() && !readOnly() && hasValue()
+      "
       [mode]="'single'"
       [placeholder]="placeholder() ?? ''"
       [readOnly]="readOnly()"
@@ -383,9 +385,15 @@ export class MznCascader implements AfterViewInit {
   }
 
   clear(event: MouseEvent): void {
+    // Mirrors React's handleClear: clear the value and close an open panel.
     event.stopPropagation();
     this.activePath.set([]);
     this.valueChange.emit([]);
+
+    if (this.isOpen()) {
+      this.isOpen.set(false);
+      this.cascaderBlur.emit();
+    }
   }
 
   onOptionSelect(option: CascaderOption, panelIndex: number): void {
