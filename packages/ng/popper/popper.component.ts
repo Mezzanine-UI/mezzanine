@@ -115,7 +115,6 @@ const SIDE_TO_STATIC: Record<string, { property: string; value: string }> = {
     '[attr.strategy]': 'null',
   },
   template: `
-    <ng-content />
     @if (arrowOptions()?.enabled) {
       <svg
         #arrowEl
@@ -132,6 +131,7 @@ const SIDE_TO_STATIC: Record<string, { property: string; value: string }> = {
         />
       </svg>
     }
+    <ng-content />
   `,
 })
 export class MznPopper {
@@ -149,6 +149,9 @@ export class MznPopper {
   private readonly arrowElRef = viewChild<ElementRef<HTMLElement>>('arrowEl');
 
   private cleanupAutoUpdate: (() => void) | null = null;
+
+  /** Set once the popper is destroyed, to drop late position results. */
+  private destroyed = false;
 
   /**
    * 參考（錨定）元素。可傳入 `HTMLElement`、`ElementRef` 或 `null`（未設定時不啟動定位）。
@@ -359,6 +362,10 @@ export class MznPopper {
           strategy: strategyVal,
           middleware: middlewares,
         }).then(({ x, y, placement: resolvedPlacement, middlewareData }) => {
+          // The position resolves asynchronously; skip it once the popper is
+          // destroyed so we never emit on a destroyed output (NG0953).
+          if (this.destroyed) return;
+
           this.floatingX.set(x);
           this.floatingY.set(y);
           this.currentPlacement.set(resolvedPlacement);
@@ -376,6 +383,7 @@ export class MznPopper {
     });
 
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       this.cleanup();
     });
   }
