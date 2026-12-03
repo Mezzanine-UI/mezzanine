@@ -23,6 +23,15 @@ import {
 } from './formatted-input.component';
 
 /**
+ * Bundle of one range input, mirroring the parts of React
+ * `inputFromProps` / `inputToProps` that have an Angular counterpart.
+ */
+export interface MznRangePickerInputProps {
+  /** `aria-label` of the inner `<input>`. */
+  readonly ariaLabel?: string;
+}
+
+/**
  * 日期範圍選擇器觸發器元件（內部共用）。
  *
  * 包含兩個獨立的格式化輸入框（from / to），以箭頭圖示分隔，
@@ -66,8 +75,10 @@ import {
     '[attr.hoverFromValue]': 'null',
     '[attr.hoverToValue]': 'null',
     '[attr.inputFromPlaceholder]': 'null',
+    '[attr.inputFromProps]': 'null',
     '[attr.inputFromValue]': 'null',
     '[attr.inputToPlaceholder]': 'null',
+    '[attr.inputToProps]': 'null',
     '[attr.inputToValue]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.required]': 'null',
@@ -78,7 +89,7 @@ import {
   template: `
     <div
       mznFormattedInput
-      ariaLabel="Start date"
+      [ariaLabel]="inputFromProps()?.ariaLabel ?? 'Start date'"
       [ariaMultiline]="false"
       [ariaReadonly]="readOnly() || undefined"
       [ariaRequired]="required()"
@@ -102,7 +113,7 @@ import {
     ></i>
     <div
       mznFormattedInput
-      ariaLabel="End date"
+      [ariaLabel]="inputToProps()?.ariaLabel ?? 'End date'"
       [ariaMultiline]="false"
       [ariaReadonly]="readOnly() || undefined"
       [ariaRequired]="required()"
@@ -200,11 +211,27 @@ export class MznRangePickerTrigger implements AfterViewInit {
   /** 'from' 輸入框佔位文字。 */
   readonly inputFromPlaceholder = input<string | undefined>(undefined);
 
+  /**
+   * Bundle of the 'from' input, mirroring React `inputFromProps`.
+   * `ariaLabel` defaults to `'Start date'`.
+   */
+  readonly inputFromProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
+
   /** 'from' 輸入框當前值。 */
   readonly inputFromValue = input<string | undefined>(undefined);
 
   /** 'to' 輸入框佔位文字。 */
   readonly inputToPlaceholder = input<string | undefined>(undefined);
+
+  /**
+   * Bundle of the 'to' input, mirroring React `inputToProps`.
+   * `ariaLabel` defaults to `'End date'`.
+   */
+  readonly inputToProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
 
   /** 'to' 輸入框當前值。 */
   readonly inputToValue = input<string | undefined>(undefined);

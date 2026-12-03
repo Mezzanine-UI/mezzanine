@@ -8,4 +8,7 @@ export { type FormattedInputErrorMessages } from './formatted-input.component';
 export { MaskFormat } from './mask-format';
 export { MznPickerTrigger } from './picker-trigger.component';
 export { MznPickerTriggerWithSeparator } from './picker-trigger-with-separator.component';
-export { MznRangePickerTrigger } from './range-picker-trigger.component';
+export {
+  MznRangePickerTrigger,
+  type MznRangePickerInputProps,
+} from './range-picker-trigger.component';

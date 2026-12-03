@@ -58,6 +58,7 @@ import {
     '[attr.role]': "'presentation'",
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
+    '[attr.ariaLabel]': 'null',
     '[attr.clearable]': 'null',
     '[attr.disabled]': 'null',
     '[attr.errorMessages]': 'null',
@@ -73,10 +74,12 @@ import {
     '[attr.size]': 'null',
     '[attr.validate]': 'null',
     '[attr.value]': 'null',
+    '[attr.warning]': 'null',
   },
   template: `
     <div
       mznFormattedInput
+      [ariaLabel]="ariaLabel()"
       [ariaMultiline]="false"
       [ariaReadonly]="readOnly() || undefined"
       [ariaRequired]="required()"
@@ -127,6 +130,12 @@ export class MznPickerTrigger implements AfterViewInit {
   // -------------------------------------------------------------------------
   // Inputs (alphabetical order)
   // -------------------------------------------------------------------------
+
+  /**
+   * `aria-label` of the inner `<input>`, forwarded to `MznFormattedInput`.
+   * Unset leaves the attribute off, as before.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined);
 
   /** 是否可清除。 @default true */
   readonly clearable = input(true);
@@ -184,6 +193,13 @@ export class MznPickerTrigger implements AfterViewInit {
 
   /** 當前值（ISO date string 或格式化字串）。 */
   readonly value = input<string | undefined>(undefined);
+
+  /**
+   * Whether the field is in the warning state, as React `TextField`'s
+   * `warning`.
+   * @default false
+   */
+  readonly warning = input(false);
 
   // -------------------------------------------------------------------------
   // Outputs
@@ -248,6 +264,7 @@ export class MznPickerTrigger implements AfterViewInit {
         [textFieldClasses.error]: this.error(),
         [textFieldClasses.fullWidth]: this.fullWidth(),
         [textFieldClasses.readonly]: this.readOnly(),
+        [textFieldClasses.warning]: this.warning(),
       },
     ),
   );
