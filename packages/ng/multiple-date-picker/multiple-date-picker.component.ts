@@ -313,18 +313,22 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
       }
     });
 
-    // Click-away: revert and close (matches React usePickerDocumentEventClose)
+    // Click-away: revert and close (matches React usePickerDocumentEventClose).
+    // The overflow tooltip is portalled out of the host; a click in it (for
+    // example dismissing a tag) keeps the calendar open and the pending value,
+    // as in React.
     let clickAwayCleanup: (() => void) | null = null;
 
     effect(() => {
       const open = this.isOpen();
+      const overflowTooltipEl = this.triggerRef()?.overflowTooltipElement();
 
       clickAwayCleanup?.();
       clickAwayCleanup = null;
 
       if (open) {
         clickAwayCleanup = this.clickAway.listen(
-          this.hostElRef.nativeElement,
+          [this.hostElRef.nativeElement, overflowTooltipEl],
           () => this.onCancel(),
           this.destroyRef,
         );
