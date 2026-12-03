@@ -27,3 +27,22 @@ import * as LayoutStories from './layout.stories';
 ```
 
 <Canvas of={LayoutStories.NarrowViewport} />
+
+## 寬度範圍
+
+`mznLayoutLeftPanel` 與 `mznLayoutRightPanel` 的寬度介於 `minWidth`（預設 `240`）與 `maxWidth`（預設不限）之間。拖曳、方向鍵與 `defaultWidth` 都會限制在此範圍內，分隔線的 `aria-valuemin` / `aria-valuemax` 也會反映這兩個值。不論 `maxWidth` 設多大，面板都不會擠壓主要區域低於其最小寬度。
+
+請使用這兩個 input，而非在面板上加 CSS `min-inline-size` / `max-inline-size`：CSS 只在畫面上擋住面板，內部記錄的寬度仍會超出範圍。
+
+```html
+<aside
+  mznLayoutRightPanel
+  [defaultWidth]="400"
+  [maxWidth]="560"
+  [minWidth]="360"
+  [open]="true"
+  >…</aside
+>
+```
+
+<Canvas of={LayoutStories.WidthLimits} />

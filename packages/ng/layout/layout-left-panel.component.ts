@@ -15,7 +15,7 @@ import clsx from 'clsx';
 import { layoutClasses } from '@mezzanine-ui/core/layout';
 import { MznScrollbar } from '@mezzanine-ui/ng/scrollbar';
 
-const MIN_PANEL_WIDTH = 240;
+const DEFAULT_MIN_PANEL_WIDTH = 240;
 const CONTENT_WRAPPER_MIN_WIDTH = 480;
 const ARROW_KEY_STEP = 10;
 
@@ -23,7 +23,8 @@ const ARROW_KEY_STEP = 10;
  * 佈局左側可調整寬度面板。
  *
  * 包含可拖曳的分隔線（divider），使用者可透過滑鼠拖曳調整面板寬度。
- * 面板寬度會限制在 `MIN_PANEL_WIDTH`（240px）與視窗寬度 40% 之間。
+ * 面板寬度會限制在 `minWidth`（預設 240px）與 `maxWidth` 之間，上限另會留給
+ * 主要區域至少 480px。
  *
  * @example
  * ```html
@@ -47,8 +48,10 @@ const ARROW_KEY_STEP = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
-    '[style.inline-size.px]': 'open() ? width() : null',
+    '[style.inline-size.px]': 'open() ? clampedWidth() : null',
     '[attr.defaultWidth]': 'null',
+    '[attr.maxWidth]': 'null',
+    '[attr.minWidth]': 'null',
     '[attr.open]': 'null',
     '[attr.scrollbarDisabled]': 'null',
     '[attr.scrollbarMaxHeight]': 'null',
@@ -69,8 +72,9 @@ const ARROW_KEY_STEP = 10;
       <div
         role="separator"
         aria-orientation="vertical"
-        [attr.aria-valuemin]="minPanelWidth"
-        [attr.aria-valuenow]="width()"
+        [attr.aria-valuemax]="resolvedMaxWidth() ?? null"
+        [attr.aria-valuemin]="resolvedMinWidth()"
+        [attr.aria-valuenow]="clampedWidth()"
         aria-label="Resize left panel"
         [tabIndex]="0"
         [class]="dividerClasses()"
@@ -86,10 +90,25 @@ export class MznLayoutLeftPanel implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   /**
-   * 面板預設寬度（px）。
+   * Initial width (in px) of the panel, read once on init.
+   * Clamped to `minWidth` / `maxWidth`.
    * @default 320
    */
   readonly defaultWidth = input(320);
+
+  /**
+   * Largest width (in px) the panel can be resized to, by dragging or with the
+   * arrow keys. Also announced as the divider's `aria-valuemax`. The panel never
+   * grows past the space the main area can give up, whatever this is set to.
+   */
+  readonly maxWidth = input<number>();
+
+  /**
+   * Smallest width (in px) the panel can be resized to. Also announced as the
+   * divider's `aria-valuemin`.
+   * @default 240
+   */
+  readonly minWidth = input<number | undefined>(DEFAULT_MIN_PANEL_WIDTH);
 
   /**
    * 是否顯示面板。
@@ -116,8 +135,33 @@ export class MznLayoutLeftPanel implements OnInit {
   /** 寬度變更時發出的事件。 */
   readonly widthChange = output<number>();
 
-  protected readonly minPanelWidth = MIN_PANEL_WIDTH;
-  protected readonly width = signal(0);
+  /** `minWidth` made usable: non-finite falls back to 240, negative to 0. */
+  protected readonly resolvedMinWidth = computed((): number => {
+    const value = this.minWidth();
+
+    return value !== undefined && Number.isFinite(value)
+      ? Math.max(0, value)
+      : DEFAULT_MIN_PANEL_WIDTH;
+  });
+
+  /** `maxWidth` made usable: anything non-finite means no limit. */
+  protected readonly resolvedMaxWidth = computed((): number | undefined => {
+    const value = this.maxWidth();
+
+    return value !== undefined && Number.isFinite(value) ? value : undefined;
+  });
+
+  /** The width as last set by the user, before the current limits apply. */
+  private readonly width = signal(0);
+
+  /**
+   * The width actually rendered. Clamped on read, so new `minWidth` /
+   * `maxWidth` values apply at once without interrupting a drag.
+   */
+  protected readonly clampedWidth = computed((): number =>
+    this.clamp(this.width(), this.resolvedMaxWidth()),
+  );
+
   protected readonly isDragging = signal(false);
   protected readonly sidePanelContentClass = layoutClasses.sidePanelContent;
 
@@ -140,7 +184,15 @@ export class MznLayoutLeftPanel implements OnInit {
   }
 
   ngOnInit(): void {
-    this.width.set(Math.max(MIN_PANEL_WIDTH, this.defaultWidth()));
+    this.width.set(this.clamp(this.defaultWidth(), this.resolvedMaxWidth()));
+  }
+
+  /** Clamps to `[minWidth, max]`; when the bounds cross, `max` wins, as in React. */
+  private clamp(value: number, max: number | undefined): number {
+    return Math.min(
+      max ?? Number.POSITIVE_INFINITY,
+      Math.max(this.resolvedMinWidth(), value),
+    );
   }
 
   /**
@@ -155,7 +207,10 @@ export class MznLayoutLeftPanel implements OnInit {
     ) as HTMLElement | null;
     const mainWidth =
       mainEl?.offsetWidth ?? this.document.documentElement.clientWidth;
-    return currentWidth + Math.max(0, mainWidth - CONTENT_WRAPPER_MIN_WIDTH);
+    return Math.min(
+      this.resolvedMaxWidth() ?? Number.POSITIVE_INFINITY,
+      currentWidth + Math.max(0, mainWidth - CONTENT_WRAPPER_MIN_WIDTH),
+    );
   }
 
   protected onDividerKeyDown(event: KeyboardEvent): void {
@@ -163,12 +218,10 @@ export class MznLayoutLeftPanel implements OnInit {
 
     event.preventDefault();
 
-    const maxWidth = this.computeMaxWidth(this.width());
+    const currentWidth = this.clampedWidth();
+    const maxWidth = this.computeMaxWidth(currentWidth);
     const step = event.key === 'ArrowRight' ? ARROW_KEY_STEP : -ARROW_KEY_STEP;
-    const newWidth = Math.max(
-      MIN_PANEL_WIDTH,
-      Math.min(this.width() + step, maxWidth),
-    );
+    const newWidth = this.clamp(currentWidth + step, maxWidth);
 
     this.width.set(newWidth);
     this.widthChange.emit(newWidth);
@@ -177,7 +230,7 @@ export class MznLayoutLeftPanel implements OnInit {
   protected onDividerMouseDown(event: MouseEvent): void {
     event.preventDefault();
     const startX = event.clientX;
-    const startWidth = this.width();
+    const startWidth = this.clampedWidth();
     const maxWidth = this.computeMaxWidth(startWidth);
 
     this.isDragging.set(true);
@@ -185,10 +238,7 @@ export class MznLayoutLeftPanel implements OnInit {
     this.ngZone.runOutsideAngular(() => {
       const onMouseMove = (moveEvent: MouseEvent): void => {
         const delta = moveEvent.clientX - startX;
-        const newWidth = Math.max(
-          MIN_PANEL_WIDTH,
-          Math.min(startWidth + delta, maxWidth),
-        );
+        const newWidth = this.clamp(startWidth + delta, maxWidth);
 
         this.width.set(newWidth);
         this.widthChange.emit(newWidth);
@@ -197,7 +247,7 @@ export class MznLayoutLeftPanel implements OnInit {
       const onMouseUp = (): void => {
         this.ngZone.run(() => {
           this.isDragging.set(false);
-          this.widthChange.emit(this.width());
+          this.widthChange.emit(this.clampedWidth());
         });
         this.removeDragListeners();
       };
