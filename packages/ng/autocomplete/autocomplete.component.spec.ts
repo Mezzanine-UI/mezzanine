@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import {
+  AutocompleteValue,
   MznAutocomplete,
   MznAutocompletePrefix,
 } from './autocomplete.component';
@@ -708,5 +709,164 @@ describe('MznAutocomplete', () => {
 
       expect(triggerOf(fixture).classList).not.toContain(SLIM_GAP);
     });
+  });
+});
+
+describe('MznAutocomplete React-named API', () => {
+  @Component({
+    standalone: true,
+    imports: [MznAutocomplete],
+    template: `
+      <div
+        mznAutocomplete
+        [addable]="true"
+        [clearable]="true"
+        [defaultValue]="defaultValue()"
+        [inputProps]="inputProps()"
+        [mode]="mode()"
+        [onInsert]="onInsertFn"
+        [options]="options"
+        [value]="value()"
+        (clear)="clears.push($event)"
+        (cleared)="legacyClears = legacyClears + 1"
+        (insert)="inserts.push($event.text)"
+        (inserted)="legacyInserts.push($event.text)"
+        (valueChange)="changes.push($event)"
+      ></div>
+    `,
+  })
+  class ReactApiHost {
+    readonly defaultValue = signal<AutocompleteValue | undefined>(undefined);
+    readonly inputProps = signal<
+      Record<string, string | number | boolean | null | undefined> | undefined
+    >(undefined);
+    readonly mode = signal<'single' | 'multiple'>('multiple');
+    readonly value = signal<AutocompleteValue | undefined>(undefined);
+    options: DropdownOption[] = [...MOCK_OPTIONS];
+    changes: ReadonlyArray<string>[] = [];
+    clears: MouseEvent[] = [];
+    inserts: string[] = [];
+    legacyClears = 0;
+    legacyInserts: string[] = [];
+
+    readonly onInsertFn = (
+      text: string,
+      currentOptions: ReadonlyArray<DropdownOption>,
+    ): ReadonlyArray<DropdownOption> => [
+      ...currentOptions,
+      { id: text.toLowerCase(), name: text },
+    ];
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule, ReactApiHost],
+    });
+  });
+
+  const tagLabels = (el: HTMLElement): string[] =>
+    Array.from(el.querySelectorAll('[mznTag]'))
+      .map((t) => t.textContent?.trim() ?? '')
+      .filter(Boolean);
+
+  it('renders defaultValue (ids or option objects) while value is unset', () => {
+    const fixture = TestBed.createComponent(ReactApiHost);
+
+    fixture.componentInstance.defaultValue.set(['apple', MOCK_OPTIONS[1]]);
+    fixture.detectChanges();
+
+    expect(tagLabels(fixture.nativeElement)).toEqual(['Apple', 'Banana']);
+  });
+
+  it('lets value win over defaultValue and stay controlled', () => {
+    const fixture = TestBed.createComponent(ReactApiHost);
+
+    fixture.componentInstance.defaultValue.set(['apple']);
+    fixture.componentInstance.value.set(['cherry']);
+    fixture.detectChanges();
+
+    expect(tagLabels(fixture.nativeElement)).toEqual(['Cherry']);
+
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+
+    expect(tagLabels(fixture.nativeElement)).toEqual([]);
+  });
+
+  it('emits clear with the click event together with cleared', () => {
+    const fixture = TestBed.createComponent(ReactApiHost);
+
+    fixture.componentInstance.mode.set('single');
+    fixture.componentInstance.defaultValue.set('apple');
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    host
+      .querySelector('.mzn-text-field')!
+      .dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+
+    const clearButton = host.querySelector<HTMLButtonElement>(
+      'button[mznClearActions]',
+    );
+
+    expect(clearButton).toBeTruthy();
+
+    clearButton!.click();
+
+    expect(fixture.componentInstance.clears).toHaveLength(1);
+    expect(fixture.componentInstance.clears[0]).toBeInstanceOf(MouseEvent);
+    expect(fixture.componentInstance.legacyClears).toBe(1);
+  });
+
+  it('emits insert together with inserted when an item is created', () => {
+    const fixture = TestBed.createComponent(ReactApiHost);
+
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector(
+      'input',
+    ) as HTMLInputElement;
+
+    input.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input.value = 'Durian';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.inserts).toEqual(['Durian']);
+    expect(fixture.componentInstance.legacyInserts).toEqual(['Durian']);
+  });
+
+  it('applies inputProps to the native input, with id / name fallbacks', () => {
+    const fixture = TestBed.createComponent(ReactApiHost);
+
+    fixture.componentInstance.inputProps.set({
+      autocomplete: 'off',
+      'data-test': 'x',
+      id: 'fruit',
+      name: 'fruit-name',
+      role: 'textbox',
+    });
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector(
+      'input',
+    ) as HTMLInputElement;
+
+    expect(input.getAttribute('autocomplete')).toBe('off');
+    expect(input.getAttribute('data-test')).toBe('x');
+    expect(input.getAttribute('id')).toBe('fruit');
+    expect(input.getAttribute('name')).toBe('fruit-name');
+    expect(input.getAttribute('role')).toBe('combobox');
+
+    fixture.componentInstance.inputProps.set(undefined);
+    fixture.detectChanges();
+
+    expect(input.hasAttribute('data-test')).toBe(false);
+    expect(input.hasAttribute('id')).toBe(false);
   });
 });

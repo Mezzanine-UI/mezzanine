@@ -10,8 +10,10 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   OnDestroy,
   output,
+  Renderer2,
   signal,
   viewChild,
 } from '@angular/core';
@@ -36,6 +38,58 @@ import { MznTextField } from '@mezzanine-ui/ng/text-field';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import { AutocompleteCreationTracker } from './creation-tracker';
 import { isSameOptionName, normalizeOptionName } from './is-same-option-name';
+
+/**
+ * Value accepted by the `value` / `defaultValue` inputs: option ids or
+ * option objects (React passes `SelectValue` objects), single or multiple.
+ */
+export type AutocompleteValue =
+  | string
+  | DropdownOption
+  | ReadonlyArray<string | DropdownOption>
+  | null;
+
+/** Attribute bag forwarded to the native search `<input>` via `inputProps`. */
+export type AutocompleteInputProps = Record<
+  string,
+  string | number | boolean | null | undefined
+>;
+
+/**
+ * Native input attributes the autocomplete binds itself; `inputProps` skips
+ * them (`id` / `name` are resolved separately, as in React).
+ */
+const MANAGED_INPUT_ATTRS: ReadonlySet<string> = new Set([
+  'aria-activedescendant',
+  'aria-autocomplete',
+  'aria-controls',
+  'aria-expanded',
+  'aria-haspopup',
+  'aria-owns',
+  'class',
+  'disabled',
+  'id',
+  'name',
+  'placeholder',
+  'readonly',
+  'required',
+  'role',
+  'type',
+  'value',
+]);
+
+function toValueIds(
+  value: AutocompleteValue | undefined,
+): ReadonlyArray<string> {
+  if (value === null || value === undefined || value === '') return [];
+
+  const list: ReadonlyArray<string | DropdownOption> =
+    typeof value === 'string' || !Array.isArray(value)
+      ? [value as string | DropdownOption]
+      : (value as ReadonlyArray<string | DropdownOption>);
+
+  return list.map((v) => (typeof v === 'string' ? v : v.id));
+}
 
 /**
  * 標記 AutoComplete 的 prefix 內容投影插槽。
@@ -148,12 +202,15 @@ let autocompleteListboxSeq = 0;
     '[attr.createActionText]': 'null',
     '[attr.createActionTextTemplate]': 'null',
     '[attr.createSeparators]': 'null',
+    '[attr.defaultValue]': 'null',
     '[attr.disabled]': 'null',
     '[attr.disabledOptionsFilter]': 'null',
     '[attr.dropdownZIndex]': 'null',
     '[attr.emptyText]': 'null',
     '[attr.error]': 'null',
+    '[attr.globalPortal]': 'null',
     '[attr.inputPosition]': 'null',
+    '[attr.inputProps]': 'null',
     '[attr.loading]': 'null',
     '[attr.loadingPosition]': 'null',
     '[attr.loadingText]': 'null',
@@ -171,6 +228,7 @@ let autocompleteListboxSeq = 0;
     '[attr.size]': 'null',
     '[attr.stepByStepBulkCreate]': 'null',
     '[attr.trimOnCreate]': 'null',
+    '[attr.value]': 'null',
   },
   template: `
     @if (inputPosition() === 'outside') {
@@ -286,10 +344,10 @@ let autocompleteListboxSeq = 0;
                 aria-haspopup="listbox"
                 role="combobox"
                 type="search"
-                [attr.id]="id() ?? null"
+                [attr.id]="resolvedInputId()"
                 [placeholder]="hasValue() ? '' : placeholder()"
                 [disabled]="disabled()"
-                [attr.name]="name() ?? null"
+                [attr.name]="resolvedInputName()"
                 [readOnly]="readOnly()"
                 [required]="required()"
                 [value]="searchText()"
@@ -312,11 +370,11 @@ let autocompleteListboxSeq = 0;
             role="combobox"
             type="text"
             [class]="triggerInputClass"
-            [attr.id]="id() ?? null"
+            [attr.id]="resolvedInputId()"
             [placeholder]="inputPlaceholder()"
             [disabled]="disabled()"
             [readOnly]="readOnly()"
-            [attr.name]="name() ?? null"
+            [attr.name]="resolvedInputName()"
             [required]="required()"
             [value]="displayValue()"
             (blur)="onInputBlur()"
@@ -334,7 +392,7 @@ let autocompleteListboxSeq = 0;
             [class]="clearIconClass"
             tabindex="-1"
             (mousedown)="$event.preventDefault()"
-            (clicked)="onClear(); $event.stopPropagation()"
+            (clicked)="onClear($event); $event.stopPropagation()"
           ></button>
         }
         <div [class]="suffixClass">
@@ -388,6 +446,8 @@ let autocompleteListboxSeq = 0;
             <input
               #inputEl
               type="text"
+              [attr.id]="resolvedInputId()"
+              [attr.name]="resolvedInputName()"
               [placeholder]="placeholder()"
               [disabled]="disabled() || isEffectiveLoading()"
               [value]="displayValue()"
@@ -417,7 +477,7 @@ let autocompleteListboxSeq = 0;
         [listboxId]="listboxId"
         [emptyText]="emptyText()"
         [followText]="searchText()"
-        [globalPortal]="true"
+        [globalPortal]="globalPortal()"
         [loadingPosition]="loadingPosition()"
         [loadingText]="loadingText()"
         [maxHeight]="menuMaxHeight()"
@@ -535,6 +595,13 @@ export class MznAutocomplete
    */
   readonly createSeparators = input<ReadonlyArray<string>>([',', '+', '\n']);
 
+  /**
+   * Uncontrolled initial selection (option ids or option objects), used while
+   * `value` is unset. A value written by Angular Forms replaces it.
+   * Mirrors React `defaultValue`.
+   */
+  readonly defaultValue = input<AutocompleteValue | undefined>(undefined);
+
   /** 是否禁用。 */
   readonly disabled = input(false);
 
@@ -560,12 +627,28 @@ export class MznAutocomplete
   readonly error = input(false);
 
   /**
+   * Whether the outside-mode dropdown renders through a global portal.
+   * Mirrors React `globalPortal`.
+   * @default true
+   */
+  readonly globalPortal = input(true);
+
+  /**
    * 搜尋輸入框的位置。
    * - `'outside'`：輸入框在 trigger 區域（預設）。
    * - `'inside'`：輸入框在下拉面板內部。
    * @default 'outside'
    */
   readonly inputPosition = input<'outside' | 'inside'>('outside');
+
+  /**
+   * Extra attributes for the native search `<input>` (e.g. `aria-*`,
+   * `data-*`, `autocomplete`). `id` / `name` are used when the `id` / `name`
+   * inputs are unset. `false` / `null` removes an attribute; attributes the
+   * component manages itself are ignored. Mirrors React `inputProps`; event
+   * handlers are not supported, use Angular event bindings instead.
+   */
+  readonly inputProps = input<AutocompleteInputProps | undefined>(undefined);
 
   /**
    * 是否顯示載入中狀態。
@@ -675,6 +758,15 @@ export class MznAutocomplete
    */
   readonly trimOnCreate = input(true);
 
+  /**
+   * Controlled selection (option ids or option objects). When set it always
+   * wins over the internal / Angular Forms value; pair it with
+   * `(valueChange)` / `(selectionChange)` to update it. Unset keeps the
+   * previous behaviour. Mirrors React `value`.
+   * @default undefined
+   */
+  readonly value = input<AutocompleteValue | undefined>(undefined);
+
   // ────────────────────────────────────────────
   //  Outputs
   // ────────────────────────────────────────────
@@ -691,7 +783,16 @@ export class MznAutocomplete
   /** 多選模式下值陣列變更事件。 */
   readonly valueChange = output<ReadonlyArray<string>>();
 
-  /** 清除事件。 */
+  /**
+   * Emitted with the click event when the clear button is clicked.
+   * Mirrors React `onClear`.
+   */
+  readonly clear = output<MouseEvent>();
+
+  /**
+   * 清除事件。
+   * @deprecated Use `(clear)` instead.
+   */
   readonly cleared = output<void>();
 
   /** 下拉選單可見性變更事件。 */
@@ -703,7 +804,21 @@ export class MznAutocomplete
   /** 離開底部事件。 */
   readonly leaveBottom = output<void>();
 
-  /** 新增選項事件（output 風格）。 */
+  /**
+   * Emitted with the typed text and the options before insertion each time a
+   * new item is created through `onInsert`. Mirrors React `onInsert` as a
+   * notification (an output cannot return the updated options, so the
+   * `onInsert` callback input stays the way to supply them).
+   */
+  readonly insert = output<{
+    text: string;
+    currentOptions: ReadonlyArray<DropdownOption>;
+  }>();
+
+  /**
+   * 新增選項事件（output 風格）。
+   * @deprecated Use `(insert)` instead.
+   */
   readonly inserted = output<{
     text: string;
     currentOptions: ReadonlyArray<DropdownOption>;
@@ -731,7 +846,42 @@ export class MznAutocomplete
    */
   protected readonly listboxId = `mzn-autocomplete-listbox-${++autocompleteListboxSeq}`;
   protected readonly searchText = signal('');
-  protected readonly internalValue = signal<ReadonlyArray<string>>([]);
+  /**
+   * Uncontrolled value store (ids). Seeded from `defaultValue`; written by
+   * user interaction and Angular Forms.
+   */
+  private readonly valueStore = linkedSignal(
+    (): ReadonlyArray<string> => toValueIds(this.defaultValue()),
+  );
+
+  /** Effective value (ids): the `value` input when set, else the store. */
+  protected readonly internalValue = computed((): ReadonlyArray<string> => {
+    const controlled = this.value();
+
+    return controlled !== undefined
+      ? toValueIds(controlled)
+      : this.valueStore();
+  });
+
+  /** Input id: `id` wins over `inputProps.id`, as in React. */
+  protected readonly resolvedInputId = computed((): string | null => {
+    const fromProps = this.inputProps()?.['id'];
+
+    return (
+      this.id() ??
+      (fromProps != null && fromProps !== false ? String(fromProps) : null)
+    );
+  });
+
+  /** Input name: `name` wins over `inputProps.name`, as in React. */
+  protected readonly resolvedInputName = computed((): string | null => {
+    const fromProps = this.inputProps()?.['name'];
+
+    return (
+      this.name() ??
+      (fromProps != null && fromProps !== false ? String(fromProps) : null)
+    );
+  });
   /**
    * Single mode only: whether the input shows the search text (user is
    * searching) or the committed selection. Mirrors React's `isSearching`, so
@@ -1058,11 +1208,11 @@ export class MznAutocomplete
 
   writeValue(value: ReadonlyArray<string> | string | null): void {
     if (value === null || value === undefined) {
-      this.internalValue.set([]);
+      this.valueStore.set([]);
     } else if (typeof value === 'string') {
-      this.internalValue.set(value ? [value] : []);
+      this.valueStore.set(value ? [value] : []);
     } else {
-      this.internalValue.set(value);
+      this.valueStore.set(value);
     }
   }
 
@@ -1082,7 +1232,7 @@ export class MznAutocomplete
   resetSearchText(): void {
     this.searchText.set('');
     this.insertText.set('');
-    this.internalValue.set([]);
+    this.valueStore.set([]);
     this.onChange(this.mode() === 'single' ? '' : []);
   }
 
@@ -1101,7 +1251,48 @@ export class MznAutocomplete
   //  Constructor & Effects
   // ────────────────────────────────────────────
 
+  private readonly renderer = inject(Renderer2);
+
   constructor() {
+    // Apply `inputProps` to the rendered native input, removing dropped keys.
+    let applied: { el: HTMLInputElement; keys: string[] } | null = null;
+
+    effect(() => {
+      const el = this.inputElRef()?.nativeElement;
+      const props = this.inputProps() ?? {};
+
+      if (applied && applied.el === el) {
+        for (const key of applied.keys) {
+          if (!(key in props)) this.renderer.removeAttribute(el, key);
+        }
+      }
+
+      if (!el) {
+        applied = null;
+
+        return;
+      }
+
+      const keys: string[] = [];
+
+      for (const [key, value] of Object.entries(props)) {
+        if (MANAGED_INPUT_ATTRS.has(key)) continue;
+
+        if (value === false || value == null) {
+          this.renderer.removeAttribute(el, key);
+        } else {
+          this.renderer.setAttribute(
+            el,
+            key,
+            value === true ? '' : String(value),
+          );
+          keys.push(key);
+        }
+      }
+
+      applied = { el, keys };
+    });
+
     // Click-away is owned by the nested MznDropdown — its listener already
     // whitelists the trigger anchor + its own host + the portal'd popper
     // element, then emits `closed` which MznAutocomplete translates to
@@ -1286,14 +1477,14 @@ export class MznAutocomplete
       event.preventDefault();
       const next = val.slice(0, -1);
 
-      this.internalValue.set(next);
+      this.valueStore.set(next);
       this.onChange(next);
       this.valueChange.emit(next);
     } else if (event.key === 'Delete') {
       event.preventDefault();
       const next = val.slice(1);
 
-      this.internalValue.set(next);
+      this.valueStore.set(next);
       this.onChange(next);
       this.valueChange.emit(next);
     }
@@ -1340,7 +1531,7 @@ export class MznAutocomplete
 
   protected onOptionClick(option: DropdownOption): void {
     if (this.mode() === 'single') {
-      this.internalValue.set([option.id]);
+      this.valueStore.set([option.id]);
       // Reset search text so the option name never leaks into the next
       // search; the input shows the selection until the user searches again.
       this.searchText.set('');
@@ -1360,7 +1551,7 @@ export class MznAutocomplete
         ? current.filter((id) => id !== option.id)
         : [...current, option.id];
 
-      this.internalValue.set(next);
+      this.valueStore.set(next);
       this.onChange(next);
       this.valueChange.emit(next);
       this.selectionChange.emit(option);
@@ -1381,7 +1572,7 @@ export class MznAutocomplete
 
     const next = this.internalValue().filter((id) => id !== item.id);
 
-    this.internalValue.set(next);
+    this.valueStore.set(next);
     this.onChange(next);
     this.valueChange.emit(next);
 
@@ -1390,7 +1581,7 @@ export class MznAutocomplete
     }
   }
 
-  protected onClear(): void {
+  protected onClear(event: MouseEvent): void {
     if (this.readOnly()) return;
 
     // Mark all created items as unselected
@@ -1402,11 +1593,13 @@ export class MznAutocomplete
       }
     }
 
-    this.internalValue.set([]);
+    this.valueStore.set([]);
     this.searchText.set('');
     this.insertText.set('');
     this.isSearching.set(this.mode() === 'single');
     this.onChange(this.mode() === 'single' ? '' : []);
+
+    this.clear.emit(event);
     this.cleared.emit();
   }
 
@@ -1596,6 +1789,7 @@ export class MznAutocomplete
       } else {
         const result = insertFn(text, currentOptions);
 
+        this.insert.emit({ text, currentOptions });
         this.inserted.emit({ text, currentOptions });
 
         if (result.length > currentOptions.length) {
@@ -1613,11 +1807,11 @@ export class MznAutocomplete
       if (this.mode() === 'multiple') {
         const next = [...this.internalValue(), ...newIds];
 
-        this.internalValue.set(next);
+        this.valueStore.set(next);
         this.onChange(next);
         this.valueChange.emit(next);
       } else if (newIds.length > 0) {
-        this.internalValue.set([newIds[0]]);
+        this.valueStore.set([newIds[0]]);
         this.onChange(newIds[0]);
       }
 
