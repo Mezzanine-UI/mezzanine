@@ -51,8 +51,10 @@ export interface MznCalendarFooterActionsProps {
     '[attr.confirmDisabled]': 'null',
   },
   template: `
+    <!-- aria-disabled mirrors React Button, which always renders it (false by default). -->
     <button
       type="button"
+      [attr.aria-disabled]="cancelDisabled()"
       [class]="resolvedCancelButtonClass()"
       [disabled]="cancelDisabled()"
       (click)="cancelled.emit()"
@@ -60,6 +62,7 @@ export interface MznCalendarFooterActionsProps {
     >
     <button
       type="button"
+      [attr.aria-disabled]="confirmDisabled()"
       [class]="resolvedConfirmButtonClass()"
       [disabled]="confirmDisabled()"
       (click)="confirmed.emit()"
