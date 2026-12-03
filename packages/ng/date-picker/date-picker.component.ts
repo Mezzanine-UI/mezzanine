@@ -130,6 +130,7 @@ export type { MznDatePickerCalendarProps };
       [error]="error()"
       [fullWidth]="fullWidth()"
       [hostClassModifier]="dateHostClass"
+      [inputSize]="formatLength()"
       [size]="size()"
       [validate]="validateFn()"
       (inputFocused)="openCalendar()"
@@ -141,6 +142,7 @@ export type { MznDatePickerCalendarProps };
         mznIcon
         suffix
         aria-label="Open calendar"
+        [clickable]="!readOnly()"
         [icon]="calendarIcon"
         (click)="toggleCalendar($event)"
       ></i>
@@ -304,6 +306,10 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
     () => this.format() ?? getDefaultModeFormat(this.mode()),
   );
 
+  /**
+   * Native input `size` (`format.length + 2`), mirroring React `DatePicker`'s
+   * default `inputProps.size`.
+   */
   protected readonly formatLength = computed(
     () => this.resolvedFormat().length + 2,
   );

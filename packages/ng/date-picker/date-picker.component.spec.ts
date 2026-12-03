@@ -226,6 +226,18 @@ describe('MznDatePicker', () => {
     expect(picker?.isOpen()).toBe(true);
   });
 
+  it('should size the input to format.length + 2, like React', () => {
+    const input = fixture.nativeElement.querySelector('input');
+    expect(input?.getAttribute('size')).toBe(String('YYYY-MM-DD'.length + 2));
+  });
+
+  it('should mark the suffix icon clickable when not read-only, like React', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '[mznIcon]',
+    ) as HTMLElement | null;
+    expect(icon?.style.getPropertyValue('--mzn-icon-cursor')).toBe('pointer');
+  });
+
   it('should display disabled state', () => {
     host.disabled.set(true);
     fixture.detectChanges();

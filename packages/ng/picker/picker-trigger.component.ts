@@ -66,6 +66,7 @@ import {
     '[attr.fullWidth]': 'null',
     '[attr.hostClassModifier]': 'null',
     '[attr.hoverValue]': 'null',
+    '[attr.inputSize]': 'null',
     '[attr.placeholder]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.required]': 'null',
@@ -83,6 +84,7 @@ import {
       [errorMessages]="errorMessages()"
       [format]="format()"
       [hoverValue]="hoverValue()"
+      [inputSize]="inputSize()"
       [placeholder]="placeholder()"
       [validate]="validate()"
       [value]="value()"
@@ -155,6 +157,13 @@ export class MznPickerTrigger implements AfterViewInit {
    * 未聚焦且值為空時，以佔位色預覽的日期字串（日曆滑鼠懸停預覽）。
    */
   readonly hoverValue = input<string | undefined>(undefined);
+
+  /**
+   * Native `size` attribute forwarded to the inner `<input>`. Mirrors React
+   * `PickerTrigger`'s `inputProps.size`: `DatePicker` passes
+   * `format.length + 2`; other pickers leave it unset (browser default).
+   */
+  readonly inputSize = input<number | undefined>(undefined);
 
   /** 未聚焦且值為空時顯示的佔位文字。 */
   readonly placeholder = input<string | undefined>(undefined);

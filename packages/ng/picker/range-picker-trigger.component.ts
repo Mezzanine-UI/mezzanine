@@ -121,7 +121,12 @@ import {
     <div [class]="suffixClasses()">
       <div [class]="suffixContentClass">
         <ng-content select="[suffix]">
-          <i mznIcon [icon]="calendarIcon" (click)="iconClick.emit($event)"></i>
+          <i
+            mznIcon
+            [clickable]="true"
+            [icon]="calendarIcon"
+            (click)="iconClick.emit($event)"
+          ></i>
         </ng-content>
       </div>
       @if (clearable() && !readOnly()) {
