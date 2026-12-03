@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.29](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.28...@mezzanine-ui/ng@1.0.0-rc.29) (2026-12-03)
+
+### Bug Fixes
+
+- **ng/autocomplete:** make the input the combobox, as React does ([df86e32](https://github.com/Mezzanine-UI/mezzanine/commit/df86e324a242fb5f5cdc2e3a33ac227601fed3b9))
+- **ng/autocomplete:** omit name and id when they are not set ([827de7b](https://github.com/Mezzanine-UI/mezzanine/commit/827de7b831027ce9bf84f23e49be14d444f0191b))
+- **ng/autocomplete:** render the trigger suffix as a div ([7b36230](https://github.com/Mezzanine-UI/mezzanine/commit/7b36230da9ce3942d89998835399f53110dc63da))
+- **ng/calendar:** hide the navigation icons from assistive technology ([0fe875e](https://github.com/Mezzanine-UI/mezzanine/commit/0fe875e984bc179e9e48543c91b700e84967f99f))
+- **ng/calendar:** leave aria-pressed unset while nothing is selected ([8afb7fa](https://github.com/Mezzanine-UI/mezzanine/commit/8afb7fab87b08f3b853668ed61c1a9d0bf5bc8d3))
+- **ng/calendar:** render cell roles and React's ARIA defaults ([e074576](https://github.com/Mezzanine-UI/mezzanine/commit/e07457663f41340f3938f89659205c36fe13d2ab))
+- **ng/checkbox:** announce checked and disabled state like React ([7277b12](https://github.com/Mezzanine-UI/mezzanine/commit/7277b12cfe2de89f2e0bd71c98ffa3296c828737))
+- **ng/checkbox:** hide the check mark from assistive technology ([5faad80](https://github.com/Mezzanine-UI/mezzanine/commit/5faad80b35c7001665a860659ee47bbeb9b2d7d3))
+- **ng/content-header:** give its buttons type="button" like React ([b2fe044](https://github.com/Mezzanine-UI/mezzanine/commit/b2fe044b64a1cb2645abf9926312b7772d19a8c6))
+- **ng/form, ng/selection-card:** keep a for attribute set on the label host ([9cdcc7b](https://github.com/Mezzanine-UI/mezzanine/commit/9cdcc7b5d37a5a8d98f5dd3baf6c65da11630780))
+- **ng/form:** render the field label on its label host ([94b5755](https://github.com/Mezzanine-UI/mezzanine/commit/94b5755693b00932a80aa14f6b52c9938affc3df))
+- **ng/input:** mark the field frame presentational and drop aria-readonly="false" ([ab5eb62](https://github.com/Mezzanine-UI/mezzanine/commit/ab5eb62b0689de3ce0960976ae90ed634aedf895))
+- **ng/multiple-date-picker:** render one field root like React ([7e7eeff](https://github.com/Mezzanine-UI/mezzanine/commit/7e7eeff4f7cf27c7c85274f4798f914bc9a81169))
+- **ng/navigation:** default icon buttons to type="button" ([4a852fd](https://github.com/Mezzanine-UI/mezzanine/commit/4a852fdd83286e22669c23e397bae4824e895ed1))
+- **ng/picker:** label the suffix icons like React ([2980039](https://github.com/Mezzanine-UI/mezzanine/commit/29800399816c7761bdedd73214993aee14b02f7f))
+- **ng/picker:** mirror React's trigger accessibility and spacing ([e190a95](https://github.com/Mezzanine-UI/mezzanine/commit/e190a95edf382a8e0a6510308a1fb66b65dbbb96))
+- **ng/popper:** leave an in-place host's removal to Angular ([5a62474](https://github.com/Mezzanine-UI/mezzanine/commit/5a62474f823480bdac154157127ac82ef3a2d9b1))
+- **ng/radio:** announce checked and disabled state like React ([7f3589e](https://github.com/Mezzanine-UI/mezzanine/commit/7f3589e63fc3fb493579b60a6a5849536ecac6f2))
+- **ng/selection-card:** render the card on a label host and label its input ([fbc9750](https://github.com/Mezzanine-UI/mezzanine/commit/fbc975047afe53675fa54015ce67b6a91a8b74c2))
+- **ng/selection-card:** render the supporting text as a span ([624c48e](https://github.com/Mezzanine-UI/mezzanine/commit/624c48e69c96733af5307b9031753e69170194f9))
+- **ng/slider:** render aria-disabled only once disabled is set ([92d2acf](https://github.com/Mezzanine-UI/mezzanine/commit/92d2acf8eec6c3ae7b808ef79f6974ee892cf3e5))
+- **ng/table:** announce the sort order on header cells ([8364555](https://github.com/Mezzanine-UI/mezzanine/commit/83645558edaf272368e646205f075dda18430b4e))
+- **ng/table:** expose row position, selection and focus on body rows ([87797de](https://github.com/Mezzanine-UI/mezzanine/commit/87797dead6900c4f4a37adb67abf786a47c1643a))
+- **ng/tag:** omit aria-disabled while disabled is not set ([f7f2ed6](https://github.com/Mezzanine-UI/mezzanine/commit/f7f2ed643dd1e2cdca2ee36e02d295f1867dd359))
+- **ng/toggle:** render aria-disabled only once disabled is set ([0946960](https://github.com/Mezzanine-UI/mezzanine/commit/0946960843189671f316d293b4aaa15755816651))
+
+### Features
+
+- **ng/layout:** add minWidth and maxWidth inputs to side panels ([#542](https://github.com/Mezzanine-UI/mezzanine/issues/542)) ([2a99018](https://github.com/Mezzanine-UI/mezzanine/commit/2a99018cf374d296bfb0aa84a4c88713df5166a8))
+- **ng/popper:** add opt-in disablePortal and container inputs ([db64534](https://github.com/Mezzanine-UI/mezzanine/commit/db6453418511f51cdc42f5401d1689493ff5faed))
+
 # [1.0.0-rc.28](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.27...@mezzanine-ui/ng@1.0.0-rc.28) (2026-12-01)
 
 ### Bug Fixes

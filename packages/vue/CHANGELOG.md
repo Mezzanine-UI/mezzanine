@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.17](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.16...@mezzanine-ui/vue@1.0.0-rc.17) (2026-12-03)
+
+### Features
+
+- **vue/layout:** add minWidth and maxWidth to side panels ([#542](https://github.com/Mezzanine-UI/mezzanine/issues/542)) ([31abc90](https://github.com/Mezzanine-UI/mezzanine/commit/31abc90e4db237e456f1c0cef8bb7c042aa7af1f))
+
 # [1.0.0-rc.16](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.15...@mezzanine-ui/vue@1.0.0-rc.16) (2026-12-01)
 
 ### Bug Fixes

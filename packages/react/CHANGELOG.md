@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.12.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.11.1...@mezzanine-ui/react@1.12.0) (2026-12-03)
+
+### Features
+
+- **react/layout:** add minWidth and maxWidth to side panels ([#542](https://github.com/Mezzanine-UI/mezzanine/issues/542)) ([c8ab0e4](https://github.com/Mezzanine-UI/mezzanine/commit/c8ab0e48773e00a57e3b0040e8cd853422e4f0a6))
+
 ## [1.11.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.11.0...@mezzanine-ui/react@1.11.1) (2026-12-01)
 
 ### Bug Fixes
