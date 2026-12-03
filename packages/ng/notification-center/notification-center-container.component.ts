@@ -17,7 +17,7 @@ const DEFAULT_MAX_VISIBLE_NOTIFICATIONS = 3;
  * 通知 toast 堆疊容器，對齊 React `NotificationCenterContainer`。
  *
  * 當 `items.length > maxVisibleNotifications`（預設 3）時，會在可見項目
- * 後面渲染「查看更多」按鈕。點擊該按鈕會觸發 `viewAllClicked` 事件——
+ * 後面渲染「查看更多」按鈕。點擊該按鈕會觸發 `viewAll` 事件——
  * 典型用法是由上層清空 toast 堆疊並開啟 `MznNotificationCenterDrawer`。
  *
  * 每個 toast 的實際渲染由使用者透過 `<ng-template #itemTemplate let-item>`
@@ -31,7 +31,7 @@ const DEFAULT_MAX_VISIBLE_NOTIFICATIONS = 3;
  * <div
  *   mznNotificationCenterContainer
  *   [items]="toasts()"
- *   (viewAllClicked)="onViewAll()"
+ *   (viewAll)="onViewAll()"
  * >
  *   <ng-template #itemTemplate let-item>
  *     <div
@@ -72,7 +72,7 @@ const DEFAULT_MAX_VISIBLE_NOTIFICATIONS = 3;
           variant="base-secondary"
           size="main"
           [class]="viewAllButtonTextClass"
-          (click)="viewAllClicked.emit()"
+          (click)="onViewAllClick()"
         >
           {{ viewAllButtonText() }}
         </button>
@@ -101,7 +101,14 @@ export class MznNotificationCenterContainer<
   readonly viewAllButtonText = input<string>('查看更多');
 
   /**
+   * Emitted when the "view all" button is clicked. Mirrors React `onViewAll`
+   * (which React reads from the first notification's data).
+   */
+  readonly viewAll = output<void>();
+
+  /**
    * 「查看更多」按鈕被點擊時觸發；通常搭配清空 toast 並開啟 drawer 使用。
+   * @deprecated Use `(viewAll)` instead.
    */
   readonly viewAllClicked = output<void>();
 
@@ -121,4 +128,9 @@ export class MznNotificationCenterContainer<
   protected readonly hasOverflow = computed(
     (): boolean => this.items().length > this.maxVisibleNotifications(),
   );
+
+  protected onViewAllClick(): void {
+    this.viewAll.emit();
+    this.viewAllClicked.emit();
+  }
 }

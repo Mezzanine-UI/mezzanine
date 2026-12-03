@@ -28,7 +28,11 @@ import { MznButton, MznButtonGroup } from '@mezzanine-ui/ng/button';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznPopper } from '@mezzanine-ui/ng/popper';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
-import { buildTransitionString, reflow } from '@mezzanine-ui/ng/transition';
+import {
+  buildTransitionString,
+  reflow,
+  type TransitionEasing,
+} from '@mezzanine-ui/ng/transition';
 
 /**
  * Refresh interval of the relative time stamp on drawer items.
@@ -63,8 +67,9 @@ function getStartOfDay(date: Date): number {
  *   title="Deployment succeeded"
  *   description="Build #42 is live."
  *   confirmButtonText="View"
- *   (confirmed)="viewBuild()"
- *   (closed)="dismiss($event)"
+ *   [showConfirmButton]="true"
+ *   (confirm)="viewBuild()"
+ *   (close)="dismiss($event)"
  * ></div>
  * ```
  */
@@ -93,6 +98,7 @@ function getStartOfDay(date: Date): number {
     '[attr.confirmButtonText]': 'null',
     '[attr.description]': 'null',
     '[attr.duration]': 'null',
+    '[attr.easing]': 'null',
     '[attr.from]': 'null',
     '[attr.options]': 'null',
     '[attr.prependTips]': 'null',
@@ -247,6 +253,14 @@ export class MznNotificationCenter implements OnInit {
   readonly duration = input<number | false>(false);
 
   /**
+   * Easing of the slide/fade transition (`type='notification'` only).
+   * Accepts one timing function for both directions or an `{ enter, exit }`
+   * pair. Mirrors React `easing`.
+   * @default { enter: MOTION_EASING.standard, exit: MOTION_EASING.exit }
+   */
+  readonly easing = input<TransitionEasing | undefined>(undefined);
+
+  /**
    * 進場方向（僅 notification 模式）。
    * @default 'top'
    */
@@ -279,20 +293,88 @@ export class MznNotificationCenter implements OnInit {
   /** 通知類型。@default 'notification' */
   readonly type = input<NotificationType>('notification');
 
-  /** 確認按鈕被點擊。 */
-  readonly confirmed = output<void>();
+  /**
+   * Emitted when the drawer-mode dot button icon is clicked.
+   * Mirrors React `onBadgeClick`.
+   */
+  readonly badgeClick = output<void>();
 
-  /** 取消按鈕被點擊（沒傳時點 close 也會退回此事件）。 */
-  readonly cancelled = output<void>();
-
-  /** 關閉（X 或 badge 點擊）時發出，payload 為 `reference`。 */
-  readonly closed = output<string | number | undefined>();
-
-  /** drawer mode 點點按鈕被點擊。 */
+  /**
+   * drawer mode 點點按鈕被點擊。
+   * @deprecated Use `(badgeClick)` instead.
+   */
   readonly badgeClicked = output<void>();
 
-  /** drawer mode Dropdown 選項被選中。 */
+  /**
+   * Emitted when a drawer-mode dropdown option is selected.
+   * Mirrors React `onBadgeSelect`.
+   */
+  readonly badgeSelect = output<DropdownOption>();
+
+  /**
+   * drawer mode Dropdown 選項被選中。
+   * @deprecated Use `(badgeSelect)` instead.
+   */
   readonly badgeSelected = output<DropdownOption>();
+
+  /**
+   * Emitted when the cancel button is clicked. Mirrors React `onCancel`.
+   */
+  readonly cancel = output<void>();
+
+  /**
+   * 取消按鈕被點擊（沒傳時點 close 也會退回此事件）。
+   * @deprecated Use `(cancel)` instead.
+   */
+  readonly cancelled = output<void>();
+
+  /**
+   * Emitted when the close icon (notification mode) or the dot button
+   * (drawer mode) is clicked; the payload is `reference`. Mirrors React
+   * `onClose`.
+   */
+  readonly close = output<string | number | undefined>();
+
+  /**
+   * 關閉（X 或 badge 點擊）時發出，payload 為 `reference`。
+   * @deprecated Use `(close)` instead.
+   */
+  readonly closed = output<string | number | undefined>();
+
+  /**
+   * Emitted when the confirm button is clicked. Mirrors React `onConfirm`.
+   */
+  readonly confirm = output<void>();
+
+  /**
+   * 確認按鈕被點擊。
+   * @deprecated Use `(confirm)` instead.
+   */
+  readonly confirmed = output<void>();
+
+  /**
+   * Emitted when the enter transition starts (`type='notification'` only);
+   * the payload is the host element. Mirrors React `onEnter`.
+   */
+  readonly enter = output<HTMLElement>();
+
+  /**
+   * Emitted when the enter transition has finished (`type='notification'`
+   * only); the payload is the host element. Mirrors React `onEntered`.
+   */
+  readonly entered = output<HTMLElement>();
+
+  /**
+   * Emitted when the exit transition starts (`type='notification'` only);
+   * the payload is the host element. Mirrors React `onExit`.
+   */
+  readonly exit = output<HTMLElement>();
+
+  /**
+   * Emitted when the exit transition has finished (`type='notification'`
+   * only); the payload is the host element. Mirrors React `onExited`.
+   */
+  readonly exited = output<HTMLElement>();
 
   protected readonly closeIcon = CloseIcon;
   protected readonly dotHorizontalIcon = DotHorizontalIcon;
@@ -498,26 +580,31 @@ export class MznNotificationCenter implements OnInit {
   }
 
   protected onConfirmClick(): void {
+    this.confirm.emit();
     this.confirmed.emit();
     this.startExit();
   }
 
   protected onCancelClick(): void {
+    this.cancel.emit();
     this.cancelled.emit();
     this.startExit();
   }
 
   protected onCloseClick(): void {
+    this.close.emit(this.reference());
     this.closed.emit(this.reference());
     this.startExit();
   }
 
   protected onDotButtonClick(): void {
+    this.close.emit(this.reference());
     this.closed.emit(this.reference());
   }
 
   protected onBadgeClick(event: Event): void {
     event.stopPropagation();
+    this.badgeClick.emit();
     this.badgeClicked.emit();
     if (this.options().length > 0) {
       this.openDropdown.set(true);
@@ -525,6 +612,7 @@ export class MznNotificationCenter implements OnInit {
   }
 
   protected onBadgeSelect(option: DropdownOption): void {
+    this.badgeSelect.emit(option);
     this.badgeSelected.emit(option);
     this.openDropdown.set(false);
   }
@@ -537,12 +625,10 @@ export class MznNotificationCenter implements OnInit {
         enter: MOTION_DURATION.slow,
         exit: MOTION_DURATION.moderate,
       },
-      easing: {
-        enter: MOTION_EASING.standard,
-        exit: MOTION_EASING.exit,
-      },
+      easing: this.resolvedEasing(),
     });
     reflow(node);
+    this.enter.emit(node);
 
     // Double rAF — let browser paint the exited state before flipping so the
     // transition actually animates (same guard MznTranslate/MznFade use).
@@ -553,10 +639,21 @@ export class MznNotificationCenter implements OnInit {
           node.removeEventListener('transitionend', handler);
           this.state.set('entered');
           node.style.transition = '';
+          this.entered.emit(node);
         };
         node.addEventListener('transitionend', handler);
       });
     });
+  }
+
+  /** `easing` input, falling back to the default slide/fade easing like React. */
+  private resolvedEasing(): TransitionEasing {
+    return (
+      this.easing() ?? {
+        enter: MOTION_EASING.standard,
+        exit: MOTION_EASING.exit,
+      }
+    );
   }
 
   private startExit(): void {
@@ -568,16 +665,15 @@ export class MznNotificationCenter implements OnInit {
         enter: MOTION_DURATION.slow,
         exit: MOTION_DURATION.moderate,
       },
-      easing: {
-        enter: MOTION_EASING.standard,
-        exit: MOTION_EASING.exit,
-      },
+      easing: this.resolvedEasing(),
     });
     this.state.set('exiting');
+    this.exit.emit(node);
     const handler = (): void => {
       node.removeEventListener('transitionend', handler);
       this.state.set('exited');
       node.style.transition = '';
+      this.exited.emit(node);
     };
     node.addEventListener('transitionend', handler);
   }
