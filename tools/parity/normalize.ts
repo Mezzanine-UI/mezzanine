@@ -106,7 +106,14 @@ export const STYLE_KEYS: readonly string[] = [
  */
 export const SNAPSHOT_SOURCE = `
 (styleKeys) => {
-  var DROP_ATTR = /^(_ngcontent|_nghost|ng-version|ng-reflect-|data-reactroot|data-v-|_)/;
+  // Besides framework bookkeeping, drop the attributes a third-party library
+  // or one port's internals stamp on the DOM. They describe how that side is
+  // built, not what the component renders:
+  //   - \`data-overlayscrollbars*\` — OverlayScrollbars (React Scrollbar).
+  //   - \`data-rfd-*\` — @hello-pangea/dnd (React Table drag and drop).
+  //   - \`data-column-key\` — Angular Table's column-resize lookup key
+  //     (recorded in DEVIATIONS.md as a documentation-only row).
+  var DROP_ATTR = /^(_ngcontent|_nghost|ng-version|ng-reflect-|data-reactroot|data-v-|data-overlayscrollbars|data-rfd-|data-column-key$|_)/;
   var KEEP_GENERIC = new Set(['class','role','href','type','name','value','disabled','checked','id','for','placeholder','title','alt','src','tabindex']);
 
   // Mezzanine uses BEM-style class names (e.g. mzn-button--base-text-link),
