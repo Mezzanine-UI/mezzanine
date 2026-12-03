@@ -526,7 +526,12 @@ function throttleRaf(
         >
           @if (dataSourceForRender().length === 0 && !loading()) {
             <tr [class]="emptyRowClass">
-              <td [attr.colspan]="totalColumns()" [class]="emptyClass">
+              <!-- Mirrors React TableBody: emptyProps.height sizes the empty cell, not the Empty element. -->
+              <td
+                [attr.colspan]="totalColumns()"
+                [class]="emptyClass"
+                [style.height]="formatEmptyHeight(emptyProps()?.height)"
+              >
                 @if (emptyProps(); as ep) {
                   <div
                     mznEmpty
@@ -534,7 +539,6 @@ function throttleRaf(
                     [type]="ep.type ?? 'initial-data'"
                     [size]="ep.size ?? 'main'"
                     [description]="ep.description"
-                    [style.height]="formatEmptyHeight(ep.height)"
                   ></div>
                 } @else {
                   {{ emptyText() }}
