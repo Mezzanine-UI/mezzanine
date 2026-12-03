@@ -457,10 +457,12 @@ function throttleRaf(
                     (resizeStrategy() === 'grow-table' ||
                       colIndex < columns().length - 1)
                   ) {
-                    <span
+                    <div
+                      aria-hidden="true"
                       [class]="resizeHandleClass"
+                      role="presentation"
                       (pointerdown)="onResizeStart($event, colIndex)"
-                    ></span>
+                    ></div>
                   }
                 </th>
               }
