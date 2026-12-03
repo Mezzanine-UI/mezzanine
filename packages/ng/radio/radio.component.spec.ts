@@ -169,3 +169,80 @@ describe('MznRadioGroup', () => {
     expect(host.selected).toBe('blue');
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznRadio],
+  template: `
+    <div mznRadio [defaultChecked]="true" value="a">A</div>
+    <div mznRadio value="b">B</div>
+  `,
+})
+class TestDefaultCheckedComponent {}
+
+describe('MznRadio React DOM parity', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TestDefaultCheckedComponent, TestGroupComponent],
+    });
+  });
+
+  it('should start checked from defaultChecked and write it into the checked attribute', () => {
+    const { fixture } = createFixture(TestDefaultCheckedComponent);
+    const radios = fixture.nativeElement.querySelectorAll(
+      'input[type="radio"]',
+    ) as NodeListOf<HTMLInputElement>;
+
+    expect(radios[0].checked).toBe(true);
+    expect(radios[0].hasAttribute('checked')).toBe(true);
+    expect(radios[1].checked).toBe(false);
+    expect(radios[1].hasAttribute('checked')).toBe(false);
+  });
+
+  it('should leave out name when neither the radio nor its group has one', () => {
+    const { fixture } = createFixture(TestDefaultCheckedComponent);
+
+    expect(
+      fixture.nativeElement.querySelector('input').hasAttribute('name'),
+    ).toBe(false);
+  });
+
+  it('should keep its starting checked attribute and emit one change per click in a group', async () => {
+    const { fixture, host } = createFixture(TestGroupComponent);
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const radios = fixture.nativeElement.querySelectorAll(
+      'input[type="radio"]',
+    ) as NodeListOf<HTMLInputElement>;
+    let changes = 0;
+
+    radios.forEach((radio) =>
+      radio.addEventListener('change', () => (changes += 1)),
+    );
+
+    expect(radios[0].hasAttribute('checked')).toBe(true);
+    expect(radios[0].name).toBe('color');
+
+    radios[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.selected).toBe('blue');
+    expect(changes).toBe(1);
+    expect(radios[1].checked).toBe(true);
+    expect(radios[0].checked).toBe(false);
+    expect(radios[1].hasAttribute('checked')).toBe(false);
+  });
+
+  it('should not reflect the group name onto the group host', () => {
+    const { fixture } = createFixture(TestGroupComponent);
+
+    expect(
+      fixture.nativeElement
+        .querySelector('[mznRadioGroup]')
+        .hasAttribute('name'),
+    ).toBe(false);
+  });
+});

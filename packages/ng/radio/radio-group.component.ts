@@ -72,6 +72,9 @@ export interface RadioGroupOption {
     role: 'radiogroup',
     '[class]': 'hostClasses()',
     '[attr.aria-orientation]': 'orientation()',
+    // Inputs only: React's RadioGroup does not put them on its root.
+    '[attr.name]': 'null',
+    '[attr.type]': 'null',
   },
   template: `
     @for (option of options(); track option.id) {

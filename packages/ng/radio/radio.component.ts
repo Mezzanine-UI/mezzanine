@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -64,6 +65,7 @@ export interface RadioWithInputConfig {
   host: {
     '[class]': 'hostClasses()',
     '[attr.checked]': 'null',
+    '[attr.defaultChecked]': 'null',
     '[attr.disabled]': 'null',
     '[attr.error]': 'null',
     '[attr.hint]': 'null',
@@ -92,9 +94,10 @@ export interface RadioWithInputConfig {
               type="radio"
               [attr.aria-checked]="resolvedChecked()"
               [attr.aria-disabled]="resolvedDisabled()"
+              [attr.checked]="checkedAttr()"
+              [attr.name]="resolvedName() || null"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
-              [name]="resolvedName()"
               [value]="value()"
               (change)="onRadioChange()"
               (focus)="onTouched()"
@@ -135,9 +138,10 @@ export interface RadioWithInputConfig {
               type="radio"
               [attr.aria-checked]="resolvedChecked()"
               [attr.aria-disabled]="resolvedDisabled()"
+              [attr.checked]="checkedAttr()"
+              [attr.name]="resolvedName() || null"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
-              [name]="resolvedName()"
               [value]="value()"
               (change)="onInputChange()"
               (focus)="onTouched()"
@@ -148,7 +152,7 @@ export interface RadioWithInputConfig {
     }
   `,
 })
-export class MznRadio implements ControlValueAccessor {
+export class MznRadio implements ControlValueAccessor, OnInit {
   private readonly group = inject<RadioGroupContextValue>(MZN_RADIO_GROUP, {
     optional: true,
   });
@@ -159,6 +163,13 @@ export class MznRadio implements ControlValueAccessor {
 
   /** 是否勾選（獨立使用時）。 */
   readonly checked = input<boolean>();
+
+  /**
+   * Whether a standalone radio starts out checked (uncontrolled), as React's
+   * `defaultChecked`. Ignored inside a group and while `checked` is set.
+   * @default undefined
+   */
+  readonly defaultChecked = input<boolean | undefined>(undefined);
 
   /** 是否禁用。 */
   readonly disabled = input(false);
@@ -198,6 +209,23 @@ export class MznRadio implements ControlValueAccessor {
     }
 
     return this.checked() ?? this.internalValue() === this.value();
+  });
+
+  /**
+   * The `checked` attribute React would have left: it writes the starting
+   * checked state into the attribute and afterwards only drives the
+   * `checked` property. Frozen the first time the user selects this radio,
+   * so a value from forms or a group before that still counts as the start.
+   */
+  private readonly frozenCheckedAttr = signal<'' | null | undefined>(undefined);
+
+  /** Value of the native input's `checked` attribute. */
+  protected readonly checkedAttr = computed((): '' | null => {
+    const frozen = this.frozenCheckedAttr();
+
+    if (frozen !== undefined) return frozen;
+
+    return this.resolvedChecked() ? '' : null;
   });
 
   readonly resolvedDisabled = computed(
@@ -300,8 +328,18 @@ export class MznRadio implements ControlValueAccessor {
   private readonly textInputWrapperRef =
     viewChild<ElementRef<HTMLElement>>('textInputWrapper');
 
+  ngOnInit(): void {
+    if (!this.group && this.defaultChecked() && this.internalValue() === '') {
+      this.internalValue.set(this.value());
+    }
+  }
+
   protected onInputChange(): void {
     const val = this.value();
+
+    if (this.frozenCheckedAttr() === undefined) {
+      this.frozenCheckedAttr.set(this.checkedAttr());
+    }
 
     if (this.group) {
       this.group.select(val);

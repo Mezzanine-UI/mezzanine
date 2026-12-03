@@ -114,7 +114,7 @@ export const Standalone: Story = {
     template: `
       <div mznRadio value="plain"></div>
       <div mznRadio value="error" [error]="true"></div>
-      <div mznRadio value="disabled-checked" [disabled]="true" [checked]="true"></div>
+      <div mznRadio value="disabled-checked" [disabled]="true" [defaultChecked]="true"></div>
       <div mznRadio value="disabled" [disabled]="true"></div>
     `,
   }),
@@ -141,7 +141,6 @@ export const Sizes: Story = {
     <div
       mznRadioGroup
       [(ngModel)]="selectedChildren"
-      name="group-children"
       [disabled]="disabled"
       [orientation]="orientation"
       [size]="size"
@@ -158,7 +157,6 @@ export const Sizes: Story = {
     <div
       mznRadioGroup
       [(ngModel)]="selectedOptions"
-      name="group-options"
       [disabled]="disabled"
       [options]="options"
       [orientation]="orientation"
@@ -168,7 +166,6 @@ export const Sizes: Story = {
     <div
       mznRadioGroup
       [(ngModel)]="selectedVertical"
-      name="group-vertical"
       [disabled]="disabled"
       [options]="options"
       [size]="size"
@@ -252,7 +249,7 @@ export const Segmented: Story = {
       <div style="width: fit-content; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 8px;">
         <div>
           <h2 mznTypography variant="h2">Main</h2>
-          <div mznRadioGroup [(ngModel)]="selectedMain" name="segment-main" type="segment">
+          <div mznRadioGroup [(ngModel)]="selectedMain" type="segment">
             <div mznRadio value="op1" type="segment" [icon]="LightIcon">Option1</div>
             <div mznRadio value="op2" type="segment" [icon]="LightIcon">Option2</div>
             <div mznRadio value="op3" type="segment" [icon]="LightIcon">Option3</div>
@@ -261,7 +258,7 @@ export const Segmented: Story = {
         </div>
         <div>
           <h2 mznTypography variant="h2">Sub</h2>
-          <div mznRadioGroup [(ngModel)]="selectedSub" name="segment-sub" type="segment" size="sub">
+          <div mznRadioGroup [(ngModel)]="selectedSub" type="segment" size="sub">
             <div mznRadio value="op1" type="segment">全部</div>
             <div mznRadio value="op2" type="segment">已發佈</div>
             <div mznRadio value="op3" type="segment">未發佈</div>
@@ -269,7 +266,7 @@ export const Segmented: Story = {
         </div>
         <div>
           <h2 mznTypography variant="h2">Minor</h2>
-          <div mznRadioGroup [(ngModel)]="selectedMinor" name="segment-minor" type="segment" size="minor">
+          <div mznRadioGroup [(ngModel)]="selectedMinor" type="segment" size="minor">
             <div mznRadio value="op1" type="segment">Option1</div>
             <div mznRadio value="op2" type="segment">Option2</div>
             <div mznRadio value="op3" type="segment">Option3</div>
