@@ -152,23 +152,23 @@ export const Horizontal: Story = {
             <div style="display: flex; justify-content: center; align-items: center; flex-direction: row;">
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <p mznTypography>Radio:</p>
-                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="image-radio" value="radio-1"></label>
+                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="basic-radio" value="radio-1"></label>
                 <p mznTypography>Checked:</p>
-                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="image-radio-checked" value="radio-1" [defaultChecked]="true"></label>
+                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="basic-radio-image-checked" value="radio-1" [defaultChecked]="true"></label>
                 <p mznTypography>Disabled:</p>
-                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="image-radio" value="radio-1" [disabled]="true"></label>
+                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="basic-radio" value="radio-1" [disabled]="true"></label>
                 <p mznTypography>Readonly:</p>
-                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="image-radio" value="radio-1" [readonly]="true"></label>
+                <label mznSelectionCard selector="radio" text="Radio Selection" supportingText="This is a radio button" image="https://rytass.com/logo.png" name="basic-radio" value="radio-1" [readonly]="true"></label>
               </div>
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <p mznTypography>Unchecked:</p>
-                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="image-checkbox" value="checkbox-1"></label>
+                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="basic-checkbox" value="checkbox-1"></label>
                 <p mznTypography>Checked:</p>
-                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="image-checkbox-checked" value="checkbox-1" [defaultChecked]="true"></label>
+                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="basic-checkbox" value="checkbox-1" [defaultChecked]="true"></label>
                 <p mznTypography>Disabled:</p>
-                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="image-checkbox" value="checkbox-1" [disabled]="true"></label>
+                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="basic-checkbox" value="checkbox-1" [disabled]="true"></label>
                 <p mznTypography>Readonly:</p>
-                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="image-checkbox" value="checkbox-1" [readonly]="true"></label>
+                <label mznSelectionCard selector="checkbox" text="Checkbox Selection" supportingText="This is a checkbox" image="https://rytass.com/logo.png" name="basic-checkbox" value="checkbox-1" [readonly]="true"></label>
               </div>
             </div>
           </div>
@@ -178,30 +178,32 @@ export const Horizontal: Story = {
       <!-- Multiple Items -->
       <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px;">
         <h2 mznTypography variant="h2">Multiple Items:</h2>
-        <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
-          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="Radios:" size="main"></span>
-            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-              <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
-                <p mznTypography>Multiple Radios:</p>
-                <label mznSelectionCard [defaultChecked]="true" name="multiple-radio-three" selector="radio" supportingText="First option" text="Radio Option 1" value="radio-1"></label>
-                <label mznSelectionCard name="multiple-radio-three" selector="radio" supportingText="Second option" text="Radio Option 2" value="radio-2"></label>
-                <label mznSelectionCard name="multiple-radio-three" selector="radio" supportingText="Third option" text="Radio Option 3" value="radio-3"></label>
+        <form (submit)="$event.preventDefault()">
+          <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
+            <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
+              <span mznTag type="static" label="Radios:" size="main"></span>
+              <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
+                  <p mznTypography>Multiple Radios:</p>
+                  <label mznSelectionCard [defaultChecked]="true" name="multiple-radio-three" selector="radio" supportingText="First option" text="Radio Option 1" value="radio-1"></label>
+                  <label mznSelectionCard name="multiple-radio-three" selector="radio" supportingText="Second option" text="Radio Option 2" value="radio-2"></label>
+                  <label mznSelectionCard name="multiple-radio-three" selector="radio" supportingText="Third option" text="Radio Option 3" value="radio-3"></label>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
+              <span mznTag type="static" label="Checkboxes:" size="main"></span>
+              <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
+                  <p mznTypography>Multiple Checkboxes:</p>
+                  <label mznSelectionCard [defaultChecked]="true" name="multiple-checkbox-three" selector="checkbox" supportingText="First checkbox" text="Checkbox Option 1" value="checkbox-1"></label>
+                  <label mznSelectionCard name="multiple-checkbox-three" selector="checkbox" supportingText="Second checkbox" text="Checkbox Option 2" value="checkbox-2"></label>
+                  <label mznSelectionCard name="multiple-checkbox-three" selector="checkbox" supportingText="Third checkbox" text="Checkbox Option 3" value="checkbox-3"></label>
+                </div>
               </div>
             </div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="Checkboxes:" size="main"></span>
-            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-              <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
-                <p mznTypography>Multiple Checkboxes:</p>
-                <label mznSelectionCard [defaultChecked]="true" name="multiple-checkbox-three" selector="checkbox" supportingText="First checkbox" text="Checkbox Option 1" value="checkbox-1"></label>
-                <label mznSelectionCard name="multiple-checkbox-three" selector="checkbox" supportingText="Second checkbox" text="Checkbox Option 2" value="checkbox-2"></label>
-                <label mznSelectionCard name="multiple-checkbox-three" selector="checkbox" supportingText="Third checkbox" text="Checkbox Option 3" value="checkbox-3"></label>
-              </div>
-            </div>
-          </div>
-        </div>
+        </form>
       </div>
     `,
   }),
@@ -278,30 +280,32 @@ export const Vertical: Story = {
       <!-- Multiple Items -->
       <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px;">
         <h2 mznTypography variant="h2">Multiple Items:</h2>
-        <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
-          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="Radios:" size="main"></span>
-            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-              <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
-                <p mznTypography>Multiple Radios:</p>
-                <label mznSelectionCard [defaultChecked]="true" direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="First option" text="Radio Option 1" value="radio-1"></label>
-                <label mznSelectionCard direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="Second option" text="Radio Option 2" value="radio-2"></label>
-                <label mznSelectionCard direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="Third option" text="Radio Option 3" value="radio-3"></label>
+        <form (submit)="$event.preventDefault()">
+          <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
+            <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
+              <span mznTag type="static" label="Radios:" size="main"></span>
+              <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
+                  <p mznTypography>Multiple Radios:</p>
+                  <label mznSelectionCard [defaultChecked]="true" direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="First option" text="Radio Option 1" value="radio-1"></label>
+                  <label mznSelectionCard direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="Second option" text="Radio Option 2" value="radio-2"></label>
+                  <label mznSelectionCard direction="vertical" name="vertical-multiple-radio-three" selector="radio" supportingText="Third option" text="Radio Option 3" value="radio-3"></label>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
+              <span mznTag type="static" label="Checkboxes:" size="main"></span>
+              <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
+                  <p mznTypography>Multiple Checkboxes:</p>
+                  <label mznSelectionCard [defaultChecked]="true" direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="First checkbox" text="Checkbox Option 1" value="checkbox-1"></label>
+                  <label mznSelectionCard direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="Second checkbox" text="Checkbox Option 2" value="checkbox-2"></label>
+                  <label mznSelectionCard direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="Third checkbox" text="Checkbox Option 3" value="checkbox-3"></label>
+                </div>
               </div>
             </div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="Checkboxes:" size="main"></span>
-            <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-              <div style="display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); margin-bottom: 16px; width: 100%;">
-                <p mznTypography>Multiple Checkboxes:</p>
-                <label mznSelectionCard [defaultChecked]="true" direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="First checkbox" text="Checkbox Option 1" value="checkbox-1"></label>
-                <label mznSelectionCard direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="Second checkbox" text="Checkbox Option 2" value="checkbox-2"></label>
-                <label mznSelectionCard direction="vertical" name="vertical-multiple-checkbox-three" selector="checkbox" supportingText="Third checkbox" text="Checkbox Option 3" value="checkbox-3"></label>
-              </div>
-            </div>
-          </div>
-        </div>
+        </form>
       </div>
     `,
   }),
@@ -316,7 +320,7 @@ export const TextMaxWidth: Story = {
         <h2 mznTypography variant="h2">參照中文字建議:</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
           <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="標題 4-8字，子標題 4-12字，溢出時顯示 &quot;...&quot;" size="main"></span>
+            <span mznTag type="static" label="標題 4-8字，子標題 4-12字，溢出時顯示 “...”" size="main"></span>
             <div style="display: flex; justify-content: center; align-items: center; flex-direction: row;">
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <p mznTypography>短文字（不截斷）:</p>
@@ -338,7 +342,7 @@ export const TextMaxWidth: Story = {
         <h2 mznTypography variant="h2">參照英文字建議:</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
           <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; background-color: #F3F4F6; padding: 32px;">
-            <span mznTag type="static" label="標題 16-24 字，子標題 20-36 個字，溢出時顯示 &quot;...&quot;" size="main"></span>
+            <span mznTag type="static" label="標題 16-24 字，子標題 20-36 個字，溢出時顯示 “...”" size="main"></span>
             <div style="display: flex; justify-content: center; align-items: center; flex-direction: row;">
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <p mznTypography>Short text (no truncation):</p>
@@ -390,10 +394,10 @@ export const SelectionCardGroupBasic: Story = {
                   <label mznSelectionCard [defaultChecked]="true" name="interest-selection" selector="checkbox" supportingText="適合A方案" text="A方案" value="Aplan"></label>
                   <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合B方案" text="B方案" value="Bplan"></label>
                   <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合C方案" text="C方案" value="Cplan"></label>
-                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合D方案" text="D方案" value="Dplan"></label>
-                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合E方案" text="E方案" value="Eplan"></label>
-                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合F方案" text="F方案" value="Fplan"></label>
-                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合G方案" text="G方案" value="Gplan"></label>
+                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合D方案" text="D方案" value="Eplan"></label>
+                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合E方案" text="E方案" value="Fplan"></label>
+                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合F方案" text="F方案" value="Gplan"></label>
+                  <label mznSelectionCard name="interest-selection" selector="checkbox" supportingText="適合G方案" text="G方案" value="Hplan"></label>
                 </div>
               </div>
             </div>
@@ -444,13 +448,13 @@ export const SelectionCardGroupBasic: Story = {
             <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <div class="mzn-selection-card-group">
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合A方案" text="選項 1" value="Aplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合B方案" text="B方案" value="Bplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合C方案" text="C方案" value="Cplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合D方案" text="D方案" value="Dplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合E方案" text="E方案" value="Eplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合F方案" text="F方案" value="Fplan" [disabled]="true"></label>
-                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合G方案" text="G方案" value="Gplan" [disabled]="true"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合A方案" text="選項 1" value="Aplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合B方案" text="B方案" value="Bplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合C方案" text="C方案" value="Cplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合D方案" text="D方案" value="Dplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合E方案" text="E方案" value="Eplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合F方案" text="F方案" value="Fplan"></label>
+                  <label mznSelectionCard name="disabled-selection" selector="radio" supportingText="適合G方案" text="G方案" value="Gplan"></label>
                 </div>
               </div>
             </div>
@@ -483,13 +487,13 @@ export const SelectionCardGroupBasic: Story = {
             <div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
               <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%;">
                 <div class="mzn-selection-card-group">
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合A方案" text="A方案" value="Aplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合B方案" text="B方案" value="Bplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合C方案" text="C方案" value="Cplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合D方案" text="D方案" value="Dplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合E方案" text="E方案" value="Eplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合F方案" text="F方案" value="Fplan" direction="vertical"></label>
-                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合G方案" text="G方案" value="Gplan" direction="vertical"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合A方案" text="A方案" value="Aplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合B方案" text="B方案" value="Bplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合C方案" text="C方案" value="Cplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合D方案" text="D方案" value="Dplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合E方案" text="E方案" value="Eplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合F方案" text="F方案" value="Fplan"></label>
+                  <label mznSelectionCard name="vertical-selection" selector="radio" supportingText="適合G方案" text="G方案" value="Gplan"></label>
                 </div>
               </div>
             </div>
