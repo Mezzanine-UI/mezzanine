@@ -72,13 +72,11 @@ export const Types: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 48px;">
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <span mznTypography variant="h2">Static</span>
+          <h2 mznTypography variant="h2">Static</h2>
           <div style="display: flex; gap: 36px; align-items: flex-end;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span mznTag type="static" label="Tag" size="main"></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Enabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Enabled</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span
@@ -88,28 +86,26 @@ export const Types: Story = {
                 size="main"
                 [readOnly]="true"
               ></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Read Only</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Read Only</p>
             </div>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <span mznTypography variant="h2">Counter</span>
+          <h2 mznTypography variant="h2">Counter</h2>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <span mznTag type="counter" label="Tag" size="main" [count]="5"></span>
+            <!-- React's SectionItem always renders its (here empty) label. -->
+            <p mznTypography variant="body" style="margin-inline: auto;"></p>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <span mznTypography variant="h2">Overflow Counter</span>
+          <h2 mznTypography variant="h2">Overflow Counter</h2>
           <div style="display: flex; gap: 36px; align-items: flex-end;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button mznTag type="overflow-counter" size="main" [count]="5"></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Enabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Enabled</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button
@@ -119,9 +115,7 @@ export const Types: Story = {
                 [count]="5"
                 [disabled]="true"
               ></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Disabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Disabled</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button
@@ -131,21 +125,17 @@ export const Types: Story = {
                 [count]="5"
                 [readOnly]="true"
               ></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Read Only</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Read Only</p>
             </div>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <span mznTypography variant="h2">Dismissable</span>
+          <h2 mznTypography variant="h2">Dismissable</h2>
           <div style="display: flex; gap: 36px; align-items: flex-end;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span mznTag type="dismissable" label="Tag" size="main"></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Enabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Enabled</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span
@@ -155,9 +145,7 @@ export const Types: Story = {
                 label="Tag"
                 size="main"
               ></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Hover</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Hover</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span
@@ -167,9 +155,7 @@ export const Types: Story = {
                 size="main"
                 [active]="true"
               ></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Active</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Active</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span
@@ -179,21 +165,17 @@ export const Types: Story = {
                 size="main"
                 [disabled]="true"
               ></span>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Disabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Disabled</p>
             </div>
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <span mznTypography variant="h2">Addable</span>
+          <h2 mznTypography variant="h2">Addable</h2>
           <div style="display: flex; gap: 36px; align-items: flex-end;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button mznTag type="addable" label="Tag" size="main"></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Enabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Enabled</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button
@@ -203,9 +185,7 @@ export const Types: Story = {
                 label="Tag"
                 size="main"
               ></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Hover</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Hover</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button
@@ -215,9 +195,7 @@ export const Types: Story = {
                 size="main"
                 [active]="true"
               ></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Active</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Active</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button
@@ -227,9 +205,7 @@ export const Types: Story = {
                 size="main"
                 [disabled]="true"
               ></button>
-              <span mznTypography variant="body" style="margin-inline: auto;"
-                >Disabled</span
-              >
+              <p mznTypography variant="body" style="margin-inline: auto;">Disabled</p>
             </div>
           </div>
         </div>
