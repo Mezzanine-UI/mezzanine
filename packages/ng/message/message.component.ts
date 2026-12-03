@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   OnInit,
@@ -17,7 +18,7 @@ import {
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznSpin } from '@mezzanine-ui/ng/spin';
-import { MznTranslate } from '@mezzanine-ui/ng/transition';
+import { MznTranslate, type TranslateFrom } from '@mezzanine-ui/ng/transition';
 import { messageTimerController } from './message-timer-controller';
 
 /**
@@ -41,12 +42,13 @@ import { messageTimerController } from './message-timer-controller';
   imports: [MznIcon, MznSpin],
   hostDirectives: [
     {
-      // Note: do NOT expose MznTranslate's `duration`, `delay`, `easing` via
+      // Note: do NOT expose MznTranslate's `duration` or `delay` via
       // hostDirectives — MznMessage's own `duration` input controls the
       // auto-close timer and must not leak into transition timing (which
-      // should stay at MOTION_DURATION.moderate).
+      // should stay at MOTION_DURATION.moderate). `easing` is exposed because
+      // React `Message` forwards it to its `<Translate>` as well.
       directive: MznTranslate,
-      inputs: ['keepMount'],
+      inputs: ['easing', 'keepMount'],
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +87,20 @@ export class MznMessage implements OnInit {
 
   constructor() {
     this.translate.from.set('bottom');
+
+    // Forward the host-directive transition callbacks under React's names.
+    this.translate.onEnter.subscribe(({ element }) => this.enter.emit(element));
+    this.translate.onEntered.subscribe(({ element }) =>
+      this.entered.emit(element),
+    );
+
+    effect(() => {
+      const from = this.from();
+
+      if (from) {
+        this.translate.from.set(from);
+      }
+    });
   }
 
   /**
@@ -92,6 +108,13 @@ export class MznMessage implements OnInit {
    * @default 3000
    */
   readonly duration = input<number | false>(3000);
+
+  /**
+   * The direction the message slides in from. Mirrors React `from`
+   * (React `Message` defaults its `<Translate>` to `'bottom'` too).
+   * @default 'bottom'
+   */
+  readonly from = input<TranslateFrom | undefined>(undefined);
 
   /**
    * 自訂圖示。
@@ -118,6 +141,18 @@ export class MznMessage implements OnInit {
    * 嚴重程度。
    */
   readonly severity = input<MessageSeverity>();
+
+  /**
+   * Emitted when the enter transition starts; the payload is the host
+   * element. Mirrors React `onEnter`.
+   */
+  readonly enter = output<HTMLElement>();
+
+  /**
+   * Emitted when the enter transition has finished; the payload is the host
+   * element. Mirrors React `onEntered`.
+   */
+  readonly entered = output<HTMLElement>();
 
   /** 關閉事件。 */
   readonly closed = output<string>();
