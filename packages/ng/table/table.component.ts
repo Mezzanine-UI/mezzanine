@@ -569,11 +569,11 @@ function throttleRaf(
               @if (isExpandableEnabled()) {
                 <td [class]="bodyExpandCellClass()" [style]="expandCellStyle()">
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else if (canExpandRow(record)) {
                     <button
                       type="button"
@@ -592,11 +592,11 @@ function throttleRaf(
                   cdkDragHandle
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <span [class]="dragOrPinHandleClass">
                       <i
@@ -613,11 +613,11 @@ function throttleRaf(
                   [style]="dragOrPinCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <button
                       type="button"
@@ -644,11 +644,11 @@ function throttleRaf(
                 >
                   <div [class]="selectionCheckboxClass">
                     @if (loading()) {
-                      <span
+                      <div
                         mznSkeleton
                         width="100%"
                         variant="body-highlight"
-                      ></span>
+                      ></div>
                     } @else if (selectionMode() === 'radio') {
                       <div
                         mznRadio
@@ -679,26 +679,29 @@ function throttleRaf(
                   [style]="fixedOffsetStyleMap().get(col.key) ?? {}"
                   (mouseenter)="onCellMouseEnter(idx, colIndex)"
                 >
-                  <div style="display: grid; width: 100%;">
-                    <div [class]="cellContentClassesMap().get(col.key) ?? ''">
-                      @if (loading()) {
-                        <span
-                          mznSkeleton
-                          width="100%"
-                          variant="body-highlight"
-                        ></span>
-                      } @else if (cellRenderMap().get(col.key); as cellTpl) {
-                        <ng-container
-                          *ngTemplateOutlet="
-                            cellTpl;
-                            context: { $implicit: record, index: idx }
-                          "
-                        />
-                      } @else {
-                        {{ getCellValue(record, col) }}
-                      }
+                  <!-- Mirrors React TableCell: while loading the skeleton is the cell's only child, with no content wrappers. -->
+                  @if (loading()) {
+                    <div
+                      mznSkeleton
+                      width="100%"
+                      variant="body-highlight"
+                    ></div>
+                  } @else {
+                    <div style="display: grid; width: 100%;">
+                      <div [class]="cellContentClassesMap().get(col.key) ?? ''">
+                        @if (cellRenderMap().get(col.key); as cellTpl) {
+                          <ng-container
+                            *ngTemplateOutlet="
+                              cellTpl;
+                              context: { $implicit: record, index: idx }
+                            "
+                          />
+                        } @else {
+                          {{ getCellValue(record, col) }}
+                        }
+                      </div>
                     </div>
-                  </div>
+                  }
                 </td>
               }
               @if (toggleable()?.enabled) {
@@ -707,11 +710,11 @@ function throttleRaf(
                   [style]="toggleableCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <div
                       mznToggle
@@ -729,11 +732,11 @@ function throttleRaf(
                   [style]="collectableCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <button
                       type="button"
