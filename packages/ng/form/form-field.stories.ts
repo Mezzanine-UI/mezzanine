@@ -256,7 +256,7 @@ export const Playground: Story = {
         [severity]="severity"
         [showHintTextIcon]="showHintTextIcon"
       >
-        <div mznRadioGroup name="radio-group">
+        <div mznRadioGroup>
           <div mznRadio value="1">Option 1</div>
           <div mznRadio value="2">Option 2</div>
           <div mznRadio value="3" [disabled]="true">Option 3</div>
@@ -283,10 +283,12 @@ export const Playground: Story = {
         [severity]="severity"
         [showHintTextIcon]="showHintTextIcon"
       >
+        <!-- React's story passes the labels as children, which Checkbox does
+             not render (it takes \`label\`), so these checkboxes show no text. -->
         <div mznCheckboxGroup name="checkbox-group">
-          <div mznCheckbox value="1">Option 1</div>
-          <div mznCheckbox value="2">Option 2</div>
-          <div mznCheckbox value="3" [disabled]="true">Option 3</div>
+          <div mznCheckbox value="1"></div>
+          <div mznCheckbox value="2"></div>
+          <div mznCheckbox value="3" [disabled]="true"></div>
         </div>
       </div>
       <br /><br />
