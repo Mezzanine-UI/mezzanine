@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { DateType } from '@mezzanine-ui/core/calendar';
+import { TimePanelUnit } from '@mezzanine-ui/core/time-panel';
+import { MznScrollbar } from '@mezzanine-ui/ng/scrollbar';
 import { MznTimePanel } from './time-panel.component';
+import { MznTimePanelColumn } from './time-panel-column.component';
 import {
   MZN_CALENDAR_CONFIG,
   CalendarConfigs,
@@ -147,5 +151,116 @@ describe('MznTimePanel', () => {
     buttons?.[5]?.click();
     fixture.detectChanges();
     expect(host.lastChanged).toBeTruthy();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznTimePanelColumn],
+  template: `
+    <div
+      mznTimePanelColumn
+      [activeUnit]="active()"
+      [cellHeight]="32"
+      [units]="units"
+      (unitChanged)="changed = $event"
+    ></div>
+  `,
+})
+class ColumnTestHost {
+  readonly active = signal<number | undefined>(5);
+  changed: TimePanelUnit | undefined;
+  readonly units: TimePanelUnit[] = Array.from({ length: 24 }, (_, i) => ({
+    label: String(i).padStart(2, '0'),
+    value: i,
+  }));
+}
+
+describe('MznTimePanelColumn', () => {
+  let fixture: ComponentFixture<ColumnTestHost>;
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+
+    await TestBed.configureTestingModule({
+      imports: [ColumnTestHost],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ColumnTestHost);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  /**
+   * Runs the zero-delay scroll timer only. `runOnlyPendingTimers` would also
+   * run MznScrollbar's deferred init, which replaces the stub viewport.
+   */
+  function flushScrollTimer(): void {
+    jest.advanceTimersByTime(0);
+  }
+
+  function emitViewportReady(): { scrollTo: jest.Mock } {
+    const viewport = document.createElement('div') as HTMLDivElement & {
+      scrollTo: jest.Mock;
+    };
+
+    viewport.scrollTo = jest.fn();
+
+    const scrollbar = fixture.debugElement
+      .query(By.directive(MznScrollbar))
+      .injector.get(MznScrollbar);
+
+    scrollbar.viewportReady.emit({ viewport });
+
+    return viewport;
+  }
+
+  it('should render its cells inside MznScrollbar with a 7-cell max height', () => {
+    const scrollHost: HTMLElement =
+      fixture.nativeElement.querySelector('[mznScrollbar]');
+
+    expect(scrollHost).toBeTruthy();
+    expect(scrollHost.style.maxHeight).toBe('224px');
+    expect(scrollHost.querySelectorAll('button').length).toBe(24);
+  });
+
+  it('should scroll the selected cell into view once the viewport is ready', () => {
+    const viewport = emitViewportReady();
+
+    flushScrollTimer();
+
+    expect(viewport.scrollTo).toHaveBeenCalledWith({
+      behavior: 'auto',
+      top: 5 * 32,
+    });
+  });
+
+  it('should smooth-scroll the viewport when the selection changes', () => {
+    const viewport = emitViewportReady();
+
+    flushScrollTimer();
+    fixture.componentInstance.active.set(10);
+    fixture.detectChanges();
+    flushScrollTimer();
+
+    expect(viewport.scrollTo).toHaveBeenLastCalledWith({
+      behavior: 'smooth',
+      top: 10 * 32,
+    });
+  });
+
+  it('should emit unitChanged when a cell is clicked', () => {
+    const buttons: NodeListOf<HTMLButtonElement> =
+      fixture.nativeElement.querySelectorAll('button');
+
+    buttons[7].click();
+
+    expect(fixture.componentInstance.changed).toEqual({
+      label: '07',
+      value: 7,
+    });
   });
 });

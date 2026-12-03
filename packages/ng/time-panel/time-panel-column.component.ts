@@ -3,17 +3,15 @@ import {
   Component,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
-  viewChild,
 } from '@angular/core';
 import {
   TimePanelUnit,
   timePanelClasses as classes,
 } from '@mezzanine-ui/core/time-panel';
-import { scrollbarClasses } from '@mezzanine-ui/core/scrollbar';
+import { MznScrollbar } from '@mezzanine-ui/ng/scrollbar';
 import { getCSSVariablePixelValue } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
 
@@ -32,6 +30,7 @@ import clsx from 'clsx';
 @Component({
   selector: '[mznTimePanelColumn]',
   standalone: true,
+  imports: [MznScrollbar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'columnClass',
@@ -41,10 +40,9 @@ import clsx from 'clsx';
   },
   template: `
     <div
-      #scrollContainer
-      [class]="scrollClass"
-      [style.max-height.px]="cellHeight() * 7"
-      style="overflow-y: auto"
+      mznScrollbar
+      [maxHeight]="cellHeight() * 7 + 'px'"
+      (viewportReady)="onViewportReady($event.viewport)"
     >
       @for (ph of paddings; track $index) {
         <div
@@ -94,11 +92,14 @@ export class MznTimePanelColumn {
   protected readonly paddings = [0, 1, 2]; // 3 placeholder cells
 
   protected readonly columnClass = classes.column;
-  protected readonly scrollClass = scrollbarClasses.host;
   protected readonly placeholderClass = classes.columnPlaceholder;
 
-  private readonly scrollContainer =
-    viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
+  /**
+   * The OverlayScrollbars viewport (the element that actually scrolls),
+   * set once `MznScrollbar` emits `viewportReady`. Mirrors React's
+   * `viewportRef` in `TimePanelColumn`.
+   */
+  private viewport: HTMLDivElement | null = null;
 
   /**
    * 首次捲動使用 'auto'（瞬間），後續使用 'smooth'（平滑動畫），
@@ -129,6 +130,16 @@ export class MznTimePanelColumn {
   }
 
   /**
+   * Keeps the scrollbar viewport and scrolls the active unit into view,
+   * mirroring React `TimePanelColumn` `handleViewportReady`. Needed because
+   * `MznScrollbar` initialises deferred, after the first `activeUnit` effect.
+   */
+  protected onViewportReady(viewport: HTMLDivElement): void {
+    this.viewport = viewport;
+    this.scheduleScroll();
+  }
+
+  /**
    * 排程捲動到選取項目。使用 requestAnimationFrame 確保容器已完成 layout
    * （對齊 React useEffect 的 post-paint 時序），避免在 display:none
    * 的 Popper 中呼叫 scrollTo 無效的問題。
@@ -139,7 +150,7 @@ export class MznTimePanelColumn {
       this.scrollTimerId = null;
     }
 
-    const container = this.scrollContainer()?.nativeElement;
+    const container = this.viewport;
     if (!container) return;
 
     const active = this.activeUnit();
