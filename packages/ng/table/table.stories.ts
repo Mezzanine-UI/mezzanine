@@ -151,7 +151,7 @@ export const SubSize: Story = {
 @Component({
   selector: 'story-table-row-height',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div style="display: grid; gap: 12px;">
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -184,7 +184,11 @@ export const SubSize: Story = {
         [dataSource]="dataSource"
         [size]="size()"
         [rowHeightPreset]="preset()"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -221,7 +225,11 @@ export const DataStateRepresentation: Story = {
           [dataSource]="dataSource"
           [zebraStriping]="true"
           [separatorAtRowIndexes]="separatorAtRowIndexes"
-        ></div>
+        >
+          <ng-template mznTableCellRender="age" let-record>
+            <span mznTypography variant="body-mono">{{ record.age }}</span>
+          </ng-template>
+        </div>
       </div>
     `,
   }),
@@ -1048,6 +1056,14 @@ class WithRowSelectionStoryComponent {
     pageSize: this.itemsPerPage,
     total: this.originData.length,
     onChange: (page: number): void => this.handlePageChange(page),
+    showPageSizeOptions: true,
+    pageSizeLabel: '每頁顯示：',
+    renderResultSummary: (from: number, to: number, total: number): string =>
+      `${from}-${to} 筆，共 ${total} 筆`,
+    showJumper: true,
+    inputPlaceholder: '頁碼',
+    hintText: '前往',
+    buttonText: '確定',
   }));
 
   /**
@@ -1104,7 +1120,9 @@ interface BulkActionsRowType extends TableDataSource {
           <span mznTypography variant="body-mono">{{ record.age }}</span>
         </ng-template>
       </div>
-      <div style="width: 100%; height: 600px;"></div>
+      <div style="width: 100%; height: 600px;"
+        >(Extra spaces for demo fixed bulk actions)</div
+      >
     </div>
   `,
 })
@@ -1187,6 +1205,14 @@ class WithBulkActionsStoryComponent {
     pageSize: this.itemsPerPage,
     total: this.originData.length,
     onChange: (page: number): void => this.currentPage.set(page),
+    showPageSizeOptions: true,
+    pageSizeLabel: '每頁顯示：',
+    renderResultSummary: (from: number, to: number, total: number): string =>
+      `${from}-${to} 筆，共 ${total} 筆`,
+    showJumper: true,
+    inputPlaceholder: '頁碼',
+    hintText: '前往',
+    buttonText: '確定',
   }));
 }
 
@@ -1698,10 +1724,16 @@ class WithResizableColumnsStoryComponent {
       width: 120,
       minWidth: 80,
     },
-    { key: 'age', title: 'Age', width: 70, minWidth: 50 },
+    { align: 'center', key: 'age', title: 'Age', width: 70, minWidth: 50 },
     { key: 'status', title: 'Status', width: 100, minWidth: 80 },
     { key: 'role', title: 'Role', width: 100, minWidth: 80 },
-    { key: 'tagsCount', title: 'Tags', width: 80, minWidth: 60 },
+    {
+      align: 'center',
+      key: 'tagsCount',
+      title: 'Tags',
+      width: 80,
+      minWidth: 60,
+    },
     {
       key: 'address',
       dataIndex: 'address',
@@ -2191,7 +2223,7 @@ export const VirtualScrollingInDevelopment: Story = {
 @Component({
   selector: 'story-table-draggable',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <p style="margin: 0 0 16px;">Drag rows to reorder them</p>
@@ -2201,7 +2233,11 @@ export const VirtualScrollingInDevelopment: Story = {
         [dataSource]="dataSource()"
         [draggable]="draggableConfig"
         [scroll]="scroll"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2231,7 +2267,7 @@ export const DraggableRows: Story = {
 @Component({
   selector: 'story-table-draggable-refetch',
   standalone: true,
-  imports: [MznButton, MznTable],
+  imports: [MznButton, MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <p style="margin: 0 0 8px;">
@@ -2255,7 +2291,11 @@ export const DraggableRows: Story = {
         [draggable]="draggableConfig"
         [loading]="loading()"
         [scroll]="scroll"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2292,7 +2332,7 @@ export const DraggableRowsWithRefetch: Story = {
 @Component({
   selector: 'story-table-pinnable',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <p style="margin: 0 0 16px;">Click the pin icon to pin/unpin rows.</p>
@@ -2302,7 +2342,11 @@ export const DraggableRowsWithRefetch: Story = {
         [dataSource]="dataSource"
         [pinnable]="pinnableConfig()"
         [scroll]="scroll"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2341,7 +2385,7 @@ export const PinnableRows: Story = {
 @Component({
   selector: 'story-table-toggleable',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <p style="margin: 0 0 16px;"
@@ -2356,7 +2400,11 @@ export const PinnableRows: Story = {
         [columns]="columns"
         [dataSource]="dataSource"
         [toggleable]="toggleableConfig()"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2397,7 +2445,7 @@ export const ToggleableRows: Story = {
 @Component({
   selector: 'story-table-collectable',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <p style="margin: 0 0 16px;"
@@ -2413,7 +2461,11 @@ export const ToggleableRows: Story = {
         [dataSource]="dataSource"
         [collectable]="collectableConfig()"
         [scroll]="scroll"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2456,7 +2508,7 @@ export const CollectableRows: Story = {
 @Component({
   selector: 'story-table-row-state',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <div
@@ -2469,7 +2521,11 @@ export const CollectableRows: Story = {
         [columns]="columns"
         [dataSource]="dataSource"
         [rowState]="rowState"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -2563,7 +2619,7 @@ export const LoadingWithRowState: Story = {
 @Component({
   selector: 'story-table-highlight',
   standalone: true,
-  imports: [MznTable],
+  imports: [MznTable, MznTableCellRender, MznTypography],
   template: `
     <div>
       <div style="margin-bottom: 16px;">
@@ -2586,7 +2642,11 @@ export const LoadingWithRowState: Story = {
         [columns]="columns"
         [dataSource]="dataSource"
         [highlight]="mode()"
-      ></div>
+      >
+        <ng-template mznTableCellRender="age" let-record>
+          <span mznTypography variant="body-mono">{{ record.age }}</span>
+        </ng-template>
+      </div>
     </div>
   `,
 })
