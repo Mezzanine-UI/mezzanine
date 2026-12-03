@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   input,
+  linkedSignal,
   output,
 } from '@angular/core';
 import {
@@ -55,6 +56,7 @@ import clsx from 'clsx';
     '[attr.appendIcon]': 'null',
     '[attr.checked]': 'null',
     '[attr.checkSite]': 'null',
+    '[attr.defaultChecked]': 'null',
     '[attr.disabled]': 'null',
     '[attr.followText]': 'null',
     '[attr.id]': 'null',
@@ -62,9 +64,11 @@ import clsx from 'clsx';
     '[attr.label]': 'null',
     '[attr.level]': 'null',
     '[attr.mode]': 'null',
+    '[attr.name]': 'null',
     '[attr.prependIcon]': 'null',
     '[attr.showUnderline]': 'null',
     '[attr.subTitle]': 'null',
+    '[attr.toggleCheckedOnClick]': 'null',
     '[attr.validate]': 'null',
   },
   standalone: true,
@@ -75,8 +79,9 @@ import clsx from 'clsx';
       role="option"
       [attr.id]="id() || null"
       [attr.aria-labelledby]="labelId()"
+      [attr.aria-label]="ariaLabel()"
       [class]="hostClasses()"
-      [attr.aria-selected]="checked()"
+      [attr.aria-selected]="isChecked()"
       [attr.aria-disabled]="disabled() || null"
       [tabIndex]="-1"
       (click)="onClick()"
@@ -91,7 +96,7 @@ import clsx from 'clsx';
             @if (checkSite() === 'prefix' && mode() === 'multiple') {
               <div
                 mznCheckbox
-                [checked]="checked()"
+                [checked]="isChecked()"
                 [disabled]="disabled()"
                 [indeterminate]="indeterminate()"
                 (click)="$event.stopPropagation()"
@@ -99,7 +104,9 @@ import clsx from 'clsx';
                 (change)="onCheckedChange()"
               ></div>
             }
-            @if (checkSite() === 'prefix' && mode() === 'single' && checked()) {
+            @if (
+              checkSite() === 'prefix' && mode() === 'single' && isChecked()
+            ) {
               <i
                 mznIcon
                 [icon]="checkedIcon"
@@ -149,7 +156,7 @@ import clsx from 'clsx';
                 [size]="16"
               ></i>
             }
-            @if (checkSite() === 'suffix' && checked()) {
+            @if (checkSite() === 'suffix' && isChecked()) {
               <i
                 mznIcon
                 [icon]="checkedIcon"
@@ -178,11 +185,22 @@ export class MznDropdownItemCard {
   /** 後置圖示。 */
   readonly appendIcon = input<IconDefinition>();
 
-  /** 是否被選取。 @default false */
-  readonly checked = input(false);
+  /**
+   * 是否被選取。Controlled: when set it always wins over the internal state.
+   * Leaving it unset (and `defaultChecked` unset) renders unchecked, as before.
+   * @default undefined
+   */
+  readonly checked = input<boolean | undefined>(undefined);
 
   /** 勾選圖示顯示位置。 @default 'suffix' */
   readonly checkSite = input<DropdownCheckPosition>('suffix');
+
+  /**
+   * Uncontrolled initial checked state, used only while `checked` is unset.
+   * Once set, clicks (with `toggleCheckedOnClick`) and checkbox changes toggle
+   * the internal state like React's uncontrolled mode. Mirrors React `defaultChecked`.
+   */
+  readonly defaultChecked = input<boolean | undefined>(undefined);
 
   /** 是否禁用。 @default false */
   readonly disabled = input(false);
@@ -209,6 +227,12 @@ export class MznDropdownItemCard {
   /** 選取模式。 */
   readonly mode = input.required<DropdownMode>();
 
+  /**
+   * Accessible name of the option. Falls back to `label`; when it differs
+   * from `label` it is rendered as `aria-label`. Mirrors React `name`.
+   */
+  readonly name = input<string | undefined>(undefined);
+
   /** 前置圖示。 */
   readonly prependIcon = input<IconDefinition>();
 
@@ -217,6 +241,15 @@ export class MznDropdownItemCard {
 
   /** 副標題文字。 */
   readonly subTitle = input<string>();
+
+  /**
+   * Whether clicking the row toggles the checked state in `multiple` mode
+   * (emitting `checkedChange` before `clicked`). Mirrors React
+   * `toggleCheckedOnClick`. Unset keeps the previous Angular behaviour
+   * (a row click only emits `clicked`); React defaults to `true`.
+   * @default undefined
+   */
+  readonly toggleCheckedOnClick = input<boolean | undefined>(undefined);
 
   /** 驗證樣式。 @default 'default' */
   readonly validate = input<DropdownItemValidate>('default');
@@ -239,10 +272,44 @@ export class MznDropdownItemCard {
    * 滑鼠進入(hover)事件。由 parent(MznDropdownItem / MznDropdown)
    * 用來回報 `activeIndex`,對齊 React `DropdownItemCard` 的 `onMouseEnter`
    * 行為。
+   * @deprecated Use `(mouseEnter)` instead.
    */
   readonly hovered = output<void>();
 
+  /**
+   * Emitted when the pointer enters the option row. Mirrors React `onMouseEnter`.
+   */
+  readonly mouseEnter = output<void>();
+
   protected readonly checkedIcon = CheckedIcon;
+
+  /** Internal checked state for uncontrolled usage (`defaultChecked`). */
+  private readonly internalChecked = linkedSignal(
+    (): boolean => this.defaultChecked() ?? false,
+  );
+
+  /** Whether the card runs uncontrolled (`checked` unset, `defaultChecked` set). */
+  private readonly isUncontrolled = computed(
+    (): boolean =>
+      this.checked() === undefined && this.defaultChecked() !== undefined,
+  );
+
+  /** Resolved checked state: `checked` > internal (`defaultChecked`) > false. */
+  protected readonly isChecked = computed((): boolean => {
+    const checked = this.checked();
+
+    if (checked !== undefined) return checked;
+
+    return this.isUncontrolled() ? this.internalChecked() : false;
+  });
+
+  /** `aria-label` when `name` differs from `label`, mirroring React. */
+  protected readonly ariaLabel = computed((): string | null => {
+    const label = this.label() ?? '';
+    const name = this.name() || label;
+
+    return name !== label ? name : null;
+  });
   protected readonly containerClass = classes.cardContainer;
   protected readonly bodyClass = classes.cardBody;
   protected readonly titleClass = classes.cardTitle;
@@ -301,7 +368,7 @@ export class MznDropdownItemCard {
       classes.card,
       classes.cardLevel(this.level()),
       {
-        [classes.cardActive]: this.active() || this.checked(),
+        [classes.cardActive]: this.active() || this.isChecked(),
         [classes.cardKeyboardActive]: this.active(),
         [classes.cardDisabled]: this.disabled(),
         [classes.cardDanger]: this.validate() === 'danger',
@@ -314,7 +381,7 @@ export class MznDropdownItemCard {
     const prependIcon = this.prependIcon();
     const checkSite = this.checkSite();
     const mode = this.mode();
-    const checked = this.checked();
+    const checked = this.isChecked();
 
     return (
       !!prependIcon ||
@@ -327,7 +394,7 @@ export class MznDropdownItemCard {
     const appendContent = this.appendContent();
     const appendIcon = this.appendIcon();
     const checkSite = this.checkSite();
-    const checked = this.checked();
+    const checked = this.isChecked();
 
     return (
       !!appendContent || !!appendIcon || (checkSite === 'suffix' && checked)
@@ -370,11 +437,19 @@ export class MznDropdownItemCard {
   protected onClick(): void {
     if (this.disabled()) return;
 
+    if (this.mode() === 'multiple' && this.toggleCheckedOnClick() === true) {
+      this.onCheckedChange();
+    }
+
     this.clicked.emit();
   }
 
   protected onCheckedChange(): void {
     if (this.disabled()) return;
+
+    if (this.isUncontrolled()) {
+      this.internalChecked.update((v) => !v);
+    }
 
     this.checkedChange.emit();
   }
@@ -385,5 +460,6 @@ export class MznDropdownItemCard {
    */
   protected onMouseEnter(): void {
     this.hovered.emit();
+    this.mouseEnter.emit();
   }
 }
