@@ -157,17 +157,21 @@ export class MznTextField {
   /** 清除按鈕點擊事件。 */
   readonly cleared = output<MouseEvent>();
 
-  protected readonly shouldShowClearable = computed((): boolean => {
-    if (!this.clearable()) return false;
-    if (this.forceShowClearable()) return true;
-
-    return (
-      this.host.hasValueState() &&
+  /**
+   * Mirrors React `TextField`: `forceShowClearable` only replaces the
+   * "has a value" condition; the field must still be hovered, typing or
+   * focused for the clear icon to show. Hover and focus are tracked
+   * regardless of `disabled` / `readonly` (as in React); typing is already
+   * forced to `false` for those states by the host directive.
+   */
+  protected readonly shouldShowClearable = computed(
+    (): boolean =>
+      this.clearable() &&
+      (this.forceShowClearable() || this.host.hasValueState()) &&
       (this.host.isHoveredState() ||
         this.host.resolvedTyping() ||
-        this.host.isFocusedState())
-    );
-  });
+        this.host.isFocusedState()),
+  );
 
   protected readonly suffixClasses = computed((): string =>
     clsx(classes.suffix, {

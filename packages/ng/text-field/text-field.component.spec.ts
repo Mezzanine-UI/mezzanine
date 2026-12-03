@@ -13,6 +13,7 @@ import { MznTextField } from './text-field.component';
       [clearable]="clearable"
       [disabled]="disabled"
       [error]="error"
+      [forceShowClearable]="forceShowClearable"
       [fullWidth]="fullWidth"
       [hasPrefix]="hasPrefix"
       [hasSuffix]="hasSuffix"
@@ -30,6 +31,7 @@ class TestHostComponent {
   clearable = false;
   disabled = false;
   error = false;
+  forceShowClearable = false;
   fullWidth = true;
   hasPrefix = false;
   hasSuffix = false;
@@ -167,6 +169,86 @@ describe('MznTextField', () => {
       expect(getEl().classList.contains('mzn-text-field--slim-gap')).toBe(
         false,
       );
+    });
+  });
+
+  describe('clearing (clear icon visibility)', () => {
+    const CLEARING = 'mzn-text-field--clearing';
+
+    it('should hide the clear icon at rest even with forceShowClearable', () => {
+      const { getEl } = createFixture({
+        clearable: true,
+        forceShowClearable: true,
+      });
+
+      expect(getEl().classList.contains(CLEARING)).toBe(false);
+    });
+
+    it('should hide the clear icon at rest on a disabled field with forceShowClearable', () => {
+      const { getEl } = createFixture({
+        clearable: true,
+        disabled: true,
+        forceShowClearable: true,
+      });
+
+      expect(getEl().classList.contains(CLEARING)).toBe(false);
+    });
+
+    it('should show the clear icon on hover with forceShowClearable and no value', () => {
+      const { fixture, getEl } = createFixture({
+        clearable: true,
+        forceShowClearable: true,
+      });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      expect(getEl().classList.contains(CLEARING)).toBe(true);
+
+      getEl().dispatchEvent(new MouseEvent('mouseleave'));
+      fixture.detectChanges();
+      expect(getEl().classList.contains(CLEARING)).toBe(false);
+    });
+
+    it('should show the clear icon on focus with forceShowClearable and no value', () => {
+      const { fixture, getEl } = createFixture({
+        clearable: true,
+        forceShowClearable: true,
+      });
+
+      getEl().querySelector('input')!.dispatchEvent(new FocusEvent('focus'));
+      fixture.detectChanges();
+      expect(getEl().classList.contains(CLEARING)).toBe(true);
+    });
+
+    it('should not show the clear icon on hover without value or forceShowClearable', () => {
+      const { fixture, getEl } = createFixture({ clearable: true });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      expect(getEl().classList.contains(CLEARING)).toBe(false);
+    });
+
+    it('should show the clear icon on hover when the field has a value', () => {
+      const { fixture, getEl } = createFixture({
+        clearable: true,
+        inputValue: 'abc',
+      });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      expect(getEl().classList.contains(CLEARING)).toBe(true);
+    });
+
+    it('should emit cleared when the clear icon is clicked', () => {
+      const { fixture, getEl, host } = createFixture({
+        clearable: true,
+        forceShowClearable: true,
+      });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      (getEl().querySelector('button') as HTMLButtonElement).click();
+      expect(host.onCleared).toHaveBeenCalledTimes(1);
     });
   });
 
