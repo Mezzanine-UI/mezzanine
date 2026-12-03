@@ -98,15 +98,9 @@ export interface UploadPictureCardAriaLabels {
       @if (status() === 'done' && size() !== 'minor' && !resolvedIsImage()) {
         <div [class]="contentClass">
           <i mznIcon [icon]="fileIconDef" color="brand" [size]="16"></i>
-          <!-- React's Typography sets title to its string children when
-               ellipsis is on; MznTypography does not, so set it here. -->
-          <p
-            mznTypography
-            [attr.title]="resolvedFileName()"
-            [class]="nameClass"
-            [ellipsis]="true"
-            >{{ resolvedFileName() }}</p
-          >
+          <p mznTypography [class]="nameClass" [ellipsis]="true">{{
+            resolvedFileName()
+          }}</p>
         </div>
       }
       @if (status() === 'error' && size() !== 'minor') {

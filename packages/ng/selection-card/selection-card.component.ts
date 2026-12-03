@@ -115,7 +115,6 @@ let selectionCardAutoIdCounter = 0;
             display="block"
             [ellipsis]="true"
             [attr.id]="textId"
-            [attr.title]="text() || null"
             [class]="textClass"
             [style.max-width]="textMaxWidth()"
             >{{ text() }}</p
@@ -129,7 +128,6 @@ let selectionCardAutoIdCounter = 0;
               display="block"
               [ellipsis]="true"
               [attr.id]="supportingTextId"
-              [attr.title]="supportingText()"
               [class]="supportingTextClass"
               [style.max-width]="supportingTextMaxWidth()"
               >{{ supportingText() }}</span

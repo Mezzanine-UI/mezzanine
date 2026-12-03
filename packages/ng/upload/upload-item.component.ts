@@ -119,16 +119,9 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
           }
         </div>
         <div [class]="contentClass">
-          <!-- React's Typography sets title to its string children when
-               ellipsis is on; MznTypography does not, so set it here. -->
-          <p
-            #nameEl
-            mznTypography
-            [attr.title]="resolvedFileName()"
-            [class]="nameClass"
-            [ellipsis]="true"
-            >{{ resolvedFileName() }}</p
-          >
+          <p #nameEl mznTypography [class]="nameClass" [ellipsis]="true">{{
+            resolvedFileName()
+          }}</p>
           @if (shouldShowFileSize()) {
             <p mznTypography [class]="fontSizeClass">{{
               formattedFileSize()

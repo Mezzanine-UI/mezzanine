@@ -47,13 +47,9 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
   },
   template: `
     @if (hintText()) {
-      <div
-        mznTypography
-        variant="label-primary"
-        [attr.title]="hintText()"
-        [ellipsis]="true"
-        >{{ hintText() }}</div
-      >
+      <div mznTypography variant="label-primary" [ellipsis]="true">{{
+        hintText()
+      }}</div>
     }
     <div
       mznInput
