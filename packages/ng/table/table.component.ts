@@ -845,7 +845,11 @@ function throttleRaf(
                               mznButton
                               type="button"
                               size="sub"
-                              iconType="leading"
+                              [iconType]="
+                                btnAction.icon
+                                  ? (btnAction.iconType ?? 'leading')
+                                  : undefined
+                              "
                               [variant]="resolveActionVariant(btnAction, act)"
                               [disabled]="btnAction.disabled ?? false"
                               (click)="
