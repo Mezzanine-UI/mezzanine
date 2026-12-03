@@ -1,8 +1,149 @@
-import { MznDateTimeRangePicker } from './date-time-range-picker.component';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
+import { RangePickerValue } from '@mezzanine-ui/core/picker';
+import {
+  MZN_CALENDAR_CONFIG,
+  createCalendarConfig,
+} from '@mezzanine-ui/ng/calendar';
+import { MznDateTimePicker } from '@mezzanine-ui/ng/date-time-picker';
+import moment from 'moment';
+import {
+  MznDateTimeRangePicker,
+  type MznDateTimeRangePickerCalendarProps,
+  type MznDateTimeRangePickerPanelToggleEvent,
+  type MznDateTimeRangePickerPopperProps,
+} from './date-time-range-picker.component';
 
 // Smoke spec — DateTimeRangePicker is a CVA wrapper.
 describe('DateTimeRangePicker', () => {
   it('should export MznDateTimeRangePicker', () => {
     expect(MznDateTimeRangePicker).toBeDefined();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDateTimeRangePicker],
+  template: `
+    <div
+      mznDateTimeRangePicker
+      [calendarProps]="calendarProps"
+      [disableOnNext]="true"
+      [disabledMonthSwitch]="true"
+      [displayMonthLocale]="'zh-TW'"
+      [inputLeftProps]="inputLeftProps"
+      [inputRightProps]="inputRightProps"
+      [isMonthDisabled]="isMonthDisabled"
+      [mode]="'day'"
+      [popperProps]="popperProps"
+      [popperPropsTime]="popperPropsTime"
+      [referenceDate]="referenceDate"
+      [value]="value"
+      (change)="changes.push($event)"
+      (clear)="clears = clears + 1"
+      (panelToggle)="toggles.push($event)"
+    ></div>
+  `,
+})
+class ReactParityHost {
+  readonly calendarProps: MznDateTimeRangePickerCalendarProps = {
+    displayWeekDayLocale: 'en-US',
+  };
+  readonly changes: RangePickerValue[] = [];
+  clears = 0;
+  readonly inputLeftProps = { ariaLabel: 'Day' };
+  readonly inputRightProps = { ariaLabel: 'Time' };
+  readonly isMonthDisabled = (): boolean => false;
+  readonly popperProps: MznDateTimeRangePickerPopperProps = {
+    placement: 'top-start',
+  };
+  readonly popperPropsTime: MznDateTimeRangePickerPopperProps = {
+    placement: 'top-end',
+  };
+  readonly referenceDate = moment('2026-08-01').toISOString();
+  readonly toggles: MznDateTimeRangePickerPanelToggleEvent[] = [];
+  readonly value: RangePickerValue = [
+    moment('2026-08-01 09:00').toISOString(),
+    moment('2026-08-02 18:00').toISOString(),
+  ];
+}
+
+describe('MznDateTimeRangePicker React-parity inputs and outputs', () => {
+  let fixture: ComponentFixture<ReactParityHost>;
+  let host: ReactParityHost;
+
+  const pickers = (): MznDateTimePicker[] =>
+    fixture.debugElement
+      .queryAll(By.directive(MznDateTimePicker))
+      .map((de) => de.componentInstance as MznDateTimePicker);
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ReactParityHost],
+      providers: [
+        {
+          provide: MZN_CALENDAR_CONFIG,
+          useValue: createCalendarConfig(CalendarMethodsMoment),
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ReactParityHost);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('forwards the shared inputs to both pickers', () => {
+    const all = pickers();
+    expect(all.length).toBe(2);
+    for (const picker of all) {
+      expect(picker.calendarProps()).toBe(host.calendarProps);
+      expect(picker.disableOnNext()).toBe(true);
+      expect(picker.disableOnPrev()).toBeUndefined();
+      expect(picker.disabledMonthSwitch()).toBe(true);
+      expect(picker.displayMonthLocale()).toBe('zh-TW');
+      expect(picker.inputLeftProps()).toBe(host.inputLeftProps);
+      expect(picker.inputRightProps()).toBe(host.inputRightProps);
+      expect(picker.isMonthDisabled()).toBe(host.isMonthDisabled);
+      expect(picker.isYearDisabled()).toBeUndefined();
+      expect(picker.mode()).toBe('day');
+      expect(picker.popperProps()).toBe(host.popperProps);
+      expect(picker.popperPropsTime()).toBe(host.popperPropsTime);
+      expect(picker.referenceDate()).toBe(host.referenceDate);
+    }
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('input'),
+    ).map((i) => (i as HTMLInputElement).getAttribute('aria-label'));
+    expect(labels).toEqual(['Day', 'Time', 'Day', 'Time']);
+  });
+
+  it('does not re-emit the inner closed state on init', () => {
+    expect(host.toggles).toEqual([]);
+  });
+
+  it('emits panelToggle, clear and change like React', async () => {
+    const input = fixture.nativeElement.querySelector(
+      'input',
+    ) as HTMLInputElement;
+    input.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.toggles).toEqual([{ open: true, focusedInput: 'left' }]);
+
+    const clearButton = fixture.nativeElement.querySelector(
+      '[mznClearActions]',
+    ) as HTMLElement;
+    clearButton.click();
+    fixture.detectChanges();
+
+    expect(host.clears).toBe(1);
+    expect(host.changes).toEqual([[undefined, host.value[1]]]);
   });
 });

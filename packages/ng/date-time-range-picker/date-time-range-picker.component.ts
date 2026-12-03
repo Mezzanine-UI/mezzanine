@@ -5,10 +5,11 @@ import {
   effect,
   input,
   output,
+  OutputEmitterRef,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { DateType } from '@mezzanine-ui/core/calendar';
+import { CalendarMode, DateType } from '@mezzanine-ui/core/calendar';
 import { dateTimeRangePickerClasses as classes } from '@mezzanine-ui/core/date-time-range-picker';
 import { RangePickerValue } from '@mezzanine-ui/core/picker';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
@@ -20,6 +21,35 @@ import { MznDateTimePicker } from '@mezzanine-ui/ng/date-time-picker';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
+
+/**
+ * Calendar bundle shared by both pickers, mirroring React `calendarProps`.
+ */
+export type MznDateTimeRangePickerCalendarProps = NonNullable<
+  ReturnType<MznDateTimePicker['calendarProps']>
+>;
+
+/**
+ * Input bundle shared by both pickers, mirroring React `inputLeftProps` /
+ * `inputRightProps`.
+ */
+export type MznDateTimeRangePickerInputProps = NonNullable<
+  ReturnType<MznDateTimePicker['inputLeftProps']>
+>;
+
+/**
+ * Popper bundle shared by both pickers, mirroring React `popperProps` /
+ * `popperPropsTime`.
+ */
+export type MznDateTimeRangePickerPopperProps = NonNullable<
+  ReturnType<MznDateTimePicker['popperProps']>
+>;
+
+/** Payload of `panelToggle`, as emitted by the inner `MznDateTimePicker`. */
+export type MznDateTimeRangePickerPanelToggleEvent =
+  MznDateTimePicker['panelToggle'] extends OutputEmitterRef<infer T>
+    ? T
+    : never;
 
 /**
  * 日期時間範圍選擇器元件，組合兩個 `MznDateTimePicker` 以選取起止時間。
@@ -44,9 +74,17 @@ import clsx from 'clsx';
   selector: '[mznDateTimeRangePicker]',
   host: {
     '[class]': 'hostClasses()',
+    '[attr.calendarProps]': 'null',
     '[attr.clearable]': 'null',
     '[attr.direction]': 'null',
+    '[attr.disableOnDoubleNext]': 'null',
+    '[attr.disableOnDoublePrev]': 'null',
+    '[attr.disableOnNext]': 'null',
+    '[attr.disableOnPrev]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.disabledMonthSwitch]': 'null',
+    '[attr.disabledYearSwitch]': 'null',
+    '[attr.displayMonthLocale]': 'null',
     '[attr.error]': 'null',
     '[attr.formatDate]': 'null',
     '[attr.formatTime]': 'null',
@@ -55,11 +93,22 @@ import clsx from 'clsx';
     '[attr.hideMinute]': 'null',
     '[attr.hideSecond]': 'null',
     '[attr.hourStep]': 'null',
+    '[attr.inputLeftProps]': 'null',
+    '[attr.inputRightProps]': 'null',
     '[attr.isDateDisabled]': 'null',
+    '[attr.isHalfYearDisabled]': 'null',
+    '[attr.isMonthDisabled]': 'null',
+    '[attr.isQuarterDisabled]': 'null',
+    '[attr.isWeekDisabled]': 'null',
+    '[attr.isYearDisabled]': 'null',
     '[attr.minuteStep]': 'null',
+    '[attr.mode]': 'null',
     '[attr.placeholderLeft]': 'null',
     '[attr.placeholderRight]': 'null',
+    '[attr.popperProps]': 'null',
+    '[attr.popperPropsTime]': 'null',
     '[attr.readOnly]': 'null',
+    '[attr.referenceDate]': 'null',
     '[attr.required]': 'null',
     '[attr.secondStep]': 'null',
     '[attr.size]': 'null',
@@ -72,7 +121,26 @@ import clsx from 'clsx';
   template: `
     <div
       mznDateTimePicker
+      [calendarProps]="calendarProps()"
       [clearable]="clearable()"
+      [disableOnDoubleNext]="disableOnDoubleNext()"
+      [disableOnDoublePrev]="disableOnDoublePrev()"
+      [disableOnNext]="disableOnNext()"
+      [disableOnPrev]="disableOnPrev()"
+      [disabledMonthSwitch]="disabledMonthSwitch()"
+      [disabledYearSwitch]="disabledYearSwitch()"
+      [displayMonthLocale]="displayMonthLocale()"
+      [inputLeftProps]="inputLeftProps()"
+      [inputRightProps]="inputRightProps()"
+      [isHalfYearDisabled]="isHalfYearDisabled()"
+      [isMonthDisabled]="isMonthDisabled()"
+      [isQuarterDisabled]="isQuarterDisabled()"
+      [isWeekDisabled]="isWeekDisabled()"
+      [isYearDisabled]="isYearDisabled()"
+      [mode]="mode()"
+      [popperProps]="popperProps()"
+      [popperPropsTime]="popperPropsTime()"
+      [referenceDate]="referenceDate()"
       [disabled]="disabled()"
       [error]="error()"
       [formatDate]="formatDate()"
@@ -92,11 +160,32 @@ import clsx from 'clsx';
       [size]="size()"
       [value]="fromValue()"
       (change)="onFromChange($event)"
+      (clear)="clear.emit($event)"
+      (panelToggle)="onPanelToggle(0, $event)"
     ></div>
     <i mznIcon [icon]="arrowIcon()" [class]="arrowClass"></i>
     <div
       mznDateTimePicker
+      [calendarProps]="calendarProps()"
       [clearable]="clearable()"
+      [disableOnDoubleNext]="disableOnDoubleNext()"
+      [disableOnDoublePrev]="disableOnDoublePrev()"
+      [disableOnNext]="disableOnNext()"
+      [disableOnPrev]="disableOnPrev()"
+      [disabledMonthSwitch]="disabledMonthSwitch()"
+      [disabledYearSwitch]="disabledYearSwitch()"
+      [displayMonthLocale]="displayMonthLocale()"
+      [inputLeftProps]="inputLeftProps()"
+      [inputRightProps]="inputRightProps()"
+      [isHalfYearDisabled]="isHalfYearDisabled()"
+      [isMonthDisabled]="isMonthDisabled()"
+      [isQuarterDisabled]="isQuarterDisabled()"
+      [isWeekDisabled]="isWeekDisabled()"
+      [isYearDisabled]="isYearDisabled()"
+      [mode]="mode()"
+      [popperProps]="popperProps()"
+      [popperPropsTime]="popperPropsTime()"
+      [referenceDate]="referenceDate()"
       [disabled]="disabled()"
       [error]="error()"
       [formatDate]="formatDate()"
@@ -116,6 +205,8 @@ import clsx from 'clsx';
       [size]="size()"
       [value]="toValue()"
       (change)="onToChange($event)"
+      (clear)="clear.emit($event)"
+      (panelToggle)="onPanelToggle(1, $event)"
     ></div>
   `,
 })
@@ -184,8 +275,124 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
 
   readonly value = input<RangePickerValue | undefined>(undefined);
 
+  // ─── Inputs shared with both pickers (React `sharedProps`) ─────────────
+
+  /**
+   * Calendar bundle of both pickers, mirroring React `calendarProps`. Hoist it
+   * to a class field or signal.
+   */
+  readonly calendarProps = input<
+    MznDateTimeRangePickerCalendarProps | undefined
+  >(undefined);
+
+  /** Disable the calendar's double-next control on both pickers. */
+  readonly disableOnDoubleNext = input<boolean | undefined>(undefined);
+
+  /** Disable the calendar's double-prev control on both pickers. */
+  readonly disableOnDoublePrev = input<boolean | undefined>(undefined);
+
+  /** Disable the calendar's next control on both pickers. */
+  readonly disableOnNext = input<boolean | undefined>(undefined);
+
+  /** Disable the calendar's prev control on both pickers. */
+  readonly disableOnPrev = input<boolean | undefined>(undefined);
+
+  /** Disable the calendar's month switch on both pickers. */
+  readonly disabledMonthSwitch = input<boolean | undefined>(undefined);
+
+  /** Disable the calendar's year switch on both pickers. */
+  readonly disabledYearSwitch = input<boolean | undefined>(undefined);
+
+  /** Locale of the calendar month labels on both pickers. */
+  readonly displayMonthLocale = input<string | undefined>(undefined);
+
+  /**
+   * Date input bundle of both pickers, mirroring React `inputLeftProps`. Avoid
+   * values that must be unique. Hoist it to a class field or signal.
+   */
+  readonly inputLeftProps = input<MznDateTimeRangePickerInputProps | undefined>(
+    undefined,
+  );
+
+  /**
+   * Time input bundle of both pickers, mirroring React `inputRightProps`.
+   * Avoid values that must be unique. Hoist it to a class field or signal.
+   */
+  readonly inputRightProps = input<
+    MznDateTimeRangePickerInputProps | undefined
+  >(undefined);
+
+  /** Half-year disabled predicate of both pickers' calendars. */
+  readonly isHalfYearDisabled = input<
+    ((date: DateType) => boolean) | undefined
+  >(undefined);
+
+  /** Month disabled predicate of both pickers' calendars. */
+  readonly isMonthDisabled = input<((date: DateType) => boolean) | undefined>(
+    undefined,
+  );
+
+  /** Quarter disabled predicate of both pickers' calendars. */
+  readonly isQuarterDisabled = input<((date: DateType) => boolean) | undefined>(
+    undefined,
+  );
+
+  /** Week disabled predicate of both pickers' calendars. */
+  readonly isWeekDisabled = input<((date: DateType) => boolean) | undefined>(
+    undefined,
+  );
+
+  /** Year disabled predicate of both pickers' calendars. */
+  readonly isYearDisabled = input<((date: DateType) => boolean) | undefined>(
+    undefined,
+  );
+
+  /**
+   * Calendar mode of both pickers, as React `mode`.
+   * @default 'day'
+   */
+  readonly mode = input<CalendarMode>('day');
+
+  /**
+   * Calendar popper bundle of both pickers, mirroring React `popperProps`.
+   * Hoist it to a class field or signal.
+   */
+  readonly popperProps = input<MznDateTimeRangePickerPopperProps | undefined>(
+    undefined,
+  );
+
+  /**
+   * Time panel popper bundle of both pickers, mirroring React
+   * `popperPropsTime`. Hoist it to a class field or signal.
+   */
+  readonly popperPropsTime = input<
+    MznDateTimeRangePickerPopperProps | undefined
+  >(undefined);
+
+  /** Reference date of both pickers' calendars. */
+  readonly referenceDate = input<DateType | undefined>(undefined);
+
   // ─── Outputs ──────────────────────────────────────────────────────────
 
+  /**
+   * Emits the new `[from, to]` range when either picker changes. Mirrors React
+   * `onChange`.
+   */
+  readonly change = output<RangePickerValue>();
+
+  /** Emits when either picker is cleared. Mirrors React `onClear`. */
+  readonly clear = output<MouseEvent>();
+
+  /**
+   * Re-emits either picker's panel toggle (`open`, `focusedInput`). Mirrors
+   * React `onPanelToggle`.
+   */
+  readonly panelToggle = output<MznDateTimeRangePickerPanelToggleEvent>();
+
+  /**
+   * Emits the new `[from, to]` range when either picker changes.
+   * @deprecated Use `(change)` instead.
+   */
   readonly rangeChanged = output<RangePickerValue>();
 
   // ─── Internal state ───────────────────────────────────────────────────
@@ -246,6 +453,32 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
 
   // ─── Handlers ─────────────────────────────────────────────────────────
 
+  /** Last panel state of each picker, to drop the inner initial emission. */
+  private readonly lastPanelState: [
+    MznDateTimeRangePickerPanelToggleEvent,
+    MznDateTimeRangePickerPanelToggleEvent,
+  ] = [
+    { open: false, focusedInput: null },
+    { open: false, focusedInput: null },
+  ];
+
+  /**
+   * Forwards a picker's panel toggle when its state actually changes, so the
+   * closed state each inner picker reports on init is not re-emitted (React
+   * does not call `onPanelToggle` on mount).
+   */
+  protected onPanelToggle(
+    index: 0 | 1,
+    event: MznDateTimeRangePickerPanelToggleEvent,
+  ): void {
+    const last = this.lastPanelState[index];
+    if (last.open === event.open && last.focusedInput === event.focusedInput) {
+      return;
+    }
+    this.lastPanelState[index] = event;
+    this.panelToggle.emit(event);
+  }
+
   protected onFromChange(newFrom: DateType | undefined): void {
     const range: RangePickerValue = [
       newFrom,
@@ -255,6 +488,7 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
     this.internalValue.set(range);
     this.onChange?.(range);
     this.rangeChanged.emit(range);
+    this.change.emit(range);
     this.onTouched?.();
   }
 
@@ -267,6 +501,7 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
     this.internalValue.set(range);
     this.onChange?.(range);
     this.rangeChanged.emit(range);
+    this.change.emit(range);
     this.onTouched?.();
   }
 }
