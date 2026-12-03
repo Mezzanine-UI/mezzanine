@@ -84,6 +84,8 @@ export type InputVariant =
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
     '[attr.externalValue]': 'null',
+    // `value` is the alias of `externalValue`; keep it off the host as well.
+    '[attr.value]': 'null',
     '[attr.active]': 'null',
     '[attr.actionButton]': 'null',
     '[attr.clearable]': 'null',

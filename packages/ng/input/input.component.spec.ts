@@ -261,6 +261,13 @@ function typeInto(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('input'));
 }
 
+@Component({
+  standalone: true,
+  imports: [MznInput],
+  template: `<div mznInput value="Example"></div>`,
+})
+class TestStaticValueHostComponent {}
+
 // --- Tests ---
 
 describe('MznInput', () => {
@@ -275,8 +282,16 @@ describe('MznInput', () => {
         TestReactiveFormComponent,
         TestFormatterParserHostComponent,
         TestDefaultValueHostComponent,
+        TestStaticValueHostComponent,
       ],
     });
+  });
+
+  it('should keep a static value attribute off the host, as React', () => {
+    const { getEl, getInput } = createFixture(TestStaticValueHostComponent);
+
+    expect(getEl().hasAttribute('value')).toBe(false);
+    expect(getInput().value).toBe('Example');
   });
 
   // === Accessibility parity with React ===
