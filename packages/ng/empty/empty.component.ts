@@ -93,16 +93,16 @@ const iconMap: Record<Exclude<EmptyType, 'custom'>, IconDefinition> = {
         @if (size() === 'main') {
           @switch (type()) {
             @case ('initial-data') {
-              <div mznEmptyMainInitialDataIcon [class]="classes.icon"></div>
+              <svg mznEmptyMainInitialDataIcon [class]="classes.icon"></svg>
             }
             @case ('result') {
-              <div mznEmptyMainResultIcon [class]="classes.icon"></div>
+              <svg mznEmptyMainResultIcon [class]="classes.icon"></svg>
             }
             @case ('system') {
-              <div mznEmptyMainSystemIcon [class]="classes.icon"></div>
+              <svg mznEmptyMainSystemIcon [class]="classes.icon"></svg>
             }
             @case ('notification') {
-              <div mznEmptyMainNotificationIcon [class]="classes.icon"></div>
+              <svg mznEmptyMainNotificationIcon [class]="classes.icon"></svg>
             }
           }
         } @else {
