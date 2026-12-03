@@ -53,6 +53,41 @@ class TestChipComponent {
 })
 class TestUnsetDisabledComponent {}
 
+@Component({
+  standalone: true,
+  imports: [MznCheckbox],
+  template: `<div mznCheckbox mode="chip" [indeterminate]="true">Chip</div>`,
+})
+class TestChipIndeterminateComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox],
+  template: `
+    <div mznCheckbox [disabled]="true">Default</div>
+    <div mznCheckbox mode="chip" [disabled]="true">Chip</div>
+  `,
+})
+class TestDisabledModesComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox, FormsModule],
+  template: `<div mznCheckbox [(ngModel)]="value">Model</div>`,
+})
+class TestNgModelComponent {
+  value = true;
+}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox],
+  template: `<div mznCheckbox [checked]="true" [withEditInput]="true"
+    >Other</div
+  >`,
+})
+class TestEditableComponent {}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -69,8 +104,12 @@ describe('MznCheckbox', () => {
     TestBed.configureTestingModule({
       imports: [
         TestChipComponent,
+        TestChipIndeterminateComponent,
+        TestDisabledModesComponent,
+        TestEditableComponent,
         TestGroupComponent,
         TestHostComponent,
+        TestNgModelComponent,
         TestUnsetDisabledComponent,
       ],
     });
@@ -172,6 +211,82 @@ describe('MznCheckbox', () => {
 
       expect(input(fixture).getAttribute('aria-checked')).toBe('true');
       expect(input(fixture).getAttribute('aria-disabled')).toBe('true');
+    });
+  });
+
+  describe('React DOM parity', () => {
+    const input = (fixture: { nativeElement: HTMLElement }): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input[type="checkbox"]')!;
+
+    it('should give a chip the default info severity and the indeterminate modifier', () => {
+      const { fixture } = createFixture(TestChipIndeterminateComponent);
+      const host = fixture.nativeElement.querySelector('.mzn-checkbox');
+
+      expect(host.classList).toContain('mzn-checkbox--info');
+      expect(host.classList).toContain('mzn-checkbox--indeterminate');
+    });
+
+    it('should fade the label only for a disabled chip', () => {
+      const { fixture } = createFixture(TestDisabledModesComponent);
+      const labels = fixture.nativeElement.querySelectorAll(
+        '.mzn-checkbox__label',
+      ) as NodeListOf<HTMLElement>;
+
+      expect(labels[0].getAttribute('style')).toContain('neutral-solid');
+      expect(labels[1].getAttribute('style')).toContain('neutral-light');
+    });
+
+    it('should write the starting checked state into the checked attribute and keep it while toggling', () => {
+      const { fixture } = createFixture(TestNgModelComponent);
+
+      return fixture.whenStable().then(() => {
+        fixture.detectChanges();
+
+        const el = input(fixture);
+        let changes = 0;
+
+        el.addEventListener('change', () => (changes += 1));
+
+        expect(el.checked).toBe(true);
+        expect(el.hasAttribute('checked')).toBe(true);
+
+        el.click();
+        fixture.detectChanges();
+
+        expect(el.checked).toBe(false);
+        expect(changes).toBe(1);
+        expect(fixture.componentInstance.value).toBe(false);
+        // As React: the attribute keeps the starting state.
+        expect(el.hasAttribute('checked')).toBe(true);
+
+        el.click();
+        fixture.detectChanges();
+
+        expect(el.checked).toBe(true);
+        expect(changes).toBe(2);
+        expect(fixture.componentInstance.value).toBe(true);
+      });
+    });
+
+    it('should not set the checked attribute on an unchecked checkbox', () => {
+      const { fixture } = createFixture(TestHostComponent);
+
+      expect(input(fixture).hasAttribute('checked')).toBe(false);
+    });
+
+    it("should mark the editable input's text field like React's Input", () => {
+      const { fixture } = createFixture(TestEditableComponent);
+      const field = fixture.nativeElement.querySelector(
+        '.mzn-text-field',
+      ) as HTMLElement;
+      const editable = field.querySelector('input') as HTMLInputElement;
+
+      expect(field.getAttribute('role')).toBe('presentation');
+      expect(field.classList).toContain('mzn-input__field');
+      expect(field.classList).toContain('mzn-input--main');
+      expect(field.classList).toContain('mzn-text-field');
+      expect(editable.getAttribute('aria-disabled')).toBe('false');
+      expect(editable.getAttribute('aria-multiline')).toBe('false');
     });
   });
 });

@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { ControlValueAccessor } from '@angular/forms';
 import {
   checkboxClasses as classes,
@@ -106,7 +107,7 @@ export interface CheckboxEditableInput {
 @Component({
   selector: '[mznCheckbox]',
   standalone: true,
-  imports: [MznIcon, MznTextField, MznTypography],
+  imports: [MznIcon, MznTextField, MznTypography, NgClass],
   providers: [provideValueAccessor(MznCheckbox)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -135,6 +136,7 @@ export interface CheckboxEditableInput {
             type="checkbox"
             [attr.aria-checked]="indeterminate() ? 'mixed' : resolvedChecked()"
             [attr.aria-disabled]="ariaDisabled()"
+            [attr.checked]="checkedAttr()"
             [class]="inputClass"
             [id]="resolvedId()"
             [checked]="resolvedChecked()"
@@ -219,9 +221,13 @@ export interface CheckboxEditableInput {
       <label [class]="editableInputContainerClass" [attr.for]="resolvedId()">
         <div [class]="mznInputContainerClass">
           <div [class]="mznInputHostClass">
+            <!-- React renders an Input here, whose TextField carries the
+                 Input's field/size classes and role="presentation". -->
             <div
               mznTextField
               #editableInputEl
+              role="presentation"
+              [ngClass]="editableFieldClasses()"
               [active]="cfg.active ?? false"
               [clearable]="cfg.clearable ?? false"
               [disabled]="resolvedEditableInputDisabled()"
@@ -244,6 +250,9 @@ export interface CheckboxEditableInput {
                 </span>
               }
               <input
+                [attr.aria-disabled]="resolvedEditableInputDisabled()"
+                [attr.aria-multiline]="false"
+                [attr.aria-readonly]="cfg.readonly ?? null"
                 [attr.id]="cfg.id"
                 [attr.name]="cfg.name"
                 [attr.placeholder]="cfg.placeholder"
@@ -483,15 +492,18 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
     const mode = this.resolvedMode();
 
     if (mode === 'chip') {
+      // React applies the indeterminate and severity (default `info`)
+      // modifiers in every mode, chip included.
       return clsx(
         classes.host,
         classes.mode('chip'),
         classes.size(this.resolvedSize()),
+        classes.severity(this.severity() ?? 'info'),
         {
           [classes.checked]: this.resolvedChecked(),
+          [classes.indeterminate]: this.indeterminate(),
           [classes.disabled]: this.resolvedDisabled(),
         },
-        this.severity() ? classes.severity(this.severity()!) : undefined,
       );
     }
 
@@ -514,9 +526,42 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
     );
   });
 
+  /**
+   * As React: only a disabled chip fades its label; a disabled default-mode
+   * checkbox keeps the solid label colour.
+   */
   protected readonly labelColor = computed(
     (): TypographyColor =>
-      this.resolvedDisabled() ? 'text-neutral-light' : 'text-neutral-solid',
+      this.resolvedMode() === 'chip' && this.resolvedDisabled()
+        ? 'text-neutral-light'
+        : 'text-neutral-solid',
+  );
+
+  /**
+   * The `checked` attribute that React would have left at this point, frozen
+   * the first time the user toggles the checkbox: React writes its first
+   * checked state (`checked && !indeterminate`) into the attribute and
+   * afterwards only drives the `checked` property. A value that arrives
+   * through forms (`writeValue`) or a group before any interaction counts as
+   * that first state. `undefined` while not frozen yet.
+   */
+  private readonly frozenCheckedAttr = signal<'' | null | undefined>(undefined);
+
+  /** Value of the native input's `checked` attribute. */
+  protected readonly checkedAttr = computed((): '' | null => {
+    const frozen = this.frozenCheckedAttr();
+
+    if (frozen !== undefined) return frozen;
+
+    return this.resolvedChecked() && !this.indeterminate() ? '' : null;
+  });
+
+  /** Classes React's `Input` puts on the editable input's `TextField`. */
+  protected readonly editableFieldClasses = computed((): string =>
+    clsx(
+      inputClasses.field,
+      inputClasses.size(this.resolvedEditableInputConfig().size ?? 'main'),
+    ),
   );
 
   protected readonly labelContainerClass = classes.labelContainer;
@@ -620,6 +665,10 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
     const target = event.target as HTMLInputElement;
     const newChecked = target.checked;
     const grp = this.effectiveGroup();
+
+    if (this.frozenCheckedAttr() === undefined) {
+      this.frozenCheckedAttr.set(this.checkedAttr());
+    }
 
     if (grp) {
       grp.toggle(this.value());
