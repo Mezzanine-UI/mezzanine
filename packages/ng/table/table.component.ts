@@ -359,8 +359,9 @@ function throttleRaf(
               }
               @if (isDragEnabled() || isPinEnabled()) {
                 <th
-                  [class]="dragOrPinCellClass()"
+                  [class]="headerDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
+                  scope="col"
                 ></th>
               }
               @if (hasSelection()) {
@@ -470,7 +471,7 @@ function throttleRaf(
                   scope="col"
                 >
                   <div [class]="headerCellContentClass">
-                    <div [class]="headerCellActionsBaseClass">
+                    <div [class]="toggleableHeaderActionsClass()">
                       <span [class]="headerCellTitleClass">{{
                         toggleable()!.title ?? ''
                       }}</span>
@@ -485,7 +486,7 @@ function throttleRaf(
                   scope="col"
                 >
                   <div [class]="headerCellContentClass">
-                    <div [class]="headerCellActionsBaseClass">
+                    <div [class]="collectableHeaderActionsClass()">
                       <span [class]="headerCellTitleClass">{{
                         collectable()!.title ?? '收藏'
                       }}</span>
@@ -580,7 +581,7 @@ function throttleRaf(
               }
               @if (isDragEnabled()) {
                 <td
-                  [class]="dragOrPinCellClass()"
+                  [class]="bodyDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
                   cdkDragHandle
                 >
@@ -602,7 +603,7 @@ function throttleRaf(
                 </td>
               } @else if (isPinEnabled()) {
                 <td
-                  [class]="dragOrPinCellClass()"
+                  [class]="bodyDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
                 >
                   @if (loading()) {
@@ -2056,8 +2057,6 @@ export class MznTable {
 
   protected readonly headerClass = tableClasses.header;
   protected readonly headerCellContentClass = tableClasses.headerCellContent;
-  protected readonly headerCellActionsBaseClass =
-    tableClasses.headerCellActions;
   protected readonly headerCellTitleClass = tableClasses.headerCellTitle;
   protected readonly headerCellIconClass = tableClasses.headerCellIcon;
   protected readonly bodyClass = tableClasses.body;
@@ -2126,8 +2125,23 @@ export class MznTable {
         : {},
   );
 
-  protected readonly dragOrPinCellClass = computed((): string =>
-    clsx(tableClasses.dragOrPinHandleCell, {
+  /**
+   * Mirrors React `TableDragOrPinHandleCell`, which prefixes the cell with
+   * `headerCell` (header) or `cell` (body) so the handle column picks up the
+   * same background, positioning and padding as every other cell.
+   */
+  protected readonly bodyDragOrPinCellClass = computed((): string =>
+    clsx(tableClasses.cell, tableClasses.dragOrPinHandleCell, {
+      [tableClasses.cellFixed]: this.isDragOrPinFixed(),
+      [tableClasses.cellFixedStart]: this.isDragOrPinFixed(),
+      [tableClasses.cellFixedShadow]:
+        this.isDragOrPinFixed() &&
+        !!this.shadowMap().get(DRAG_OR_PIN_HANDLE_KEY),
+    }),
+  );
+
+  protected readonly headerDragOrPinCellClass = computed((): string =>
+    clsx(tableClasses.headerCell, tableClasses.dragOrPinHandleCell, {
       [tableClasses.cellFixed]: this.isDragOrPinFixed(),
       [tableClasses.cellFixedStart]: this.isDragOrPinFixed(),
       [tableClasses.cellFixedShadow]:
@@ -2162,6 +2176,18 @@ export class MznTable {
     }),
   );
 
+  /**
+   * React merges the toggleable column into `columns` with
+   * `align: toggleable.align ?? 'start'`, so the shared header path renders
+   * its title wrapper with that align class; mirror it here.
+   */
+  protected readonly toggleableHeaderActionsClass = computed((): string =>
+    clsx(
+      tableClasses.headerCellActions,
+      CELL_ALIGN_MAP[this.toggleable()?.align ?? 'start'],
+    ),
+  );
+
   protected readonly toggleableCellStyle = computed(
     (): Record<string, string> =>
       this.isToggleableFixed()
@@ -2186,6 +2212,18 @@ export class MznTable {
         this.isCollectableFixed() && !!this.shadowMap().get(COLLECTABLE_KEY),
       [tableClasses.headerCellFixed]: this.isCollectableFixed(),
     }),
+  );
+
+  /**
+   * React merges the collectable column into `columns` with
+   * `align: collectable.align ?? 'start'`; mirror the resulting header
+   * align class.
+   */
+  protected readonly collectableHeaderActionsClass = computed((): string =>
+    clsx(
+      tableClasses.headerCellActions,
+      CELL_ALIGN_MAP[this.collectable()?.align ?? 'start'],
+    ),
   );
 
   protected readonly collectableCellStyle = computed(
