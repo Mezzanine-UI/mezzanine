@@ -221,3 +221,42 @@ export const NarrowViewport: StoryObj<typeof MznLayout> = {
     `,
   }),
 };
+
+export const WidthLimits: StoryObj<typeof MznLayout> = {
+  name: 'Width Limits',
+  render: () => ({
+    components: STORY_COMPONENTS,
+    setup: () => ({ HomeIcon, UserIcon, activatedPath: ['首頁'] }),
+    template: `
+      <MznLayout>
+        <MznNavigation :activatedPath="activatedPath">
+          <MznNavigationHeader title="Mezzanine" />
+          <MznNavigationOption :icon="HomeIcon" title="首頁" />
+          <MznNavigationOption :icon="UserIcon" title="會員管理" />
+          <MznNavigationFooter />
+        </MznNavigation>
+        <MznLayoutLeftPanel :defaultWidth="240" :maxWidth="400" :minWidth="200" open>
+          <div style="padding: var(--mzn-spacing-primitive-24)">
+            <h2>Left Panel</h2>
+            <p>Resizable between 200px and 400px.</p>
+          </div>
+        </MznLayoutLeftPanel>
+        <MznLayoutMain>
+          <div style="height: 100vh; padding: var(--mzn-spacing-primitive-24)">
+            <h1>Main Content</h1>
+            <p>
+              Drag either divider past its limit and back: the panel follows
+              the pointer as soon as it turns around.
+            </p>
+          </div>
+        </MznLayoutMain>
+        <MznLayoutRightPanel :defaultWidth="400" :maxWidth="560" :minWidth="360" open>
+          <div style="padding: var(--mzn-spacing-primitive-24)">
+            <h2>Right Panel</h2>
+            <p>Resizable between 360px and 560px.</p>
+          </div>
+        </MznLayoutRightPanel>
+      </MznLayout>
+    `,
+  }),
+};

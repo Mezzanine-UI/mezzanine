@@ -13,6 +13,7 @@ export type { LayoutContextValue } from './layout-context';
 export {
   ARROW_KEY_STEP,
   CONTENT_WRAPPER_MIN_WIDTH,
+  DEFAULT_MIN_PANEL_WIDTH,
   MIN_PANEL_WIDTH,
   useSidePanelResize,
 } from './use-side-panel-resize';
