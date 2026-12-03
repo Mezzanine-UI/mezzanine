@@ -743,9 +743,11 @@ export class MznAutocomplete
   //  Computed
   // ────────────────────────────────────────────
 
-  protected readonly isOpen = computed((): boolean =>
-    this.open() !== undefined ? this.open()! : this.isOpenInternal(),
-  );
+  protected readonly isOpen = computed((): boolean => {
+    const open = this.open();
+
+    return open !== undefined ? open : this.isOpenInternal();
+  });
 
   /** asyncData 啟用時合併 internal + external loading。 */
   protected readonly isEffectiveLoading = computed((): boolean =>
