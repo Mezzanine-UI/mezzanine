@@ -3,7 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
-import { MznAutocomplete } from './autocomplete.component';
+import {
+  MznAutocomplete,
+  MznAutocompletePrefix,
+} from './autocomplete.component';
 
 const MOCK_OPTIONS: DropdownOption[] = [
   { id: 'apple', name: 'Apple' },
@@ -142,6 +145,32 @@ class NameIdHostComponent {
   name: string | undefined = undefined;
   options = MOCK_OPTIONS;
   selected: string | ReadonlyArray<string> = '';
+}
+
+@Component({
+  standalone: true,
+  imports: [MznAutocomplete, MznAutocompletePrefix, FormsModule],
+  template: `
+    <div
+      mznAutocomplete
+      [clearable]="true"
+      [mode]="mode"
+      [options]="options"
+      [readOnly]="readOnly"
+      [(ngModel)]="selected"
+    >
+      @if (withPrefix) {
+        <span mznAutocompletePrefix>P</span>
+      }
+    </div>
+  `,
+})
+class SlimGapHostComponent {
+  mode: 'single' | 'multiple' = 'single';
+  options = MOCK_OPTIONS;
+  readOnly = false;
+  selected: string | ReadonlyArray<string> = '';
+  withPrefix = false;
 }
 
 function createFixture<T>(
@@ -629,5 +658,55 @@ describe('MznAutocomplete', () => {
         expect(input.getAttribute('id')).toBe('fruit-input');
       },
     );
+  });
+
+  describe('slim-gap (as React TextField)', () => {
+    const SLIM_GAP = 'mzn-text-field--slim-gap';
+
+    const triggerOf = (fixture: { nativeElement: HTMLElement }): HTMLElement =>
+      fixture.nativeElement.querySelector('.mzn-text-field') as HTMLElement;
+
+    it.each([{ mode: 'single' as const }, { mode: 'multiple' as const }])(
+      'should add slim-gap when a prefix is set in $mode mode',
+      ({ mode }) => {
+        const { fixture } = createFixture(SlimGapHostComponent, {
+          mode,
+          selected: mode === 'multiple' ? [] : '',
+          withPrefix: true,
+        });
+
+        expect(triggerOf(fixture).classList).toContain(SLIM_GAP);
+      },
+    );
+
+    it('should not add slim-gap without prefix, value or search text', () => {
+      const { fixture } = createFixture(SlimGapHostComponent);
+
+      expect(triggerOf(fixture).classList).not.toContain(SLIM_GAP);
+    });
+
+    it('should add slim-gap when the clear icon is enabled by a value', async () => {
+      const { fixture } = createFixture(SlimGapHostComponent, {
+        selected: 'apple',
+      });
+
+      // ngModel writes the value asynchronously.
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(triggerOf(fixture).classList).toContain(SLIM_GAP);
+    });
+
+    it('should not add slim-gap for a value when readOnly (no clear icon)', async () => {
+      const { fixture } = createFixture(SlimGapHostComponent, {
+        readOnly: true,
+        selected: 'apple',
+      });
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(triggerOf(fixture).classList).not.toContain(SLIM_GAP);
+    });
   });
 });

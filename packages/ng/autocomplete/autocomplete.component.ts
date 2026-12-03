@@ -979,10 +979,21 @@ export class MznAutocomplete
     }),
   );
 
+  /**
+   * Mirrors React TextField's `(prefix && suffix) || clearable` slim-gap rule.
+   * The suffix chevron is always rendered (AutoComplete never hides it), so a
+   * prefix alone is enough; `clearable` maps to React SelectTrigger's
+   * `shouldEnableClearable`, which is what `shouldShowClearable()` computes.
+   */
+  private readonly shouldUseSlimGap = computed(
+    (): boolean => this.hasPrefix() || this.shouldShowClearable(),
+  );
+
   protected readonly triggerClasses = computed((): string =>
     clsx(
       textFieldClasses.host,
       {
+        [textFieldClasses.slimGap]: this.shouldUseSlimGap(),
         [textFieldClasses.main]: this.size() === 'main',
         [textFieldClasses.sub]: this.size() === 'sub',
         [textFieldClasses.active]: this.isOpen(),
