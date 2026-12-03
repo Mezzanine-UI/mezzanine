@@ -8,7 +8,7 @@ import MznLayoutLeftPanel from './layout-left-panel.vue';
 import MznLayoutMain from './layout-main.vue';
 import MznLayoutRightPanel from './layout-right-panel.vue';
 import MznLayout from './layout.vue';
-import { MIN_PANEL_WIDTH } from './use-side-panel-resize';
+import { DEFAULT_MIN_PANEL_WIDTH } from './use-side-panel-resize';
 
 const render = (props = {}, children: unknown[] = []) =>
   mount(MznLayout, {
@@ -108,7 +108,7 @@ describe('<MznLayoutLeftPanel />', () => {
     });
 
     expect(wrapper.get('aside').attributes('style')).toContain(
-      `${MIN_PANEL_WIDTH}px`,
+      `${DEFAULT_MIN_PANEL_WIDTH}px`,
     );
   });
 
@@ -121,7 +121,9 @@ describe('<MznLayoutLeftPanel />', () => {
 
     expect(divider.attributes('role')).toBe('separator');
     expect(divider.attributes('aria-orientation')).toBe('vertical');
-    expect(divider.attributes('aria-valuemin')).toBe(String(MIN_PANEL_WIDTH));
+    expect(divider.attributes('aria-valuemin')).toBe(
+      String(DEFAULT_MIN_PANEL_WIDTH),
+    );
     expect(divider.attributes('aria-valuenow')).toBe('300');
     expect(divider.attributes('tabindex')).toBe('0');
   });
@@ -144,14 +146,16 @@ describe('<MznLayoutLeftPanel />', () => {
 
   it('should stop narrowing at the minimum', async () => {
     const wrapper = mount(MznLayoutLeftPanel, {
-      props: { defaultWidth: MIN_PANEL_WIDTH, open: true },
+      props: { defaultWidth: DEFAULT_MIN_PANEL_WIDTH, open: true },
     });
 
     await wrapper
       .get(`.${classes.divider}`)
       .trigger('keydown', { key: 'ArrowLeft' });
 
-    expect(wrapper.emitted('widthChange')?.[0]).toEqual([MIN_PANEL_WIDTH]);
+    expect(wrapper.emitted('widthChange')?.[0]).toEqual([
+      DEFAULT_MIN_PANEL_WIDTH,
+    ]);
   });
 
   it('should mark the divider while it is being dragged', async () => {
@@ -212,3 +216,189 @@ describe('<MznLayoutRightPanel />', () => {
     expect(wrapper.emitted('widthChange')?.[0]).toEqual([310]);
   });
 });
+
+describe.each([
+  {
+    component: MznLayoutRightPanel,
+    grow: 'ArrowLeft',
+    name: 'MznLayoutRightPanel',
+    shrink: 'ArrowRight',
+    sign: -1,
+  },
+  {
+    component: MznLayoutLeftPanel,
+    grow: 'ArrowRight',
+    name: 'MznLayoutLeftPanel',
+    shrink: 'ArrowLeft',
+    sign: 1,
+  },
+] as const)(
+  '<$name /> minWidth / maxWidth',
+  ({ component, grow, shrink, sign }) => {
+    type PanelProps = {
+      defaultWidth?: number;
+      maxWidth?: number;
+      minWidth?: number;
+    };
+
+    beforeEach(() => {
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        cb(0);
+
+        return 0;
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    const setup = (props: PanelProps) => {
+      const wrapper = mount(component, {
+        attachTo: document.body,
+        props: { ...props, open: true },
+      });
+      const getPanel = () => wrapper.get('aside');
+      const getDivider = () => wrapper.get(`.${classes.divider}`);
+      const widths = (): number[] =>
+        (wrapper.emitted('widthChange') ?? []).map(([w]) => w as number);
+
+      return { getDivider, getPanel, widths, wrapper };
+    };
+
+    /** Drags the divider by `growBy` px in the direction that widens the panel. */
+    const drag = async (
+      divider: ReturnType<ReturnType<typeof setup>['getDivider']>,
+      growBy: number,
+    ) => {
+      await divider.trigger('mousedown', { clientX: 500 });
+      document.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: 500 + sign * growBy }),
+      );
+      document.dispatchEvent(new MouseEvent('mouseup'));
+      await nextTick();
+    };
+
+    it('should clamp defaultWidth to maxWidth on mount', () => {
+      const { getDivider, getPanel } = setup({
+        defaultWidth: 800,
+        maxWidth: 560,
+      });
+
+      expect(getPanel().attributes('style')).toContain('560px');
+      expect(getDivider().attributes('aria-valuenow')).toBe('560');
+    });
+
+    it('should clamp defaultWidth to minWidth on mount', () => {
+      const { getDivider, getPanel } = setup({
+        defaultWidth: 300,
+        minWidth: 360,
+      });
+
+      expect(getPanel().attributes('style')).toContain('360px');
+      expect(getDivider().attributes('aria-valuenow')).toBe('360');
+    });
+
+    it('should let minWidth go below the default 240px floor', async () => {
+      const { getDivider, getPanel, widths } = setup({
+        defaultWidth: 200,
+        minWidth: 160,
+      });
+
+      expect(getPanel().attributes('style')).toContain('200px');
+
+      await drag(getDivider(), -500);
+
+      expect(widths().at(-1)).toBe(160);
+      expect(getPanel().attributes('style')).toContain('160px');
+    });
+
+    it('should reflect minWidth and maxWidth in aria-valuemin and aria-valuemax', () => {
+      const { getDivider } = setup({
+        defaultWidth: 400,
+        maxWidth: 560,
+        minWidth: 360,
+      });
+
+      expect(getDivider().attributes('aria-valuemin')).toBe('360');
+      expect(getDivider().attributes('aria-valuemax')).toBe('560');
+    });
+
+    it('should leave aria-valuemax out when maxWidth is not set', () => {
+      const { getDivider } = setup({ defaultWidth: 400 });
+
+      expect(getDivider().attributes('aria-valuemin')).toBe(
+        String(DEFAULT_MIN_PANEL_WIDTH),
+      );
+      expect(getDivider().attributes('aria-valuemax')).toBeUndefined();
+    });
+
+    it('should stop a drag at maxWidth and start the next drag from there', async () => {
+      const { getDivider, getPanel, widths } = setup({
+        defaultWidth: 400,
+        maxWidth: 560,
+        minWidth: 360,
+      });
+
+      await drag(getDivider(), 400);
+
+      expect(widths().at(-1)).toBe(560);
+      expect(Math.max(...widths())).toBe(560);
+      expect(getDivider().attributes('aria-valuenow')).toBe('560');
+
+      // Dragging back must move the panel at once: no hidden width to unwind.
+      await drag(getDivider(), -10);
+
+      expect(widths().at(-1)).toBe(550);
+      expect(getPanel().attributes('style')).toContain('550px');
+    });
+
+    it('should stop a drag at minWidth', async () => {
+      const { getDivider, widths } = setup({
+        defaultWidth: 400,
+        maxWidth: 560,
+        minWidth: 360,
+      });
+
+      await drag(getDivider(), -400);
+
+      expect(widths().at(-1)).toBe(360);
+    });
+
+    it('should not pile up arrow-key steps past maxWidth', async () => {
+      const { getDivider, widths } = setup({
+        defaultWidth: 550,
+        maxWidth: 560,
+      });
+
+      await getDivider().trigger('keydown', { key: grow });
+      await getDivider().trigger('keydown', { key: grow });
+      await getDivider().trigger('keydown', { key: grow });
+
+      expect(widths().at(-1)).toBe(560);
+      expect(getDivider().attributes('aria-valuenow')).toBe('560');
+
+      await getDivider().trigger('keydown', { key: shrink });
+
+      expect(widths().at(-1)).toBe(550);
+    });
+
+    it('should re-clamp the width when maxWidth shrinks after mount', async () => {
+      const { getDivider, getPanel, widths, wrapper } = setup({
+        defaultWidth: 500,
+      });
+
+      expect(getPanel().attributes('style')).toContain('500px');
+
+      await wrapper.setProps({ maxWidth: 420 });
+
+      expect(getPanel().attributes('style')).toContain('420px');
+      expect(getDivider().attributes('aria-valuenow')).toBe('420');
+      expect(widths()).toEqual([]);
+
+      await getDivider().trigger('keydown', { key: shrink });
+
+      expect(widths().at(-1)).toBe(410);
+    });
+  },
+);

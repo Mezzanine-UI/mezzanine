@@ -289,6 +289,77 @@ class LayoutNarrowViewportComponent {
   }
 }
 
+@Component({
+  selector: 'story-layout-width-limits',
+  standalone: true,
+  imports: [
+    MznLayout,
+    MznLayoutMain,
+    MznLayoutLeftPanel,
+    MznLayoutRightPanel,
+    MznNavigation,
+    MznNavigationHeader,
+    MznNavigationOption,
+    MznNavigationFooter,
+  ],
+  template: `
+    <div mznLayout>
+      <nav mznNavigation [activatedPath]="activatedPath">
+        <header mznNavigationHeader>
+          <span title>Mezzanine</span>
+        </header>
+        <mzn-navigation-option
+          [icon]="HomeIcon"
+          title="首頁"
+        ></mzn-navigation-option>
+        <mzn-navigation-option
+          [icon]="UserIcon"
+          title="會員管理"
+        ></mzn-navigation-option>
+        <footer mznNavigationFooter></footer>
+      </nav>
+      <aside
+        mznLayoutLeftPanel
+        [defaultWidth]="240"
+        [maxWidth]="400"
+        [minWidth]="200"
+        [open]="true"
+      >
+        <div style="padding: var(--mzn-spacing-primitive-24);">
+          <h2>Left Panel</h2>
+          <p>Resizable between 200px and 400px.</p>
+        </div>
+      </aside>
+      <div mznLayoutMain>
+        <div style="height: 100vh; padding: var(--mzn-spacing-primitive-24);">
+          <h1>Main Content</h1>
+          <p
+            >Drag either divider past its limit and back: the panel follows the
+            pointer as soon as it turns around.</p
+          >
+        </div>
+      </div>
+      <aside
+        mznLayoutRightPanel
+        [defaultWidth]="400"
+        [maxWidth]="560"
+        [minWidth]="360"
+        [open]="true"
+      >
+        <div style="padding: var(--mzn-spacing-primitive-24);">
+          <h2>Right Panel</h2>
+          <p>Resizable between 360px and 560px.</p>
+        </div>
+      </aside>
+    </div>
+  `,
+})
+class LayoutWidthLimitsComponent {
+  readonly HomeIcon = HomeIcon;
+  readonly UserIcon = UserIcon;
+  readonly activatedPath = ['首頁'];
+}
+
 export default {
   title: 'Foundation/Layout',
   decorators: [
@@ -297,6 +368,7 @@ export default {
         LayoutPlaygroundComponent,
         LayoutDualPanelsComponent,
         LayoutNarrowViewportComponent,
+        LayoutWidthLimitsComponent,
       ],
     }),
   ],
@@ -322,5 +394,12 @@ export const NarrowViewport: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => ({
     template: `<story-layout-narrow-viewport />`,
+  }),
+};
+
+export const WidthLimits: Story = {
+  name: 'Width Limits',
+  render: () => ({
+    template: `<story-layout-width-limits />`,
   }),
 };

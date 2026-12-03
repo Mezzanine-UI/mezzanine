@@ -378,3 +378,244 @@ describe('MznLayout', () => {
     });
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznLayout, MznLayoutMain, MznLayoutLeftPanel, MznLayoutRightPanel],
+  template: `
+    <div mznLayout>
+      @if (side() === 'left') {
+        <div
+          mznLayoutLeftPanel
+          [defaultWidth]="defaultWidth()"
+          [maxWidth]="maxWidth()"
+          [minWidth]="minWidth()"
+          [open]="true"
+          (widthChange)="widths.push($event)"
+          >Panel</div
+        >
+      }
+      <div mznLayoutMain>Main</div>
+      @if (side() === 'right') {
+        <div
+          mznLayoutRightPanel
+          [defaultWidth]="defaultWidth()"
+          [maxWidth]="maxWidth()"
+          [minWidth]="minWidth()"
+          [open]="true"
+          (widthChange)="widths.push($event)"
+          >Panel</div
+        >
+      }
+    </div>
+  `,
+})
+class WidthLimitsHost {
+  readonly defaultWidth = signal(320);
+  readonly maxWidth = signal<number | undefined>(undefined);
+  readonly minWidth = signal(240);
+  readonly side = signal<'left' | 'right'>('right');
+  readonly widths: number[] = [];
+}
+
+describe.each([
+  {
+    grow: 'ArrowLeft',
+    name: 'MznLayoutRightPanel',
+    shrink: 'ArrowRight',
+    side: 'right',
+    sign: -1,
+  },
+  {
+    grow: 'ArrowRight',
+    name: 'MznLayoutLeftPanel',
+    shrink: 'ArrowLeft',
+    side: 'left',
+    sign: 1,
+  },
+] as const)('$name minWidth / maxWidth', ({ grow, shrink, side, sign }) => {
+  const offsetWidth = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    'offsetWidth',
+  );
+
+  beforeEach(async () => {
+    // JSDOM lays nothing out; give the main area room so only the limits stop the panel.
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      value: 1200,
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [WidthLimitsHost],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    if (offsetWidth) {
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth);
+    }
+  });
+
+  const setup = (props: {
+    defaultWidth: number;
+    maxWidth?: number;
+    minWidth?: number;
+  }) => {
+    const fixture = TestBed.createComponent(WidthLimitsHost);
+    const host = fixture.componentInstance;
+
+    host.side.set(side);
+    host.defaultWidth.set(props.defaultWidth);
+    host.maxWidth.set(props.maxWidth);
+    if (props.minWidth !== undefined) host.minWidth.set(props.minWidth);
+    fixture.detectChanges();
+
+    const getPanel = (): HTMLElement =>
+      fixture.nativeElement.querySelector(
+        side === 'left' ? '[mznLayoutLeftPanel]' : '[mznLayoutRightPanel]',
+      );
+    const getDivider = (): HTMLElement =>
+      getPanel().querySelector('[role="separator"]') as HTMLElement;
+    const press = (key: string): void => {
+      getDivider().dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key }),
+      );
+      fixture.detectChanges();
+    };
+    /** Drags the divider by `growBy` px in the direction that widens the panel. */
+    const drag = (growBy: number): void => {
+      getDivider().dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, clientX: 500 }),
+      );
+      document.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: 500 + sign * growBy }),
+      );
+      document.dispatchEvent(new MouseEvent('mouseup'));
+      fixture.detectChanges();
+    };
+
+    return { drag, fixture, getDivider, getPanel, host, press };
+  };
+
+  it('should clamp defaultWidth to maxWidth on mount', () => {
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 800,
+      maxWidth: 560,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('560px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+  });
+
+  it('should clamp defaultWidth to minWidth on mount', () => {
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 300,
+      minWidth: 360,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('360px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('360');
+  });
+
+  it('should let minWidth go below the default 240px floor', () => {
+    const { drag, getPanel, host } = setup({
+      defaultWidth: 200,
+      minWidth: 160,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('200px');
+
+    drag(-500);
+
+    expect(host.widths.at(-1)).toBe(160);
+    expect(getPanel().style.inlineSize).toBe('160px');
+  });
+
+  it('should reflect minWidth and maxWidth in aria-valuemin and aria-valuemax', () => {
+    const { getDivider } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+    });
+
+    expect(getDivider().getAttribute('aria-valuemin')).toBe('360');
+    expect(getDivider().getAttribute('aria-valuemax')).toBe('560');
+  });
+
+  it('should leave aria-valuemax out when maxWidth is not set', () => {
+    const { getDivider } = setup({ defaultWidth: 400 });
+
+    expect(getDivider().getAttribute('aria-valuemin')).toBe('240');
+    expect(getDivider().hasAttribute('aria-valuemax')).toBe(false);
+  });
+
+  it('should stop a drag at maxWidth and start the next drag from there', () => {
+    const { drag, getDivider, getPanel, host } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+    });
+
+    drag(400);
+
+    expect(host.widths.at(-1)).toBe(560);
+    expect(Math.max(...host.widths)).toBe(560);
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+
+    // Dragging back must move the panel at once: no hidden width to unwind.
+    drag(-10);
+
+    expect(host.widths.at(-1)).toBe(550);
+    expect(getPanel().style.inlineSize).toBe('550px');
+  });
+
+  it('should stop a drag at minWidth', () => {
+    const { drag, host } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+    });
+
+    drag(-400);
+
+    expect(host.widths.at(-1)).toBe(360);
+  });
+
+  it('should not pile up arrow-key steps past maxWidth', () => {
+    const { getDivider, host, press } = setup({
+      defaultWidth: 550,
+      maxWidth: 560,
+    });
+
+    press(grow);
+    press(grow);
+    press(grow);
+
+    expect(host.widths.at(-1)).toBe(560);
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+
+    press(shrink);
+
+    expect(host.widths.at(-1)).toBe(550);
+  });
+
+  it('should re-clamp the width when maxWidth shrinks after mount', () => {
+    const { fixture, getDivider, getPanel, host, press } = setup({
+      defaultWidth: 500,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('500px');
+
+    host.maxWidth.set(420);
+    fixture.detectChanges();
+
+    expect(getPanel().style.inlineSize).toBe('420px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('420');
+    expect(host.widths).toEqual([]);
+
+    press(shrink);
+
+    expect(host.widths.at(-1)).toBe(410);
+  });
+});

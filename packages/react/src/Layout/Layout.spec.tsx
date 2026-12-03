@@ -530,3 +530,212 @@ describe('<Layout.LeftPanel />', () => {
     expect(onWidthChange).toHaveBeenLastCalledWith(320);
   });
 });
+
+describe.each([
+  {
+    grow: 'ArrowLeft',
+    name: 'Layout.RightPanel',
+    shrink: 'ArrowRight',
+    sign: -1,
+  },
+  {
+    grow: 'ArrowRight',
+    name: 'Layout.LeftPanel',
+    shrink: 'ArrowLeft',
+    sign: 1,
+  },
+] as const)('<$name /> minWidth / maxWidth', ({ grow, name, shrink, sign }) => {
+  type PanelProps = {
+    defaultWidth?: number;
+    maxWidth?: number;
+    minWidth?: number;
+    onWidthChange?: (width: number) => void;
+  };
+
+  const renderLayout = (props: PanelProps) => {
+    const panel =
+      name === 'Layout.RightPanel' ? (
+        <LayoutRightPanel {...props} open>
+          <div>Panel</div>
+        </LayoutRightPanel>
+      ) : (
+        <LayoutLeftPanel {...props} open>
+          <div>Panel</div>
+        </LayoutLeftPanel>
+      );
+
+    return (
+      <Layout>
+        <LayoutMain>
+          <div>Main</div>
+        </LayoutMain>
+        {panel}
+      </Layout>
+    );
+  };
+
+  const setup = (props: PanelProps) => {
+    const result = render(renderLayout(props));
+    const host = result.getHostHTMLElement();
+    const getPanel = () => host.querySelector('aside') as HTMLElement;
+    const getDivider = () =>
+      host.querySelector(`.${classes.divider}`) as HTMLElement;
+
+    return { ...result, getDivider, getPanel };
+  };
+
+  /** Drags the divider by `growBy` px in the direction that widens the panel. */
+  const drag = (divider: HTMLElement, growBy: number) => {
+    act(() => {
+      fireEvent.mouseDown(divider, { clientX: 500 });
+    });
+    act(() => {
+      fireEvent.mouseMove(document, { clientX: 500 + sign * growBy });
+    });
+    act(() => {
+      fireEvent.mouseUp(document);
+    });
+  };
+
+  it('should clamp defaultWidth to maxWidth on mount', () => {
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 800,
+      maxWidth: 560,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('560px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+  });
+
+  it('should clamp defaultWidth to minWidth on mount', () => {
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 300,
+      minWidth: 360,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('360px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('360');
+  });
+
+  it('should let minWidth go below the default 240px floor', () => {
+    const onWidthChange = jest.fn();
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 200,
+      minWidth: 160,
+      onWidthChange,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('200px');
+
+    drag(getDivider(), -500);
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(160);
+    expect(getPanel().style.inlineSize).toBe('160px');
+  });
+
+  it('should reflect minWidth and maxWidth in aria-valuemin and aria-valuemax', () => {
+    const { getDivider } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+    });
+
+    expect(getDivider().getAttribute('aria-valuemin')).toBe('360');
+    expect(getDivider().getAttribute('aria-valuemax')).toBe('560');
+  });
+
+  it('should leave aria-valuemax out when maxWidth is not set', () => {
+    const { getDivider } = setup({ defaultWidth: 400 });
+
+    expect(getDivider().getAttribute('aria-valuemin')).toBe(
+      `${MIN_PANEL_WIDTH}`,
+    );
+    expect(getDivider().hasAttribute('aria-valuemax')).toBe(false);
+  });
+
+  it('should stop a drag at maxWidth and start the next drag from there', () => {
+    const onWidthChange = jest.fn();
+    const { getDivider, getPanel } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+      onWidthChange,
+    });
+
+    drag(getDivider(), 400);
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(560);
+    expect(Math.max(...onWidthChange.mock.calls.map(([w]) => w))).toBe(560);
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+
+    // Dragging back must move the panel at once: no hidden width to unwind.
+    drag(getDivider(), -10);
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(550);
+    expect(getPanel().style.inlineSize).toBe('550px');
+  });
+
+  it('should stop a drag at minWidth', () => {
+    const onWidthChange = jest.fn();
+    const { getDivider } = setup({
+      defaultWidth: 400,
+      maxWidth: 560,
+      minWidth: 360,
+      onWidthChange,
+    });
+
+    drag(getDivider(), -400);
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(360);
+  });
+
+  it('should not pile up arrow-key steps past maxWidth', () => {
+    const onWidthChange = jest.fn();
+    const { getDivider } = setup({
+      defaultWidth: 550,
+      maxWidth: 560,
+      onWidthChange,
+    });
+
+    act(() => {
+      fireEvent.keyDown(getDivider(), { key: grow });
+    });
+    act(() => {
+      fireEvent.keyDown(getDivider(), { key: grow });
+    });
+    act(() => {
+      fireEvent.keyDown(getDivider(), { key: grow });
+    });
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(560);
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('560');
+
+    act(() => {
+      fireEvent.keyDown(getDivider(), { key: shrink });
+    });
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(550);
+  });
+
+  it('should re-clamp the width when maxWidth shrinks after mount', () => {
+    const onWidthChange = jest.fn();
+    const { getDivider, getPanel, rerender } = setup({
+      defaultWidth: 500,
+      onWidthChange,
+    });
+
+    expect(getPanel().style.inlineSize).toBe('500px');
+
+    rerender(renderLayout({ defaultWidth: 500, maxWidth: 420, onWidthChange }));
+
+    expect(getPanel().style.inlineSize).toBe('420px');
+    expect(getDivider().getAttribute('aria-valuenow')).toBe('420');
+    expect(onWidthChange).not.toHaveBeenCalled();
+
+    act(() => {
+      fireEvent.keyDown(getDivider(), { key: shrink });
+    });
+
+    expect(onWidthChange).toHaveBeenLastCalledWith(410);
+  });
+});
