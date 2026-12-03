@@ -72,7 +72,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       #triggerEl
       [format]="resolvedFormat()"
       [value]="displayValue()"
-      [placeholder]="placeholder()"
+      [placeholder]="placeholder() || undefined"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       [required]="required()"
@@ -172,7 +172,9 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
   readonly pendingValue = signal<DateType | undefined>(undefined);
 
   protected readonly resolvedFormat = computed(() => {
-    if (this.format()) return this.format()!;
+    const format = this.format();
+
+    if (format) return format;
     return this.hideSecond() ? 'HH:mm' : this.config.defaultTimeFormat;
   });
 
