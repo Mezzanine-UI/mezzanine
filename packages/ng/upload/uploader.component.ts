@@ -70,8 +70,10 @@ import {
       <div [class]="contentClass">
         <i mznIcon [class]="uploadIconClass" [icon]="resolvedUploadIcon()"></i>
         <p mznTypography [class]="uploadLabelClass">
+          <!-- Mirror React: the label and a separate plain-space text node
+               (a single merged text node measures slightly differently). -->
           @if (resolvedUploadLabel()) {
-            {{ resolvedUploadLabel() }}<span>&nbsp;</span>
+            {{ resolvedUploadLabel() }}<ng-container>{{ ' ' }}</ng-container>
           }
           <span
             [class]="clickToUploadClass"

@@ -68,6 +68,9 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    // `type` is an input on a `div` host; keep a static `type="icon"` from
+    // leaking as an HTML attribute (React renders none).
+    '[attr.type]': 'null',
   },
   // React renders error-message as a sibling of the `.mzn-upload-item`
   // host (Fragment) so it takes full width with margin-top. Angular's
@@ -116,9 +119,16 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
           }
         </div>
         <div [class]="contentClass">
-          <p #nameEl mznTypography [class]="nameClass" [ellipsis]="true">{{
-            resolvedFileName()
-          }}</p>
+          <!-- React's Typography sets title to its string children when
+               ellipsis is on; MznTypography does not, so set it here. -->
+          <p
+            #nameEl
+            mznTypography
+            [attr.title]="resolvedFileName()"
+            [class]="nameClass"
+            [ellipsis]="true"
+            >{{ resolvedFileName() }}</p
+          >
           @if (shouldShowFileSize()) {
             <p mznTypography [class]="fontSizeClass">{{
               formattedFileSize()
@@ -133,6 +143,7 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
           </div>
           <button
             mznClearActions
+            role="button"
             type="standard"
             [class]="closeIconClass"
             (clicked)="onCancel($event)"
@@ -164,6 +175,7 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
           mznIcon
           [icon]="trashIconDef"
           [class]="deleteIconClass"
+          [clickable]="true"
           [size]="16"
           color="neutral-solid"
           (click)="onDelete($event)"
