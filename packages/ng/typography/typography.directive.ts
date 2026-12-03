@@ -1,4 +1,12 @@
-import { computed, Directive, input } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  Directive,
+  effect,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 import {
   toTypographyCssVars,
   TypographyAlign,
@@ -15,6 +23,9 @@ import clsx from 'clsx';
  * 使用 attribute selector `[mznTypography]`，可套用於任意 HTML 元素，
  * 透過 `variant` 套用設計系統中定義的語意排版類型（如 `h1`、`body`、`caption` 等）。
  * 支援 `color`、`align`、`display` 等 CSS 變數控制，以及 `ellipsis` 單行截斷。
+ * With `ellipsis`, the host gets a `title` equal to its text when its content
+ * is plain text (React's `typeof children === 'string'`), so the full text
+ * stays readable on hover; a consumer `title` takes precedence.
  *
  * @example
  * ```html
@@ -34,6 +45,11 @@ import clsx from 'clsx';
   },
 })
 export class MznTypography {
+  private readonly hostElRef = inject(ElementRef<HTMLElement>);
+
+  /** The `title` this directive last wrote, to tell it from a consumer's. */
+  private appliedTitle: string | null = null;
+
   /**
    * 語意排版類型。
    * @default 'body'
@@ -61,6 +77,65 @@ export class MznTypography {
    */
   readonly noWrap = input(false);
 
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    let observer: MutationObserver | null = null;
+
+    const stop = (): void => {
+      observer?.disconnect();
+      observer = null;
+    };
+
+    // React: `title = ellipsis && typeof children === 'string' ? children
+    // : undefined`. The host's content is projected DOM here, so it is read
+    // from the DOM and kept in sync with a MutationObserver while
+    // `ellipsis` is on.
+    effect(() => {
+      const host = this.hostElRef.nativeElement;
+
+      if (!this.ellipsis()) {
+        stop();
+        this.applyTitle(null);
+
+        return;
+      }
+
+      const sync = (): void => this.applyTitle(readPlainText(host));
+
+      sync();
+
+      if (!observer && typeof MutationObserver !== 'undefined') {
+        observer = new MutationObserver(sync);
+        observer.observe(host, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+      }
+    });
+
+    destroyRef.onDestroy(stop);
+  }
+
+  /**
+   * Writes the automatic `title`, unless the host carries a `title` this
+   * directive did not write (a consumer's), which always wins.
+   */
+  private applyTitle(value: string | null): void {
+    const host: HTMLElement = this.hostElRef.nativeElement;
+    const current = host.getAttribute('title');
+
+    if (current !== null && current !== this.appliedTitle) return;
+
+    if (value === null) {
+      if (current !== null) host.removeAttribute('title');
+    } else if (current !== value) {
+      host.setAttribute('title', value);
+    }
+
+    this.appliedTitle = value;
+  }
+
   protected readonly hostClasses = computed((): string =>
     clsx(classes.type(this.variant()), {
       [classes.align]: this.align(),
@@ -79,4 +154,24 @@ export class MznTypography {
         display: this.display(),
       }) as Record<string, string | undefined>,
   );
+}
+
+/**
+ * Angular counterpart of React's `typeof children === 'string'`: the host's
+ * text when every child node is text (template comments are ignored), or
+ * `null` when it is empty or holds elements.
+ */
+function readPlainText(host: HTMLElement): string | null {
+  const nodes = Array.from(host.childNodes).filter(
+    (node) => node.nodeType !== Node.COMMENT_NODE,
+  );
+
+  if (!nodes.length || nodes.some((node) => node.nodeType !== Node.TEXT_NODE)) {
+    return null;
+  }
+
+  return nodes
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .trim();
 }
