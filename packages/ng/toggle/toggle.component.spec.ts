@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MznFormField } from '@mezzanine-ui/ng/form';
@@ -140,6 +140,68 @@ describe('MznToggle', () => {
       expect(ariaDisabled(createFixture(TestDisabledComponent).fixture)).toBe(
         'true',
       );
+    });
+  });
+
+  describe('defaultChecked and inputProps (as React)', () => {
+    @Component({
+      standalone: true,
+      imports: [MznToggle],
+      template: `
+        <div
+          mznToggle
+          label="Uncontrolled"
+          [defaultChecked]="true"
+          [inputProps]="inputProps()"
+        ></div>
+      `,
+    })
+    class UncontrolledHost {
+      readonly inputProps = signal<
+        Record<string, string | number | boolean | null | undefined> | undefined
+      >({
+        'aria-label': 'Auto save',
+        'data-test': 'x',
+        name: 'autosave',
+        type: 'text',
+      });
+    }
+
+    it('starts checked from defaultChecked and toggles internally', () => {
+      const fixture = TestBed.createComponent(UncontrolledHost);
+
+      fixture.detectChanges();
+
+      const input: HTMLInputElement =
+        fixture.nativeElement.querySelector('input');
+
+      expect(input.checked).toBe(true);
+
+      input.click();
+      fixture.detectChanges();
+
+      expect(input.checked).toBe(false);
+    });
+
+    it('applies inputProps to the native input and skips managed attributes', () => {
+      const fixture = TestBed.createComponent(UncontrolledHost);
+
+      fixture.detectChanges();
+
+      const input: HTMLInputElement =
+        fixture.nativeElement.querySelector('input');
+
+      expect(input.getAttribute('aria-label')).toBe('Auto save');
+      expect(input.getAttribute('data-test')).toBe('x');
+      expect(input.getAttribute('name')).toBe('autosave');
+      expect(input.getAttribute('type')).toBe('checkbox');
+
+      fixture.componentInstance.inputProps.set({ name: 'other' });
+      fixture.detectChanges();
+
+      expect(input.hasAttribute('aria-label')).toBe(false);
+      expect(input.hasAttribute('data-test')).toBe(false);
+      expect(input.getAttribute('name')).toBe('other');
     });
   });
 });

@@ -2,9 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   input,
+  linkedSignal,
+  Renderer2,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import {
@@ -15,6 +20,16 @@ import clsx from 'clsx';
 import { MZN_FORM_CONTROL } from '@mezzanine-ui/ng/form';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+
+/** Native input attributes the toggle binds itself; `inputProps` skips them. */
+const MANAGED_INPUT_ATTRS: ReadonlySet<string> = new Set([
+  'aria-checked',
+  'aria-disabled',
+  'checked',
+  'class',
+  'disabled',
+  'type',
+]);
 
 /**
  * 切換開關元件。
@@ -37,7 +52,9 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
   host: {
     '[class]': 'hostClasses()',
     '[attr.checked]': 'null',
+    '[attr.defaultChecked]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.inputProps]': 'null',
     '[attr.label]': 'null',
     '[attr.size]': 'null',
     '[attr.supportingText]': 'null',
@@ -46,6 +63,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
     <div [class]="inputContainerClass">
       <span [class]="knobClass"></span>
       <input
+        #nativeInput
         type="checkbox"
         [attr.aria-checked]="resolvedChecked()"
         [attr.aria-disabled]="ariaDisabled()"
@@ -79,11 +97,29 @@ export class MznToggle implements ControlValueAccessor {
   readonly checked = input<boolean>();
 
   /**
+   * Initial checked state while `checked` is unset (uncontrolled). A value
+   * written by Angular Forms replaces it. Mirrors React `defaultChecked`.
+   */
+  readonly defaultChecked = input<boolean | undefined>(undefined);
+
+  /**
    * 是否禁用。Left unset, no `aria-disabled` is rendered outside a form field,
    * as React's `aria-disabled={disabled}`.
    * @default undefined
    */
   readonly disabled = input<boolean | undefined>(undefined);
+
+  /**
+   * Extra attributes applied to the native `<input type="checkbox">`
+   * (e.g. `id`, `name`, `aria-*`, `data-*`). `false` / `null` removes the
+   * attribute. Attributes the toggle manages itself (`type`, `class`,
+   * `checked`, `disabled`, `aria-checked`, `aria-disabled`) are ignored.
+   * Mirrors React `inputProps`; event handlers are not supported, use Angular
+   * event bindings instead.
+   */
+  readonly inputProps = input<
+    Record<string, string | number | boolean | null | undefined> | undefined
+  >(undefined);
 
   /** 主要標籤文字。 */
   readonly label = input<string>();
@@ -94,8 +130,13 @@ export class MznToggle implements ControlValueAccessor {
   /** 輔助說明文字。 */
   readonly supportingText = input<string>();
 
-  private readonly internalChecked = signal(false);
+  private readonly internalChecked = linkedSignal(
+    (): boolean => this.defaultChecked() ?? false,
+  );
   private readonly internalDisabled = signal(false);
+  private readonly nativeInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('nativeInput');
+  private readonly renderer = inject(Renderer2);
 
   readonly resolvedChecked = computed(
     (): boolean => this.checked() ?? this.internalChecked(),
@@ -106,6 +147,38 @@ export class MznToggle implements ControlValueAccessor {
   );
 
   private readonly formControl = inject(MZN_FORM_CONTROL, { optional: true });
+
+  constructor() {
+    // Apply `inputProps` to the native input, removing keys that were dropped.
+    let applied: string[] = [];
+
+    effect(() => {
+      const el = this.nativeInput().nativeElement;
+      const props = this.inputProps() ?? {};
+      const next: string[] = [];
+
+      for (const key of applied) {
+        if (!(key in props)) this.renderer.removeAttribute(el, key);
+      }
+
+      for (const [key, value] of Object.entries(props)) {
+        if (MANAGED_INPUT_ATTRS.has(key)) continue;
+
+        if (value === false || value == null) {
+          this.renderer.removeAttribute(el, key);
+        } else {
+          this.renderer.setAttribute(
+            el,
+            key,
+            value === true ? '' : String(value),
+          );
+          next.push(key);
+        }
+      }
+
+      applied = next;
+    });
+  }
 
   /**
    * React renders `aria-disabled={disabled}` with `disabled` falling back to

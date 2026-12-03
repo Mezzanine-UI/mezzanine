@@ -129,6 +129,7 @@ export const InformationType: Story = {
 export const WithWarningMessage: Story = {
   args: {
     type: 'standard',
+    annotationClassName: 'foo',
     supportingActionName: '查看發佈紀錄',
     warningMessage: '部分內容未通過驗證，請調整後重試',
   },
@@ -136,6 +137,7 @@ export const WithWarningMessage: Story = {
     props: args,
     template: `
       <div mznPageFooter
+        [annotationClassName]="annotationClassName"
         [type]="type"
         [supportingActionName]="supportingActionName"
         [warningMessage]="warningMessage"

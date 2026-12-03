@@ -149,4 +149,56 @@ describe('MznPagination', () => {
 
     expect(itemHosts.every((h) => !h.hasAttribute('aria-label'))).toBe(true);
   });
+
+  describe('React-named API', () => {
+    @Component({
+      standalone: true,
+      imports: [MznPagination],
+      template: `
+        <ng-template #custom let-item>
+          <span class="custom-item">{{ item.type }}-{{ item.page }}</span>
+        </ng-template>
+        <div
+          mznPagination
+          [itemRender]="useCustom ? custom : undefined"
+          [showPageSizeOptions]="true"
+          [total]="50"
+          (changePageSize)="sizes.push($event)"
+          (pageSizeChanged)="legacySizes.push($event)"
+        ></div>
+      `,
+    })
+    class ReactApiHost {
+      useCustom = false;
+      sizes: number[] = [];
+      legacySizes: number[] = [];
+    }
+
+    it('renders items through itemRender', () => {
+      const fixture = TestBed.createComponent(ReactApiHost);
+
+      fixture.componentInstance.useCustom = true;
+      fixture.detectChanges();
+
+      const custom = fixture.nativeElement.querySelectorAll('.custom-item');
+
+      expect(custom.length).toBeGreaterThan(0);
+      expect(custom[0].textContent).toBe('previous-0');
+    });
+
+    it('emits changePageSize together with pageSizeChanged', () => {
+      const fixture = TestBed.createComponent(ReactApiHost);
+
+      fixture.detectChanges();
+
+      const pageSize = fixture.debugElement.query((de) =>
+        de.nativeElement.hasAttribute?.('mznPaginationPageSize'),
+      );
+
+      pageSize.componentInstance.pageSizeChanged.emit(20);
+
+      expect(fixture.componentInstance.sizes).toEqual([20]);
+      expect(fixture.componentInstance.legacySizes).toEqual([20]);
+    });
+  });
 });

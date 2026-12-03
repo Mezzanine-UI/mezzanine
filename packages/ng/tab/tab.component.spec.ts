@@ -7,7 +7,12 @@ import { MznTabItem } from './tab-item.component';
   standalone: true,
   imports: [MznTabs, MznTabItem],
   template: `
-    <div mznTabs [activeKey]="activeKey" (activeKeyChange)="activeKey = $event">
+    <div
+      mznTabs
+      [activeKey]="activeKey"
+      (activeKeyChange)="activeKey = $event"
+      (change)="changes.push($event)"
+    >
       <button mznTabItem [key]="0">Tab 1</button>
       <button mznTabItem [key]="1">Tab 2</button>
       <button mznTabItem [key]="2" [disabled]="true">Tab 3</button>
@@ -16,6 +21,7 @@ import { MznTabItem } from './tab-item.component';
 })
 class TestHostComponent {
   activeKey: string | number = 0;
+  changes: Array<{ activeKey: string | number; index: number }> = [];
 }
 
 @Component({
@@ -103,5 +109,19 @@ describe('MznTabs', () => {
 
     expect(buttons[1].classList.contains('mzn-tab__item--active')).toBe(true);
     expect(buttons[0].classList.contains('mzn-tab__item--active')).toBe(false);
+  });
+
+  it('emits change with the new key and index, mirroring React onChange', () => {
+    const { fixture, host } = createFixture();
+    const buttons = fixture.nativeElement.querySelectorAll('button');
+
+    buttons[0].click();
+    expect(host.changes).toEqual([]);
+
+    buttons[1].click();
+    fixture.detectChanges();
+
+    expect(host.changes).toEqual([{ activeKey: 1, index: 1 }]);
+    expect(host.activeKey).toBe(1);
   });
 });
