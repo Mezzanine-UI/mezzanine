@@ -29,9 +29,9 @@ import { MznTimePanelColumn } from './time-panel-column.component';
  *
  * <div mznTimePanel
  *   [value]="pendingTime"
- *   (timeChanged)="onTimeChange($event)"
- *   (confirmed)="onConfirm()"
- *   (cancelled)="onCancel()"
+ *   (change)="onTimeChange($event)"
+ *   (confirm)="onConfirm()"
+ *   (cancel)="onCancel()"
  * ></div>
  * ```
  */
@@ -85,8 +85,8 @@ import { MznTimePanelColumn } from './time-panel-column.component';
       mznCalendarFooterActions
       cancelText="Cancel"
       confirmText="Ok"
-      (cancelled)="cancelled.emit()"
-      (confirmed)="confirmed.emit()"
+      (cancelled)="onCancel()"
+      (confirmed)="onConfirm()"
     ></div>
   `,
 })
@@ -115,11 +115,30 @@ export class MznTimePanel {
   /** 當前顯示值。 */
   readonly value = input<DateType | undefined>(undefined);
 
-  /** 時間變更事件（pending，尚未提交）。 */
+  /** Emits when the cancel action is clicked. Mirrors React `onCancel`. */
+  readonly cancel = output<void>();
+  /**
+   * Emits the new (pending, not yet committed) time when a column unit is
+   * clicked. Mirrors React `onChange`.
+   */
+  readonly change = output<DateType>();
+  /** Emits when the confirm action is clicked. Mirrors React `onConfirm`. */
+  readonly confirm = output<void>();
+
+  /**
+   * 時間變更事件（pending，尚未提交）。
+   * @deprecated Use `(change)` instead.
+   */
   readonly timeChanged = output<DateType>();
-  /** 確認事件。 */
+  /**
+   * 確認事件。
+   * @deprecated Use `(confirm)` instead.
+   */
   readonly confirmed = output<void>();
-  /** 取消事件。 */
+  /**
+   * 取消事件。
+   * @deprecated Use `(cancel)` instead.
+   */
   readonly cancelled = output<void>();
 
   protected readonly hostClass = classes.host;
@@ -163,5 +182,16 @@ export class MznTimePanel {
 
     const result = setters[granularity](current, unit.value);
     this.timeChanged.emit(result);
+    this.change.emit(result);
+  }
+
+  protected onCancel(): void {
+    this.cancelled.emit();
+    this.cancel.emit();
+  }
+
+  protected onConfirm(): void {
+    this.confirmed.emit();
+    this.confirm.emit();
   }
 }

@@ -152,6 +152,30 @@ describe('MznTimePanel', () => {
     fixture.detectChanges();
     expect(host.lastChanged).toBeTruthy();
   });
+
+  it('should emit React-named change / confirm / cancel alongside the old outputs', () => {
+    const panel = fixture.debugElement.query(By.directive(MznTimePanel))
+      .componentInstance as MznTimePanel;
+    const calls: string[] = [];
+    const changes: DateType[] = [];
+    panel.change.subscribe((v) => changes.push(v));
+    panel.confirm.subscribe(() => calls.push('confirm'));
+    panel.cancel.subscribe(() => calls.push('cancel'));
+
+    fixture.nativeElement
+      .querySelector('[mznTimePanelColumn]')
+      ?.querySelectorAll('button')?.[5]
+      ?.click();
+    const footer = fixture.nativeElement.querySelectorAll(
+      '.mzn-calendar-footer-actions button',
+    );
+    footer[1]?.click();
+    footer[0]?.click();
+    fixture.detectChanges();
+
+    expect(changes).toEqual([host.lastChanged]);
+    expect(calls).toEqual(['confirm', 'cancel']);
+  });
 });
 
 @Component({
