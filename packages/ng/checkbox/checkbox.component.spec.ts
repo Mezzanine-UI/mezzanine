@@ -294,7 +294,11 @@ describe('MznCheckbox', () => {
 describe('MznCheckboxGroup', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestGroupComponent],
+      imports: [
+        TestGroupComponent,
+        TestGroupLevelComponent,
+        TestGroupRolesComponent,
+      ],
     });
   });
 
@@ -340,4 +344,71 @@ describe('MznCheckboxGroup', () => {
     expect(host.values).toContain('banana');
     expect(host.values).toContain('apple');
   });
+
+  describe('React DOM parity', () => {
+    it('should default the host role to group and keep a consumer role', () => {
+      const { fixture } = createFixture(TestGroupRolesComponent);
+      const groups = fixture.nativeElement.querySelectorAll(
+        '.mzn-checkbox-group',
+      ) as NodeListOf<HTMLElement>;
+
+      expect(groups[0].getAttribute('role')).toBe('group');
+      expect(groups[1].getAttribute('role')).toBe('radiogroup');
+    });
+
+    it('should name the chip level checkbox after the group', () => {
+      const { fixture } = createFixture(TestGroupLevelComponent);
+      const level = fixture.nativeElement.querySelector(
+        'input[type="checkbox"]',
+      ) as HTMLInputElement;
+
+      expect(level.name).toBe('chips-level-control');
+      expect(level.id).toBe('chips-level-control');
+    });
+
+    it("should pass the level's explicit disabled=false through, as React", () => {
+      const { fixture } = createFixture(TestGroupLevelComponent);
+      // The level checkbox is the first checkbox rendered in each group.
+      const first = (group: number): HTMLInputElement =>
+        (
+          fixture.nativeElement.querySelectorAll('.mzn-checkbox-group')[
+            group
+          ] as HTMLElement
+        ).querySelector('input[type="checkbox"]') as HTMLInputElement;
+
+      expect(first(0).hasAttribute('aria-disabled')).toBe(false);
+      expect(first(1).getAttribute('aria-disabled')).toBe('false');
+    });
+  });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox, MznCheckboxGroup],
+  template: `
+    <div mznCheckboxGroup name="a">
+      <div mznCheckbox value="1">One</div>
+    </div>
+    <div mznCheckboxGroup name="b" role="radiogroup">
+      <div mznCheckbox value="1">One</div>
+    </div>
+  `,
+})
+class TestGroupRolesComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox, MznCheckboxGroup],
+  template: `
+    <div mznCheckboxGroup mode="chip" name="chips" [level]="chipLevel">
+      <div mznCheckbox value="1">One</div>
+    </div>
+    <div mznCheckboxGroup name="plain" [level]="plainLevel">
+      <div mznCheckbox value="1">One</div>
+    </div>
+  `,
+})
+class TestGroupLevelComponent {
+  readonly chipLevel = { active: true, label: 'All', mode: 'chip' as const };
+  readonly plainLevel = { active: true, disabled: false, label: 'All' };
+}
