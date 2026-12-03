@@ -243,17 +243,6 @@ export const Playground: Story = {
           (pageSizeChanged)="pageSize.set($event)"
         ></nav>
       </div>
-      <div>
-        Disabled
-        <nav
-          mznPagination
-          [current]="current()"
-          [disabled]="true"
-          [pageSize]="10"
-          [total]="100"
-          (pageChanged)="current.set($event)"
-        ></nav>
-      </div>
     </div>
   `,
 })

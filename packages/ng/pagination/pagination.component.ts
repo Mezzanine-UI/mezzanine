@@ -17,6 +17,8 @@ import { MznPaginationPageSize } from './pagination-page-size.component';
 /** 分頁項目描述。 */
 export interface PaginationItem {
   readonly active: boolean;
+  /** Accessible name of the item's button, as React's `usePagination` sets it. */
+  readonly ariaLabel?: string;
   readonly disabled: boolean;
   readonly page: number;
   readonly type: string;
@@ -113,6 +115,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
                 <div
                   mznPaginationItem
                   [active]="item.active"
+                  [aria-label]="item.ariaLabel"
                   [disabled]="item.disabled"
                   [page]="item.page"
                   [type]="item.type"
@@ -280,6 +283,7 @@ export class MznPagination {
       if (typeof raw === 'number') {
         return {
           active: raw === cur,
+          ariaLabel: `Go to ${raw} page`,
           disabled: dis,
           page: raw,
           type: 'page',
@@ -289,6 +293,7 @@ export class MznPagination {
       if (raw === 'previous') {
         return {
           active: false,
+          ariaLabel: 'Go to previous page',
           disabled: dis || cur === 1,
           page: cur - 1,
           type: 'previous',
@@ -298,6 +303,7 @@ export class MznPagination {
       if (raw === 'next') {
         return {
           active: false,
+          ariaLabel: 'Go to next page',
           disabled: dis || cur === tp,
           page: cur + 1,
           type: 'next',

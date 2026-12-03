@@ -131,4 +131,22 @@ describe('MznPagination', () => {
 
     expect(nextBtn.disabled).toBe(true);
   });
+
+  it('should label the item buttons like React usePagination', () => {
+    const { fixture } = createFixture(TestHostComponent);
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button[type="button"]'),
+    );
+    const labels = buttons.map((b) => b.getAttribute('aria-label'));
+
+    expect(labels[0]).toBe('Go to previous page');
+    expect(labels[1]).toBe('Go to 1 page');
+    expect(labels[labels.length - 1]).toBe('Go to next page');
+
+    const itemHosts: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('[mznPaginationItem]'),
+    );
+
+    expect(itemHosts.every((h) => !h.hasAttribute('aria-label'))).toBe(true);
+  });
 });
