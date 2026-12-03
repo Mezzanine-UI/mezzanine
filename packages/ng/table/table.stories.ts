@@ -254,7 +254,7 @@ interface TransitionRowType extends TableDataSource {
         <h4 style="margin: 0 0 8px 0;"
           >GraphQL Pattern: mutation → refetch → updateDataSource</h4
         >
-        <p style="margin: 0 0 4px 0;"
+        <p
           >Please use "useTableDataSource" to manage data source with
           create/delete</p
         >
@@ -289,7 +289,6 @@ interface TransitionRowType extends TableDataSource {
         <button
           mznButton
           variant="base-primary"
-          type="button"
           [disabled]="!newName().trim()"
           (click)="handleCreate()"
           >Create</button
@@ -2277,7 +2276,6 @@ export const DraggableRows: Story = {
       </p>
       <button
         mznButton
-        type="button"
         variant="base-primary"
         style="margin-bottom: 16px;"
         (click)="simulateRefetch()"
@@ -2399,6 +2397,7 @@ export const PinnableRows: Story = {
         mznTable
         [columns]="columns"
         [dataSource]="dataSource"
+        [scroll]="scroll"
         [toggleable]="toggleableConfig()"
       >
         <ng-template mznTableCellRender="age" let-record>
@@ -2411,6 +2410,7 @@ export const PinnableRows: Story = {
 class ToggleableRowsStoryComponent {
   readonly columns = basicColumns;
   readonly dataSource = basicData;
+  readonly scroll = { y: 300 };
   readonly toggledRowKeys = signal<readonly string[]>(['1', '3']);
 
   readonly toggleableConfig = computed(
