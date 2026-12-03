@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -19,10 +20,51 @@ import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ClockIcon } from '@mezzanine-ui/icons';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
-import { MznPickerTrigger } from '@mezzanine-ui/ng/picker';
+import {
+  type FormattedInputErrorMessages,
+  MznPickerTrigger,
+} from '@mezzanine-ui/ng/picker';
+import type {
+  PopperOffsetOptions,
+  PopperPlacement,
+} from '@mezzanine-ui/ng/popper';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTimePickerPanel } from './time-picker-panel.component';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+
+/**
+ * Input bundle of the time picker, mirroring the parts of React `inputProps`
+ * that have an Angular counterpart.
+ */
+export interface MznTimePickerInputProps {
+  /** `aria-label` of the inner `<input>`. */
+  readonly ariaLabel?: string;
+  /** Native `size` of the inner `<input>`. */
+  readonly size?: number;
+}
+
+/**
+ * Popper bundle of the time picker, mirroring the floating-ui options of
+ * React `popperProps`.
+ */
+export interface MznTimePickerPopperProps {
+  /**
+   * Placement of the time panel popper.
+   * @default 'bottom-start'
+   */
+  readonly placement?: PopperPlacement;
+  /**
+   * Offset of the time panel popper.
+   * @default { mainAxis: 4 }
+   */
+  readonly offsetOptions?: PopperOffsetOptions;
+}
+
+const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
+  enabled: true,
+  invalidInput: 'Input value is not valid.',
+  invalidPaste: 'Pasted content is not valid.',
+};
 
 /**
  * 時間選擇器元件，點擊輸入框開啟時間面板。
@@ -61,6 +103,11 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
     '[attr.format]': 'null',
     '[attr.required]': 'null',
     '[attr.value]': 'null',
+    '[attr.defaultValue]': 'null',
+    '[attr.errorMessages]': 'null',
+    '[attr.inputProps]': 'null',
+    '[attr.popperProps]': 'null',
+    '[attr.warning]': 'null',
   },
   standalone: true,
   imports: [MznIcon, MznPickerTrigger, MznTimePickerPanel],
@@ -70,7 +117,10 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
     <div
       mznPickerTrigger
       #triggerEl
+      [ariaLabel]="inputProps()?.ariaLabel"
+      [errorMessages]="resolvedErrorMessages()"
       [format]="resolvedFormat()"
+      [inputSize]="inputProps()?.size"
       [value]="displayValue()"
       [placeholder]="placeholder() || undefined"
       [disabled]="disabled()"
@@ -81,6 +131,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       [fullWidth]="fullWidth()"
       [size]="size()"
       [validate]="validateFn"
+      [warning]="warning()"
       (inputFocused)="openPanel()"
       (cleared)="onClear()"
       (inputKeydown)="onKeydown($event)"
@@ -106,13 +157,17 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       [hourStep]="hourStep()"
       [minuteStep]="minuteStep()"
       [secondStep]="secondStep()"
+      [popperPlacement]="resolvedPopperPlacement()"
+      [popperOffsetOptions]="resolvedPopperOffsetOptions()"
       (timeChanged)="onPanelChange($event)"
       (confirmed)="onConfirm()"
       (cancelled)="onCancel()"
     ></div>
   `,
 })
-export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
+export class MznTimePicker
+  implements ControlValueAccessor, AfterViewInit, OnInit
+{
   private readonly clickAway = inject(ClickAwayService);
   private readonly config = inject(MZN_CALENDAR_CONFIG);
   private readonly destroyRef = inject(DestroyRef);
@@ -154,9 +209,54 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
   /** 外部值（受控模式）。 */
   readonly value = input<DateType | undefined>(undefined);
 
-  /** 時間變更事件。 */
+  /**
+   * Initial value when uncontrolled, as React `defaultValue`. Read once on
+   * init; ignored when `value` is set.
+   */
+  readonly defaultValue = input<DateType | undefined>(undefined);
+  /**
+   * Error messages of the typed input, as React `errorMessages`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessages = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+  /**
+   * Input bundle, mirroring React `inputProps` (`ariaLabel`, `size`). Hoist it
+   * to a class field or signal.
+   */
+  readonly inputProps = input<MznTimePickerInputProps | undefined>(undefined);
+  /**
+   * Popper bundle of the time panel, mirroring React `popperProps`. Hoist it
+   * to a class field or signal.
+   */
+  readonly popperProps = input<MznTimePickerPopperProps | undefined>(undefined);
+  /**
+   * Whether the field is in the warning state, as React `warning`.
+   * @default false
+   */
+  readonly warning = input(false);
+
+  /**
+   * Emits the committed value (or `undefined` on clear) when the value
+   * changes. Mirrors React `onChange`.
+   */
+  readonly change = output<DateType | undefined>();
+  /**
+   * Emits the open state whenever the panel opens or closes. Mirrors React
+   * `onPanelToggle`.
+   */
+  readonly panelToggle = output<boolean>();
+
+  /**
+   * 時間變更事件。
+   * @deprecated Use `(change)` instead.
+   */
   readonly timeChanged = output<DateType | undefined>();
-  /** 面板開關事件。 */
+  /**
+   * 面板開關事件。
+   * @deprecated Use `(panelToggle)` instead.
+   */
   readonly panelToggled = output<boolean>();
 
   protected readonly clockIcon = ClockIcon;
@@ -171,6 +271,20 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
   readonly isOpen = signal(false);
   readonly internalValue = signal<DateType | undefined>(undefined);
   readonly pendingValue = signal<DateType | undefined>(undefined);
+
+  protected readonly resolvedErrorMessages = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessages() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedPopperPlacement = computed(
+    (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
+  );
+
+  protected readonly resolvedPopperOffsetOptions = computed(
+    (): PopperOffsetOptions =>
+      this.popperProps()?.offsetOptions ?? { mainAxis: 4 },
+  );
 
   protected readonly resolvedFormat = computed(() => {
     const format = this.format();
@@ -199,6 +313,14 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
         this.internalValue.set(v);
       }
     });
+  }
+
+  ngOnInit(): void {
+    // One-shot uncontrolled initial value, as React `defaultValue`.
+    const initial = this.defaultValue();
+    if (initial !== undefined && this.value() === undefined) {
+      this.internalValue.set(initial);
+    }
   }
 
   writeValue(value: DateType | undefined): void {
@@ -232,7 +354,7 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
     const init = this.internalValue() ?? this.computeCurrentTime();
     this.pendingValue.set(init);
     this.isOpen.set(true);
-    this.panelToggled.emit(true);
+    this.emitPanelToggle(true);
   }
 
   protected togglePanel(event: Event): void {
@@ -289,7 +411,7 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
     if (!isoValue) return;
     this.internalValue.set(isoValue);
     this.onChange?.(isoValue);
-    this.timeChanged.emit(isoValue);
+    this.emitChange(isoValue);
     // Keep the panel's pending value in sync so Ok does not restore the old time
     this.pendingValue.set(isoValue);
     this.onTouched?.();
@@ -304,24 +426,24 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
     if (val) {
       this.internalValue.set(val);
       this.onChange?.(val);
-      this.timeChanged.emit(val);
+      this.emitChange(val);
     }
     this.pendingValue.set(undefined);
     this.isOpen.set(false);
-    this.panelToggled.emit(false);
+    this.emitPanelToggle(false);
     this.onTouched?.();
   }
 
   protected onCancel(): void {
     this.pendingValue.set(undefined);
     this.isOpen.set(false);
-    this.panelToggled.emit(false);
+    this.emitPanelToggle(false);
   }
 
   protected onClear(): void {
     this.internalValue.set(undefined);
     this.onChange?.(undefined);
-    this.timeChanged.emit(undefined);
+    this.emitChange(undefined);
     this.onTouched?.();
   }
 
@@ -334,6 +456,18 @@ export class MznTimePicker implements ControlValueAccessor, AfterViewInit {
     if (event.key === 'Enter') {
       this.onConfirm();
     }
+  }
+
+  /** Emits `change` and its deprecated twin `timeChanged`. */
+  private emitChange(value: DateType | undefined): void {
+    this.timeChanged.emit(value);
+    this.change.emit(value);
+  }
+
+  /** Emits `panelToggle` and its deprecated twin `panelToggled`. */
+  private emitPanelToggle(open: boolean): void {
+    this.panelToggled.emit(open);
+    this.panelToggle.emit(open);
   }
 
   private computeCurrentTime(): DateType {
