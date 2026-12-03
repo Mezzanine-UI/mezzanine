@@ -165,7 +165,9 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   readonly pendingEnd = signal<DateType | undefined>(undefined);
 
   protected readonly resolvedFormat = computed((): string => {
-    if (this.format()) return this.format()!;
+    const format = this.format();
+
+    if (format) return format;
 
     return this.hideSecond() ? 'HH:mm' : this.config.defaultTimeFormat;
   });
