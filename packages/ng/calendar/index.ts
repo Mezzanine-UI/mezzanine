@@ -30,6 +30,7 @@ export { MznCalendarYears } from './calendar-years.component';
 export type { CalendarQuickSelectOption } from './calendar-quick-select.component';
 export {
   MznRangeCalendar,
+  type MznRangeCalendarCalendarProps,
   type MznCalendarFooterActionButtonProps,
   type MznCalendarFooterActionsProps,
 } from './range-calendar.component';

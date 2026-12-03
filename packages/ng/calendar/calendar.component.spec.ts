@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { CalendarMethods, DateType } from '@mezzanine-ui/core/calendar';
 import {
   MznCalendar,
@@ -548,5 +549,98 @@ describe('MznCalendar', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
+  });
+
+  describe('React-named outputs', () => {
+    function calendarInstance(): MznCalendar {
+      return fixture.debugElement.query(By.directive(MznCalendar))
+        .componentInstance as MznCalendar;
+    }
+
+    function clickControl(label: string): void {
+      const btn = fixture.nativeElement.querySelector(
+        `[aria-label="${label}"]`,
+      ) as HTMLButtonElement;
+      btn.click();
+      fixture.detectChanges();
+    }
+
+    it('emits change alongside dateChanged on day click', () => {
+      const changes: DateType[] = [];
+      calendarInstance().change.subscribe((d) => changes.push(d));
+      const btn15 = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          '[mznCalendarDays] button',
+        ),
+      ).find((b) => b.textContent?.trim() === '15') as HTMLElement;
+      btn15.click();
+      fixture.detectChanges();
+      expect(changes).toEqual([host.lastEmitted]);
+    });
+
+    it('emits prev / next / doublePrev / doubleNext with the current mode', () => {
+      const calls: string[] = [];
+      const cal = calendarInstance();
+      cal.prev.subscribe((m) => calls.push(`prev:${m}`));
+      cal.next.subscribe((m) => calls.push(`next:${m}`));
+      cal.doublePrev.subscribe((m) => calls.push(`doublePrev:${m}`));
+      cal.doubleNext.subscribe((m) => calls.push(`doubleNext:${m}`));
+      clickControl('Go to previous month');
+      clickControl('Go to next month');
+      clickControl('Go to previous year');
+      clickControl('Go to next year');
+      expect(calls).toEqual([
+        'prev:day',
+        'next:day',
+        'doublePrev:day',
+        'doubleNext:day',
+      ]);
+    });
+
+    it('emits monthControlClick and yearControlClick', () => {
+      const calls: string[] = [];
+      const cal = calendarInstance();
+      cal.monthControlClick.subscribe(() => calls.push('month'));
+      cal.yearControlClick.subscribe(() => calls.push('year'));
+      (
+        fixture.nativeElement.querySelector(
+          '[aria-label^="Select month"]',
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          '[aria-label^="Select year"]',
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+      expect(calls).toEqual(['month', 'year']);
+    });
+
+    it('emits dateHover and cellHover on day hover', () => {
+      const cal = calendarInstance();
+      const dateHovers: DateType[] = [];
+      const cellHovers: DateType[] = [];
+      cal.dateHover.subscribe((d) => dateHovers.push(d));
+      cal.cellHover.subscribe((d) => cellHovers.push(d));
+      const btn = (fixture.nativeElement as HTMLElement).querySelector(
+        '[mznCalendarDays] button',
+      ) as HTMLElement;
+      btn.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(dateHovers.length).toBe(1);
+      expect(cellHovers).toEqual(dateHovers);
+    });
+
+    it('emits monthHover on month board hover', () => {
+      host.mode.set('month');
+      fixture.detectChanges();
+      const hovers: DateType[] = [];
+      calendarInstance().monthHover.subscribe((d) => hovers.push(d));
+      const btn = (fixture.nativeElement as HTMLElement).querySelector(
+        '[mznCalendarMonths] button',
+      ) as HTMLElement;
+      btn.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(hovers.length).toBe(1);
+    });
   });
 });
