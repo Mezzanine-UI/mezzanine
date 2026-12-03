@@ -20,6 +20,7 @@ import { MznTextField } from './text-field.component';
       [readonly]="readonly"
       [size]="size"
       [warning]="warning"
+      (clear)="onClear($event)"
       (cleared)="onCleared()"
     >
       <input [value]="inputValue" placeholder="test" />
@@ -39,6 +40,7 @@ class TestHostComponent {
   readonly = false;
   size: TextFieldSize = 'main';
   warning = false;
+  onClear = jest.fn();
   onCleared = jest.fn();
 }
 
@@ -249,6 +251,32 @@ describe('MznTextField', () => {
       fixture.detectChanges();
       (getEl().querySelector('button') as HTMLButtonElement).click();
       expect(host.onCleared).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit clear (React onClear) with the click event', () => {
+      const { fixture, getEl, host } = createFixture({
+        clearable: true,
+        forceShowClearable: true,
+      });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      (getEl().querySelector('button') as HTMLButtonElement).click();
+      expect(host.onClear).toHaveBeenCalledTimes(1);
+      expect(host.onClear.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    });
+
+    it('should not emit clear while disabled', () => {
+      const { fixture, getEl, host } = createFixture({
+        clearable: true,
+        disabled: true,
+        forceShowClearable: true,
+      });
+
+      getEl().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      (getEl().querySelector('button') as HTMLButtonElement).click();
+      expect(host.onClear).not.toHaveBeenCalled();
     });
   });
 
