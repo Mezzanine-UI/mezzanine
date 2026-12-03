@@ -85,6 +85,18 @@ export class MznOverflowCounterTag {
   private readonly triggerElRef =
     viewChild<ElementRef<HTMLElement>>('triggerEl');
 
+  private readonly tooltipRef = viewChild(MznOverflowTooltip);
+
+  /**
+   * The portalled tooltip element (React's `tooltipRef`). Components that
+   * contain this tag and listen for outside clicks should treat clicks in it
+   * as inside.
+   */
+  readonly tooltipElement = computed(
+    (): HTMLElement | undefined =>
+      this.tooltipRef()?.popperElement()?.nativeElement,
+  );
+
   /**
    * 額外 CSS class（透傳給 MznOverflowTooltip）。
    */
@@ -135,13 +147,16 @@ export class MznOverflowCounterTag {
   );
 
   constructor() {
-    // Register click-away listener when open
+    // Register click-away listener when open. The tooltip is portalled, so
+    // clicks inside it (for example a tag's dismiss button) are not inside
+    // the host; watch both, as React does with `triggerRef` + `tooltipRef`.
     effect((onCleanup) => {
       const isOpen = this.open();
+      const tooltipEl = this.tooltipElement();
 
       if (isOpen) {
         const cleanup = this.clickAway.listen(
-          this.hostElRef.nativeElement,
+          [this.hostElRef.nativeElement, tooltipEl],
           () => this.open.set(false),
           this.destroyRef,
         );
