@@ -10,6 +10,7 @@ import {
   ButtonGroupOrientation,
   ButtonSize,
   ButtonVariant,
+  getButtonGroupAriaOrientation,
 } from '@mezzanine-ui/core/button';
 import clsx from 'clsx';
 import {
@@ -66,7 +67,7 @@ import {
   host: {
     role: 'group',
     '[class]': 'hostClasses()',
-    '[attr.aria-orientation]': 'orientation()',
+    '[attr.aria-orientation]': 'ariaOrientation()',
     '[attr.variant]': 'null',
     '[attr.size]': 'null',
     '[attr.disabled]': 'null',
@@ -90,6 +91,15 @@ export class MznAccordionActions {
 
   /** 群組排列方向。 */
   readonly orientation = input<ButtonGroupOrientation>('horizontal');
+
+  /**
+   * As React's ButtonGroup: `aria-orientation` only for roles that support
+   * it, so this `role="group"` host never gets one.
+   */
+  protected readonly ariaOrientation = computed(
+    (): ButtonGroupOrientation | undefined =>
+      getButtonGroupAriaOrientation('group', this.orientation()),
+  );
 
   protected readonly hostClasses = computed((): string =>
     clsx(

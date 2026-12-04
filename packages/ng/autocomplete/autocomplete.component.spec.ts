@@ -661,6 +661,23 @@ describe('MznAutocomplete', () => {
     );
   });
 
+  describe('suffix chevron (as React SelectTrigger)', () => {
+    // React's chevron Icon has an onClick, so Icon sets a pointer cursor.
+    it.each([{ mode: 'single' as const }, { mode: 'multiple' as const }])(
+      'should show a pointer cursor on the chevron in $mode mode',
+      ({ mode }) => {
+        const { fixture } = createFixture(NameIdHostComponent, { mode });
+        const chevron = fixture.nativeElement.querySelector(
+          'i[data-icon-name="chevron-down"]',
+        ) as HTMLElement | null;
+
+        expect(chevron?.style.getPropertyValue('--mzn-icon-cursor')).toBe(
+          'pointer',
+        );
+      },
+    );
+  });
+
   describe('slim-gap (as React TextField)', () => {
     const SLIM_GAP = 'mzn-text-field--slim-gap';
 

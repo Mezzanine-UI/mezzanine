@@ -442,8 +442,13 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
     (): CheckboxMode => this.effectiveGroup()?.mode() ?? this.mode(),
   );
 
+  /**
+   * Native input name. Falls back to the input id, as React's
+   * `resolvedName` (`name ?? inputProps.name ?? finalInputId`).
+   */
   readonly resolvedName = computed(
-    (): string => this.effectiveGroup()?.name() ?? this.name() ?? '',
+    (): string =>
+      this.effectiveGroup()?.name() || this.name() || this.resolvedId(),
   );
 
   /**

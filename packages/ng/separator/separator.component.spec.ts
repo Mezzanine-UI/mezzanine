@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MznSeparator } from './separator.component';
 
@@ -38,5 +39,29 @@ describe('MznSeparator', () => {
 
   it('should have separator role', () => {
     expect(el.getAttribute('role')).toBe('separator');
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznSeparator],
+  template: `<hr mznSeparator /><div mznSeparator></div>`,
+})
+class SeparatorHostsComponent {}
+
+// React renders a bare <hr>, whose implicit role is already separator.
+describe('MznSeparator role (as React)', () => {
+  it('should leave the implicit role to an <hr> host and keep it on others', () => {
+    TestBed.configureTestingModule({ imports: [SeparatorHostsComponent] });
+    const fixture = TestBed.createComponent(SeparatorHostsComponent);
+
+    fixture.detectChanges();
+
+    const [hr, div] = Array.from(
+      fixture.nativeElement.querySelectorAll('[mznSeparator]'),
+    ) as HTMLElement[];
+
+    expect(hr.hasAttribute('role')).toBe(false);
+    expect(div.getAttribute('role')).toBe('separator');
   });
 });

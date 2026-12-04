@@ -268,6 +268,24 @@ describe('MznCheckbox', () => {
       });
     });
 
+    it('should fall back to the input id for the name, as React', () => {
+      const { fixture } = createFixture(TestHostComponent);
+      const el = input(fixture);
+
+      expect(el.id).not.toBe('');
+      expect(el.getAttribute('name')).toBe(el.id);
+    });
+
+    it('should keep the group name on a grouped checkbox', () => {
+      const { fixture } = createFixture(TestGroupComponent);
+
+      return fixture.whenStable().then(() => {
+        fixture.detectChanges();
+
+        expect(input(fixture).getAttribute('name')).toBe('fruits');
+      });
+    });
+
     it('should not set the checked attribute on an unchecked checkbox', () => {
       const { fixture } = createFixture(TestHostComponent);
 

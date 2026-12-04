@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { pageHeaderClasses as classes } from '@mezzanine-ui/core/page-header';
 
 /**
@@ -19,11 +24,21 @@ import { pageHeaderClasses as classes } from '@mezzanine-ui/core/page-header';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    role: 'banner',
+    '[attr.role]': 'hostRole',
     '[class]': 'hostClass',
   },
   template: `<ng-content />`,
 })
 export class MznPageHeader {
+  /**
+   * React renders a bare `<header>`, whose implicit role is already `banner`;
+   * the explicit role is only set when the host is another element.
+   */
+  protected readonly hostRole: string | null =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName ===
+    'HEADER'
+      ? null
+      : 'banner';
+
   protected readonly hostClass = classes.host;
 }

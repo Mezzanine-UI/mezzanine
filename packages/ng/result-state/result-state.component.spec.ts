@@ -28,6 +28,28 @@ class TestHostComponent {
   type: ResultStateType = 'information';
 }
 
+@Component({
+  standalone: true,
+  imports: [MznResultState],
+  template: `<div mznResultState title="操作成功"></div>`,
+})
+class TestNoActionsHostComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznResultState],
+  template: `
+    <div mznResultState title="操作成功">
+      @if (showAction) {
+        <button actions>Action</button>
+      }
+    </div>
+  `,
+})
+class TestConditionalActionsHostComponent {
+  showAction = false;
+}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ComponentFixture<TestHostComponent>;
   host: TestHostComponent;
@@ -128,5 +150,49 @@ describe('MznResultState', () => {
     const { getEl } = createFixture({ type: 'warning' });
 
     expect(getEl().classList.contains('mzn-result-state--warning')).toBe(true);
+  });
+
+  describe('actions container (as React)', () => {
+    beforeEach(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          TestConditionalActionsHostComponent,
+          TestNoActionsHostComponent,
+        ],
+      });
+    });
+
+    it('should not render the actions container when nothing is projected', async () => {
+      const fixture = TestBed.createComponent(TestNoActionsHostComponent);
+
+      // The projected content is checked after render (afterRenderEffect),
+      // which runs on an application tick.
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      expect(
+        fixture.nativeElement.querySelector('.mzn-result-state__actions'),
+      ).toBeNull();
+    });
+
+    it('should keep the actions container for conditionally projected actions', async () => {
+      const fixture = TestBed.createComponent(
+        TestConditionalActionsHostComponent,
+      );
+
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      fixture.componentInstance.showAction = true;
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+
+      const actionsArea = fixture.nativeElement.querySelector(
+        '.mzn-result-state__actions',
+      );
+
+      expect(actionsArea?.querySelector('button')?.textContent).toContain(
+        'Action',
+      );
+    });
   });
 });

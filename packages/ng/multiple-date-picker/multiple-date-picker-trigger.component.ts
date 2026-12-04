@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { multipleDatePickerClasses as classes } from '@mezzanine-ui/core/multiple-date-picker';
+import { selectClasses } from '@mezzanine-ui/core/select';
 import { DateType } from '@mezzanine-ui/core/calendar';
 import { TagSize } from '@mezzanine-ui/core/tag';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
@@ -146,29 +147,35 @@ export interface DateValue {
                 ></span>
               }
             </div>
-            <!-- Hidden measurement container (React "fake DOM" pattern) -->
-            <div
-              #fakeTagsEl
-              aria-hidden="true"
-              style="position: absolute; pointer-events: none; visibility: hidden; opacity: 0; inset: 0;"
-            >
-              @for (item of value(); track item.id) {
-                <span
-                  mznTag
-                  [disabled]="disabled()"
-                  [label]="item.name"
-                  [size]="tagSize()"
-                  type="dismissable"
-                ></span>
-              }
-              <span
-                mznOverflowCounterTag
-                [disabled]="disabled()"
-                [readOnly]="readOnly()"
-                [tagSize]="tagSize()"
-                [tags]="['placeholder']"
-              ></span>
-            </div>
+            <!-- Hidden measurement container, counter strategy only (React "fake DOM" pattern) -->
+            @if (overflowStrategy() === 'counter') {
+              <div
+                #fakeTagsEl
+                aria-hidden="true"
+                [class]="fakeTagsContainerClass"
+                style="position: absolute; pointer-events: none; visibility: hidden; opacity: 0; inset: 0;"
+              >
+                @for (item of value(); track item.id) {
+                  <span [class]="fakeTagClass">
+                    <span
+                      mznTag
+                      [disabled]="true"
+                      [label]="item.name"
+                      [size]="tagSize()"
+                      type="dismissable"
+                    ></span>
+                  </span>
+                }
+                <span [class]="fakeEllipsisClass">
+                  <button
+                    mznTag
+                    type="overflow-counter"
+                    [count]="99"
+                    [size]="tagSize()"
+                  ></button>
+                </span>
+              </div>
+            }
           </div>
           <input
             [attr.aria-disabled]="disabled()"
@@ -329,6 +336,15 @@ export class MznMultipleDatePickerTrigger implements AfterViewInit {
   protected readonly calendarIcon = CalendarIcon;
 
   protected readonly inputClass = classes.triggerInput;
+
+  /**
+   * Measurement container classes, as React's `useSelectTriggerTags`: the
+   * container reuses the select tags class, each fake tag and the fake
+   * ellipsis get their own wrapper span, which is what gets measured.
+   */
+  protected readonly fakeTagsContainerClass = selectClasses.triggerTags;
+  protected readonly fakeTagClass = 'mzn-select-trigger__fake-tag';
+  protected readonly fakeEllipsisClass = 'mzn-select-trigger__fake-ellipsis';
   protected readonly absoluteInputClass = clsx(
     classes.triggerInput,
     classes.triggerInputAbsolute,
@@ -466,10 +482,10 @@ export class MznMultipleDatePickerTrigger implements AfterViewInit {
     }
 
     const fakeTags = Array.from(
-      fakeContainer.querySelectorAll<HTMLElement>('.mzn-tag'),
+      fakeContainer.querySelectorAll<HTMLElement>(`.${this.fakeTagClass}`),
     );
     const fakeEllipsis = fakeContainer.querySelector<HTMLElement>(
-      '.mzn-overflow-counter-tag',
+      `.${this.fakeEllipsisClass}`,
     );
 
     if (fakeTags.length === 0) {

@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
 } from '@angular/core';
 import {
@@ -29,7 +31,7 @@ import clsx from 'clsx';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    role: 'separator',
+    '[attr.role]': 'hostRole',
     '[class]': 'hostClasses()',
     '[attr.aria-orientation]':
       'orientation() === "vertical" ? "vertical" : null',
@@ -37,6 +39,15 @@ import clsx from 'clsx';
   template: '',
 })
 export class MznSeparator {
+  /**
+   * React renders a bare `<hr>`, whose implicit role is already `separator`;
+   * the explicit role is only set when the host is another element.
+   */
+  protected readonly hostRole: string | null =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'HR'
+      ? null
+      : 'separator';
+
   /**
    * 分隔線方向。
    * @default 'horizontal'

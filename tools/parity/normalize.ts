@@ -165,15 +165,17 @@ export const SNAPSHOT_SOURCE = `
   // Checkbox with no \`name\` falls back to its own generated id, on both
   // sides, so a tree option's checkbox differed only by which generator wrote
   // it. Matched on the value's shape — React's \`_r_0_\` / \`:r0:\`, Vue's
-  // \`v-0\`, Angular's \`cdk-*\` — so a real name is still compared.
+  // \`v-0\`, Angular's \`cdk-*\` and the Angular Checkbox's own
+  // \`mzn-checkbox-<n>\` — so a real name is still compared.
   // A random UUID suffix (Angular's Uploader names its input
   // \`mzn-uploader-<uuid>\`) is generated too, and differs on every run.
-  var GENERATED_ID = /^(?:_r_[0-9a-z]+_|:r[0-9a-z]+:|v-[0-9]+|cdk-[0-9a-z-]*[0-9]+|[a-z][a-z0-9-]*-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+  var GENERATED_ID = /^(?:_r_[0-9a-z]+_|:r[0-9a-z]+:|v-[0-9]+|cdk-[0-9a-z-]*[0-9]+|mzn-checkbox-[0-9]+|[a-z][a-z0-9-]*-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
   // An object URL is minted per call: it carries the page's own origin — which
   // differs by port between the two Storybooks — and a fresh uuid that is not
   // even stable between two runs of the same app. Only its presence is
   // comparable, so it collapses the way generated ids do.
   var OBJECT_URL = /^blob:/;
+  var CDK_DROP_LIST_ID = /^cdk-drop-list-[0-9]+$/;
   function normalizeAttrs(el) {
     var out = {};
     var attrs = Array.from(el.attributes);
@@ -183,6 +185,10 @@ export const SNAPSHOT_SOURCE = `
       var name = attr.name;
       if (DROP_ATTR.test(name)) continue;
       if (name === 'value' && VALUE_ATTR_HOSTS.has(tag)) continue;
+      // The CDK's drop list writes its own \`cdk-drop-list-<n>\` id on the
+      // element it manages (the Table's draggable \`<tbody>\`): bookkeeping
+      // like the \`cdk-*\` classes above, with no React counterpart.
+      if (name === 'id' && CDK_DROP_LIST_ID.test(attr.value)) continue;
       if (!(name.indexOf('aria-') === 0 || name.indexOf('data-') === 0 || KEEP_GENERIC.has(name))) continue;
       var value = attr.value;
       if (name === 'class') {

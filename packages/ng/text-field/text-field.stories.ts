@@ -4,6 +4,7 @@ import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import {
   ChevronDownIcon,
   SearchIcon,
+  EyeIcon,
   EyeInvisibleIcon,
   InfoFilledIcon,
   WarningFilledIcon,
@@ -89,7 +90,7 @@ export const Playground: Story = {
     props: args,
     template: `
       <div mznTextField [size]="size" [error]="error" [clearable]="clearable" [disabled]="disabled" [readonly]="readonly">
-        <input placeholder="Enter text..." [disabled]="disabled" [readOnly]="readonly" />
+        <input type="text" placeholder="Enter text..." [disabled]="disabled" [readOnly]="readonly" />
       </div>
     `,
   }),
@@ -101,10 +102,10 @@ export const Sizes: Story = {
     template: `
       <div style="display: inline-grid; grid-template-columns: 1fr; gap: 16px;">
         <div mznTextField size="main">
-          <input placeholder="Main size" />
+          <input type="text" placeholder="Main size" />
         </div>
         <div mznTextField size="sub">
-          <input placeholder="Sub size" />
+          <input type="text" placeholder="Sub size" />
         </div>
       </div>
     `,
@@ -154,6 +155,7 @@ export const WithAffix: Story = {
     props: {
       SearchIcon,
       InfoFilledIcon,
+      EyeIcon,
       EyeInvisibleIcon,
       showPassword: false,
     },
@@ -168,8 +170,8 @@ export const WithAffix: Story = {
           <i mznIcon suffix [icon]="InfoFilledIcon" ></i>
         </div>
         <div mznTextField [hasSuffix]="true">
-          <input type="password" placeholder="Password with toggle visibility" value="secret123" />
-          <i mznIcon suffix [icon]="EyeInvisibleIcon" ></i>
+          <input [type]="showPassword ? 'text' : 'password'" placeholder="Password with toggle visibility" value="secret123" />
+          <i mznIcon suffix [clickable]="true" [icon]="showPassword ? EyeIcon : EyeInvisibleIcon" (click)="showPassword = !showPassword"></i>
         </div>
       </div>
     `,

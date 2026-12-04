@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -122,7 +124,7 @@ export type NavigationItemConfig =
   ],
   host: {
     '[class]': 'hostClasses()',
-    role: 'navigation',
+    '[attr.role]': 'hostRole',
     '[attr.activatedPath]': 'null',
     '[attr.collapsed]': 'null',
     '[attr.collapsedPlacement]': 'null',
@@ -230,6 +232,15 @@ export type NavigationItemConfig =
   `,
 })
 export class MznNavigation {
+  /**
+   * React renders a bare `<nav>`, whose implicit role is already `navigation`;
+   * the explicit role is only set when the host is another element.
+   */
+  protected readonly hostRole: string | null =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'NAV'
+      ? null
+      : 'navigation';
+
   private readonly internalCollapsed = signal(false);
   private readonly internalActivatedPath = signal<readonly string[]>([]);
 
