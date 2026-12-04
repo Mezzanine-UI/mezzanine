@@ -176,50 +176,50 @@ export const Variants: Story = {
       <p mznTypography variant="text-link-body" display="block">
         text-link-body. Link text style for body content.
       </p>
-      <p mznTypography variant="text-link-caption" display="block">
+      <span mznTypography variant="text-link-caption" display="block">
         text-link-caption. Link text style for caption content.
-      </p>
+      </span>
       <br />
-      <p mznTypography variant="caption" display="block">
+      <span mznTypography variant="caption" display="block">
         caption. Caption text
-      </p>
-      <p mznTypography variant="caption-highlight" display="block">
+      </span>
+      <span mznTypography variant="caption-highlight" display="block">
         caption-highlight. Highlighted caption text
-      </p>
+      </span>
       <br />
-      <p mznTypography variant="annotation" display="block">
+      <span mznTypography variant="annotation" display="block">
         annotation. Annotation text
-      </p>
-      <p mznTypography variant="annotation-highlight" display="block">
+      </span>
+      <span mznTypography variant="annotation-highlight" display="block">
         annotation-highlight. Highlighted annotation text
-      </p>
+      </span>
       <br />
-      <p mznTypography variant="button" display="block">
+      <span mznTypography variant="button" display="block">
         button. Button text
-      </p>
-      <p mznTypography variant="button-highlight" display="block">
+      </span>
+      <span mznTypography variant="button-highlight" display="block">
         button-highlight. Highlighted button text
-      </p>
+      </span>
       <br />
-      <p mznTypography variant="input" display="block">
+      <span mznTypography variant="input" display="block">
         input. Input text
-      </p>
-      <p mznTypography variant="input-mono" display="block">
+      </span>
+      <span mznTypography variant="input-mono" display="block">
         input-mono. Monospace input text
-      </p>
-      <p mznTypography variant="input-highlight" display="block">
+      </span>
+      <span mznTypography variant="input-highlight" display="block">
         input-highlight. Highlighted input text
-      </p>
+      </span>
       <br />
-      <p mznTypography variant="label-primary" display="block">
+      <span mznTypography variant="label-primary" display="block">
         label-primary. Primary label text
-      </p>
-      <p mznTypography variant="label-primary-highlight" display="block">
+      </span>
+      <span mznTypography variant="label-primary-highlight" display="block">
         label-primary-highlight. Primary 500 label text
-      </p>
-      <p mznTypography variant="label-secondary" display="block">
+      </span>
+      <span mznTypography variant="label-secondary" display="block">
         label-secondary. Secondary label text
-      </p>
+      </span>
     `,
   }),
 };
@@ -244,9 +244,9 @@ export const MonoFonts: Story = {
       <p mznTypography variant="body-mono-highlight" display="block">
         body-mono-highlight: function add(a, b) {{ '{' }} return a + b; {{ '}' }}
       </p>
-      <p mznTypography variant="input-mono" display="block">
+      <span mznTypography variant="input-mono" display="block">
         input-mono: user&#64;example.com
-      </p>
+      </span>
     `,
   }),
 };
