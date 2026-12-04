@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
-import { CopyIcon, EyeIcon } from '@mezzanine-ui/icons';
+import { CopyIcon, EyeIcon, SearchIcon } from '@mezzanine-ui/icons';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import { InputVariant, MznInput } from './input.component';
 
@@ -529,6 +529,52 @@ describe('MznInput', () => {
 
   // === variant: search ===
 
+  describe('affix structure (as React)', () => {
+    // React passes the prefix / suffix node straight to TextField, which wraps
+    // it once in `.mzn-text-field__prefix` / `__suffix`; no extra span.
+    const prefixArea = (el: HTMLElement): HTMLElement =>
+      el.querySelector('.mzn-text-field__prefix')!;
+    const suffixArea = (el: HTMLElement): HTMLElement =>
+      el.querySelector('.mzn-text-field__suffix')!;
+
+    it('should put the search icon directly in the prefix area', () => {
+      const { getEl } = createFixture(TestHostComponent, { variant: 'search' });
+      const children = Array.from(prefixArea(getEl()).children);
+
+      expect(children.map((child) => child.tagName)).toEqual(['I']);
+    });
+
+    it('should put the prefix icon directly in the prefix area', () => {
+      const { getEl } = createFixture(TestHostComponent, {
+        variant: 'affix',
+        prefixIcon: SearchIcon,
+      });
+      const children = Array.from(prefixArea(getEl()).children);
+
+      expect(children.map((child) => child.tagName)).toEqual(['I']);
+    });
+
+    it('should put the prefix and suffix text directly in their areas', () => {
+      const { getEl } = createFixture(TestHostComponent, {
+        variant: 'affix',
+        prefixText: 'NT$',
+        suffixText: 'kg',
+      });
+
+      expect(prefixArea(getEl()).children.length).toBe(0);
+      expect(prefixArea(getEl()).textContent?.trim()).toBe('NT$');
+      expect(suffixArea(getEl()).children.length).toBe(0);
+      expect(suffixArea(getEl()).textContent?.trim()).toBe('kg');
+    });
+
+    it('should put the password toggle icon directly in the suffix area', () => {
+      const { getEl } = createFixture(TestPasswordHostComponent);
+      const children = Array.from(suffixArea(getEl()).children);
+
+      expect(children.map((child) => child.tagName)).toEqual(['I']);
+    });
+  });
+
   describe('variant: search', () => {
     it('should render search icon', () => {
       const { getEl } = createFixture(TestHostComponent, { variant: 'search' });
@@ -708,7 +754,9 @@ describe('MznInput', () => {
         variant: 'affix',
         prefixIcon: EyeIcon,
       });
-      const iconEl = getEl().querySelector('[prefix] i[mznIcon]');
+      const iconEl = getEl().querySelector(
+        '.mzn-text-field__prefix i[mznIcon]',
+      );
 
       expect(iconEl).toBeTruthy();
     });
@@ -719,9 +767,11 @@ describe('MznInput', () => {
         prefixIcon: EyeIcon,
         prefixText: 'Ignored',
       });
-      const iconEl = getEl().querySelector('[prefix] i[mznIcon]');
+      const iconEl = getEl().querySelector(
+        '.mzn-text-field__prefix i[mznIcon]',
+      );
       const textContent = getEl()
-        .querySelector('[prefix]')
+        .querySelector('.mzn-text-field__prefix')
         ?.textContent?.trim();
 
       expect(iconEl).toBeTruthy();

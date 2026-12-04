@@ -183,8 +183,12 @@ export type InputVariant =
         [typing]="typing()"
         (cleared)="onClear()"
       >
+        <!--
+          As React, the prefix / suffix node goes straight into the text
+          field, which wraps it once in its own prefix / suffix area.
+        -->
         @if (resolvedPrefix(); as pfx) {
-          <span prefix [class]="textFieldClasses.prefix">
+          <ng-container ngProjectAs="[prefix]">
             @if (pfx === 'search-icon') {
               <i mznIcon [icon]="searchIcon"></i>
             } @else if (pfx === 'prefix-icon') {
@@ -192,7 +196,7 @@ export type InputVariant =
             } @else {
               {{ pfx }}
             }
-          </span>
+          </ng-container>
         }
         <input
           #inputEl
@@ -239,7 +243,7 @@ export type InputVariant =
             </div>
           </span>
         } @else if (resolvedSuffix(); as sfx) {
-          <span suffix [class]="textFieldClasses.suffix">
+          <ng-container ngProjectAs="[suffix]">
             @if (sfx === 'password-toggle') {
               <i
                 mznIcon
@@ -257,7 +261,7 @@ export type InputVariant =
             } @else {
               {{ sfx }}
             }
-          </span>
+          </ng-container>
         }
       </div>
       @if (actionButtonPosition() === 'suffix') {
