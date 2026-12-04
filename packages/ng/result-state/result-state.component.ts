@@ -1,8 +1,12 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
+  signal,
+  viewChild,
 } from '@angular/core';
 import {
   resultStateClasses as classes,
@@ -67,9 +71,11 @@ const iconMap: Record<ResultStateType, IconDefinition> = {
       @if (description()) {
         <p [class]="classes.description">{{ description() }}</p>
       }
-      <div mznButtonGroup [class]="classes.actions">
-        <ng-content select="[actions]" />
-      </div>
+      @if (hasProjectedActions()) {
+        <div #actionsGroup mznButtonGroup [class]="classes.actions">
+          <ng-content select="[actions]" />
+        </div>
+      }
     </div>
   `,
 })
@@ -93,6 +99,28 @@ export class MznResultState {
    * @default 'information'
    */
   readonly type = input<ResultStateType>('information');
+
+  /**
+   * React renders the actions ButtonGroup only when there are actions. The
+   * projected `[actions]` content is detected after render: when nothing at
+   * all was projected into the slot (no element, and no control-flow anchor
+   * that could add one later) the empty group is removed.
+   */
+  protected readonly hasProjectedActions = signal(true);
+
+  private readonly actionsGroupRef = viewChild('actionsGroup', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  constructor() {
+    afterRenderEffect(() => {
+      const group = this.actionsGroupRef()?.nativeElement;
+
+      if (group && group.childNodes.length === 0) {
+        this.hasProjectedActions.set(false);
+      }
+    });
+  }
 
   protected readonly iconDef = computed(
     (): IconDefinition => iconMap[this.type()],
