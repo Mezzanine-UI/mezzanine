@@ -95,13 +95,17 @@ import { MznTextFieldHost } from './text-field-host.directive';
       讓 layout 從一開始就預留空間;實際顯示 / 隱藏用 host 的
       .mzn-text-field--clearing modifier(opacity 0 → 1)控制。對齊 React
       TextField.tsx:328-339,避免條件渲染在 hover 時整個欄位寬度跳動。
+      As React, the clear buttons are not tab stops and do not take focus on
+      mousedown, so clearing keeps the focus in the field.
     -->
     @if (clearable() && !hideSuffixWhenClearable()) {
       <button
         mznClearActions
         type="clearable"
         [class]="classes.clearIcon"
+        tabindex="-1"
         (clicked)="onClearClick($event)"
+        (mousedown)="$event.preventDefault()"
       ></button>
     }
     @if (hasSuffix() || (hideSuffixWhenClearable() && clearable())) {
@@ -112,7 +116,9 @@ import { MznTextFieldHost } from './text-field-host.directive';
             mznClearActions
             type="clearable"
             [class]="classes.clearIcon"
+            tabindex="-1"
             (clicked)="onClearClick($event)"
+            (mousedown)="$event.preventDefault()"
           ></button>
         }
       </div>

@@ -44,6 +44,23 @@ class TestHostComponent {
   onCleared = jest.fn();
 }
 
+@Component({
+  standalone: true,
+  imports: [MznTextField],
+  template: `
+    <div
+      mznTextField
+      [clearable]="true"
+      [hasSuffix]="true"
+      [hideSuffixWhenClearable]="true"
+    >
+      <input value="text" />
+      <span suffix>kg</span>
+    </div>
+  `,
+})
+class TestOverlaySuffixHostComponent {}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ComponentFixture<TestHostComponent>;
   host: TestHostComponent;
@@ -171,6 +188,46 @@ describe('MznTextField', () => {
       expect(getEl().classList.contains('mzn-text-field--slim-gap')).toBe(
         false,
       );
+    });
+  });
+
+  describe('clear button focus (as React)', () => {
+    // React's ClearActions get tabIndex={-1} and prevent the mousedown
+    // default, so clearing never moves focus away from the input.
+    const expectNonFocusable = (button: HTMLButtonElement): void => {
+      const mousedown = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      button.dispatchEvent(mousedown);
+
+      expect(button.getAttribute('tabindex')).toBe('-1');
+      expect(mousedown.defaultPrevented).toBe(true);
+    };
+
+    it('should keep the clear button out of focus', () => {
+      const { getEl } = createFixture({ clearable: true });
+      const button = getEl().querySelector(
+        '.mzn-text-field__clear-icon',
+      ) as HTMLButtonElement;
+
+      expectNonFocusable(button);
+    });
+
+    it('should keep the suffix-overlay clear button out of focus', () => {
+      TestBed.configureTestingModule({
+        imports: [TestOverlaySuffixHostComponent],
+      });
+      const fixture = TestBed.createComponent(TestOverlaySuffixHostComponent);
+
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector(
+        '.mzn-text-field__suffix .mzn-text-field__clear-icon',
+      ) as HTMLButtonElement;
+
+      expectNonFocusable(button);
     });
   });
 
