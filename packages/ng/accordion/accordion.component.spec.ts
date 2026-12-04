@@ -4,6 +4,7 @@ import { MznAccordion } from './accordion.component';
 import { MznAccordionTitle } from './accordion-title.component';
 import { MznAccordionContent } from './accordion-content.component';
 import { MznAccordionGroup } from './accordion-group.component';
+import { MznAccordionActions } from './accordion-actions.component';
 
 @Component({
   standalone: true,
@@ -162,5 +163,40 @@ describe('MznAccordionGroup', () => {
     expect(
       fixture.nativeElement.classList.contains('mzn-accordion-group'),
     ).toBe(true);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznAccordionActions],
+  template: `
+    <div mznAccordionActions><button type="button">A</button></div>
+    <div mznAccordionActions orientation="vertical">
+      <button type="button">B</button>
+    </div>
+  `,
+})
+class AccordionActionsHostComponent {}
+
+// React's AccordionActions is a ButtonGroup with role="group", which never
+// gets aria-orientation (getButtonGroupAriaOrientation).
+describe('MznAccordionActions ARIA (as React)', () => {
+  it('should not emit aria-orientation on its role="group" host', () => {
+    TestBed.configureTestingModule({
+      imports: [AccordionActionsHostComponent],
+    });
+    const fixture = TestBed.createComponent(AccordionActionsHostComponent);
+
+    fixture.detectChanges();
+
+    const hosts = Array.from(
+      fixture.nativeElement.querySelectorAll('[mznAccordionActions]'),
+    ) as HTMLElement[];
+
+    expect(hosts).toHaveLength(2);
+    hosts.forEach((host) => {
+      expect(host.getAttribute('role')).toBe('group');
+      expect(host.hasAttribute('aria-orientation')).toBe(false);
+    });
   });
 });
