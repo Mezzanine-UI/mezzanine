@@ -1,9 +1,13 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
+  signal,
   TemplateRef,
+  viewChild,
 } from '@angular/core';
 import { EmptySize, emptyClasses as classes } from '@mezzanine-ui/core/empty';
 import {
@@ -142,8 +146,13 @@ const iconMap: Record<Exclude<EmptyType, 'custom'>, IconDefinition> = {
               </button>
             }
           </div>
-        } @else {
-          <div mznButtonGroup [size]="size()" [class]="classes.actions">
+        } @else if (hasProjectedActions()) {
+          <div
+            #actionsGroup
+            mznButtonGroup
+            [size]="size()"
+            [class]="classes.actions"
+          >
             <ng-content select="[actions]" />
           </div>
         }
@@ -186,6 +195,28 @@ export class MznEmpty {
    * 當 `actions` 提供時，Empty 會忽略 `<ng-content select="[actions]">` 的投射內容。
    */
   readonly actions = input<EmptyActions>();
+
+  /**
+   * React renders the actions ButtonGroup only when there are actions or
+   * children. The projected `[actions]` content is detected after render:
+   * when nothing at all was projected into the slot (no element, and no
+   * control-flow anchor that could add one later) the empty group is removed.
+   */
+  protected readonly hasProjectedActions = signal(true);
+
+  private readonly actionsGroupRef = viewChild('actionsGroup', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  constructor() {
+    afterRenderEffect(() => {
+      const group = this.actionsGroupRef()?.nativeElement;
+
+      if (group && group.childNodes.length === 0) {
+        this.hasProjectedActions.set(false);
+      }
+    });
+  }
 
   protected readonly iconDef = computed((): IconDefinition | null => {
     const type = this.type();

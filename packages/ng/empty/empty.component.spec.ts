@@ -26,6 +26,28 @@ class TestHostComponent {
   type: EmptyType = 'initial-data';
 }
 
+@Component({
+  standalone: true,
+  imports: [MznEmpty],
+  template: `<div mznEmpty title="尚無資料"></div>`,
+})
+class TestNoActionsHostComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznEmpty],
+  template: `
+    <div mznEmpty title="尚無資料">
+      @if (showAction) {
+        <button actions>Action</button>
+      }
+    </div>
+  `,
+})
+class TestConditionalActionsHostComponent {
+  showAction = false;
+}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ComponentFixture<TestHostComponent>;
   host: TestHostComponent;
@@ -159,5 +181,49 @@ describe('MznEmpty', () => {
 
     expect(getEl().querySelector('i[mznIcon]')).toBeNull();
     expect(getEl().querySelector('[mznEmptyMainInitialDataIcon]')).toBeNull();
+  });
+
+  describe('actions container (as React)', () => {
+    beforeEach(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          TestConditionalActionsHostComponent,
+          TestNoActionsHostComponent,
+        ],
+      });
+    });
+
+    it('should not render the actions container when nothing is projected', async () => {
+      const fixture = TestBed.createComponent(TestNoActionsHostComponent);
+
+      // The projected content is checked after render (afterRenderEffect),
+      // which runs on an application tick.
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      expect(
+        fixture.nativeElement.querySelector('.mzn-empty__actions'),
+      ).toBeNull();
+    });
+
+    it('should keep the actions container for conditionally projected actions', async () => {
+      const fixture = TestBed.createComponent(
+        TestConditionalActionsHostComponent,
+      );
+
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      fixture.componentInstance.showAction = true;
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+
+      const actionsArea = fixture.nativeElement.querySelector(
+        '.mzn-empty__actions',
+      );
+
+      expect(actionsArea?.querySelector('button')?.textContent).toContain(
+        'Action',
+      );
+    });
   });
 });
