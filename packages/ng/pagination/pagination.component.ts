@@ -3,6 +3,8 @@ import {
   Component,
   computed,
   contentChild,
+  ElementRef,
+  inject,
   input,
   output,
   TemplateRef,
@@ -60,7 +62,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    role: 'navigation',
+    '[attr.role]': 'hostRole',
     'aria-label': 'pagination navigation',
     '[class]': 'hostClass',
     '[attr.boundaryCount]': 'null',
@@ -145,6 +147,15 @@ function range(start: number, end: number): ReadonlyArray<number> {
   `,
 })
 export class MznPagination {
+  /**
+   * React renders a bare `<nav>`, whose implicit role is already `navigation`;
+   * the explicit role is only set when the host is another element.
+   */
+  protected readonly hostRole: string | null =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'NAV'
+      ? null
+      : 'navigation';
+
   /** 首尾始終顯示的頁數。 */
   readonly boundaryCount = input(1);
 

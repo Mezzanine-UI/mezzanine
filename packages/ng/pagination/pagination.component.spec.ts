@@ -202,3 +202,22 @@ describe('MznPagination', () => {
     });
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznPagination],
+  template: `<nav mznPagination [total]="100"></nav>`,
+})
+class NativeNavHostComponent {}
+
+// React renders a bare <nav>; its implicit role is already navigation.
+describe('MznPagination role (as React)', () => {
+  it('should leave the implicit role to a <nav> host', () => {
+    TestBed.configureTestingModule({ imports: [NativeNavHostComponent] });
+    const { fixture } = createFixture(NativeNavHostComponent);
+    const nav = fixture.nativeElement.querySelector('nav') as HTMLElement;
+
+    expect(nav.hasAttribute('role')).toBe(false);
+    expect(nav.getAttribute('aria-label')).toBe('pagination navigation');
+  });
+});
