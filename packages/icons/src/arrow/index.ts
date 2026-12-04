@@ -23,3 +23,8 @@ export { DoubleChevronLeftIcon } from './double-chevron-left';
 export { SwitchVerticalIcon } from './switch-vertical';
 export { ReverseLeftIcon } from './reverse-left';
 export { ReverseRightIcon } from './reverse-right';
+export { MergeHorizontalIcon } from './merge-horizontal';
+export { MergeVerticalIcon } from './merge-vertical';
+export { ExpandIcon } from './expand';
+export { ContractIcon } from './contract';
+export { ChevronVerticalCollapseIcon } from './chevron-vertical-collapse';

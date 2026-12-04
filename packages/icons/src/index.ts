@@ -30,6 +30,16 @@ export { LoginIcon } from './system/login';
 export { LogoutIcon } from './system/logout';
 export { SaveIcon } from './system/save';
 export { SystemIcon } from './system/system';
+export { SiderRightIcon } from './system/sider-right';
+export { PopoverIcon } from './system/popover';
+export { ChatIcon } from './system/chat';
+export { CommandIcon } from './system/command';
+export { GlobeIcon } from './system/globe';
+export { PersonalizeIcon } from './system/personalize';
+export { CompassIcon } from './system/compass';
+export { EmojiIcon } from './system/emoji';
+export { SparkleIcon } from './system/sparkle';
+export { BotIcon } from './system/bot';
 
 /**
  * Arrow Icons
@@ -60,6 +70,11 @@ export { SwitchVerticalIcon } from './arrow/switch-vertical';
 export { SwitchHorizontalIcon } from './arrow/switch-horizontal';
 export { ReverseLeftIcon } from './arrow/reverse-left';
 export { ReverseRightIcon } from './arrow/reverse-right';
+export { MergeHorizontalIcon } from './arrow/merge-horizontal';
+export { MergeVerticalIcon } from './arrow/merge-vertical';
+export { ExpandIcon } from './arrow/expand';
+export { ContractIcon } from './arrow/contract';
+export { ChevronVerticalCollapseIcon } from './arrow/chevron-vertical-collapse';
 
 /**
  * Controls Icons
@@ -90,6 +105,17 @@ export { MinimizeIcon } from './controls/minimize';
 export { ResizeHandleIcon } from './controls/resize-handle';
 export { LockIcon } from './controls/lock';
 export { UnlockIcon } from './controls/unlock';
+export { PlusOutlineIcon } from './controls/plus-outline';
+export { MinusOutlineIcon } from './controls/minus-outline';
+export { ZoomFitIcon } from './controls/zoom-fit';
+export { HandIcon } from './controls/hand';
+export { TextCursorIcon } from './controls/text-cursor';
+export { PlayIcon } from './controls/play';
+export { StopIcon } from './controls/stop';
+export { Forward15Icon } from './controls/forward-15';
+export { Rewind15Icon } from './controls/rewind-15';
+export { VolumeIcon } from './controls/volume';
+export { MuteIcon } from './controls/mute';
 
 /**
  * Alert Icons
@@ -139,6 +165,51 @@ export { CameraAddIcon } from './content/camera-add';
 export { MailIcon } from './content/mail';
 export { MailUnreadIcon } from './content/mail-unread';
 export { NfcIcon } from './content/nfc';
+export { MarginLeftIcon } from './content/margin-left';
+export { MarginRightIcon } from './content/margin-right';
+export { MarginTopIcon } from './content/margin-top';
+export { MarginBottomIcon } from './content/margin-bottom';
+export { FrameIcon } from './content/frame';
+export { AlignHorizontalCenterIcon } from './content/align-horizontal-center';
+export { AlignTopIcon } from './content/align-top';
+export { AlignBottomIcon } from './content/align-bottom';
+export { AlignVerticalCenterIcon } from './content/align-vertical-center';
+export { BoldIcon } from './content/bold';
+export { ItalicIcon } from './content/italic';
+export { StrikethroughIcon } from './content/strikethrough';
+export { UnderlineIcon } from './content/underline';
+export { TextAlignLeftIcon } from './content/text-align-left';
+export { TextAlignCenterIcon } from './content/text-align-center';
+export { TextAlignRightIcon } from './content/text-align-right';
+export { ListNoneIcon } from './content/list-none';
+export { ListBulletedIcon } from './content/list-bulleted';
+export { ListNumberedIcon } from './content/list-numbered';
+export { StrokeWeightIcon } from './content/stroke-weight';
+export { AngleIcon } from './content/angle';
+export { RotateIcon } from './content/rotate';
+export { FlipHorizontalIcon } from './content/flip-horizontal';
+export { FlipVerticalIcon } from './content/flip-vertical';
+export { TransparencyIcon } from './content/transparency';
+export { CornerRadiusIcon } from './content/corner-radius';
+export { RadiusTopLeftIcon } from './content/radius-top-left';
+export { RadiusTopRightIcon } from './content/radius-top-right';
+export { RadiusBottomLeftIcon } from './content/radius-bottom-left';
+export { RadiusBottomRightIcon } from './content/radius-bottom-right';
+export { AttachmentIcon } from './content/attachment';
+export { FileAddIcon } from './content/file-add';
+export { ShareBoxIcon } from './content/share-box';
+export { TransposeIcon } from './content/transpose';
+export { WalletIcon } from './content/wallet';
+export { HeartOutlineIcon } from './content/heart-outline';
+export { PieChartIcon } from './content/pie-chart';
+export { BarChartIcon } from './content/bar-chart';
+export { LineChartIcon } from './content/line-chart';
+export { AreaChartIcon } from './content/area-chart';
+export { CandlestickChartIcon } from './content/candlestick-chart';
+export { CandlestickChartFilledIcon } from './content/candlestick-chart-filled';
+export { HeikinAshiChartIcon } from './content/heikin-ashi-chart';
+export { OhlcChartIcon } from './content/ohlc-chart';
+export { TechnicalIndicatorIcon } from './content/technical-indicator';
 
 /**
  * Stepper Icons
