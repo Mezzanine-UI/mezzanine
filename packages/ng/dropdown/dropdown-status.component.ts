@@ -47,9 +47,10 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
     } @else {
       <i mznIcon [icon]="resolvedEmptyIcon()" [size]="16"></i>
     }
-    <span mznTypography variant="body" [class]="statusTextClass">{{
+    <!-- React's default Typography renders a <p>. -->
+    <p mznTypography variant="body" [class]="statusTextClass">{{
       displayText()
-    }}</span>
+    }}</p>
   `,
 })
 export class MznDropdownStatus {

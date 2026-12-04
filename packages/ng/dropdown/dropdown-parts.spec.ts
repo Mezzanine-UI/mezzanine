@@ -4,6 +4,7 @@ import { DropdownMode, DropdownOption } from '@mezzanine-ui/core/dropdown';
 import { MznDropdownAction } from './dropdown-action.component';
 import { MznDropdownItem } from './dropdown-item.component';
 import { MznDropdownItemCard } from './dropdown-item-card.component';
+import { MznDropdownStatus } from './dropdown-status.component';
 
 const TREE_OPTIONS: DropdownOption[] = [
   {
@@ -305,5 +306,37 @@ describe('MznDropdownItem new API', () => {
     cards(fixture.nativeElement)[1].click();
 
     expect(fixture.componentInstance.selected).toEqual(['c1']);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDropdownStatus],
+  template: `
+    <div mznDropdownStatus status="loading"></div>
+    <div mznDropdownStatus status="empty"></div>
+  `,
+})
+class DropdownStatusHostComponent {}
+
+// React renders the status text with a default Typography, i.e. a <p>.
+describe('MznDropdownStatus text (as React)', () => {
+  it('should render the status text in a <p>', () => {
+    TestBed.configureTestingModule({
+      imports: [DropdownStatusHostComponent],
+    });
+    const fixture = TestBed.createComponent(DropdownStatusHostComponent);
+
+    fixture.detectChanges();
+
+    const texts = Array.from(
+      fixture.nativeElement.querySelectorAll('.mzn-dropdown-status-text'),
+    ) as HTMLElement[];
+
+    expect(texts.map((text) => text.tagName)).toEqual(['P', 'P']);
+    expect(texts.map((text) => text.textContent?.trim())).toEqual([
+      'Loading...',
+      'No matching options.',
+    ]);
   });
 });
