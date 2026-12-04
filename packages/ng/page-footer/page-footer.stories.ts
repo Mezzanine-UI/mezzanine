@@ -59,11 +59,11 @@ type Story = StoryObj<MznPageFooter>;
 export const Basic: Story = {
   render: () => ({
     template: `
-      <div mznPageFooter>
+      <footer mznPageFooter>
         <div mznButtonGroup actions>
           <button mznButton variant="base-primary">Button</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -77,7 +77,7 @@ export const StandardType: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter
+      <footer mznPageFooter
         [type]="type"
         [supportingActionName]="supportingActionName"
         [supportingActionVariant]="supportingActionVariant"
@@ -86,7 +86,7 @@ export const StandardType: Story = {
           <button mznButton variant="base-secondary">儲存草稿</button>
           <button mznButton variant="base-primary">發佈</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -98,12 +98,12 @@ export const OverflowType: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter [type]="type">
+      <footer mznPageFooter [type]="type">
         <div mznButtonGroup actions>
           <button mznButton variant="base-secondary">儲存草稿</button>
           <button mznButton variant="base-primary">發佈</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -116,12 +116,12 @@ export const InformationType: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter [type]="type" [annotation]="annotation">
+      <footer mznPageFooter [type]="type" [annotation]="annotation">
         <div mznButtonGroup actions>
           <button mznButton variant="base-secondary">儲存草稿</button>
           <button mznButton variant="base-primary">發佈</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -136,7 +136,7 @@ export const WithWarningMessage: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter
+      <footer mznPageFooter
         [annotationClassName]="annotationClassName"
         [type]="type"
         [supportingActionName]="supportingActionName"
@@ -146,7 +146,7 @@ export const WithWarningMessage: Story = {
           <button mznButton variant="base-secondary">儲存草稿</button>
           <button mznButton variant="base-primary">發佈</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -160,7 +160,7 @@ export const LoadingState: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter
+      <footer mznPageFooter
         [type]="type"
         [supportingActionName]="supportingActionName"
         [warningMessage]="warningMessage"
@@ -169,7 +169,7 @@ export const LoadingState: Story = {
           <button mznButton variant="base-secondary" [disabled]="true">Cancel</button>
           <button mznButton variant="base-primary" [loading]="true">Saving...</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
@@ -183,7 +183,7 @@ export const DangerAction: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div mznPageFooter
+      <footer mznPageFooter
         [type]="type"
         [annotation]="annotation"
         [warningMessage]="warningMessage"
@@ -192,7 +192,7 @@ export const DangerAction: Story = {
           <button mznButton variant="base-secondary">Cancel</button>
           <button mznButton variant="destructive-primary">Delete</button>
         </div>
-      </div>
+      </footer>
     `,
   }),
 };
