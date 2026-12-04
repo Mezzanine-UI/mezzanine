@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PlusIcon } from '@mezzanine-ui/icons';
 import { MznFloatingButton } from './floating-button.component';
 
 @Component({
@@ -14,6 +15,18 @@ import { MznFloatingButton } from './floating-button.component';
 class TestHostComponent {
   autoHideWhenOpen = false;
   open = false;
+}
+
+@Component({
+  standalone: true,
+  imports: [MznFloatingButton],
+  template: `
+    <div mznFloatingButton [icon]="icon" [iconType]="iconType">Add</div>
+  `,
+})
+class IconHostComponent {
+  icon = PlusIcon;
+  iconType: 'icon-only' | 'leading' | 'trailing' = 'leading';
 }
 
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
@@ -112,5 +125,25 @@ describe('MznFloatingButton', () => {
     expect(
       getButton().classList.contains('mzn-floating-button__button--hidden'),
     ).toBe(false);
+  });
+
+  describe('icon (as React Button)', () => {
+    it.each(['leading', 'trailing', 'icon-only'] as const)(
+      'should render the %s icon at size 16',
+      (iconType) => {
+        TestBed.configureTestingModule({ imports: [IconHostComponent] });
+        const fixture = TestBed.createComponent(IconHostComponent);
+
+        fixture.componentInstance.iconType = iconType;
+        fixture.detectChanges();
+
+        const icon = fixture.nativeElement.querySelector(
+          '.mzn-floating-button__button i[mznIcon]',
+        ) as HTMLElement;
+
+        expect(icon.classList).toContain('mzn-icon--size');
+        expect(icon.style.getPropertyValue('--mzn-icon-size')).toBe('16px');
+      },
+    );
   });
 });

@@ -52,13 +52,13 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
       [loading]="loading()"
     >
       @if (icon() && iconType() !== 'trailing') {
-        <i mznIcon [icon]="icon()!"></i>
+        <i mznIcon [icon]="icon()!" [size]="16"></i>
       }
       @if (iconType() !== 'icon-only') {
         <ng-content />
       }
       @if (icon() && iconType() === 'trailing') {
-        <i mznIcon [icon]="icon()!"></i>
+        <i mznIcon [icon]="icon()!" [size]="16"></i>
       }
     </button>
   `,
