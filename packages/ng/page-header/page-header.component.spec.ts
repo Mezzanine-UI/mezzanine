@@ -43,3 +43,24 @@ describe('MznPageHeader', () => {
     expect(el.textContent).toContain('Content header here');
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznPageHeader],
+  template: `<header mznPageHeader>Header</header>`,
+})
+class NativeHeaderHost {}
+
+// React renders a bare <header>; its implicit role covers the banner.
+describe('MznPageHeader role (as React)', () => {
+  it('should leave the implicit role to a <header> host', () => {
+    TestBed.configureTestingModule({ imports: [NativeHeaderHost] });
+    const fixture = TestBed.createComponent(NativeHeaderHost);
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('header').hasAttribute('role'),
+    ).toBe(false);
+  });
+});
