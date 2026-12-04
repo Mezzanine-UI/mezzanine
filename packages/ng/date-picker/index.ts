@@ -1,4 +1,8 @@
-export { MznDatePicker } from './date-picker.component';
+export {
+  MznDatePicker,
+  type MznDatePickerInputProps,
+  type MznDatePickerPopperProps,
+} from './date-picker.component';
 export {
   MznDatePickerCalendar,
   type MznDatePickerCalendarProps,

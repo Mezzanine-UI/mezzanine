@@ -5,7 +5,9 @@ import {
   Component,
   computed,
   contentChildren,
+  DestroyRef,
   effect,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -90,8 +92,18 @@ export class MznTabs implements AfterViewInit {
   /** 尺寸。 */
   readonly size = input<'main' | 'sub'>('main');
 
-  /** Tab 切換事件。 */
+  /**
+   * Tab 切換事件。Kept as the `[(activeKey)]` two-way binding channel; emits
+   * the same key as `change`.
+   */
   readonly activeKeyChange = output<string | number>();
+
+  /**
+   * Emitted when a different tab is clicked, with the new key and that tab's
+   * index. Mirrors React `onChange(activeKey, index)`; the two arguments are
+   * packed into one object because Angular outputs carry a single payload.
+   */
+  readonly change = output<{ activeKey: string | number; index: number }>();
 
   /** 內部管理的 active key（非受控模式）。 */
   private readonly internalActiveKey = signal<string | number | undefined>(
@@ -144,6 +156,23 @@ export class MznTabs implements AfterViewInit {
   private viewInitialized = false;
 
   constructor() {
+    // Keep a native `change` event from a form control projected into a tab
+    // away from `(change)` handlers: they would otherwise receive both the
+    // `change` output's payload and the bubbling native `Event`. Registered
+    // here, before the consumer's template listeners, so stopping immediate
+    // propagation reaches them. The control's own listeners have already run.
+    // A host-metadata listener cannot be used: it would also be called with
+    // this component's own `change` output payload.
+    const hostElement =
+      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const stopNativeChange = (event: Event): void =>
+      event.stopImmediatePropagation();
+
+    hostElement.addEventListener('change', stopNativeChange);
+    inject(DestroyRef).onDestroy(() =>
+      hostElement.removeEventListener('change', stopNativeChange),
+    );
+
     // React-equivalent of useLayoutEffect([activeKey, direction])
     // Reactively update active bar when activeKey or direction changes
     effect(() => {
@@ -171,7 +200,7 @@ export class MznTabs implements AfterViewInit {
   /**
    * 由子 `MznTabItem` 呼叫，處理 tab 點擊切換。
    */
-  handleTabClick(key: string | number, _index: number): void {
+  handleTabClick(key: string | number, index: number): void {
     const current = this.resolvedActiveKey();
 
     if (current === key) {
@@ -184,6 +213,7 @@ export class MznTabs implements AfterViewInit {
     }
 
     this.activeKeyChange.emit(key);
+    this.change.emit({ activeKey: key, index });
   }
 
   private updateActiveBar(): void {

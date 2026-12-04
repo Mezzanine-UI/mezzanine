@@ -140,7 +140,16 @@ export class MznBackdrop {
   /** 遮罩被點擊時觸發。 */
   readonly backdropClick = output<void>();
 
-  /** 關閉事件（點擊遮罩且未禁用關閉時觸發）。 */
+  /**
+   * Emitted when the backdrop is clicked and `disableCloseOnBackdropClick` is
+   * not set. Mirrors React `onClose`.
+   */
+  readonly close = output<void>();
+
+  /**
+   * 關閉事件（點擊遮罩且未禁用關閉時觸發）。
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   protected readonly hostClasses = computed((): string =>
@@ -192,6 +201,7 @@ export class MznBackdrop {
     this.backdropClick.emit();
 
     if (!this.disableCloseOnBackdropClick()) {
+      this.close.emit();
       this.closed.emit();
     }
   }

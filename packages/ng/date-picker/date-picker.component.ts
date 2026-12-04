@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -29,7 +30,14 @@ import {
 } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
-import { MznPickerTrigger } from '@mezzanine-ui/ng/picker';
+import {
+  type FormattedInputErrorMessages,
+  MznPickerTrigger,
+} from '@mezzanine-ui/ng/picker';
+import type {
+  PopperOffsetOptions,
+  PopperPlacement,
+} from '@mezzanine-ui/ng/popper';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import {
   MznDatePickerCalendar,
@@ -37,6 +45,43 @@ import {
 } from './date-picker-calendar.component';
 
 export type { MznDatePickerCalendarProps };
+
+/**
+ * Input bundle of the date picker, mirroring the parts of React `inputProps`
+ * that have an Angular counterpart.
+ */
+export interface MznDatePickerInputProps {
+  /** `aria-label` of the inner `<input>`. */
+  readonly ariaLabel?: string;
+  /**
+   * Native `size` of the inner `<input>`.
+   * @default format.length + 2
+   */
+  readonly size?: number;
+}
+
+/**
+ * Popper bundle of the date picker, mirroring the floating-ui options of
+ * React `popperProps`.
+ */
+export interface MznDatePickerPopperProps {
+  /**
+   * Placement of the calendar popper.
+   * @default 'bottom-start'
+   */
+  readonly placement?: PopperPlacement;
+  /**
+   * Offset of the calendar popper.
+   * @default { mainAxis: 4 }
+   */
+  readonly offsetOptions?: PopperOffsetOptions;
+}
+
+const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
+  enabled: true,
+  invalidInput: 'Input value is not valid.',
+  invalidPaste: 'Pasted content is not valid.',
+};
 
 /**
  * 日期選擇器元件，點擊輸入框開啟日曆彈出層。
@@ -84,6 +129,7 @@ export type { MznDatePickerCalendarProps };
   host: {
     '[attr.calendarProps]': 'null',
     '[attr.clearable]': 'null',
+    '[attr.defaultValue]': 'null',
     '[attr.disabled]': 'null',
     '[attr.disableOnDoubleNext]': 'null',
     '[attr.disableOnDoublePrev]': 'null',
@@ -94,8 +140,10 @@ export type { MznDatePickerCalendarProps };
     '[attr.displayMonthLocale]': 'null',
     '[attr.displayWeekDayLocale]': 'null',
     '[attr.error]': 'null',
+    '[attr.errorMessages]': 'null',
     '[attr.format]': 'null',
     '[attr.fullWidth]': 'null',
+    '[attr.inputProps]': 'null',
     '[attr.isDateDisabled]': 'null',
     '[attr.isHalfYearDisabled]': 'null',
     '[attr.isMonthDisabled]': 'null',
@@ -107,10 +155,12 @@ export type { MznDatePickerCalendarProps };
     '[attr.mode]': 'null',
     '[attr.size]': 'null',
     '[attr.placeholder]': 'null',
+    '[attr.popperProps]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.referenceDate]': 'null',
     '[attr.required]': 'null',
     '[attr.value]': 'null',
+    '[attr.warning]': 'null',
   },
   standalone: true,
   imports: [MznDatePickerCalendar, MznIcon, MznPickerTrigger],
@@ -120,9 +170,11 @@ export type { MznDatePickerCalendarProps };
     <div
       mznPickerTrigger
       #triggerEl
+      [ariaLabel]="inputProps()?.ariaLabel"
+      [errorMessages]="resolvedErrorMessages()"
       [format]="resolvedFormat()"
       [value]="displayValue()"
-      [placeholder]="placeholder()"
+      [placeholder]="placeholder() || undefined"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       [required]="required()"
@@ -130,8 +182,10 @@ export type { MznDatePickerCalendarProps };
       [error]="error()"
       [fullWidth]="fullWidth()"
       [hostClassModifier]="dateHostClass"
+      [inputSize]="formatLength()"
       [size]="size()"
       [validate]="validateFn()"
+      [warning]="warning()"
       (inputFocused)="openCalendar()"
       (cleared)="onClear()"
       (inputKeydown)="onKeydown($event)"
@@ -141,6 +195,7 @@ export type { MznDatePickerCalendarProps };
         mznIcon
         suffix
         aria-label="Open calendar"
+        [clickable]="!readOnly()"
         [icon]="calendarIcon"
         (click)="toggleCalendar($event)"
       ></i>
@@ -169,11 +224,17 @@ export type { MznDatePickerCalendarProps };
       [isYearDisabled]="isYearDisabled()"
       [quickSelect]="quickSelect()"
       [renderAnnotations]="renderAnnotations()"
+      [popperPlacement]="resolvedPopperPlacement()"
+      [popperOffsetOptions]="resolvedPopperOffsetOptions()"
       (dateChanged)="onCalendarChange($event)"
+      (hover)="hover.emit($event)"
+      (leave)="leave.emit()"
     ></div>
   `,
 })
-export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
+export class MznDatePicker
+  implements ControlValueAccessor, AfterViewInit, OnInit
+{
   private readonly config = inject(MZN_CALENDAR_CONFIG);
   private readonly clickAway = inject(ClickAwayService);
   private readonly destroyRef = inject(DestroyRef);
@@ -189,6 +250,12 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
 
   /** 是否可清除。 @default true */
   readonly clearable = input(true);
+
+  /**
+   * Initial value when uncontrolled, as React `defaultValue`. Read once on
+   * init; ignored when `value` is set.
+   */
+  readonly defaultValue = input<DateType | undefined>(undefined);
 
   /** 是否禁用。 @default false */
   readonly disabled = input(false);
@@ -220,11 +287,25 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
   /** 是否有錯誤。 @default false */
   readonly error = input(false);
 
+  /**
+   * Error messages of the typed input, as React `errorMessages`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessages = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+
   /** 顯示格式。 */
   readonly format = input<string | undefined>(undefined);
 
   /** 是否全寬。 @default false */
   readonly fullWidth = input(false);
+
+  /**
+   * Input bundle, mirroring React `inputProps` (`ariaLabel`, `size`). Hoist it
+   * to a class field or signal.
+   */
+  readonly inputProps = input<MznDatePickerInputProps | undefined>(undefined);
 
   readonly isDateDisabled = input<((date: DateType) => boolean) | undefined>(
     undefined,
@@ -265,6 +346,12 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
   /** 佔位文字。 */
   readonly placeholder = input('');
 
+  /**
+   * Popper bundle of the calendar, mirroring React `popperProps`. Hoist it to
+   * a class field or signal.
+   */
+  readonly popperProps = input<MznDatePickerPopperProps | undefined>(undefined);
+
   /** 是否唯讀。 @default false */
   readonly readOnly = input(false);
 
@@ -281,9 +368,41 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
   /** 外部值（受控模式）。 */
   readonly value = input<DateType | undefined>(undefined);
 
-  /** 日期變更事件。 */
+  /**
+   * Whether the field is in the warning state, as React `warning`.
+   * @default false
+   */
+  readonly warning = input(false);
+
+  /**
+   * Emits the open state whenever the calendar opens or closes. Mirrors React
+   * `onCalendarToggle`.
+   */
+  readonly calendarToggle = output<boolean>();
+  /**
+   * Emits the new value (or `undefined` on clear) when the value changes.
+   * Mirrors React `onChange`.
+   */
+  readonly change = output<DateType | undefined>();
+  /**
+   * Emits the hovered date when a calendar cell is hovered. Mirrors React
+   * `onHover`.
+   */
+  readonly hover = output<DateType>();
+  /**
+   * Emits when the pointer leaves the calendar panel. Mirrors React `onLeave`.
+   */
+  readonly leave = output<void>();
+
+  /**
+   * 日期變更事件。
+   * @deprecated Use `(change)` instead.
+   */
   readonly dateChanged = output<DateType | undefined>();
-  /** 日曆開關事件。 */
+  /**
+   * 日曆開關事件。
+   * @deprecated Use `(calendarToggle)` instead.
+   */
   readonly calendarToggled = output<boolean>();
 
   protected readonly calendarIcon = CalendarIcon;
@@ -300,12 +419,30 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
   readonly internalValue = signal<DateType | undefined>(undefined);
   readonly internalReferenceDate = signal<DateType>('');
 
+  protected readonly resolvedErrorMessages = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessages() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedPopperPlacement = computed(
+    (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
+  );
+
+  protected readonly resolvedPopperOffsetOptions = computed(
+    (): PopperOffsetOptions =>
+      this.popperProps()?.offsetOptions ?? { mainAxis: 4 },
+  );
+
   protected readonly resolvedFormat = computed(
     () => this.format() ?? getDefaultModeFormat(this.mode()),
   );
 
+  /**
+   * Native input `size` (`format.length + 2`), mirroring React `DatePicker`'s
+   * default `inputProps.size`.
+   */
   protected readonly formatLength = computed(
-    () => this.resolvedFormat().length + 2,
+    () => this.inputProps()?.size ?? this.resolvedFormat().length + 2,
   );
 
   protected readonly displayValue = computed(() => {
@@ -392,6 +529,17 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
     });
   }
 
+  ngOnInit(): void {
+    // One-shot uncontrolled initial value, as React `defaultValue`.
+    const initial = this.defaultValue();
+    if (initial !== undefined && this.value() === undefined) {
+      this.internalValue.set(initial);
+      if (!this.referenceDate()) {
+        this.internalReferenceDate.set(initial);
+      }
+    }
+  }
+
   writeValue(value: DateType | undefined): void {
     this.internalValue.set(value ?? undefined);
     if (value) {
@@ -413,7 +561,7 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
       () => {
         if (this.isOpen()) {
           this.isOpen.set(false);
-          this.calendarToggled.emit(false);
+          this.emitCalendarToggle(false);
           this.onTouched?.();
         }
       },
@@ -424,7 +572,7 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
   protected openCalendar(): void {
     if (this.readOnly() || this.disabled()) return;
     this.isOpen.set(true);
-    this.calendarToggled.emit(true);
+    this.emitCalendarToggle(true);
   }
 
   protected toggleCalendar(event: Event): void {
@@ -433,7 +581,7 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
 
     const next = !this.isOpen();
     this.isOpen.set(next);
-    this.calendarToggled.emit(next);
+    this.emitCalendarToggle(next);
   }
 
   /**
@@ -455,24 +603,36 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
     this.internalValue.set(isoValue);
     this.internalReferenceDate.set(isoValue);
     this.onChange?.(isoValue);
-    this.dateChanged.emit(isoValue);
+    this.emitChange(isoValue);
     this.onTouched?.();
   }
 
   protected onCalendarChange(date: DateType): void {
     this.internalValue.set(date);
     this.onChange?.(date);
-    this.dateChanged.emit(date);
+    this.emitChange(date);
     this.isOpen.set(false);
-    this.calendarToggled.emit(false);
+    this.emitCalendarToggle(false);
     this.onTouched?.();
   }
 
   protected onClear(): void {
     this.internalValue.set(undefined);
     this.onChange?.(undefined);
-    this.dateChanged.emit(undefined);
+    this.emitChange(undefined);
     this.onTouched?.();
+  }
+
+  /** Emits `change` and its deprecated twin `dateChanged`. */
+  private emitChange(value: DateType | undefined): void {
+    this.dateChanged.emit(value);
+    this.change.emit(value);
+  }
+
+  /** Emits `calendarToggle` and its deprecated twin `calendarToggled`. */
+  private emitCalendarToggle(open: boolean): void {
+    this.calendarToggled.emit(open);
+    this.calendarToggle.emit(open);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -480,11 +640,11 @@ export class MznDatePicker implements ControlValueAccessor, AfterViewInit {
 
     if (event.key === 'Escape') {
       this.isOpen.set(false);
-      this.calendarToggled.emit(false);
+      this.emitCalendarToggle(false);
     }
     if (event.key === 'Enter') {
       this.isOpen.set(false);
-      this.calendarToggled.emit(false);
+      this.emitCalendarToggle(false);
     }
   }
 }

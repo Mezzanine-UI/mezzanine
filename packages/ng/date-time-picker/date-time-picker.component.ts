@@ -159,7 +159,9 @@ export interface MznDateTimePickerPopperProps {
   providers: [provideValueAccessor(MznDateTimePicker)],
   host: {
     '[class]': 'hostClasses()',
-    '[attr.role]': '"textbox"',
+    // The frame is presentational, as React's PickerTriggerWithSeparator
+    // renders it; the two inner inputs carry the textbox semantics.
+    '[attr.role]': "'presentation'",
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '(keydown)': 'onKeydown($event)',
@@ -825,7 +827,9 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
       textFieldClasses.host,
       this.size() === 'sub' ? textFieldClasses.sub : textFieldClasses.main,
       {
-        [textFieldClasses.slimGap]: this.clearable(),
+        // React's PickerTriggerWithSeparator passes
+        // `clearable={!readOnly && clearable}` to its TextField.
+        [textFieldClasses.slimGap]: !this.readOnly() && this.clearable(),
         [textFieldClasses.clearable]: !this.readOnly() && this.clearable(),
         [textFieldClasses.clearing]: this.shouldShowClearable(),
         [textFieldClasses.disabled]: this.disabled(),
@@ -837,10 +841,14 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
     ),
   );
 
-  /** Suffix wrapper classes — 固定帶 `suffix--overlay`。 */
+  /**
+   * Suffix wrapper classes. React's DateTimePicker passes
+   * `hideSuffixWhenClearable={clearable}`, so the overlay modifier follows
+   * `clearable` alone, read-only included.
+   */
   protected readonly suffixClasses = computed((): string =>
     clsx(textFieldClasses.suffix, {
-      [textFieldClasses.suffixOverlay]: !this.readOnly() && this.clearable(),
+      [textFieldClasses.suffixOverlay]: this.clearable(),
     }),
   );
 

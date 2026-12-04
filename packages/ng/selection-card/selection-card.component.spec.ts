@@ -73,6 +73,36 @@ class TestLabelHostComponent {
 })
 class TestStaticForComponent {}
 
+@Component({
+  standalone: true,
+  imports: [MznSelectionCard],
+  template: `
+    <label
+      mznSelectionCard
+      image="https://example.com/logo.png"
+      selector="radio"
+      text="With image"
+      value="d"
+    ></label>
+  `,
+})
+class TestImageComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznSelectionCard],
+  template: `
+    <label
+      mznSelectionCard
+      [defaultChecked]="true"
+      selector="checkbox"
+      text="Default checked"
+      value="e"
+    ></label>
+  `,
+})
+class TestDefaultCheckedComponent {}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -88,7 +118,9 @@ describe('MznSelectionCard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
+        TestDefaultCheckedComponent,
         TestHostComponent,
+        TestImageComponent,
         TestLabelHostComponent,
         TestReadonlyComponent,
         TestStaticForComponent,
@@ -267,6 +299,72 @@ describe('MznSelectionCard', () => {
         uncontrolled.nativeElement
           .querySelector('input')
           .hasAttribute('aria-checked'),
+      ).toBe(false);
+    });
+  });
+
+  describe('React DOM parity', () => {
+    it('should give the truncated texts a title like React Typography ellipsis', () => {
+      const { fixture } = createFixture(TestLabelHostComponent);
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(
+        root.querySelector('.mzn-selection-card__text')?.getAttribute('title'),
+      ).toBe('Option B');
+      expect(
+        root
+          .querySelector('.mzn-selection-card__supporting-text')
+          ?.getAttribute('title'),
+      ).toBe('Details');
+    });
+
+    it('should use the text as the image alt', () => {
+      const { fixture } = createFixture(TestImageComponent);
+
+      expect(
+        fixture.nativeElement.querySelector('img').getAttribute('alt'),
+      ).toBe('With image');
+    });
+
+    it('should leave out name when none is given', () => {
+      const { fixture } = createFixture(TestLabelHostComponent);
+
+      expect(
+        fixture.nativeElement.querySelector('input').hasAttribute('name'),
+      ).toBe(false);
+    });
+
+    it('should write the initial checked state into the checked attribute only once', () => {
+      const { fixture } = createFixture(TestDefaultCheckedComponent);
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+      let changes = 0;
+
+      expect(input.hasAttribute('checked')).toBe(true);
+      expect(input.checked).toBe(true);
+
+      input.addEventListener('change', () => (changes += 1));
+      input.click();
+      fixture.detectChanges();
+
+      expect(input.checked).toBe(false);
+      expect(changes).toBe(1);
+      // Like React, the attribute keeps the default checkedness.
+      expect(input.hasAttribute('checked')).toBe(true);
+
+      input.click();
+      fixture.detectChanges();
+
+      expect(input.checked).toBe(true);
+      expect(changes).toBe(2);
+    });
+
+    it('should not set the checked attribute on a card that starts unchecked', () => {
+      const { fixture } = createFixture(TestHostComponent);
+
+      expect(
+        fixture.nativeElement.querySelector('input').hasAttribute('checked'),
       ).toBe(false);
     });
   });

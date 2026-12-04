@@ -3,9 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
+  OnInit,
+  Renderer2,
   signal,
   viewChild,
 } from '@angular/core';
@@ -43,6 +46,28 @@ export interface RadioWithInputConfig {
 }
 
 /**
+ * Native input attributes the radio binds itself; `inputProps` skips them
+ * (`id` and `name` are handled separately, as in React).
+ */
+const MANAGED_INPUT_ATTRS: ReadonlySet<string> = new Set([
+  'aria-checked',
+  'aria-disabled',
+  'checked',
+  'class',
+  'disabled',
+  'id',
+  'name',
+  'type',
+  'value',
+]);
+
+/** Attribute bag forwarded to the native radio `<input>` via `inputProps`. */
+export type RadioInputProps = Record<
+  string,
+  string | number | boolean | null | undefined
+>;
+
+/**
  * 單選按鈕元件。
  *
  * 支援 `radio`（標準）與 `segment`（分段）兩種類型，
@@ -64,10 +89,13 @@ export interface RadioWithInputConfig {
   host: {
     '[class]': 'hostClasses()',
     '[attr.checked]': 'null',
+    '[attr.defaultChecked]': 'null',
     '[attr.disabled]': 'null',
     '[attr.error]': 'null',
+    '[attr.focused]': 'null',
     '[attr.hint]': 'null',
     '[attr.icon]': 'null',
+    '[attr.inputProps]': 'null',
     '[attr.withInputConfig]': 'null',
     '[attr.name]': 'null',
     '[attr.size]': 'null',
@@ -84,17 +112,19 @@ export interface RadioWithInputConfig {
     <ng-template #label><ng-content /></ng-template>
 
     @if (resolvedType() === 'radio') {
-      <label [class]="labelHostClasses()">
-        <span [class]="radioControlClass">
+      <label [class]="labelHostClasses()" [attr.for]="inputId()">
+        <span [class]="radioControlClass()">
           <span [class]="radioCircleClass()">
             <input
               #radioInputEl
               type="radio"
+              [attr.id]="inputId()"
               [attr.aria-checked]="resolvedChecked()"
               [attr.aria-disabled]="resolvedDisabled()"
+              [attr.checked]="checkedAttr()"
+              [attr.name]="resolvedName() || null"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
-              [name]="resolvedName()"
               [value]="value()"
               (change)="onRadioChange()"
               (focus)="onTouched()"
@@ -122,7 +152,7 @@ export interface RadioWithInputConfig {
         </div>
       }
     } @else {
-      <label [class]="labelHostClasses()">
+      <label [class]="labelHostClasses()" [attr.for]="inputId()">
         <span [class]="segmentedControlClass()">
           <span [class]="segmentedHostClass()">
             <span [class]="segmentedContainerClass()">
@@ -132,12 +162,15 @@ export interface RadioWithInputConfig {
               <ng-container *ngTemplateOutlet="label" />
             </span>
             <input
+              #segmentInputEl
               type="radio"
+              [attr.id]="inputId()"
               [attr.aria-checked]="resolvedChecked()"
               [attr.aria-disabled]="resolvedDisabled()"
+              [attr.checked]="checkedAttr()"
+              [attr.name]="resolvedName() || null"
               [checked]="resolvedChecked()"
               [disabled]="resolvedDisabled()"
-              [name]="resolvedName()"
               [value]="value()"
               (change)="onInputChange()"
               (focus)="onTouched()"
@@ -148,17 +181,66 @@ export interface RadioWithInputConfig {
     }
   `,
 })
-export class MznRadio implements ControlValueAccessor {
+export class MznRadio implements ControlValueAccessor, OnInit {
   private readonly group = inject<RadioGroupContextValue>(MZN_RADIO_GROUP, {
     optional: true,
   });
 
+  private readonly renderer = inject(Renderer2);
+
   constructor() {
     afterNextRender(() => this.setupTextInputClickHandler());
+
+    // Apply `inputProps` to the rendered native input, removing dropped keys.
+    let applied: { el: HTMLInputElement; keys: string[] } | null = null;
+
+    effect(() => {
+      const el = (this.radioInputElRef() ?? this.segmentInputElRef())
+        ?.nativeElement;
+      const props = this.inputProps() ?? {};
+
+      if (applied && applied.el === el) {
+        for (const key of applied.keys) {
+          if (!(key in props)) this.renderer.removeAttribute(el, key);
+        }
+      }
+
+      if (!el) {
+        applied = null;
+
+        return;
+      }
+
+      const keys: string[] = [];
+
+      for (const [key, value] of Object.entries(props)) {
+        if (MANAGED_INPUT_ATTRS.has(key)) continue;
+
+        if (value === false || value == null) {
+          this.renderer.removeAttribute(el, key);
+        } else {
+          this.renderer.setAttribute(
+            el,
+            key,
+            value === true ? '' : String(value),
+          );
+          keys.push(key);
+        }
+      }
+
+      applied = { el, keys };
+    });
   }
 
   /** 是否勾選（獨立使用時）。 */
   readonly checked = input<boolean>();
+
+  /**
+   * Whether a standalone radio starts out checked (uncontrolled), as React's
+   * `defaultChecked`. Ignored inside a group and while `checked` is set.
+   * @default undefined
+   */
+  readonly defaultChecked = input<boolean | undefined>(undefined);
 
   /** 是否禁用。 */
   readonly disabled = input(false);
@@ -166,11 +248,29 @@ export class MznRadio implements ControlValueAccessor {
   /** 是否為錯誤狀態。 */
   readonly error = input(false);
 
+  /**
+   * Whether the control renders its focused style
+   * (`mzn-input-check__control--focused`). Mirrors React `focused`
+   * (inherited from `InputCheckProps`).
+   * @default undefined
+   */
+  readonly focused = input<boolean | undefined>(undefined);
+
   /** 提示文字（僅 radio 模式）。 */
   readonly hint = input<string>();
 
   /** 圖示（僅 segment 模式）。 */
   readonly icon = input<IconDefinition>();
+
+  /**
+   * Extra attributes for the native radio `<input>` (e.g. `aria-*`,
+   * `data-*`). `id` is set on the input and mirrored to the label's `for`;
+   * `name` wins over the group's and the `name` input, as in React.
+   * `false` / `null` removes an attribute; attributes the radio manages itself
+   * are ignored. Mirrors React `inputProps`; event handlers are not
+   * supported, use Angular event bindings instead.
+   */
+  readonly inputProps = input<RadioInputProps | undefined>(undefined);
 
   /**
    * 並排文字輸入框設定（僅 radio 模式）。
@@ -200,13 +300,41 @@ export class MznRadio implements ControlValueAccessor {
     return this.checked() ?? this.internalValue() === this.value();
   });
 
+  /**
+   * The `checked` attribute React would have left: it writes the starting
+   * checked state into the attribute and afterwards only drives the
+   * `checked` property. Frozen the first time the user selects this radio,
+   * so a value from forms or a group before that still counts as the start.
+   */
+  private readonly frozenCheckedAttr = signal<'' | null | undefined>(undefined);
+
+  /** Value of the native input's `checked` attribute. */
+  protected readonly checkedAttr = computed((): '' | null => {
+    const frozen = this.frozenCheckedAttr();
+
+    if (frozen !== undefined) return frozen;
+
+    return this.resolvedChecked() ? '' : null;
+  });
+
   readonly resolvedDisabled = computed(
     (): boolean => this.group?.disabled() || this.disabled(),
   );
 
-  readonly resolvedName = computed(
-    (): string => this.group?.name() ?? this.name() ?? '',
-  );
+  readonly resolvedName = computed((): string => {
+    const fromProps = this.inputProps()?.['name'];
+
+    if (fromProps != null && fromProps !== false) return String(fromProps);
+
+    return this.group?.name() ?? this.name() ?? '';
+  });
+
+  /** `inputProps.id`, set on the input and the label's `for`. */
+  protected readonly inputId = computed((): string | null => {
+    const id = this.inputProps()?.['id'];
+
+    return id != null && id !== false ? String(id) : null;
+  });
 
   readonly resolvedSize = computed(
     (): InputCheckSize => this.group?.size() ?? this.size(),
@@ -245,7 +373,11 @@ export class MznRadio implements ControlValueAccessor {
   });
 
   // Radio type: control wrapper (mzn-input-check__control)
-  protected readonly radioControlClass = inputCheckClasses.control;
+  protected readonly radioControlClass = computed((): string =>
+    clsx(inputCheckClasses.control, {
+      [inputCheckClasses.controlFocused]: !!this.focused(),
+    }),
+  );
 
   // Radio type: inner circle span
   protected readonly radioCircleClass = computed((): string =>
@@ -257,7 +389,10 @@ export class MznRadio implements ControlValueAccessor {
 
   // Segment type: control wrapper (mzn-input-check__control--segmented)
   protected readonly segmentedControlClass = computed((): string =>
-    clsx(inputCheckClasses.control, inputCheckClasses.controlSegmented),
+    clsx(inputCheckClasses.control, {
+      [inputCheckClasses.controlFocused]: !!this.focused(),
+      [inputCheckClasses.controlSegmented]: true,
+    }),
   );
 
   // Segment type: inner host span (mzn-radio--segmented + state)
@@ -297,11 +432,24 @@ export class MznRadio implements ControlValueAccessor {
   private readonly radioInputElRef =
     viewChild<ElementRef<HTMLInputElement>>('radioInputEl');
 
+  private readonly segmentInputElRef =
+    viewChild<ElementRef<HTMLInputElement>>('segmentInputEl');
+
   private readonly textInputWrapperRef =
     viewChild<ElementRef<HTMLElement>>('textInputWrapper');
 
+  ngOnInit(): void {
+    if (!this.group && this.defaultChecked() && this.internalValue() === '') {
+      this.internalValue.set(this.value());
+    }
+  }
+
   protected onInputChange(): void {
     const val = this.value();
+
+    if (this.frozenCheckedAttr() === undefined) {
+      this.frozenCheckedAttr.set(this.checkedAttr());
+    }
 
     if (this.group) {
       this.group.select(val);

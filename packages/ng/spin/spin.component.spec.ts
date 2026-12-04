@@ -30,14 +30,28 @@ describe('MznSpin', () => {
   });
 
   it('should not render spinner when loading is false', () => {
-    expect(el.querySelector('.mzn-spin__spin')).toBeNull();
+    // React renders nothing; the Angular host stays but generates no box.
+    expect(el.classList.contains('mzn-spin__spin')).toBe(false);
+    expect(el.querySelector('.mzn-spin__spin__ring')).toBeNull();
+    expect(el.style.display).toBe('none');
   });
 
-  it('should render spinner when loading is true', () => {
+  it('should render spinner on the host itself when loading is true', () => {
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
-    expect(el.querySelector('.mzn-spin__spin')).toBeTruthy();
+    // Standalone mode mirrors React's single `div.mzn-spin__spin`: no
+    // `.mzn-spin` wrapper around it.
+    expect(el.classList.contains('mzn-spin__spin')).toBe(true);
+    expect(el.classList.contains('mzn-spin__spin--main')).toBe(true);
+    expect(el.classList.contains('mzn-spin')).toBe(false);
+    expect(el.querySelector('.mzn-spin__spin')).toBeNull();
+    expect(el.style.display).toBe('');
+    expect(
+      el.querySelector(
+        ':scope > .mzn-spin__spin__ring > .mzn-spin__spin__tail',
+      ),
+    ).toBeTruthy();
   });
 
   it('should apply size class', () => {
@@ -45,7 +59,7 @@ describe('MznSpin', () => {
     fixture.componentRef.setInput('size', 'sub');
     fixture.detectChanges();
 
-    expect(el.querySelector('.mzn-spin__spin--sub')).toBeTruthy();
+    expect(el.classList.contains('mzn-spin__spin--sub')).toBe(true);
   });
 
   it('should render description when provided', () => {
@@ -72,6 +86,7 @@ describe('MznSpin', () => {
   });
 
   it('should apply stretch class', () => {
+    fixture.componentRef.setInput('loading', true);
     fixture.componentRef.setInput('stretch', true);
     fixture.detectChanges();
 
@@ -117,5 +132,10 @@ describe('MznSpin', () => {
 
     expect(nestedEl.querySelector('p')?.textContent).toBe('Wrapped');
     expect(nestedEl.querySelector('.mzn-backdrop')).toBeTruthy();
+
+    const host = nestedEl.querySelector('[mznSpin]') as HTMLElement;
+
+    expect(host.classList.contains('mzn-spin')).toBe(true);
+    expect(host.querySelector('.mzn-spin__spin')).toBeTruthy();
   });
 });

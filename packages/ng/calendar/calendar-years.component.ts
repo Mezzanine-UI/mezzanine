@@ -55,6 +55,7 @@ import { MznCalendarCell } from './calendar-cell.component';
             type="button"
             [disabled]="item.disabled"
             [attr.aria-disabled]="isYearDisabled() ? item.disabled : null"
+            [attr.aria-label]="item.ariaLabel"
             [attr.aria-pressed]="
               item.disabled ? false : value()?.length ? item.active : null
             "
@@ -108,6 +109,14 @@ export class MznCalendarYears {
       const active =
         !disabled && val ? c.isYearIncluded(yearDate, [...val]) : false;
       const inRange = rangeFn ? rangeFn(yearDate) : false;
+      // Accessible year label for screen readers, as React CalendarYears.
+      const ariaLabel = [
+        `Year ${thisYear}`,
+        active && 'Selected',
+        disabled && 'Not available',
+      ]
+        .filter(Boolean)
+        .join(', ');
       const isRangeStart =
         val && val.length > 0 ? c.isYearIncluded(yearDate, [val[0]]) : false;
       const isRangeEnd =
@@ -119,6 +128,7 @@ export class MznCalendarYears {
         year: thisYear,
         date: yearDate,
         active,
+        ariaLabel,
         disabled,
         isCurrentYear: c.getYear(now) === thisYear,
         isRangeStart,

@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import type { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import type { NotificationType } from '@mezzanine-ui/core/notification-center';
+import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznNotificationCenter } from './notification-center.component';
+import { MznNotificationCenterContainer } from './notification-center-container.component';
 
 @Component({
   standalone: true,
@@ -19,6 +23,71 @@ class TestHostComponent {
   timeStamp: number = Date.now();
   timeStampLocale = 'zh-TW';
   type: NotificationType = 'drawer';
+}
+
+/** Records every React-named output and its deprecated twin. */
+@Component({
+  standalone: true,
+  imports: [MznNotificationCenter],
+  template: `
+    <div
+      mznNotificationCenter
+      reference="ref-1"
+      title="Title"
+      [easing]="easing"
+      [options]="options"
+      [showCancelButton]="true"
+      [showConfirmButton]="true"
+      [type]="type"
+      (badgeClick)="log('badgeClick')"
+      (badgeClicked)="log('badgeClicked')"
+      (badgeSelect)="log('badgeSelect', $event.id)"
+      (badgeSelected)="log('badgeSelected', $event.id)"
+      (cancel)="log('cancel')"
+      (cancelled)="log('cancelled')"
+      (close)="log('close', $event)"
+      (closed)="log('closed', $event)"
+      (confirm)="log('confirm')"
+      (confirmed)="log('confirmed')"
+      (enter)="log('enter')"
+      (entered)="log('entered')"
+      (exit)="log('exit')"
+      (exited)="log('exited')"
+    ></div>
+  `,
+})
+class OutputsHostComponent {
+  easing: string | undefined = undefined;
+  events: string[] = [];
+  options: DropdownOption[] = [{ id: 'read', name: 'Mark as read' }];
+  type: NotificationType = 'notification';
+
+  log(name: string, payload?: unknown): void {
+    this.events.push(payload === undefined ? name : `${name}:${payload}`);
+  }
+}
+
+/** Container with more items than `maxVisibleNotifications`. */
+@Component({
+  standalone: true,
+  imports: [MznNotificationCenterContainer],
+  template: `
+    <div
+      mznNotificationCenterContainer
+      [items]="items"
+      [maxVisibleNotifications]="1"
+      (viewAll)="events.push('viewAll')"
+      (viewAllClicked)="events.push('viewAllClicked')"
+    >
+      <ng-template #itemTemplate let-item>
+        <p>{{ item.key }}</p>
+      </ng-template>
+    </div>
+  `,
+})
+class ContainerHostComponent {
+  events: string[] = [];
+  items = [{ key: 'a' }, { key: 'b' }];
 }
 
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
@@ -103,5 +172,148 @@ describe('MznNotificationCenter', () => {
 
       clearIntervalSpy.mockRestore();
     });
+  });
+});
+
+describe('MznNotificationCenter outputs', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+
+    TestBed.configureTestingModule({
+      imports: [OutputsHostComponent],
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function render(overrides: Partial<OutputsHostComponent> = {}): {
+    fixture: ReturnType<typeof TestBed.createComponent<OutputsHostComponent>>;
+    hostEl: HTMLElement;
+    host: OutputsHostComponent;
+  } {
+    const fixture = TestBed.createComponent(OutputsHostComponent);
+
+    Object.assign(fixture.componentInstance, overrides);
+    fixture.detectChanges();
+
+    return {
+      fixture,
+      hostEl: fixture.nativeElement.querySelector('[mznNotificationCenter]'),
+      host: fixture.componentInstance,
+    };
+  }
+
+  function clickButton(hostEl: HTMLElement, text: string): void {
+    const button = Array.from(hostEl.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === text,
+    ) as HTMLButtonElement;
+
+    button.click();
+  }
+
+  it('should emit enter and entered around the enter transition', () => {
+    const { hostEl, host } = render();
+
+    // Flush the queueMicrotask that starts the enter transition.
+    jest.advanceTimersByTime(0);
+
+    expect(host.events).toEqual(['enter']);
+
+    jest.advanceTimersByTime(100);
+    hostEl.dispatchEvent(new Event('transitionend'));
+
+    expect(host.events).toEqual(['enter', 'entered']);
+  });
+
+  it('should apply the easing input to the enter transition', () => {
+    const { hostEl } = render({ easing: 'linear' });
+
+    // Flush the queueMicrotask that starts the enter transition.
+    jest.advanceTimersByTime(0);
+
+    expect(hostEl.style.transition).toContain('linear');
+  });
+
+  it('should emit confirm, confirmed, exit and exited when confirm is clicked', () => {
+    const { hostEl, host } = render();
+
+    clickButton(hostEl, 'Confirm');
+    hostEl.dispatchEvent(new Event('transitionend'));
+
+    expect(host.events).toEqual(['confirm', 'confirmed', 'exit', 'exited']);
+  });
+
+  it('should emit cancel and cancelled when cancel is clicked', () => {
+    const { hostEl, host } = render();
+
+    clickButton(hostEl, 'Cancel');
+
+    expect(host.events).toEqual(['cancel', 'cancelled', 'exit']);
+  });
+
+  it('should emit close and closed with the reference when the close icon is clicked', () => {
+    const { hostEl, host } = render();
+
+    (
+      hostEl.querySelector(
+        '.mzn-notification-center__close-icon',
+      ) as HTMLElement
+    ).click();
+
+    expect(host.events).toEqual(['close:ref-1', 'closed:ref-1', 'exit']);
+  });
+
+  it('should emit close and closed when the drawer dot button is clicked', () => {
+    const { hostEl, host } = render({ type: 'drawer' });
+
+    (
+      hostEl.querySelector(
+        '.mzn-notification-center__dot-icon-button',
+      ) as HTMLElement
+    ).click();
+
+    expect(host.events).toEqual(['close:ref-1', 'closed:ref-1']);
+  });
+
+  it('should emit badgeClick and badgeClicked when the drawer badge icon is clicked', () => {
+    const { hostEl, host } = render({ type: 'drawer' });
+
+    (
+      hostEl.querySelector(
+        '.mzn-notification-center__close-icon',
+      ) as HTMLElement
+    ).click();
+
+    expect(host.events).toEqual(['badgeClick', 'badgeClicked']);
+  });
+
+  it('should emit badgeSelect and badgeSelected when a drawer option is selected', () => {
+    const { fixture, host } = render({ type: 'drawer' });
+
+    fixture.debugElement
+      .query(By.directive(MznDropdown))
+      .triggerEventHandler('select', { id: 'read', name: 'Mark as read' });
+
+    expect(host.events).toEqual(['badgeSelect:read', 'badgeSelected:read']);
+  });
+});
+
+describe('MznNotificationCenterContainer outputs', () => {
+  it('should emit viewAll and viewAllClicked when the view-all button is clicked', () => {
+    TestBed.configureTestingModule({ imports: [ContainerHostComponent] });
+
+    const fixture = TestBed.createComponent(ContainerHostComponent);
+
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector('button') as HTMLButtonElement
+    ).click();
+
+    expect(fixture.componentInstance.events).toEqual([
+      'viewAll',
+      'viewAllClicked',
+    ]);
   });
 });

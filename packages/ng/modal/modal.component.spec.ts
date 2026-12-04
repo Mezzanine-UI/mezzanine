@@ -108,6 +108,27 @@ class ScrollLockHost {
   readonly disableScrollLock = signal(false);
 }
 
+/** Open dialog that records `close` and the deprecated `closed` twin. */
+@Component({
+  standalone: true,
+  imports: [MznModal],
+  template: `
+    <div
+      mznModal
+      [container]="container"
+      [open]="true"
+      (close)="events.push('close')"
+      (closed)="events.push('closed')"
+    >
+      <p>Close events</p>
+    </div>
+  `,
+})
+class CloseEventsHost {
+  readonly container = document.createElement('div');
+  events: string[] = [];
+}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -545,6 +566,47 @@ describe('MznModal', () => {
 
         expectEveryFocusToPreventScroll(spy);
       });
+    });
+  });
+
+  describe('close output and container', () => {
+    let fixture: ReturnType<typeof TestBed.createComponent<CloseEventsHost>>;
+    let host: CloseEventsHost;
+
+    beforeEach(() => {
+      ({ fixture, host } = createFixture(CloseEventsHost));
+      document.body.appendChild(host.container);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      host.container.remove();
+    });
+
+    it('should render the backdrop inside the container input', () => {
+      expect(host.container.querySelector('[role="dialog"]')).toBeTruthy();
+    });
+
+    it('should emit close and closed when the dismiss button is clicked', () => {
+      (
+        host.container.querySelector('.mzn-modal__close-icon') as HTMLElement
+      ).click();
+
+      expect(host.events).toEqual(['close', 'closed']);
+    });
+
+    it('should emit close and closed when the backdrop is clicked', () => {
+      (
+        host.container.querySelector('.mzn-backdrop__backdrop') as HTMLElement
+      ).click();
+
+      expect(host.events).toEqual(['close', 'closed']);
+    });
+
+    it('should emit close and closed on Escape', () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+      expect(host.events).toEqual(['close', 'closed']);
     });
   });
 });

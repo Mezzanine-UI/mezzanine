@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -26,11 +27,49 @@ import {
   type CalendarDayAnnotation,
   type CalendarQuickSelectOption,
   type MznCalendarFooterActionsProps,
+  type MznRangeCalendarCalendarProps,
 } from '@mezzanine-ui/ng/calendar';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
-import { MznRangePickerTrigger } from '@mezzanine-ui/ng/picker';
+import {
+  type FormattedInputErrorMessages,
+  MznRangePickerTrigger,
+  type MznRangePickerInputProps,
+} from '@mezzanine-ui/ng/picker';
+import type {
+  PopperOffsetOptions,
+  PopperPlacement,
+} from '@mezzanine-ui/ng/popper';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import { MznDateRangePickerCalendar } from './date-range-picker-calendar.component';
+
+/**
+ * Calendar bundle of the date range picker, mirroring the part of React
+ * `calendarProps` that the flat props do not override: the board host props.
+ */
+export type MznDateRangePickerCalendarProps = MznRangeCalendarCalendarProps;
+
+/**
+ * Popper bundle of the date range picker, mirroring the floating-ui options
+ * of React `popperProps`.
+ */
+export interface MznDateRangePickerPopperProps {
+  /**
+   * Placement of the calendar popper.
+   * @default 'bottom-start'
+   */
+  readonly placement?: PopperPlacement;
+  /**
+   * Offset of the calendar popper.
+   * @default { mainAxis: 4 }
+   */
+  readonly offsetOptions?: PopperOffsetOptions;
+}
+
+const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
+  enabled: true,
+  invalidInput: 'Input value is not valid.',
+  invalidPaste: 'Pasted content is not valid.',
+};
 
 /**
  * 日期範圍選擇器元件，以雙日曆面板選取日期區間。
@@ -56,6 +95,13 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
   host: {
     '[attr.clearable]': 'null',
     '[attr.actions]': 'null',
+    '[attr.calendarProps]': 'null',
+    '[attr.defaultValue]': 'null',
+    '[attr.errorMessagesFrom]': 'null',
+    '[attr.errorMessagesTo]': 'null',
+    '[attr.inputFromProps]': 'null',
+    '[attr.inputToProps]': 'null',
+    '[attr.popperProps]': 'null',
     '[attr.confirmMode]': 'null',
     '[attr.disabled]': 'null',
     '[attr.disableOnDoubleNext]': 'null',
@@ -106,7 +152,11 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
       [required]="required()"
       [clearable]="clearable()"
       [error]="error()"
+      [errorMessagesFrom]="resolvedErrorMessagesFrom()"
+      [errorMessagesTo]="resolvedErrorMessagesTo()"
       [fullWidth]="fullWidth()"
+      [inputFromProps]="inputFromProps()"
+      [inputToProps]="inputToProps()"
       [size]="size()"
       [hostClassModifier]="rangeHostClass()"
       [validateFrom]="validateFrom()"
@@ -125,6 +175,9 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
       [referenceDate]="referenceRef()"
       [value]="calendarDisplayValue()"
       [mode]="mode()"
+      [calendarProps]="calendarProps()"
+      [placement]="resolvedPopperPlacement()"
+      [offsetOptions]="resolvedPopperOffsetOptions()"
       [disabledMonthSwitch]="disabledMonthSwitch()"
       [disabledYearSwitch]="disabledYearSwitch()"
       [disableOnNext]="disableOnNext()"
@@ -148,7 +201,9 @@ import { MznDateRangePickerCalendar } from './date-range-picker-calendar.compone
     ></div>
   `,
 })
-export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
+export class MznDateRangePicker
+  implements ControlValueAccessor, AfterViewInit, OnInit
+{
   private readonly config = inject(MZN_CALENDAR_CONFIG);
   private readonly clickAway = inject(ClickAwayService);
   private readonly destroyRef = inject(DestroyRef);
@@ -196,6 +251,20 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
     },
   );
 
+  /**
+   * Board host props of both calendars, mirroring React `calendarProps`.
+   * Hoist it to a class field or signal.
+   */
+  readonly calendarProps = input<MznDateRangePickerCalendarProps | undefined>(
+    undefined,
+  );
+
+  /**
+   * Initial range when uncontrolled, as React `defaultValue`. Read once on
+   * init; ignored when `value` is set.
+   */
+  readonly defaultValue = input<[DateType, DateType] | undefined>(undefined);
+
   /** 是否禁用。 @default false */
   readonly disabled = input(false);
 
@@ -226,6 +295,22 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
   /** 是否有錯誤。 @default false */
   readonly error = input(false);
 
+  /**
+   * Error messages of the "from" input, as React `errorMessagesFrom`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessagesFrom = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+
+  /**
+   * Error messages of the "to" input, as React `errorMessagesTo`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessagesTo = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+
   /** 顯示格式。 */
   readonly format = input<string | undefined>(undefined);
 
@@ -235,8 +320,24 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
   /** 起始日期輸入框佔位文字。 */
   readonly inputFromPlaceholder = input<string | undefined>(undefined);
 
+  /**
+   * Bundle of the "from" input, mirroring React `inputFromProps`. Hoist it to
+   * a class field or signal.
+   */
+  readonly inputFromProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
+
   /** 結束日期輸入框佔位文字。 */
   readonly inputToPlaceholder = input<string | undefined>(undefined);
+
+  /**
+   * Bundle of the "to" input, mirroring React `inputToProps`. Hoist it to a
+   * class field or signal.
+   */
+  readonly inputToProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
 
   readonly isDateDisabled = input<((date: DateType) => boolean) | undefined>(
     undefined,
@@ -270,6 +371,14 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
 
   /** 日曆模式。 @default 'day' */
   readonly mode = input<CalendarMode>('day');
+
+  /**
+   * Popper bundle of the calendar, mirroring React `popperProps`. Hoist it to
+   * a class field or signal.
+   */
+  readonly popperProps = input<MznDateRangePickerPopperProps | undefined>(
+    undefined,
+  );
 
   /** 是否唯讀。 @default false */
   readonly readOnly = input(false);
@@ -308,6 +417,22 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
   /** 外部值（受控模式）。 */
   readonly value = input<RangePickerValue | undefined>(undefined);
 
+  /**
+   * Emits the open state whenever the calendar opens or closes. Mirrors React
+   * `onCalendarToggle`.
+   */
+  readonly calendarToggle = output<boolean>();
+
+  /**
+   * Emits the committed range (`[undefined, undefined]` on clear) when the
+   * value changes. Mirrors React `onChange`.
+   */
+  readonly change = output<RangePickerValue>();
+
+  /**
+   * Emits the committed range when the value changes.
+   * @deprecated Use `(change)` instead.
+   */
   readonly rangeChanged = output<RangePickerValue>();
 
   private readonly triggerRef = viewChild<MznRangePickerTrigger, ElementRef>(
@@ -359,6 +484,25 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
       const committed = this.committedValue();
       return [committed?.[0], committed?.[1]] as const;
     },
+  );
+
+  protected readonly resolvedErrorMessagesFrom = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessagesFrom() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedErrorMessagesTo = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessagesTo() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedPopperPlacement = computed(
+    (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
+  );
+
+  protected readonly resolvedPopperOffsetOptions = computed(
+    (): PopperOffsetOptions =>
+      this.popperProps()?.offsetOptions ?? { mainAxis: 4 },
   );
 
   protected readonly resolvedFormat = computed(
@@ -434,6 +578,14 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
     });
   }
 
+  ngOnInit(): void {
+    // One-shot uncontrolled initial range, as React `defaultValue`.
+    const initial = this.defaultValue();
+    if (initial && !this.value()) {
+      this.committedValue.set(initial);
+    }
+  }
+
   writeValue(value: RangePickerValue | undefined): void {
     this.committedValue.set(
       value ?? ([undefined, undefined] as unknown as RangePickerValue),
@@ -463,13 +615,13 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
 
   protected openCalendar(): void {
     if (this.readOnly() || this.disabled()) return;
-    this.isOpen.set(true);
+    this.setOpen(true);
   }
 
   protected toggleCalendar(event: Event): void {
     event.stopPropagation();
     if (this.readOnly() || this.disabled()) return;
-    this.isOpen.set(!this.isOpen());
+    this.setOpen(!this.isOpen());
   }
 
   /**
@@ -563,7 +715,7 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
           ] as unknown as RangePickerValue;
           this.committedValue.set(empty);
           this._onChange?.(empty);
-          this.rangeChanged.emit(empty);
+          this.emitChange(empty);
         }
       }
 
@@ -594,7 +746,7 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
   protected onCancel(): void {
     this.stagedValue.set(undefined);
     this.rangeCalendarRef()?.resetPickingState();
-    this.isOpen.set(false);
+    this.setOpen(false);
   }
 
   protected onMouseLeave(): void {
@@ -609,7 +761,7 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
     this.committedValue.set(empty);
     this.stagedValue.set(undefined);
     this._onChange?.(empty);
-    this.rangeChanged.emit(empty);
+    this.emitChange(empty);
     this._onTouched?.();
   }
 
@@ -621,12 +773,28 @@ export class MznDateRangePicker implements ControlValueAccessor, AfterViewInit {
     }
   }
 
+  /**
+   * Sets the open state and emits `calendarToggle` when it actually changes,
+   * as React `onCalendarToggle`.
+   */
+  private setOpen(open: boolean): void {
+    if (this.isOpen() === open) return;
+    this.isOpen.set(open);
+    this.calendarToggle.emit(open);
+  }
+
+  /** Emits `change` and its deprecated twin `rangeChanged`. */
+  private emitChange(value: RangePickerValue): void {
+    this.rangeChanged.emit(value);
+    this.change.emit(value);
+  }
+
   private commitRange(start: DateType, end: DateType): void {
     const range: RangePickerValue = [start, end];
     this.committedValue.set(range);
     this._onChange?.(range);
-    this.rangeChanged.emit(range);
-    this.isOpen.set(false);
+    this.emitChange(range);
+    this.setOpen(false);
     this._onTouched?.();
   }
 }

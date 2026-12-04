@@ -33,7 +33,7 @@ import { MznTextFieldHost } from './text-field-host.directive';
  *   <input placeholder="請輸入" />
  * </div>
  *
- * <div mznTextField [clearable]="true" [hasPrefix]="true" [hasSuffix]="true" (cleared)="onClear()">
+ * <div mznTextField [clearable]="true" [hasPrefix]="true" [hasSuffix]="true" (clear)="onClear()">
  *   <span prefix>$</span>
  *   <input placeholder="金額" />
  *   <span suffix>.00</span>
@@ -154,20 +154,33 @@ export class MznTextField {
    */
   readonly hasSuffix = input(false);
 
-  /** 清除按鈕點擊事件。 */
+  /**
+   * Emitted with the click event when the clear button is clicked (not while
+   * disabled or readonly). Mirrors React `onClear`.
+   */
+  readonly clear = output<MouseEvent>();
+
+  /**
+   * 清除按鈕點擊事件。
+   * @deprecated Use `(clear)` instead.
+   */
   readonly cleared = output<MouseEvent>();
 
-  protected readonly shouldShowClearable = computed((): boolean => {
-    if (!this.clearable()) return false;
-    if (this.forceShowClearable()) return true;
-
-    return (
-      this.host.hasValueState() &&
+  /**
+   * Mirrors React `TextField`: `forceShowClearable` only replaces the
+   * "has a value" condition; the field must still be hovered, typing or
+   * focused for the clear icon to show. Hover and focus are tracked
+   * regardless of `disabled` / `readonly` (as in React); typing is already
+   * forced to `false` for those states by the host directive.
+   */
+  protected readonly shouldShowClearable = computed(
+    (): boolean =>
+      this.clearable() &&
+      (this.forceShowClearable() || this.host.hasValueState()) &&
       (this.host.isHoveredState() ||
         this.host.resolvedTyping() ||
-        this.host.isFocusedState())
-    );
-  });
+        this.host.isFocusedState()),
+  );
 
   protected readonly suffixClasses = computed((): string =>
     clsx(classes.suffix, {
@@ -185,6 +198,7 @@ export class MznTextField {
 
   protected onClearClick(event: MouseEvent): void {
     if (!this.host.disabled() && !this.host.readonly()) {
+      this.clear.emit(event);
       this.cleared.emit(event);
     }
   }

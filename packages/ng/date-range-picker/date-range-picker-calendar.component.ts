@@ -12,6 +12,7 @@ import {
   type CalendarDayAnnotation,
   type CalendarQuickSelectOption,
   type MznCalendarFooterActionsProps,
+  type MznRangeCalendarCalendarProps,
 } from '@mezzanine-ui/ng/calendar';
 import {
   MznPopper,
@@ -59,6 +60,7 @@ import {
     '[attr.disableOnDoublePrev]': 'null',
     '[attr.disableOnNext]': 'null',
     '[attr.disableOnPrev]': 'null',
+    '[attr.calendarProps]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.displayWeekDayLocale]': 'null',
     '[attr.isDateDisabled]': 'null',
@@ -96,6 +98,7 @@ import {
         <div
           mznRangeCalendar
           [actions]="actions()"
+          [calendarProps]="calendarProps()"
           [referenceDate]="referenceDate()"
           [value]="value()"
           [mode]="mode()"
@@ -168,6 +171,14 @@ export class MznDateRangePickerCalendar {
 
   /** Footer action buttons, mirroring React `actions`. */
   readonly actions = input<MznCalendarFooterActionsProps | undefined>(
+    undefined,
+  );
+
+  /**
+   * Board host props applied to both calendars, mirroring React
+   * `calendarProps`. Hoist it to a class field or signal.
+   */
+  readonly calendarProps = input<MznRangeCalendarCalendarProps | undefined>(
     undefined,
   );
 

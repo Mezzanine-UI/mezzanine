@@ -55,6 +55,7 @@ export interface SpinBackdropProps {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    '[style.display]': 'hostDisplay()',
     '[attr.backdropProps]': 'null',
     '[attr.color]': 'null',
     '[attr.description]': 'null',
@@ -93,14 +94,12 @@ export interface SpinBackdropProps {
         }
       </div>
     } @else if (loading()) {
-      <div [class]="spinClasses()">
-        <span [class]="classes.spinnerRing" [style]="ringStyles()">
-          <span [class]="classes.spinnerTail"></span>
-        </span>
-        @if (description()) {
-          <span [class]="descriptionClasses()">{{ description() }}</span>
-        }
-      </div>
+      <span [class]="classes.spinnerRing" [style]="ringStyles()">
+        <span [class]="classes.spinnerTail"></span>
+      </span>
+      @if (description()) {
+        <span [class]="descriptionClasses()">{{ description() }}</span>
+      }
     }
   `,
 })
@@ -173,10 +172,28 @@ export class MznSpin implements AfterContentInit {
    */
   readonly trackColor = input<string>();
 
-  protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, {
-      [classes.stretch]: this.stretch(),
-    }),
+  /**
+   * Nested mode: the host is React's `div.mzn-spin` wrapper.
+   * Standalone mode: React renders only `div.mzn-spin__spin` (or nothing when
+   * not loading), so the host itself takes the spin classes instead of
+   * wrapping them, giving the same DOM depth and computed layout as React.
+   */
+  protected readonly hostClasses = computed((): string => {
+    if (this.hasChildren()) {
+      return clsx(classes.host, {
+        [classes.stretch]: this.stretch(),
+      });
+    }
+
+    return this.loading() ? this.spinClasses() : '';
+  });
+
+  /**
+   * React renders nothing for a standalone Spin that is not loading. The
+   * Angular host cannot disappear, so it generates no box instead.
+   */
+  protected readonly hostDisplay = computed((): string | null =>
+    !this.hasChildren() && !this.loading() ? 'none' : null,
   );
 
   protected readonly spinClasses = computed((): string =>

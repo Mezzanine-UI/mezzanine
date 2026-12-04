@@ -36,6 +36,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
   selector: '[mznPaginationItem]',
   host: {
     '[attr.active]': 'null',
+    '[attr.aria-label]': 'null',
     '[attr.disabled]': 'null',
     '[attr.page]': 'null',
     '[attr.type]': 'null',
@@ -53,6 +54,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
       @case ('previous') {
         <button
           type="button"
+          [attr.aria-label]="ariaLabel() ?? null"
           [class]="buttonClasses()"
           [disabled]="disabled()"
           (click)="onClick()"
@@ -63,6 +65,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
       @case ('next') {
         <button
           type="button"
+          [attr.aria-label]="ariaLabel() ?? null"
           [class]="buttonClasses()"
           [disabled]="disabled()"
           (click)="onClick()"
@@ -73,6 +76,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
       @default {
         <button
           type="button"
+          [attr.aria-label]="ariaLabel() ?? null"
           [class]="pageClasses()"
           [disabled]="disabled()"
           [attr.aria-current]="active() || null"
@@ -91,6 +95,15 @@ export class MznPaginationItem {
    * @default false
    */
   readonly active = input(false);
+
+  /**
+   * Accessible name forwarded to the inner `<button>` (React spreads
+   * `aria-label` from its HTML attributes onto the same button). Ignored for
+   * the `ellipsis` type, which renders no button.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, {
+    alias: 'aria-label',
+  });
 
   /**
    * 是否禁用。

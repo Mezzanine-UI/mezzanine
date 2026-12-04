@@ -1211,6 +1211,29 @@ export function extractAngularApi(file: string): ApiSet {
     if (kind.startsWith('output')) outputs.add(name);
     else inputs.add(name);
   }
+  // Inputs and outputs re-exported from a host directive are part of the
+  // component's public API too: `hostDirectives: [{ directive, inputs: ['a',
+  // 'b: alias'] }]`. The exposed name is the alias when one is given.
+  const hostDirectivesAt = text.search(/hostDirectives\s*:\s*\[/);
+  if (hostDirectivesAt !== -1) {
+    const open = text.indexOf('[', hostDirectivesAt);
+    let depth = 0;
+    let end = open;
+    for (; end < text.length; end += 1) {
+      if (text[end] === '[') depth += 1;
+      else if (text[end] === ']') depth -= 1;
+      if (depth === 0) break;
+    }
+    const block = text.slice(open, end + 1);
+    for (const m of block.matchAll(/\b(inputs|outputs)\s*:\s*\[([^\]]*)\]/g)) {
+      const target = m[1] === 'inputs' ? inputs : outputs;
+      for (const item of m[2].matchAll(/['"`]([^'"`]+)['"`]/g)) {
+        const exposed = item[1].split(':').pop()!.trim();
+        if (exposed) target.add(exposed);
+      }
+    }
+  }
+
   // Apply the same skip-list as the React side (className/prefix/suffix/… are
   // content-projection / framework-intrinsic and not part of prop parity).
   for (const name of SKIP_PROP_NAMES) {

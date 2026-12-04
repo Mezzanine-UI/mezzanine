@@ -281,46 +281,63 @@ export const Status: Story = {
 };
 
 export const Size: Story = {
-  render: () => ({
-    template: `
+  render: () => {
+    // A 100-character file name to exercise the ellipsis behaviour.
+    const longFileName =
+      'document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf';
+    const loadingFile = createMockFile(longFileName, 'application/pdf', 2048);
+    const doneFile = createMockFile('example.jpg', 'image/jpeg', 15360);
+    const errorFile = createMockFile('failed-upload.txt', 'text/plain', 512);
+
+    return {
+      props: {
+        doneFile,
+        errorFile,
+        loadingFile,
+        onDelete: (event: MouseEvent): void => {
+          console.log('onDelete', event);
+        },
+      },
+      template: `
       <div style="display: flex; flex-direction: column; gap: 24px; width: 400px;">
         <div>
           <h3>Icon Type - Main</h3>
           <ul style="display: flex; flex-direction: column; gap: 8px;">
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="loading" ></div></li>
-            <li><div mznUploadItem fileName="example.jpg" status="done" ></div></li>
-            <li><div mznUploadItem fileName="failed-upload.txt" status="error" ></div></li>
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="done" [disabled]="true" ></div></li>
+            <li><div mznUploadItem [file]="loadingFile" status="loading" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="doneFile" status="done" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="errorFile" status="error" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="loadingFile" status="done" [disabled]="true"></div></li>
           </ul>
         </div>
         <div>
           <h3>Icon Type - Sub</h3>
           <ul style="display: flex; flex-direction: column; gap: 8px;">
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="loading" size="sub" ></div></li>
-            <li><div mznUploadItem fileName="example.jpg" status="done" size="sub" ></div></li>
-            <li><div mznUploadItem fileName="failed-upload.txt" status="error" size="sub" ></div></li>
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="done" size="sub" [disabled]="true" ></div></li>
+            <li><div mznUploadItem [file]="loadingFile" size="sub" status="loading" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="doneFile" size="sub" status="done" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="errorFile" size="sub" status="error" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="loadingFile" size="sub" status="done" [disabled]="true"></div></li>
           </ul>
         </div>
         <div>
           <h3>Thumbnail Type - Main</h3>
           <ul style="display: flex; flex-direction: column; gap: 8px;">
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="loading" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="example.jpg" status="done" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="failed-upload.txt" status="error" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="done" thumbnailUrl="https://rytass.com/logo.png" [disabled]="true" ></div></li>
+            <li><div mznUploadItem [file]="loadingFile" type="thumbnail" status="loading" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="doneFile" type="thumbnail" status="done" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="errorFile" type="thumbnail" status="error" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="loadingFile" type="thumbnail" status="done" [disabled]="true"></div></li>
           </ul>
         </div>
         <div>
           <h3>Thumbnail Type - Sub</h3>
           <ul style="display: flex; flex-direction: column; gap: 8px;">
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="loading" size="sub" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="example.jpg" status="done" size="sub" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="failed-upload.txt" status="error" size="sub" thumbnailUrl="https://rytass.com/logo.png" ></div></li>
-            <li><div mznUploadItem fileName="document-with-very-long-name-that-exceeds-normal-length-to-test-ellipsis-behavior-in-upload-item.pdf" status="done" size="sub" thumbnailUrl="https://rytass.com/logo.png" [disabled]="true" ></div></li>
+            <li><div mznUploadItem [file]="loadingFile" size="sub" type="thumbnail" status="loading" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="doneFile" size="sub" type="thumbnail" status="done" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="errorFile" size="sub" type="thumbnail" status="error" (delete)="onDelete($event)"></div></li>
+            <li><div mznUploadItem [file]="loadingFile" size="sub" type="thumbnail" status="done" [disabled]="true"></div></li>
           </ul>
         </div>
       </div>
     `,
-  }),
+    };
+  },
 };

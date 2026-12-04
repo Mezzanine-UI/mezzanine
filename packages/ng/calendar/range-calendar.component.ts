@@ -17,7 +17,11 @@ import {
   DateType,
 } from '@mezzanine-ui/core/calendar';
 import { MZN_CALENDAR_CONFIG } from './calendar-config';
-import { MznCalendar, CalendarDayAnnotation } from './calendar.component';
+import {
+  MznCalendar,
+  CalendarDayAnnotation,
+  type MznCalendarBoardProps,
+} from './calendar.component';
 import {
   MznCalendarFooterActions,
   type MznCalendarFooterActionButtonProps,
@@ -33,6 +37,26 @@ export {
   type MznCalendarFooterActionButtonProps,
   type MznCalendarFooterActionsProps,
 };
+
+/**
+ * Calendar bundle of the range calendar, mirroring the part of React
+ * `calendarProps` that is not overridden by the flat props: the board host
+ * props, applied to both calendars.
+ */
+export interface MznRangeCalendarCalendarProps {
+  /** Other props of the day board host. */
+  readonly calendarDaysProps?: MznCalendarBoardProps;
+  /** Other props of the half-year board host. */
+  readonly calendarHalfYearsProps?: MznCalendarBoardProps;
+  /** Other props of the month board host. */
+  readonly calendarMonthsProps?: MznCalendarBoardProps;
+  /** Other props of the quarter board host. */
+  readonly calendarQuartersProps?: MznCalendarBoardProps;
+  /** Other props of the week board host. */
+  readonly calendarWeeksProps?: MznCalendarBoardProps;
+  /** Other props of the year board host. */
+  readonly calendarYearsProps?: MznCalendarBoardProps;
+}
 
 /**
  * 雙日曆範圍選取元件。
@@ -67,6 +91,7 @@ export {
     '[attr.aria-label]': '"Range calendar, " + mode() + " view"',
     '[class]': 'hostClass',
     '[attr.actions]': 'null',
+    '[attr.calendarProps]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
     '[attr.disabledYearSwitch]': 'null',
     '[attr.disableOnDoubleNext]': 'null',
@@ -110,6 +135,12 @@ export {
           [value]="calendarValue()"
           [mode]="currentMode()"
           [noShadow]="true"
+          [calendarDaysProps]="calendarProps()?.calendarDaysProps"
+          [calendarHalfYearsProps]="calendarProps()?.calendarHalfYearsProps"
+          [calendarMonthsProps]="calendarProps()?.calendarMonthsProps"
+          [calendarQuartersProps]="calendarProps()?.calendarQuartersProps"
+          [calendarWeeksProps]="calendarProps()?.calendarWeeksProps"
+          [calendarYearsProps]="calendarProps()?.calendarYearsProps"
           [disabledFooterControl]="true"
           [disabledMonthSwitch]="disabledMonthSwitch()"
           [disabledYearSwitch]="disabledYearSwitch()"
@@ -145,6 +176,12 @@ export {
           [value]="calendarValue()"
           [mode]="currentMode()"
           [noShadow]="true"
+          [calendarDaysProps]="calendarProps()?.calendarDaysProps"
+          [calendarHalfYearsProps]="calendarProps()?.calendarHalfYearsProps"
+          [calendarMonthsProps]="calendarProps()?.calendarMonthsProps"
+          [calendarQuartersProps]="calendarProps()?.calendarQuartersProps"
+          [calendarWeeksProps]="calendarProps()?.calendarWeeksProps"
+          [calendarYearsProps]="calendarProps()?.calendarYearsProps"
           [disabledFooterControl]="true"
           [disabledMonthSwitch]="disabledMonthSwitch()"
           [disabledYearSwitch]="disabledYearSwitch()"
@@ -199,6 +236,14 @@ export class MznRangeCalendar {
    * this or `showFooterActions` is set. Hoist it to a class field or signal.
    */
   readonly actions = input<MznCalendarFooterActionsProps | undefined>(
+    undefined,
+  );
+
+  /**
+   * Board host props applied to both calendars, mirroring React
+   * `calendarProps`. Hoist it to a class field or signal.
+   */
+  readonly calendarProps = input<MznRangeCalendarCalendarProps | undefined>(
     undefined,
   );
 

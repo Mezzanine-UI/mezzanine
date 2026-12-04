@@ -99,6 +99,7 @@ export interface DateValue {
       [fullWidth]="fullWidth()"
       [hasSuffix]="true"
       [readonly]="readOnly()"
+      role="presentation"
       [size]="size()"
       (cleared)="cleared.emit($event)"
     >
@@ -134,11 +135,13 @@ export interface DateValue {
                 overflowStrategy() === 'counter' && overflowValues().length > 0
               ) {
                 <span
+                  #overflowCounterTag
                   mznOverflowCounterTag
                   [disabled]="disabled()"
                   [readOnly]="readOnly()"
                   [tagSize]="tagSize()"
                   [tags]="overflowNames()"
+                  (click)="$event.stopPropagation()"
                   (tagDismiss)="onOverflowTagDismiss($event)"
                 ></span>
               }
@@ -215,6 +218,18 @@ export class MznMultipleDatePickerTrigger implements AfterViewInit {
   private readonly tagsElRef = viewChild<ElementRef<HTMLDivElement>>('tagsEl');
   private readonly fakeTagsElRef =
     viewChild<ElementRef<HTMLDivElement>>('fakeTagsEl');
+  private readonly overflowCounterTagRef = viewChild('overflowCounterTag', {
+    read: MznOverflowCounterTag,
+  });
+
+  /**
+   * The overflow counter tag's tooltip, which renders into the portal
+   * container and therefore sits outside this trigger. The picker treats
+   * clicks in it as inside, as React's does.
+   */
+  readonly overflowTooltipElement = computed((): HTMLElement | undefined =>
+    this.overflowCounterTagRef()?.tooltipElement(),
+  );
 
   /** 最大可見標籤數量（counter 模式下由 ResizeObserver 計算）。 */
   private readonly maxVisibleCount = signal<number>(Infinity);
@@ -513,8 +528,14 @@ export class MznMultipleDatePickerTrigger implements AfterViewInit {
   protected onOverflowTagDismiss(index: number): void {
     const target = this.overflowValues()[index];
 
-    if (target) {
-      this.tagClosed.emit(target.date);
-    }
+    if (!target) return;
+
+    // React's tooltip click bubbles through the React tree to the trigger's
+    // onClick, so dismissing a tag in the (portalled) tooltip also opens a
+    // closed calendar. Open first: opening resets the pending value, and the
+    // removal must survive it.
+    if (!this.active()) this.focused.emit();
+
+    this.tagClosed.emit(target.date);
   }
 }

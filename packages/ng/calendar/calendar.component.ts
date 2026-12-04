@@ -74,7 +74,7 @@ export interface MznCalendarBoardProps {
  *   [referenceDate]="refDate"
  *   [value]="selected"
  *   mode="day"
- *   (dateChanged)="onSelect($event)"
+ *   (change)="onSelect($event)"
  * ></div>
  * ```
  */
@@ -212,7 +212,7 @@ export interface MznCalendarBoardProps {
               [displayWeekDayLocale]="displayWeekDayLocale()"
               [renderAnnotations]="renderAnnotations()"
               (dateClick)="onCellClick($event)"
-              (dateHover)="cellHover.emit($event)"
+              (dateHover)="onDateHover($event)"
             ></div>
           }
           @case ('week') {
@@ -228,7 +228,7 @@ export interface MznCalendarBoardProps {
               [isMonthDisabled]="isMonthDisabled()"
               [displayWeekDayLocale]="displayWeekDayLocale()"
               (weekClick)="onCellClick($event)"
-              (weekHover)="cellHover.emit($event)"
+              (weekHover)="onWeekHover($event)"
             ></div>
           }
           @case ('month') {
@@ -243,7 +243,7 @@ export interface MznCalendarBoardProps {
               [isYearDisabled]="isYearDisabled()"
               [displayMonthLocale]="displayMonthLocale()"
               (monthClick)="onCellClick($event)"
-              (monthHover)="cellHover.emit($event)"
+              (monthHover)="onMonthHover($event)"
             ></div>
           }
           @case ('year') {
@@ -256,7 +256,7 @@ export interface MznCalendarBoardProps {
               [isYearDisabled]="isYearDisabled()"
               [isYearInRange]="isYearInRange()"
               (yearClick)="onCellClick($event)"
-              (yearHover)="cellHover.emit($event)"
+              (yearHover)="onYearHover($event)"
             ></div>
           }
           @case ('quarter') {
@@ -269,7 +269,7 @@ export interface MznCalendarBoardProps {
               [isQuarterDisabled]="isQuarterDisabled()"
               [isQuarterInRange]="isQuarterInRange()"
               (quarterClick)="onCellClick($event)"
-              (quarterHover)="cellHover.emit($event)"
+              (quarterHover)="onQuarterHover($event)"
             ></div>
           }
           @case ('half-year') {
@@ -282,7 +282,7 @@ export interface MznCalendarBoardProps {
               [isHalfYearDisabled]="isHalfYearDisabled()"
               [isHalfYearInRange]="isHalfYearInRange()"
               (halfYearClick)="onCellClick($event)"
-              (halfYearHover)="cellHover.emit($event)"
+              (halfYearHover)="onHalfYearHover($event)"
             ></div>
           }
         }
@@ -418,21 +418,72 @@ export class MznCalendar {
     ((date: DateType) => CalendarDayAnnotation) | undefined
   >(undefined);
 
-  /** 日期/月份/年份選取事件。 */
+  /**
+   * Emits the clicked cell's date when a value is selected in the base mode
+   * (cell or footer click). Mirrors React `onChange`.
+   */
+  readonly change = output<DateType>();
+  /** Emits the hovered date when a cell of the day board is hovered. */
+  readonly dateHover = output<DateType>();
+  /** Emits the current mode when the double-next control is clicked. */
+  readonly doubleNext = output<CalendarMode>();
+  /** Emits the current mode when the double-prev control is clicked. */
+  readonly doublePrev = output<CalendarMode>();
+  /** Emits the hovered date when a cell of the half-year board is hovered. */
+  readonly halfYearHover = output<DateType>();
+  /** Emits when the month control button is clicked. */
+  readonly monthControlClick = output<void>();
+  /** Emits the hovered date when a cell of the month board is hovered. */
+  readonly monthHover = output<DateType>();
+  /** Emits the current mode when the next control is clicked. */
+  readonly next = output<CalendarMode>();
+  /** Emits the current mode when the prev control is clicked. */
+  readonly prev = output<CalendarMode>();
+  /** Emits the hovered date when a cell of the quarter board is hovered. */
+  readonly quarterHover = output<DateType>();
+  /** Emits the hovered date when a cell of the week board is hovered. */
+  readonly weekHover = output<DateType>();
+  /** Emits when the year control button is clicked. */
+  readonly yearControlClick = output<void>();
+  /** Emits the hovered date when a cell of the year board is hovered. */
+  readonly yearHover = output<DateType>();
+
+  /**
+   * 日期/月份/年份選取事件。
+   * @deprecated Use `(change)` instead.
+   */
   readonly dateChanged = output<DateType>();
   /** Cell hover 事件。 */
   readonly cellHover = output<DateType>();
-  /** 當上一步按鈕被點擊時觸發。傳出當前模式。 */
+  /**
+   * 當上一步按鈕被點擊時觸發。傳出當前模式。
+   * @deprecated Use `(prev)` instead.
+   */
   readonly prevClicked = output<CalendarMode>();
-  /** 當上一大步按鈕被點擊時觸發。傳出當前模式。 */
+  /**
+   * 當上一大步按鈕被點擊時觸發。傳出當前模式。
+   * @deprecated Use `(doublePrev)` instead.
+   */
   readonly doublePrevClicked = output<CalendarMode>();
-  /** 當下一步按鈕被點擊時觸發。傳出當前模式。 */
+  /**
+   * 當下一步按鈕被點擊時觸發。傳出當前模式。
+   * @deprecated Use `(next)` instead.
+   */
   readonly nextClicked = output<CalendarMode>();
-  /** 當下一大步按鈕被點擊時觸發。傳出當前模式。 */
+  /**
+   * 當下一大步按鈕被點擊時觸發。傳出當前模式。
+   * @deprecated Use `(doubleNext)` instead.
+   */
   readonly doubleNextClicked = output<CalendarMode>();
-  /** 月份控制按鈕被點擊。 */
+  /**
+   * 月份控制按鈕被點擊。
+   * @deprecated Use `(monthControlClick)` instead.
+   */
   readonly monthControlClicked = output<void>();
-  /** 年份控制按鈕被點擊。 */
+  /**
+   * 年份控制按鈕被點擊。
+   * @deprecated Use `(yearControlClick)` instead.
+   */
   readonly yearControlClicked = output<void>();
 
   /** Mode stack for drill-down navigation. */
@@ -523,6 +574,37 @@ export class MznCalendar {
     ),
   );
 
+  /** Board hover handlers: keep the generic `cellHover` plus the per-board output. */
+  protected onDateHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.dateHover.emit(date);
+  }
+
+  protected onHalfYearHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.halfYearHover.emit(date);
+  }
+
+  protected onMonthHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.monthHover.emit(date);
+  }
+
+  protected onQuarterHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.quarterHover.emit(date);
+  }
+
+  protected onWeekHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.weekHover.emit(date);
+  }
+
+  protected onYearHover(date: DateType): void {
+    this.cellHover.emit(date);
+    this.yearHover.emit(date);
+  }
+
   /** Navigation handlers */
   protected onPrev(): void {
     const c = this.config;
@@ -535,6 +617,7 @@ export class MznCalendar {
       this.internalReferenceDate.set(c.addYear(ref, -1));
     }
     this.prevClicked.emit(m);
+    this.prev.emit(m);
   }
 
   protected onNext(): void {
@@ -548,6 +631,7 @@ export class MznCalendar {
       this.internalReferenceDate.set(c.addYear(ref, 1));
     }
     this.nextClicked.emit(m);
+    this.next.emit(m);
   }
 
   protected onDoublePrev(): void {
@@ -555,6 +639,7 @@ export class MznCalendar {
     const ref = this.internalReferenceDate();
     this.internalReferenceDate.set(c.addYear(ref, -1));
     this.doublePrevClicked.emit(this.currentMode());
+    this.doublePrev.emit(this.currentMode());
   }
 
   protected onDoubleNext(): void {
@@ -562,16 +647,19 @@ export class MznCalendar {
     const ref = this.internalReferenceDate();
     this.internalReferenceDate.set(c.addYear(ref, 1));
     this.doubleNextClicked.emit(this.currentMode());
+    this.doubleNext.emit(this.currentMode());
   }
 
   protected onMonthControlClick(): void {
     this.modeStack.update((stack) => ['month' as CalendarMode, ...stack]);
     this.monthControlClicked.emit();
+    this.monthControlClick.emit();
   }
 
   protected onYearControlClick(): void {
     this.modeStack.update((stack) => ['year' as CalendarMode, ...stack]);
     this.yearControlClicked.emit();
+    this.yearControlClick.emit();
   }
 
   protected onCellClick(date: DateType): void {
@@ -581,6 +669,7 @@ export class MznCalendar {
     if (m === baseMode) {
       // Direct selection in base mode
       this.dateChanged.emit(date);
+      this.change.emit(date);
     } else {
       // Drill-down selection: update reference date and pop mode stack
       this.internalReferenceDate.set(date);

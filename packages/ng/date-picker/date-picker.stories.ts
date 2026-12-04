@@ -1,4 +1,11 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  Directive,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import {
@@ -179,6 +186,7 @@ export const Basic: Story = {
   render: () => ({
     props: {
       date: '2025-12-04T16:00:00.000Z',
+      today: new Date().toISOString(),
     },
     template: `
       <div style="margin: 0 0 24px 0">
@@ -187,15 +195,15 @@ export const Basic: Story = {
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
-        <div mznDatePicker [disabled]="true" ></div>
+        <div mznDatePicker [value]="today" [disabled]="true"></div>
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
-        <div mznDatePicker [error]="true" ></div>
+        <div mznDatePicker [value]="today" [error]="true"></div>
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read only</h3>
-        <div mznDatePicker [readOnly]="true" ></div>
+        <div mznDatePicker [value]="today" [readOnly]="true"></div>
       </div>
     `,
   }),
@@ -216,6 +224,7 @@ const METHOD_SECTION_TEMPLATE = `
   </div>
 `;
 
+@Directive()
 abstract class MethodSection {
   abstract readonly label: string;
   readonly value = input<DateType | undefined>(undefined);
@@ -448,13 +457,9 @@ export const Modes: Story = {
       <h2 mznTypography variant="h2" style="margin: 0 0 16px 0;"
         >2. Min/Max Date Range</h2
       >
-      <p mznTypography variant="body" style="margin: 0 0 12px 0;">
-        Only allow dates within a specific range.
-      </p>
-      <p mznTypography variant="body" style="margin: 0 0 12px 0;">
-        Available range: {{ minDateStr }} ~ {{ maxDateStr }} (±30 days from
-        today)
-      </p>
+      <p mznTypography variant="body" style="margin: 0 0 12px 0;">{{
+        minMaxDescription
+      }}</p>
       <div
         mznDatePicker
         [value]="valMinMax"
@@ -619,6 +624,8 @@ class CustomDisableStoryComponent {
 
   readonly minDateStr = this.fmt(this.minDate, 'YYYY-MM-DD');
   readonly maxDateStr = this.fmt(this.maxDate, 'YYYY-MM-DD');
+  /** One paragraph with a line break, as React's template literal renders. */
+  readonly minMaxDescription = `Only allow dates within a specific range.\nAvailable range: ${this.minDateStr} ~ ${this.maxDateStr} (±30 days from today)`;
 
   readonly isDateOutOfRange = (target: string): boolean => {
     const d = this.toDay(target);

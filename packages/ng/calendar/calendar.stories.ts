@@ -1,4 +1,4 @@
-import { Component, Input, computed, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import moment from 'moment';
@@ -89,9 +89,7 @@ type Story = StoryObj<MznCalendar>;
         [(ngModel)]="showAnnotations"
       ></div>
     }
-    <p mznTypography style="margin: 0 0 12px 0;">
-      original value: {{ val() }}, formatted value: {{ formattedVal() }}
-    </p>
+    <p mznTypography style="margin: 0 0 12px 0;">{{ summaryText() }}</p>
     <div
       mznCalendar
       [mode]="mode"
@@ -111,6 +109,15 @@ class InnerCalendarPlaygroundComponent {
 
   readonly val = signal<DateType | undefined>(undefined);
   readonly referenceDate = signal<DateType>(moment().toISOString());
+
+  /**
+   * Mirrors React's template literal: it prints `undefined` when unset and
+   * keeps the line break, which the `pre-line` Typography renders.
+   */
+  readonly summaryText = computed(
+    (): string =>
+      `original value: ${this.val()},\n        formatted value: ${this.formattedVal()}`,
+  );
 
   readonly formattedVal = computed((): string => {
     const v = this.val();
@@ -199,27 +206,23 @@ class InnerCalendarPlaygroundComponent {
 @Component({
   selector: 'story-calendar-playground',
   standalone: true,
-  imports: [
-    InnerCalendarPlaygroundComponent,
-    MznCalendarConfigProvider,
-    MznTypography,
-  ],
+  imports: [InnerCalendarPlaygroundComponent, MznCalendarConfigProvider],
   template: `
     <div style="display: flex; flex-flow: row wrap; gap: 12px;">
       <div mznCalendarConfigProvider [methods]="momentMethods" locale="en-US">
-        <p mznTypography>Moment</p>
+        Moment
         <story-inner-calendar-playground [mode]="mode" />
       </div>
       <div mznCalendarConfigProvider [methods]="dayjsMethods" locale="en-US">
-        <p mznTypography>Dayjs</p>
+        Dayjs
         <story-inner-calendar-playground [mode]="mode" />
       </div>
       <div mznCalendarConfigProvider [methods]="luxonMethods" locale="en-US">
-        <p mznTypography>Luxon</p>
+        Luxon
         <story-inner-calendar-playground [mode]="mode" />
       </div>
       <div mznCalendarConfigProvider [methods]="temporalMethods" locale="en-US">
-        <p mznTypography>Temporal</p>
+        Temporal
         <story-inner-calendar-playground [mode]="mode" />
       </div>
     </div>
@@ -480,6 +483,128 @@ export const RangeCalendarPlayground: StoryObj = {
     props: args,
     template: `
       <story-range-calendar-playground [mode]="mode" />
+    `,
+  }),
+};
+
+/** Luxon methods with the en-US locale, as the React stories below provide. */
+const luxonEnUsConfig = moduleMetadata({
+  providers: [
+    {
+      provide: MZN_CALENDAR_CONFIG,
+      useValue: createCalendarConfig(CalendarMethodsLuxon, {
+        locale: 'en-US',
+      }),
+    },
+  ],
+});
+
+/**
+ * Mirrors React `RangeCalendarValidationExample`: a reset button, the
+ * current selection and a controlled MznRangeCalendar.
+ */
+@Component({
+  selector: 'story-range-calendar-validation-example',
+  standalone: true,
+  imports: [MznRangeCalendar, MznTypography],
+  template: `
+    <button type="button" (click)="value.set(initialValue)">
+      Reset selection
+    </button>
+    <p mznTypography variant="body">{{ selectedText() }}</p>
+    <div
+      mznRangeCalendar
+      [displayWeekDayLocale]="displayWeekDayLocale"
+      [isDateDisabled]="isDateDisabled"
+      [isWeekDisabled]="isWeekDisabled"
+      [mode]="mode"
+      [referenceDate]="referenceDate"
+      [value]="value()"
+      (rangeChanged)="onRangeChanged($event)"
+    ></div>
+  `,
+})
+class RangeCalendarValidationExampleComponent implements OnInit {
+  @Input() displayWeekDayLocale: string | undefined = undefined;
+  @Input() initialValue: ReadonlyArray<DateType> = [];
+  @Input() isDateDisabled: ((date: DateType) => boolean) | undefined =
+    undefined;
+  @Input() isWeekDisabled: ((date: DateType) => boolean) | undefined =
+    undefined;
+  @Input() mode: CalendarMode = 'day';
+  @Input() referenceDate: DateType = '';
+
+  readonly value = signal<ReadonlyArray<DateType>>([]);
+
+  readonly selectedText = computed((): string => {
+    const v = this.value();
+
+    return `Selected: ${v
+      .map((date) => moment(date).format('YYYY-MM-DD'))
+      .join(' / ')}${v.length === 1 ? ' / awaiting end' : ''}`;
+  });
+
+  ngOnInit(): void {
+    this.value.set(this.initialValue);
+  }
+
+  onRangeChanged([start, end]: [DateType, DateType | undefined]): void {
+    this.value.set(end ? [start, end] : [start]);
+  }
+}
+
+const isWeekOfSeptember14 = (date: DateType): boolean =>
+  moment(date).format('YYYY-MM-DD') === '2026-09-14';
+
+const isJanuary1st2015 = (date: DateType): boolean =>
+  moment(date).format('YYYY-MM-DD') === '2015-01-01';
+
+export const RangeCalendarWeekLocale: StoryObj = {
+  decorators: [
+    luxonEnUsConfig,
+    moduleMetadata({
+      imports: [RangeCalendarValidationExampleComponent, MznTypography],
+    }),
+  ],
+  render: () => ({
+    props: {
+      initialValue: ['2026-09-07'],
+      isWeekOfSeptember14,
+    },
+    template: `
+      <h3 mznTypography variant="h3">Monday-first calendar with a Sunday-first provider</h3>
+      <p mznTypography variant="body">September 7 is selected; the week starting September 14 is disabled. Click September 21. Before review fixes: September 7–27 is submitted. After: selection restarts at September 21, awaiting an end.</p>
+      <story-range-calendar-validation-example
+        displayWeekDayLocale="en-GB"
+        [initialValue]="initialValue"
+        [isWeekDisabled]="isWeekOfSeptember14"
+        mode="week"
+        referenceDate="2026-09-01"
+      />
+    `,
+  }),
+};
+
+export const RangeCalendarScanLimit: StoryObj = {
+  decorators: [
+    luxonEnUsConfig,
+    moduleMetadata({
+      imports: [RangeCalendarValidationExampleComponent, MznTypography],
+    }),
+  ],
+  render: () => ({
+    props: {
+      initialValue: ['2000-01-01'],
+      isJanuary1st2015,
+    },
+    template: `
+      <h3 mznTypography variant="h3">Restricted long-range selection</h3>
+      <p mznTypography variant="body">January 1, 2000 is selected; January 1, 2015 is disabled. Click September 11, 2020. Before review fixes: the entire range is submitted. After: selection restarts at September 11 because the long range could not be fully checked. Then click September 12 to complete a shorter range.</p>
+      <story-range-calendar-validation-example
+        [initialValue]="initialValue"
+        [isDateDisabled]="isJanuary1st2015"
+        referenceDate="2020-09-01"
+      />
     `,
   }),
 };

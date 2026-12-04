@@ -128,11 +128,11 @@ export interface DropdownActionProps {
             mznButton
             variant="base-ghost"
             size="minor"
-            (click)="cancelled.emit()"
+            (click)="onCancel()"
           >
             {{ resolvedCancelText() }}
           </button>
-          <button mznButton size="minor" (click)="confirmed.emit()">
+          <button mznButton size="minor" (click)="onConfirm()">
             {{ resolvedConfirmText() }}
           </button>
         }
@@ -142,7 +142,7 @@ export interface DropdownActionProps {
             variant="base-ghost"
             size="minor"
             iconType="leading"
-            (click)="cleared.emit()"
+            (click)="onClear()"
           >
             <i mznIcon [icon]="closeIcon"></i>
             {{ resolvedClearText() }}
@@ -196,13 +196,37 @@ export class MznDropdownAction {
   /** 是否顯示頂部分隔線。 @default false */
   readonly showTopBar = input(false);
 
-  /** 取消事件。 */
+  /**
+   * Emitted when the cancel button is clicked. Mirrors React `onCancel`.
+   */
+  readonly cancel = output<void>();
+
+  /**
+   * 取消事件。
+   * @deprecated Use `(cancel)` instead.
+   */
   readonly cancelled = output<void>();
 
-  /** 清除事件。 */
+  /**
+   * Emitted when the clear button is clicked. Mirrors React `onClear`.
+   */
+  readonly clear = output<void>();
+
+  /**
+   * 清除事件。
+   * @deprecated Use `(clear)` instead.
+   */
   readonly cleared = output<void>();
 
-  /** 確認事件。 */
+  /**
+   * Emitted when the confirm button is clicked. Mirrors React `onConfirm`.
+   */
+  readonly confirm = output<void>();
+
+  /**
+   * 確認事件。
+   * @deprecated Use `(confirm)` instead.
+   */
   readonly confirmed = output<void>();
 
   /** 自訂操作按鈕點擊事件。 */
@@ -237,4 +261,19 @@ export class MznDropdownAction {
   protected readonly resolvedConfirmText = computed(
     (): string => this.confirmText() ?? 'Confirm',
   );
+
+  protected onCancel(): void {
+    this.cancel.emit();
+    this.cancelled.emit();
+  }
+
+  protected onClear(): void {
+    this.clear.emit();
+    this.cleared.emit();
+  }
+
+  protected onConfirm(): void {
+    this.confirm.emit();
+    this.confirmed.emit();
+  }
 }

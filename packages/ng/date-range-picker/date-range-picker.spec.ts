@@ -1,4 +1,20 @@
-import { MznDateRangePicker } from './date-range-picker.component';
+import { Component, viewChild } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { DateType } from '@mezzanine-ui/core/calendar';
+import CalendarMethodsDayjs from '@mezzanine-ui/core/calendarMethodsDayjs';
+import { RangePickerValue } from '@mezzanine-ui/core/picker';
+import dayjs from 'dayjs';
+import {
+  createCalendarConfig,
+  MZN_CALENDAR_CONFIG,
+} from '../calendar/calendar-config';
+import { MznFormattedInput } from '../picker/formatted-input.component';
+import {
+  MznDateRangePicker,
+  type MznDateRangePickerCalendarProps,
+  type MznDateRangePickerPopperProps,
+} from './date-range-picker.component';
 import { MznDateRangePickerCalendar } from './date-range-picker-calendar.component';
 
 // Smoke spec — DateRangePicker is a CVA wrapper around DateRangePickerCalendar.
@@ -10,5 +26,132 @@ describe('DateRangePicker', () => {
 
   it('should export MznDateRangePickerCalendar', () => {
     expect(MznDateRangePickerCalendar).toBeDefined();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDateRangePicker],
+  template: `
+    <div
+      mznDateRangePicker
+      [calendarProps]="calendarProps"
+      [defaultValue]="defaultValue"
+      [errorMessagesFrom]="errorMessagesFrom"
+      [inputFromProps]="inputFromProps"
+      [inputToProps]="inputToProps"
+      [popperProps]="popperProps"
+      [referenceDate]="'2024-06-15'"
+      (calendarToggle)="toggles.push($event)"
+      (change)="changes.push($event)"
+    ></div>
+  `,
+})
+class ReactParityHost {
+  readonly calendarProps: MznDateRangePickerCalendarProps = {
+    calendarDaysProps: { className: 'custom-days' },
+  };
+  readonly changes: RangePickerValue[] = [];
+  readonly defaultValue: [DateType, DateType] = ['2024-06-03', '2024-06-05'];
+  readonly errorMessagesFrom = {
+    enabled: false,
+    invalidInput: 'bad',
+    invalidPaste: 'bad paste',
+  };
+  readonly inputFromProps = { ariaLabel: 'Check-in' };
+  readonly inputToProps = { ariaLabel: 'Check-out' };
+  readonly picker = viewChild.required(MznDateRangePicker);
+  readonly popperProps: MznDateRangePickerPopperProps = {
+    placement: 'top-start',
+  };
+  readonly toggles: boolean[] = [];
+}
+
+describe('MznDateRangePicker React-parity inputs and outputs', () => {
+  let fixture: ComponentFixture<ReactParityHost>;
+  let host: ReactParityHost;
+
+  const settle = async (): Promise<void> => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const clickDay = async (day: string): Promise<void> => {
+    const cell = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[mznCalendarDays] button'),
+    ).find((button) => button.textContent?.trim() === day && !button.disabled);
+
+    cell?.click();
+    await settle();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ReactParityHost],
+      providers: [
+        {
+          provide: MZN_CALENDAR_CONFIG,
+          useValue: createCalendarConfig(CalendarMethodsDayjs),
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ReactParityHost);
+    host = fixture.componentInstance;
+    await settle();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('shows defaultValue and forwards the input bundles', () => {
+    const inputs = Array.from(
+      fixture.nativeElement.querySelectorAll('input'),
+    ) as HTMLInputElement[];
+    expect(inputs.map((i) => i.value)).toEqual(['2024-06-03', '2024-06-05']);
+    expect(inputs.map((i) => i.getAttribute('aria-label'))).toEqual([
+      'Check-in',
+      'Check-out',
+    ]);
+    const [from, to] = fixture.debugElement
+      .queryAll(By.directive(MznFormattedInput))
+      .map((de) => de.componentInstance as MznFormattedInput);
+    expect(from.errorMessages()).toBe(host.errorMessagesFrom);
+    expect(to.errorMessages().enabled).toBe(true);
+  });
+
+  it('forwards popperProps and calendarProps to the calendar', async () => {
+    const calendar = fixture.debugElement.query(
+      By.directive(MznDateRangePickerCalendar),
+    ).componentInstance as MznDateRangePickerCalendar;
+    expect(calendar.placement()).toBe('top-start');
+    expect(calendar.offsetOptions()).toEqual({ mainAxis: 4 });
+
+    host.picker().isOpen.set(true);
+    await settle();
+    expect(document.querySelectorAll('.custom-days').length).toBe(2);
+  });
+
+  it('emits calendarToggle and change like React', async () => {
+    const input = fixture.nativeElement.querySelector(
+      'input',
+    ) as HTMLInputElement;
+    input.dispatchEvent(new FocusEvent('focus'));
+    await settle();
+    expect(host.toggles).toEqual([true]);
+
+    // Starting a new range over a complete one clears the value first.
+    await clickDay('10');
+    await clickDay('12');
+
+    expect(host.changes.length).toBe(2);
+    expect(host.changes[0]).toEqual([undefined, undefined]);
+    expect(host.changes[1].map((d) => dayjs(d).format('YYYY-MM-DD'))).toEqual([
+      '2024-06-10',
+      '2024-06-12',
+    ]);
+    expect(host.toggles).toEqual([true, false]);
   });
 });

@@ -176,7 +176,7 @@ export const Range: Story = {
             [withTick]="[10, 20, 30, 75]"
           ></div>
         </div>
-        <h3 mznTypography variant="h3" style="margin-top: 2rem;">{{ rangeValue[0] }}, {{ rangeValue[1] }}</h3>
+        <h3 mznTypography variant="h3" style="margin-top: 2rem;"><span>{{ rangeValue[0] }}</span><span>,</span><span>{{ rangeValue[1] }}</span></h3>
       </div>
     `,
   }),
@@ -190,7 +190,9 @@ export const Range: Story = {
     <div style="padding: 2rem 5rem; display: grid; gap: 2rem;">
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Single - 自訂 onClick（每次 +/- 10）</h3>
-        <p>透過 prefixIconClick / suffixIconClick 自訂點擊行為。</p>
+        <p mznTypography variant="body"
+          >透過 prefixIconClick / suffixIconClick 自訂點擊行為。</p
+        >
         <div
           mznSlider
           [(ngModel)]="singleValue"
@@ -205,7 +207,9 @@ export const Range: Story = {
       </div>
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Range - 自訂 onClick（整體位移 10）</h3>
-        <p>prefixIconClick 整體左移，suffixIconClick 整體右移。</p>
+        <p mznTypography variant="body"
+          >prefixIconClick 整體左移，suffixIconClick 整體右移。</p
+        >
         <div
           mznSlider
           [value]="rangeValue()"
@@ -277,7 +281,9 @@ export const WithIconCustomClick: Story = {
     <div style="padding: 2rem 5rem; display: grid; gap: 2rem;">
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Single</h3>
-        <p>透過點擊（Click）圖示（Icon）來觸發值的變化。</p>
+        <p mznTypography variant="body"
+          >透過點擊（Click）圖示（Icon）來觸發值的變化。</p
+        >
         <div
           mznSlider
           [(ngModel)]="singleValue"
@@ -290,7 +296,9 @@ export const WithIconCustomClick: Story = {
       </div>
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Range</h3>
-        <p>點擊「-」減少下限，點擊「+」增加上限。</p>
+        <p mznTypography variant="body"
+          >點擊「-」減少下限，點擊「+」增加上限。</p
+        >
         <div
           mznSlider
           [value]="rangeValue()"

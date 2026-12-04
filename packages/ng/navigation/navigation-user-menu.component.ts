@@ -58,6 +58,7 @@ import { MZN_NAVIGATION_ACTIVATED } from './navigation-context';
     '[style.min-width]': "'0'",
     '[style.flex]': "'0 1 auto'",
     '[style.overflow]': "'hidden'",
+    '[attr.aria-label]': 'null',
     '[attr.imgSrc]': 'null',
     '[attr.placement]': 'null',
     '[attr.collapsedPlacement]': 'null',
@@ -66,6 +67,7 @@ import { MZN_NAVIGATION_ACTIVATED } from './navigation-context';
     <button
       #menuBtn
       type="button"
+      [attr.aria-label]="resolvedAriaLabel() ?? null"
       [class]="hostClasses()"
       style="max-width: 100%; min-width: 0;"
       (click)="toggleMenu()"
@@ -114,6 +116,18 @@ export class MznNavigationUserMenu {
   private readonly userNameEl =
     viewChild<ElementRef<HTMLSpanElement>>('userNameEl');
 
+  /**
+   * Accessible name for the trigger button. Defaults to the projected user
+   * name when that is plain text — the name is hidden while the navigation is
+   * collapsed, which would otherwise leave the button with only an avatar —
+   * and to `'User menu'` when nothing is projected. Mirrors React
+   * `NavigationUserMenu`'s `aria-label` prop; it lands on the inner button,
+   * not on the host.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, {
+    alias: 'aria-label',
+  });
+
   /** 使用者頭像圖片 URL。未提供或載入失敗時會 fallback 到 user icon。 */
   readonly imgSrc = input<string>();
 
@@ -148,6 +162,16 @@ export class MznNavigationUserMenu {
   protected readonly isOpen = signal(false);
   protected readonly userNameOverflow = signal(false);
 
+  /**
+   * Accessible name derived from the projected user name, following React:
+   * plain text → that text; element content → none; nothing → 'User menu'.
+   */
+  private readonly projectedNameLabel = signal<string | undefined>(undefined);
+
+  protected readonly resolvedAriaLabel = computed(
+    (): string | undefined => this.ariaLabel() ?? this.projectedNameLabel(),
+  );
+
   protected readonly collapsed = computed(
     (): boolean => this.navigation?.collapsed ?? false,
   );
@@ -172,10 +196,35 @@ export class MznNavigationUserMenu {
       observer.observe(el);
       onCleanup(() => observer.disconnect());
     });
+    // Derive the default accessible name from the projected content, and keep
+    // it in sync when that content changes.
+    effect((onCleanup) => {
+      const el = this.userNameEl()?.nativeElement;
+      if (!el) return;
+      const sync = (): void => {
+        this.projectedNameLabel.set(this.labelFromProjectedName(el));
+      };
+      sync();
+      if (typeof MutationObserver === 'undefined') return;
+      const observer = new MutationObserver(sync);
+      observer.observe(el, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+      onCleanup(() => observer.disconnect());
+    });
     // Safety net: tear down any lingering state on component destroy.
     this.destroyRef.onDestroy(() => {
       this.isOpen.set(false);
     });
+  }
+
+  private labelFromProjectedName(el: HTMLElement): string | undefined {
+    if (el.children.length > 0) return undefined;
+    const text = el.textContent?.trim() ?? '';
+
+    return text || 'User menu';
   }
 
   protected toggleMenu(): void {

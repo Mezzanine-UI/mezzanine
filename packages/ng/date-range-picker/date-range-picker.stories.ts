@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import {
@@ -9,10 +9,6 @@ import {
 import CalendarMethodsDayjs from '@mezzanine-ui/core/calendarMethodsDayjs';
 import CalendarMethodsLuxon from '@mezzanine-ui/core/calendarMethodsLuxon';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
-import { Temporal } from '@js-temporal/polyfill';
-// Register the polyfill so CalendarMethodsTemporal can use globalThis.Temporal.
-(globalThis as { Temporal?: unknown }).Temporal = Temporal;
-import CalendarMethodsTemporal from '@mezzanine-ui/core/calendarMethodsTemporal';
 import { RangePickerValue } from '@mezzanine-ui/core/picker';
 import {
   MZN_CALENDAR_CONFIG,
@@ -245,27 +241,36 @@ export const Playground: Story = {
 };
 
 export const Basic: Story = {
-  render: () => ({
-    props: { range: undefined },
-    template: `
+  render: () => {
+    const now = new Date();
+    const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    return {
+      props: {
+        range: undefined,
+        // Mirrors React's `[moment(), moment().add(7, 'days')]`.
+        presetRange: [now.toISOString(), weekLater.toISOString()],
+      },
+      template: `
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
-        <div mznDateRangePicker [(ngModel)]="range" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
+        <div mznDateRangePicker [(ngModel)]="range"></div>
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
-        <div mznDateRangePicker [disabled]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
+        <div mznDateRangePicker [disabled]="true" [value]="presetRange"></div>
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
-        <div mznDateRangePicker [error]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
+        <div mznDateRangePicker [error]="true" [value]="presetRange"></div>
       </div>
       <div style="margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read only</h3>
-        <div mznDateRangePicker [readOnly]="true" inputFromPlaceholder="Start Date" inputToPlaceholder="End Date" ></div>
+        <div mznDateRangePicker [readOnly]="true" [value]="presetRange"></div>
       </div>
     `,
-  }),
+    };
+  },
 };
 
 @Component({
@@ -278,57 +283,35 @@ export const Basic: Story = {
     MznTypography,
   ],
   template: `
-    <div [mznCalendarConfigProvider] [methods]="momentMethods" locale="zh-TW">
-      <div style="margin: 0 0 24px 0;">
-        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
-          >CalendarMethodsMoment</h3
-        >
-        <div
-          mznDateRangePicker
-          [(ngModel)]="rangeMoment"
-          inputFromPlaceholder="Start Date"
-          inputToPlaceholder="End Date"
-        ></div>
-      </div>
+    <div
+      [mznCalendarConfigProvider]
+      [methods]="momentMethods"
+      style="margin: 0 0 24px 0;"
+    >
+      <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+        >CalendarMethodsMoment</h3
+      >
+      <div mznDateRangePicker [(ngModel)]="rangeMoment"></div>
     </div>
-    <div [mznCalendarConfigProvider] [methods]="dayjsMethods" locale="zh-TW">
-      <div style="margin: 0 0 24px 0;">
-        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
-          >CalendarMethodsDayjs</h3
-        >
-        <div
-          mznDateRangePicker
-          [(ngModel)]="rangeDayjs"
-          inputFromPlaceholder="Start Date"
-          inputToPlaceholder="End Date"
-        ></div>
-      </div>
+    <div
+      [mznCalendarConfigProvider]
+      [methods]="dayjsMethods"
+      style="margin: 0 0 24px 0;"
+    >
+      <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+        >CalendarMethodsDayjs</h3
+      >
+      <div mznDateRangePicker [(ngModel)]="rangeDayjs"></div>
     </div>
-    <div [mznCalendarConfigProvider] [methods]="luxonMethods" locale="zh-TW">
-      <div style="margin: 0 0 24px 0;">
-        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
-          >CalendarMethodsLuxon</h3
-        >
-        <div
-          mznDateRangePicker
-          [(ngModel)]="rangeLuxon"
-          inputFromPlaceholder="Start Date"
-          inputToPlaceholder="End Date"
-        ></div>
-      </div>
-    </div>
-    <div [mznCalendarConfigProvider] [methods]="temporalMethods" locale="zh-TW">
-      <div style="margin: 0 0 24px 0;">
-        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
-          >CalendarMethodsTemporal</h3
-        >
-        <div
-          mznDateRangePicker
-          [(ngModel)]="rangeTemporal"
-          inputFromPlaceholder="Start Date"
-          inputToPlaceholder="End Date"
-        ></div>
-      </div>
+    <div
+      [mznCalendarConfigProvider]
+      [methods]="luxonMethods"
+      style="margin: 0 0 24px 0;"
+    >
+      <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+        >CalendarMethodsLuxon</h3
+      >
+      <div mznDateRangePicker [(ngModel)]="rangeLuxon"></div>
     </div>
   `,
 })
@@ -336,11 +319,9 @@ class DateRangePickerMethodStoryComponent {
   readonly momentMethods = CalendarMethodsMoment;
   readonly dayjsMethods = CalendarMethodsDayjs;
   readonly luxonMethods = CalendarMethodsLuxon;
-  readonly temporalMethods = CalendarMethodsTemporal;
   rangeMoment: RangePickerValue | undefined;
   rangeDayjs: RangePickerValue | undefined;
   rangeLuxon: RangePickerValue | undefined;
-  rangeTemporal: RangePickerValue | undefined;
 }
 
 export const Method: Story = {
@@ -784,7 +765,7 @@ export const CustomDisable: Story = {
         Display additional information on each date cell via calendarProps.
         Perfect for showing metrics, events, or status indicators.
       </p>
-      <div style="margin: 0 0 32px 0;">
+      <div style="margin: 0 0 24px 0;">
         <p mznTypography variant="body" style="margin: 0 0 12px 0;">
           Example: Stock market daily changes
         </p>
@@ -811,7 +792,7 @@ export const CustomDisable: Story = {
         Provide shortcut buttons for commonly selected date ranges. Great for
         improving UX in dashboards and reports.
       </p>
-      <div style="margin: 0 0 32px 0;">
+      <div style="margin: 0 0 24px 0;">
         <p mznTypography variant="body" style="margin: 0 0 12px 0;">
           Selected: [{{ selectedFrom() }}, {{ selectedTo() }}]
         </p>
@@ -1033,39 +1014,116 @@ export const CalendarIntegration: Story = {
   }),
 };
 
+@Component({
+  selector: 'story-date-range-picker-confirm-mode',
+  standalone: true,
+  imports: [MznDateRangePicker, MznTypography],
+  template: `
+    <div [style]="sectionStyle">
+      <h2 mznTypography variant="h2" style="margin: 0 0 16px 0;"
+        >1. Immediate Mode (Default)</h2
+      >
+      <p mznTypography variant="body" [style]="typoStylePre">{{
+        immediateDescription()
+      }}</p>
+      <div style="margin: 0 0 24px 0;">
+        <p mznTypography variant="body" [style]="typoStylePre">{{
+          selectedText(valImmediate())
+        }}</p>
+        <div
+          mznDateRangePicker
+          confirmMode="immediate"
+          format="YYYY-MM-DD"
+          inputFromPlaceholder="Start Date"
+          inputToPlaceholder="End Date"
+          mode="day"
+          [value]="valImmediate()"
+          (rangeChanged)="onImmediateChange($event)"
+        ></div>
+      </div>
+    </div>
+
+    <div [style]="sectionStyle">
+      <h2 mznTypography variant="h2" style="margin: 0 0 16px 0;"
+        >2. Manual Mode</h2
+      >
+      <p mznTypography variant="body" [style]="typoStylePre">{{
+        manualDescription()
+      }}</p>
+      <div style="margin: 0 0 24px 0;">
+        <p mznTypography variant="body" [style]="typoStylePre">{{
+          selectedText(valManual())
+        }}</p>
+        <div
+          mznDateRangePicker
+          confirmMode="manual"
+          format="YYYY-MM-DD"
+          inputFromPlaceholder="Start Date"
+          inputToPlaceholder="End Date"
+          mode="day"
+          [actions]="manualActions"
+          [value]="valManual()"
+          (rangeChanged)="onManualChange($event)"
+        ></div>
+      </div>
+    </div>
+  `,
+})
+class DateRangePickerConfirmModeStoryComponent {
+  private readonly config = inject(MZN_CALENDAR_CONFIG);
+
+  protected readonly sectionStyle =
+    'margin: 0 0 48px 0; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px;';
+  protected readonly typoStylePre =
+    'margin: 0 0 12px 0; white-space: pre-line;';
+
+  /** Hoisted so OnPush does not see a new object on every check. */
+  protected readonly manualActions = {
+    primaryButtonProps: { children: '確定' },
+    secondaryButtonProps: { children: '取消' },
+  };
+
+  readonly valImmediate = signal<RangePickerValue | undefined>(undefined);
+  readonly valManual = signal<RangePickerValue | undefined>(undefined);
+  private readonly changeCount = signal(0);
+  private readonly manualChangeCount = signal(0);
+
+  protected readonly immediateDescription = computed(
+    () =>
+      `confirmMode="immediate" (default behavior)\n- onChange is triggered immediately after selecting both dates\n- Calendar auto-closes after range selection\n- onChange triggered count: ${this.changeCount()}`,
+  );
+
+  protected readonly manualDescription = computed(
+    () =>
+      `confirmMode="manual"\n- Auto-generates Confirm/Cancel buttons\n- onChange is only triggered when clicking "Confirm"\n- Confirm button is disabled until both dates are selected\n- onChange triggered count: ${this.manualChangeCount()}`,
+  );
+
+  protected selectedText(val: RangePickerValue | undefined): string {
+    return `Selected: [${this.format(val?.[0])}, ${this.format(val?.[1])}]`;
+  }
+
+  protected onImmediateChange(v: RangePickerValue): void {
+    this.valImmediate.set(v);
+    if (v?.[0] && v?.[1]) this.changeCount.update((c) => c + 1);
+  }
+
+  protected onManualChange(v: RangePickerValue): void {
+    this.valManual.set(v);
+    if (v?.[0] && v?.[1]) this.manualChangeCount.update((c) => c + 1);
+  }
+
+  private format(value: string | undefined): string {
+    return value
+      ? this.config.formatToString(this.config.locale, value, 'YYYY-MM-DD')
+      : '';
+  }
+}
+
 export const ConfirmMode: Story = {
+  decorators: [
+    moduleMetadata({ imports: [DateRangePickerConfirmModeStoryComponent] }),
+  ],
   render: () => ({
-    props: {
-      rangeImmediate: undefined,
-      rangeManual: undefined,
-    },
-    template: `
-      <div style="margin: 0 0 48px 0; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px">
-        <h3 mznTypography variant="h3" style="margin: 0 0 16px 0;">1. Immediate Mode (Default)</h3>
-        <p style="margin: 0 0 12px 0">confirmMode="immediate" — onChange is triggered immediately after selecting both dates.</p>
-        <div style="margin: 0 0 24px 0">
-          <div mznDateRangePicker
-            [(ngModel)]="rangeImmediate"
-            confirmMode="immediate"
-            mode="day"
-            inputFromPlaceholder="Start Date"
-            inputToPlaceholder="End Date"
-          ></div>
-        </div>
-      </div>
-      <div style="margin: 0 0 48px 0; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px">
-        <h3 mznTypography variant="h3" style="margin: 0 0 16px 0;">2. Manual Mode</h3>
-        <p style="margin: 0 0 12px 0">confirmMode="manual" — onChange is only triggered when clicking "Confirm".</p>
-        <div style="margin: 0 0 24px 0">
-          <div mznDateRangePicker
-            [(ngModel)]="rangeManual"
-            confirmMode="manual"
-            mode="day"
-            inputFromPlaceholder="Start Date"
-            inputToPlaceholder="End Date"
-          ></div>
-        </div>
-      </div>
-    `,
+    template: `<story-date-range-picker-confirm-mode />`,
   }),
 };

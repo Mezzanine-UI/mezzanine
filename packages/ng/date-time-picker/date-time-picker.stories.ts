@@ -214,6 +214,7 @@ export const Basic: Story = {
     props: {
       dateTime: undefined as string | undefined,
       normalLabel: 'Normal\n            Origin Value: undefined',
+      now: new Date().toISOString(),
     },
     template: `
       <div style="width: 320px; margin: 0 0 24px 0">
@@ -222,15 +223,15 @@ export const Basic: Story = {
       </div>
       <div style="width: 320px; margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0">Disabled</h3>
-        <div mznDateTimePicker [disabled]="true"></div>
+        <div mznDateTimePicker [disabled]="true" [value]="now"></div>
       </div>
       <div style="width: 320px; margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0">Error</h3>
-        <div mznDateTimePicker [error]="true"></div>
+        <div mznDateTimePicker [error]="true" [value]="now"></div>
       </div>
       <div style="width: 320px; margin: 0 0 24px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0">Read only</h3>
-        <div mznDateTimePicker [readOnly]="true"></div>
+        <div mznDateTimePicker [readOnly]="true" [value]="now"></div>
       </div>
     `,
   }),

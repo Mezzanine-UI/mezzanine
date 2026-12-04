@@ -95,7 +95,7 @@ let selectionCardAutoIdCounter = 0;
             [src]="image()"
             [class]="imageClass"
             [style.object-fit]="imageObjectFit()"
-            alt=""
+            [attr.alt]="text()"
           />
         } @else {
           <i
@@ -142,12 +142,13 @@ let selectionCardAutoIdCounter = 0;
           "
           [attr.aria-describedby]="supportingText() ? supportingTextId : null"
           [attr.aria-labelledby]="textId"
+          [attr.checked]="initialCheckedAttr()"
           [id]="inputId"
           [type]="selector()"
           [class]="inputClass"
           [checked]="resolvedChecked()"
           [disabled]="disabled()"
-          [name]="name()"
+          [attr.name]="name() ?? null"
           [value]="value()"
           (change)="onInputChange($event)"
           (focus)="onFocus()"
@@ -243,6 +244,12 @@ export class MznSelectionCard
 
   private readonly internalChecked = signal(false);
   private defaultCheckedApplied = false;
+
+  /**
+   * The `checked` attribute as of the first render, latched the way React
+   * does it. `undefined` until the template first reads it.
+   */
+  private latchedCheckedAttr: '' | null | undefined;
   private readonly focused = signal(false);
 
   protected readonly resolvedChecked = computed(
@@ -333,6 +340,21 @@ export class MznSelectionCard
       document.removeEventListener('change', this.radioGroupHandler, true);
       this.radioGroupHandler = null;
     }
+  }
+
+  /**
+   * Value of the native input's `checked` attribute (its default
+   * checkedness): present when the card started out checked (`checked`,
+   * else `defaultChecked`). React writes it once and afterwards only drives
+   * the `checked` property, so it does not follow later toggles here either.
+   */
+  protected initialCheckedAttr(): '' | null {
+    if (this.latchedCheckedAttr === undefined) {
+      this.latchedCheckedAttr =
+        (this.checked() ?? this.defaultChecked()) ? '' : null;
+    }
+
+    return this.latchedCheckedAttr;
   }
 
   protected onHostClick(event: MouseEvent): void {

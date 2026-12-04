@@ -20,11 +20,42 @@ import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ClockIcon } from '@mezzanine-ui/icons';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
-import { MznPopper } from '@mezzanine-ui/ng/popper';
+import {
+  MznPopper,
+  type PopperOffsetOptions,
+  type PopperPlacement,
+} from '@mezzanine-ui/ng/popper';
 import { MznTimePanel } from '@mezzanine-ui/ng/time-panel';
-import { MznRangePickerTrigger } from '@mezzanine-ui/ng/picker';
+import {
+  type FormattedInputErrorMessages,
+  MznRangePickerTrigger,
+  type MznRangePickerInputProps,
+} from '@mezzanine-ui/ng/picker';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+
+/**
+ * Popper bundle of the time range picker, mirroring the floating-ui options
+ * of React `popperProps`.
+ */
+export interface MznTimeRangePickerPopperProps {
+  /**
+   * Placement of the time panel popper.
+   * @default 'bottom-start'
+   */
+  readonly placement?: PopperPlacement;
+  /**
+   * Offset of the time panel popper.
+   * @default { mainAxis: 4 }
+   */
+  readonly offsetOptions?: PopperOffsetOptions;
+}
+
+const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
+  enabled: true,
+  invalidInput: 'Input value is not valid.',
+  invalidPaste: 'Pasted content is not valid.',
+};
 
 /**
  * 時間範圍選擇器元件，以雙時間面板選取時間區間。
@@ -61,6 +92,15 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
     '[attr.required]': 'null',
     '[attr.size]': 'null',
     '[attr.value]': 'null',
+    '[attr.errorMessagesFrom]': 'null',
+    '[attr.errorMessagesTo]': 'null',
+    '[attr.inputFromPlaceholder]': 'null',
+    '[attr.inputFromProps]': 'null',
+    '[attr.inputToPlaceholder]': 'null',
+    '[attr.inputToProps]': 'null',
+    '[attr.popperProps]': 'null',
+    '[attr.validateFrom]': 'null',
+    '[attr.validateTo]': 'null',
   },
   standalone: true,
   imports: [MznIcon, MznPopper, MznTimePanel, MznRangePickerTrigger],
@@ -73,8 +113,14 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       [format]="resolvedFormat()"
       [inputFromValue]="displayFromValue()"
       [inputToValue]="displayToValue()"
-      [inputFromPlaceholder]="placeholder() || 'HH:mm:ss'"
-      [inputToPlaceholder]="placeholder() || 'HH:mm:ss'"
+      [inputFromPlaceholder]="resolvedInputFromPlaceholder()"
+      [inputToPlaceholder]="resolvedInputToPlaceholder()"
+      [inputFromProps]="inputFromProps()"
+      [inputToProps]="inputToProps()"
+      [errorMessagesFrom]="resolvedErrorMessagesFrom()"
+      [errorMessagesTo]="resolvedErrorMessagesTo()"
+      [validateFrom]="validateFrom()"
+      [validateTo]="validateTo()"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       [required]="required()"
@@ -93,7 +139,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
         mznIcon
         suffix
         aria-label="Open time picker"
-        [clickable]="true"
+        [clickable]="!readOnly()"
         [icon]="clockIcon"
         (click)="togglePanel($event)"
       ></i>
@@ -103,8 +149,8 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
         mznPopper
         [anchor]="triggerElement()"
         [open]="true"
-        placement="bottom-start"
-        [offsetOptions]="{ mainAxis: 4 }"
+        [placement]="resolvedPopperPlacement()"
+        [offsetOptions]="resolvedPopperOffsetOptions()"
         style="z-index: var(--mzn-z-index-popover)"
       >
         <div
@@ -147,7 +193,88 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   readonly size = input<TextFieldSize>('main');
   readonly value = input<RangePickerValue | undefined>(undefined);
 
+  /**
+   * Error messages of the "from" input, as React `errorMessagesFrom`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessagesFrom = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+  /**
+   * Error messages of the "to" input, as React `errorMessagesTo`.
+   * @default { enabled: true, invalidInput: 'Input value is not valid.', invalidPaste: 'Pasted content is not valid.' }
+   */
+  readonly errorMessagesTo = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+  /**
+   * Placeholder of the "from" input, as React `inputFromPlaceholder`. Takes
+   * priority over `placeholder`.
+   * @default placeholder || 'HH:mm:ss'
+   */
+  readonly inputFromPlaceholder = input<string | undefined>(undefined);
+  /**
+   * Bundle of the "from" input, mirroring React `inputFromProps`. Hoist it to
+   * a class field or signal.
+   */
+  readonly inputFromProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
+  /**
+   * Placeholder of the "to" input, as React `inputToPlaceholder`. Takes
+   * priority over `placeholder`.
+   * @default placeholder || 'HH:mm:ss'
+   */
+  readonly inputToPlaceholder = input<string | undefined>(undefined);
+  /**
+   * Bundle of the "to" input, mirroring React `inputToProps`. Hoist it to a
+   * class field or signal.
+   */
+  readonly inputToProps = input<MznRangePickerInputProps | undefined>(
+    undefined,
+  );
+  /**
+   * Popper bundle of the time panel, mirroring React `popperProps`. Hoist it
+   * to a class field or signal.
+   */
+  readonly popperProps = input<MznTimeRangePickerPopperProps | undefined>(
+    undefined,
+  );
+  /**
+   * Custom validation of typed text in the "from" input, as React
+   * `validateFrom`; a rejected value is not committed.
+   */
+  readonly validateFrom = input<((isoDate: string) => boolean) | undefined>(
+    undefined,
+  );
+  /**
+   * Custom validation of typed text in the "to" input, as React
+   * `validateTo`; a rejected value is not committed.
+   */
+  readonly validateTo = input<((isoDate: string) => boolean) | undefined>(
+    undefined,
+  );
+
+  /**
+   * Emits the committed range once both ends are set, or
+   * `[undefined, undefined]` on clear. Mirrors React `onChange`.
+   */
+  readonly change = output<RangePickerValue>();
+  /**
+   * Emits the open state whenever the panel opens or closes. Mirrors React
+   * `onPanelToggle`.
+   */
+  readonly panelToggle = output<boolean>();
+
+  /**
+   * 面板開關事件。
+   * @deprecated Use `(panelToggle)` instead.
+   */
   readonly panelToggled = output<boolean>();
+  /**
+   * 範圍變更事件。
+   * @deprecated Use `(change)` instead.
+   */
   readonly rangeChanged = output<RangePickerValue>();
 
   protected readonly clockIcon = ClockIcon;
@@ -164,8 +291,39 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   readonly pendingStart = signal<DateType | undefined>(undefined);
   readonly pendingEnd = signal<DateType | undefined>(undefined);
 
+  protected readonly resolvedErrorMessagesFrom = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessagesFrom() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedErrorMessagesTo = computed(
+    (): FormattedInputErrorMessages =>
+      this.errorMessagesTo() ?? DEFAULT_ERROR_MESSAGES,
+  );
+
+  protected readonly resolvedInputFromPlaceholder = computed(
+    (): string =>
+      this.inputFromPlaceholder() ?? (this.placeholder() || 'HH:mm:ss'),
+  );
+
+  protected readonly resolvedInputToPlaceholder = computed(
+    (): string =>
+      this.inputToPlaceholder() ?? (this.placeholder() || 'HH:mm:ss'),
+  );
+
+  protected readonly resolvedPopperPlacement = computed(
+    (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
+  );
+
+  protected readonly resolvedPopperOffsetOptions = computed(
+    (): PopperOffsetOptions =>
+      this.popperProps()?.offsetOptions ?? { mainAxis: 4 },
+  );
+
   protected readonly resolvedFormat = computed((): string => {
-    if (this.format()) return this.format()!;
+    const format = this.format();
+
+    if (format) return format;
 
     return this.hideSecond() ? 'HH:mm' : this.config.defaultTimeFormat;
   });
@@ -225,7 +383,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
       const range: RangePickerValue = [from, to];
 
       this.onChange?.(range);
-      this.rangeChanged.emit(range);
+      this.emitChange(range);
     }
   }
 
@@ -255,7 +413,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     }
 
     this.focusedInput.set(side);
-    this.panelToggled.emit(true);
+    this.emitPanelToggle(true);
   }
 
   protected togglePanel(event: Event): void {
@@ -281,6 +439,8 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     rawDigits: string;
   }): void {
     if (!isoValue) return;
+    const validate = this.validateFrom();
+    if (validate && !validate(isoValue)) return;
 
     // The formatter has already parsed the typed text into an ISO date
     this.committedFrom.set(isoValue);
@@ -297,6 +457,8 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     rawDigits: string;
   }): void {
     if (!isoValue) return;
+    const validate = this.validateTo();
+    if (validate && !validate(isoValue)) return;
 
     // The formatter has already parsed the typed text into an ISO date
     this.committedTo.set(isoValue);
@@ -321,7 +483,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
 
     this.emitIfComplete();
     this.focusedInput.set(null);
-    this.panelToggled.emit(false);
+    this.emitPanelToggle(false);
     this.onTouched?.();
   }
 
@@ -329,7 +491,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     this.pendingStart.set(undefined);
     this.pendingEnd.set(undefined);
     this.focusedInput.set(null);
-    this.panelToggled.emit(false);
+    this.emitPanelToggle(false);
   }
 
   protected onClear(): void {
@@ -342,8 +504,20 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     ] as unknown as RangePickerValue;
 
     this.onChange?.(empty);
-    this.rangeChanged.emit(empty);
+    this.emitChange(empty);
     this.onTouched?.();
+  }
+
+  /** Emits `change` and its deprecated twin `rangeChanged`. */
+  private emitChange(value: RangePickerValue): void {
+    this.rangeChanged.emit(value);
+    this.change.emit(value);
+  }
+
+  /** Emits `panelToggle` and its deprecated twin `panelToggled`. */
+  private emitPanelToggle(open: boolean): void {
+    this.panelToggled.emit(open);
+    this.panelToggle.emit(open);
   }
 
   protected onKeydown(event: KeyboardEvent): void {

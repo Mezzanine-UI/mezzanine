@@ -155,7 +155,9 @@ export interface DropdownFlatTreeNode {
     '[attr.disabled]': 'null',
     '[attr.emptyIcon]': 'null',
     '[attr.emptyText]': 'null',
+    '[attr.expandedNodes]': 'null',
     '[attr.followText]': 'null',
+    '[attr.headerContent]': 'null',
     '[attr.loadingPosition]': 'null',
     '[attr.loadingText]': 'null',
     '[attr.listboxLabel]': 'null',
@@ -166,6 +168,7 @@ export interface DropdownFlatTreeNode {
     '[attr.options]': 'null',
     '[attr.showCheckIcon]': 'null',
     '[attr.status]': 'null',
+    '[attr.toggleCheckedOnClick]': 'null',
     '[attr.type]': 'null',
     '[attr.value]': 'null',
   },
@@ -210,7 +213,7 @@ export interface DropdownFlatTreeNode {
                 [showUnderline]="option.showUnderline ?? false"
                 [validate]="option.validate ?? 'default'"
                 (clicked)="onOptionClick(option)"
-                (hovered)="itemHovered.emit(groupedOptionIndex(group, i))"
+                (hovered)="onItemHover(groupedOptionIndex(group, i))"
               ></div>
             }
           }
@@ -241,7 +244,7 @@ export interface DropdownFlatTreeNode {
               [validate]="item.option.validate ?? 'default'"
               (clicked)="onTreeOptionClick(item.option, item.hasChildren)"
               (checkedChange)="onTreeCheckedChange(item.option)"
-              (hovered)="itemHovered.emit(item.index)"
+              (hovered)="onItemHover(item.index)"
             ></div>
           }
         } @else {
@@ -261,7 +264,7 @@ export interface DropdownFlatTreeNode {
               [showUnderline]="option.showUnderline ?? false"
               [validate]="option.validate ?? 'default'"
               (clicked)="onOptionClick(option)"
-              (hovered)="itemHovered.emit(i)"
+              (hovered)="onItemHover(i)"
             ></div>
           }
         }
@@ -303,7 +306,7 @@ export interface DropdownFlatTreeNode {
       role="listbox"
       [tabIndex]="-1"
     >
-      @if (headerContentTemplate(); as tpl) {
+      @if (resolvedHeaderContent(); as tpl) {
         <li [class]="listHeaderClass" role="presentation">
           <div [class]="listHeaderInnerClass">
             <ng-container *ngTemplateOutlet="tpl" />
@@ -359,10 +362,18 @@ export class MznDropdownItem {
    * pattern where a trigger(如 TextField)與 options 共享同一張 .mzn-dropdown-list
    * 卡片(shared background + border-radius + shadow)。對齊 React DropdownItem
    * 的 `headerContent` prop(`DropdownItem.tsx:1004-1012`)。
+   * @deprecated Use `headerContent` instead.
    */
   readonly headerContentTemplate = input<TemplateRef<unknown> | undefined>(
     undefined,
   );
+
+  /**
+   * Custom content rendered before the options (e.g. an inline trigger),
+   * as a `TemplateRef`. Mirrors React `headerContent` (a ReactNode there).
+   * Takes precedence over `headerContentTemplate` when both are set.
+   */
+  readonly headerContent = input<TemplateRef<unknown> | undefined>(undefined);
 
   /**
    * 目前 active 選項的索引(0-indexed),一般由 hover 驅動。
@@ -387,6 +398,13 @@ export class MznDropdownItem {
 
   /** 空狀態顯示文字。 @default 'No matching options.' */
   readonly emptyText = input<string>();
+
+  /**
+   * Controlled set of expanded node ids for `type="tree"`. When set, the
+   * component renders from it and only emits `toggleExpand`; when unset the
+   * expansion state is kept internally. Mirrors React `expandedNodes`.
+   */
+  readonly expandedNodes = input<ReadonlySet<string> | undefined>(undefined);
 
   /**
    * 選項高亮關鍵字,會逐一傳遞給 MznDropdownItemCard。
@@ -452,6 +470,15 @@ export class MznDropdownItem {
    */
   readonly type = input<DropdownType>('default');
 
+  /**
+   * Whether clicking a tree row toggles its checked state in `multiple` mode
+   * (emitting `selected` for that option). Mirrors React `toggleCheckedOnClick`.
+   * Unset keeps the previous Angular behaviour: multiple-mode tree rows only
+   * expand / collapse on click.
+   * @default undefined
+   */
+  readonly toggleCheckedOnClick = input<boolean | undefined>(undefined);
+
   /** 目前選取值（單選為 string，多選為 string[]）。 */
   readonly value = input<ReadonlyArray<string> | string>();
 
@@ -473,8 +500,21 @@ export class MznDropdownItem {
   /** 離開列表底部時觸發。 */
   readonly reachBottom = output<void>();
 
+  /**
+   * Emitted when the hovered option index changes (pointer enters an option),
+   * with its flat 0-indexed position. Mirrors React `onHover`.
+   */
+  readonly hover = output<number>();
+
   /** 選取事件，攜帶被點選的 DropdownOption。 */
   readonly selected = output<DropdownOption>();
+
+  /**
+   * Emitted with the option id when a tree node is expanded or collapsed.
+   * Mirrors React `onToggleExpand`; pair it with `expandedNodes` for
+   * controlled expansion.
+   */
+  readonly toggleExpand = output<string>();
 
   /**
    * 列表捲動事件,payload 為 `{ scrollTop, maxScrollTop }`。由 list-wrapper 的
@@ -486,6 +526,7 @@ export class MznDropdownItem {
    * 滑鼠進入選項時觸發,參數為該選項的 flat 0-indexed 位置(與 activeIndex
    * 同座標系)。對齊 React `DropdownItem` 轉嫁 DropdownItemCard 的
    * `onMouseEnter` 行為。
+   * @deprecated Use `(hover)` instead.
    */
   readonly itemHovered = output<number>();
 
@@ -497,8 +538,20 @@ export class MznDropdownItem {
   protected readonly loadingMoreClass = classes.loadingMore;
 
   /** 內部樹節點展開狀態。 */
-  private readonly expandedNodes = signal<ReadonlySet<string>>(
+  private readonly internalExpandedNodes = signal<ReadonlySet<string>>(
     new Set<string>(),
+  );
+
+  /** Expanded node ids: controlled `expandedNodes` input, else internal state. */
+  private readonly resolvedExpandedNodes = computed(
+    (): ReadonlySet<string> =>
+      this.expandedNodes() ?? this.internalExpandedNodes(),
+  );
+
+  /** Header template: `headerContent` wins over `headerContentTemplate`. */
+  protected readonly resolvedHeaderContent = computed(
+    (): TemplateRef<unknown> | undefined =>
+      this.headerContent() ?? this.headerContentTemplate(),
   );
 
   private wasAtBottom = false;
@@ -614,7 +667,7 @@ export class MznDropdownItem {
           result.push({ hasChildren, index: currentIndex, level, option });
           currentIndex++;
 
-          if (hasChildren && this.expandedNodes().has(option.id)) {
+          if (hasChildren && this.resolvedExpandedNodes().has(option.id)) {
             walk(option.children!, depth + 1);
           }
         }
@@ -673,7 +726,7 @@ export class MznDropdownItem {
   }
 
   protected isExpanded(optionId: string): boolean {
-    return this.expandedNodes().has(optionId);
+    return this.resolvedExpandedNodes().has(optionId);
   }
 
   protected isTreeNodeChecked(option: DropdownOption): boolean {
@@ -794,8 +847,14 @@ export class MznDropdownItem {
   ): void {
     if (this.disabled()) return;
 
+    // Explicit `toggleCheckedOnClick` in multiple mode: React's card toggles
+    // the checked state first (onCheckedChange -> onSelect), then runs onClick.
+    if (this.mode() === 'multiple' && this.toggleCheckedOnClick() === true) {
+      this.selected.emit(option);
+    }
+
     if (hasChildren) {
-      this.toggleExpand(option.id);
+      this.onToggleExpand(option.id);
 
       return;
     }
@@ -830,8 +889,17 @@ export class MznDropdownItem {
     this.wasAtBottom = isAtBottom;
   }
 
-  private toggleExpand(optionId: string): void {
-    const current = this.expandedNodes();
+  protected onItemHover(index: number): void {
+    this.itemHovered.emit(index);
+    this.hover.emit(index);
+  }
+
+  private onToggleExpand(optionId: string): void {
+    this.toggleExpand.emit(optionId);
+
+    if (this.expandedNodes() !== undefined) return;
+
+    const current = this.internalExpandedNodes();
     const next = new Set(current);
 
     if (next.has(optionId)) {
@@ -840,7 +908,7 @@ export class MznDropdownItem {
       next.add(optionId);
     }
 
-    this.expandedNodes.set(next);
+    this.internalExpandedNodes.set(next);
   }
 
   private getTreeNodeSelectionState(

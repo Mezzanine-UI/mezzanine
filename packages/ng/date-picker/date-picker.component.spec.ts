@@ -2,7 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DateType } from '@mezzanine-ui/core/calendar';
-import { MznDatePicker } from './date-picker.component';
+import { By } from '@angular/platform-browser';
+import { MznFormattedInput } from '@mezzanine-ui/ng/picker';
+import {
+  MznDatePicker,
+  type MznDatePickerInputProps,
+  type MznDatePickerPopperProps,
+} from './date-picker.component';
+import { MznDatePickerCalendar } from './date-picker-calendar.component';
 import {
   MZN_CALENDAR_CONFIG,
   CalendarConfigs,
@@ -226,10 +233,150 @@ describe('MznDatePicker', () => {
     expect(picker?.isOpen()).toBe(true);
   });
 
+  it('should size the input to format.length + 2, like React', () => {
+    const input = fixture.nativeElement.querySelector('input');
+    expect(input?.getAttribute('size')).toBe(String('YYYY-MM-DD'.length + 2));
+  });
+
+  it('should mark the suffix icon clickable when not read-only, like React', () => {
+    const icon = fixture.nativeElement.querySelector(
+      '[mznIcon]',
+    ) as HTMLElement | null;
+    expect(icon?.style.getPropertyValue('--mzn-icon-cursor')).toBe('pointer');
+  });
+
   it('should display disabled state', () => {
     host.disabled.set(true);
     fixture.detectChanges();
     const input = fixture.nativeElement.querySelector('input');
     expect(input?.disabled).toBe(true);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDatePicker],
+  template: `<div mznDatePicker></div>`,
+})
+class NoPlaceholderHost {}
+
+describe('MznDatePicker without a placeholder', () => {
+  it('should render no placeholder attribute, as React leaves it unset', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NoPlaceholderHost],
+      providers: [{ provide: MZN_CALENDAR_CONFIG, useValue: mockConfig }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(NoPlaceholderHost);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input');
+
+    expect(input?.hasAttribute('placeholder')).toBe(false);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDatePicker],
+  template: `
+    <div
+      mznDatePicker
+      [defaultValue]="defaultValue"
+      [errorMessages]="errorMessages"
+      [inputProps]="inputProps"
+      [popperProps]="popperProps"
+      [warning]="true"
+      (calendarToggle)="toggles.push($event)"
+      (change)="changes.push($event)"
+      (hover)="hovers.push($event)"
+      (leave)="leaves = leaves + 1"
+    ></div>
+  `,
+})
+class ReactParityHost {
+  readonly defaultValue = '2024-06-10T00:00:00.000Z';
+  readonly errorMessages = {
+    enabled: false,
+    invalidInput: 'bad',
+    invalidPaste: 'bad paste',
+  };
+  readonly inputProps: MznDatePickerInputProps = {
+    ariaLabel: 'Birthday',
+    size: 20,
+  };
+  readonly popperProps: MznDatePickerPopperProps = { placement: 'top-end' };
+  readonly changes: Array<DateType | undefined> = [];
+  readonly hovers: DateType[] = [];
+  leaves = 0;
+  readonly toggles: boolean[] = [];
+}
+
+describe('MznDatePicker React-parity inputs and outputs', () => {
+  let fixture: ComponentFixture<ReactParityHost>;
+  let host: ReactParityHost;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ReactParityHost],
+      providers: [{ provide: MZN_CALENDAR_CONFIG, useValue: mockConfig }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ReactParityHost);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  it('shows defaultValue as the initial value', () => {
+    const input = fixture.nativeElement.querySelector('input');
+    expect(input?.value).toBe('2024-06-10');
+  });
+
+  it('forwards inputProps, warning and errorMessages to the trigger', () => {
+    const input = fixture.nativeElement.querySelector('input');
+    expect(input?.getAttribute('aria-label')).toBe('Birthday');
+    expect(input?.getAttribute('size')).toBe('20');
+    const trigger = fixture.nativeElement.querySelector(
+      '[mznPickerTrigger]',
+    ) as HTMLElement;
+    expect(trigger.classList).toContain('mzn-text-field--warning');
+    const formatted = fixture.debugElement.query(
+      By.directive(MznFormattedInput),
+    ).componentInstance as MznFormattedInput;
+    expect(formatted.errorMessages()).toBe(host.errorMessages);
+  });
+
+  it('forwards popperProps to the calendar popper', () => {
+    const calendar = fixture.debugElement.query(
+      By.directive(MznDatePickerCalendar),
+    ).componentInstance as MznDatePickerCalendar;
+    expect(calendar.popperPlacement()).toBe('top-end');
+    expect(calendar.popperOffsetOptions()).toEqual({ mainAxis: 4 });
+  });
+
+  it('emits calendarToggle, hover, leave and change like React', () => {
+    const input = fixture.nativeElement.querySelector('input');
+    input?.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(host.toggles).toEqual([true]);
+
+    const day = fixture.nativeElement.querySelector(
+      '[mznCalendarDays] button',
+    ) as HTMLElement;
+    day.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(host.hovers.length).toBe(1);
+
+    day
+      .closest('[mznCalendar]')
+      ?.parentElement?.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(host.leaves).toBe(1);
+
+    day.click();
+    fixture.detectChanges();
+    expect(host.changes).toEqual([host.hovers[0]]);
+    expect(host.toggles).toEqual([true, false]);
   });
 });

@@ -1,0 +1,309 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DropdownMode, DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { MznDropdownAction } from './dropdown-action.component';
+import { MznDropdownItem } from './dropdown-item.component';
+import { MznDropdownItemCard } from './dropdown-item-card.component';
+
+const TREE_OPTIONS: DropdownOption[] = [
+  {
+    id: 'p',
+    name: 'Parent',
+    children: [
+      { id: 'c1', name: 'Child 1' },
+      { id: 'c2', name: 'Child 2' },
+    ],
+  },
+];
+
+@Component({
+  standalone: true,
+  imports: [MznDropdownAction],
+  template: `
+    <div
+      mznDropdownAction
+      [mode]="mode()"
+      [showActions]="true"
+      (cancel)="events.push('cancel')"
+      (cancelled)="events.push('cancelled')"
+      (clear)="events.push('clear')"
+      (cleared)="events.push('cleared')"
+      (confirm)="events.push('confirm')"
+      (confirmed)="events.push('confirmed')"
+    ></div>
+  `,
+})
+class ActionHost {
+  readonly mode = signal<'clear' | 'custom' | 'default'>('default');
+  events: string[] = [];
+}
+
+@Component({
+  standalone: true,
+  imports: [MznDropdownItemCard],
+  template: `
+    <div
+      mznDropdownItemCard
+      label="Label"
+      [checked]="checked()"
+      [defaultChecked]="defaultChecked()"
+      [mode]="mode()"
+      [name]="name()"
+      [toggleCheckedOnClick]="toggleCheckedOnClick()"
+      (checkedChange)="events.push('checkedChange')"
+      (clicked)="events.push('clicked')"
+      (hovered)="events.push('hovered')"
+      (mouseEnter)="events.push('mouseEnter')"
+    ></div>
+  `,
+})
+class CardHost {
+  readonly checked = signal<boolean | undefined>(undefined);
+  readonly defaultChecked = signal<boolean | undefined>(undefined);
+  readonly mode = signal<DropdownMode>('multiple');
+  readonly name = signal<string | undefined>(undefined);
+  readonly toggleCheckedOnClick = signal<boolean | undefined>(undefined);
+  events: string[] = [];
+}
+
+@Component({
+  standalone: true,
+  imports: [MznDropdownItem],
+  template: `
+    <ng-template #header><span class="custom-header">Header</span></ng-template>
+    <div
+      mznDropdownItem
+      listboxId="lb"
+      [expandedNodes]="expandedNodes()"
+      [headerContent]="useHeader() ? header : undefined"
+      [mode]="mode()"
+      [options]="options()"
+      [toggleCheckedOnClick]="toggleCheckedOnClick()"
+      [type]="type()"
+      (hover)="hovers.push($event)"
+      (itemHovered)="itemHovers.push($event)"
+      (selected)="selected.push($event.id)"
+      (toggleExpand)="toggled.push($event)"
+    ></div>
+  `,
+})
+class ItemHost {
+  readonly expandedNodes = signal<ReadonlySet<string> | undefined>(undefined);
+  readonly mode = signal<DropdownMode>('single');
+  readonly options = signal<DropdownOption[]>([
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
+  ]);
+  readonly toggleCheckedOnClick = signal<boolean | undefined>(undefined);
+  readonly type = signal<'default' | 'grouped' | 'tree'>('default');
+  readonly useHeader = signal(false);
+  hovers: number[] = [];
+  itemHovers: number[] = [];
+  selected: string[] = [];
+  toggled: string[] = [];
+}
+
+function cards(el: HTMLElement): HTMLLIElement[] {
+  return Array.from(el.querySelectorAll<HTMLLIElement>('li[role="option"]'));
+}
+
+describe('MznDropdownAction React-named outputs', () => {
+  it('emits cancel / confirm together with the deprecated outputs', () => {
+    const fixture = TestBed.createComponent(ActionHost);
+
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('button');
+
+    buttons[0].click();
+    buttons[1].click();
+
+    expect(fixture.componentInstance.events).toEqual([
+      'cancel',
+      'cancelled',
+      'confirm',
+      'confirmed',
+    ]);
+  });
+
+  it('emits clear together with cleared', () => {
+    const fixture = TestBed.createComponent(ActionHost);
+
+    fixture.componentInstance.mode.set('clear');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button').click();
+
+    expect(fixture.componentInstance.events).toEqual(['clear', 'cleared']);
+  });
+});
+
+describe('MznDropdownItemCard new API', () => {
+  it('emits mouseEnter with hovered', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[0].dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(fixture.componentInstance.events).toEqual(['hovered', 'mouseEnter']);
+  });
+
+  it('keeps the previous click behaviour when toggleCheckedOnClick is unset', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[0].click();
+
+    expect(fixture.componentInstance.events).toEqual(['clicked']);
+  });
+
+  it('toggles on row click in multiple mode when toggleCheckedOnClick is true', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.componentInstance.toggleCheckedOnClick.set(true);
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[0].click();
+
+    expect(fixture.componentInstance.events).toEqual([
+      'checkedChange',
+      'clicked',
+    ]);
+  });
+
+  it('does not toggle in single mode even when toggleCheckedOnClick is true', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.componentInstance.mode.set('single');
+    fixture.componentInstance.toggleCheckedOnClick.set(true);
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[0].click();
+
+    expect(fixture.componentInstance.events).toEqual(['clicked']);
+  });
+
+  it('uses defaultChecked as uncontrolled state and toggles it', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.componentInstance.defaultChecked.set(true);
+    fixture.componentInstance.toggleCheckedOnClick.set(true);
+    fixture.detectChanges();
+
+    const li = cards(fixture.nativeElement)[0];
+
+    expect(li.getAttribute('aria-selected')).toBe('true');
+
+    li.click();
+    fixture.detectChanges();
+
+    expect(li.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('lets checked win over defaultChecked', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.componentInstance.checked.set(false);
+    fixture.componentInstance.defaultChecked.set(true);
+    fixture.componentInstance.toggleCheckedOnClick.set(true);
+    fixture.detectChanges();
+
+    const li = cards(fixture.nativeElement)[0];
+
+    expect(li.getAttribute('aria-selected')).toBe('false');
+
+    li.click();
+    fixture.detectChanges();
+
+    expect(li.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('renders aria-label only when name differs from label', () => {
+    const fixture = TestBed.createComponent(CardHost);
+
+    fixture.detectChanges();
+
+    const li = cards(fixture.nativeElement)[0];
+
+    expect(li.hasAttribute('aria-label')).toBe(false);
+
+    fixture.componentInstance.name.set('Accessible');
+    fixture.detectChanges();
+
+    expect(li.getAttribute('aria-label')).toBe('Accessible');
+  });
+});
+
+describe('MznDropdownItem new API', () => {
+  it('emits hover with itemHovered', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[1].dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(fixture.componentInstance.hovers).toEqual([1]);
+    expect(fixture.componentInstance.itemHovers).toEqual([1]);
+  });
+
+  it('renders headerContent as the list header', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.componentInstance.useHeader.set(true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.custom-header')?.textContent,
+    ).toBe('Header');
+  });
+
+  it('emits toggleExpand and expands internally when expandedNodes is unset', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.componentInstance.type.set('tree');
+    fixture.componentInstance.options.set(TREE_OPTIONS);
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[0].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.toggled).toEqual(['p']);
+    expect(cards(fixture.nativeElement)).toHaveLength(3);
+  });
+
+  it('renders from controlled expandedNodes and does not expand internally', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.componentInstance.type.set('tree');
+    fixture.componentInstance.options.set(TREE_OPTIONS);
+    fixture.componentInstance.expandedNodes.set(new Set(['p']));
+    fixture.detectChanges();
+
+    expect(cards(fixture.nativeElement)).toHaveLength(3);
+
+    cards(fixture.nativeElement)[0].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.toggled).toEqual(['p']);
+    expect(cards(fixture.nativeElement)).toHaveLength(3);
+
+    fixture.componentInstance.expandedNodes.set(new Set());
+    fixture.detectChanges();
+
+    expect(cards(fixture.nativeElement)).toHaveLength(1);
+  });
+
+  it('selects a tree leaf on row click in multiple mode only when toggleCheckedOnClick is true', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.componentInstance.type.set('tree');
+    fixture.componentInstance.mode.set('multiple');
+    fixture.componentInstance.options.set(TREE_OPTIONS);
+    fixture.componentInstance.expandedNodes.set(new Set(['p']));
+    fixture.detectChanges();
+
+    cards(fixture.nativeElement)[1].click();
+    expect(fixture.componentInstance.selected).toEqual([]);
+
+    fixture.componentInstance.toggleCheckedOnClick.set(true);
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[1].click();
+
+    expect(fixture.componentInstance.selected).toEqual(['c1']);
+  });
+});

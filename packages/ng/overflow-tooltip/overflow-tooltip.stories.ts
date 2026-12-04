@@ -55,6 +55,7 @@ class PlaygroundComponent {
   tags: string[] = ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5'];
 
   onDismiss(index: number): void {
+    // eslint-disable-next-line no-console
     console.log(`Dismiss tag at index: ${index}`);
   }
 }
@@ -140,42 +141,41 @@ export const Playground: Story = {
 @Component({
   selector: 'story-overflow-tooltip-states',
   standalone: true,
-  imports: [MznOverflowTooltip],
+  imports: [MznOverflowTooltip, MznTypography],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 100px; padding-top: 100px;"
     >
-      <div>
-        <div
-          #anchor1El
-          style="width: 32px; height: 32px; border-radius: 999px; background: white;"
-        >
-          <span style="font-size: 18px; font-weight: 700;">Dismissable</span>
-        </div>
-        <div
-          mznOverflowTooltip
-          [anchor]="anchor1ElRef()!"
-          [open]="true"
-          [tags]="tags"
-          (tagDismiss)="onDismiss($event)"
-        ></div>
+      <div
+        #anchor1El
+        style="width: 32px; height: 32px; border-radius: 999px; background: white;"
+      >
+        <h2 mznTypography variant="h2">Enabled</h2>
       </div>
-      <div>
-        <div
-          #anchor2El
-          style="width: fit-content; border-radius: 999px; background: white;"
-        >
-          <span style="font-size: 18px; font-weight: 700;">Read Only</span>
-        </div>
-        <div
-          mznOverflowTooltip
-          [anchor]="anchor2ElRef()!"
-          [open]="true"
-          [readOnly]="true"
-          [tags]="tags"
-          (tagDismiss)="onDismiss($event)"
-        ></div>
+      <!-- The tooltip renders into the portal container; display: contents
+           keeps its empty host out of the flex layout, as React has none. -->
+      <div
+        mznOverflowTooltip
+        style="display: contents"
+        [anchor]="anchor1ElRef()!"
+        [open]="true"
+        [tags]="tags"
+        (tagDismiss)="onDismiss($event)"
+      ></div>
+      <div
+        #anchor2El
+        style="width: fit-content; border-radius: 999px; background: white;"
+      >
+        <h2 mznTypography variant="h2">Read only</h2>
       </div>
+      <div
+        mznOverflowTooltip
+        style="display: contents"
+        [anchor]="anchor2ElRef()!"
+        [open]="true"
+        [readOnly]="true"
+        [tags]="tags"
+      ></div>
     </div>
   `,
 })
@@ -186,6 +186,7 @@ class StatesComponent {
   readonly tags = ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5'];
 
   onDismiss(index: number): void {
+    // eslint-disable-next-line no-console
     console.log(`Dismiss tag at index: ${index}`);
   }
 }
@@ -226,10 +227,13 @@ export const States: Story = {
             #triggerEl
             style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; font-size: 14px; white-space: nowrap;"
           >
-            Tag 1 &times;&nbsp;<strong>+ 3</strong>
+            Tag 1 &times; &nbsp;<strong>+ 3</strong>
           </div>
+          <!-- The tooltip renders into the portal container; display: contents
+               keeps its empty host out of the flex gap, as React has none. -->
           <div
             mznOverflowTooltip
+            style="display: contents"
             [anchor]="triggerEl"
             [open]="true"
             [placement]="item.placement"

@@ -56,6 +56,7 @@ import { MznCalendarCell } from './calendar-cell.component';
             type="button"
             [disabled]="item.disabled"
             [attr.aria-disabled]="item.disabled"
+            [attr.aria-label]="item.ariaLabel"
             [attr.aria-pressed]="value()?.length ? item.active : null"
             [class]="item.buttonClass"
             (click)="onMonthClick(item.date)"
@@ -114,6 +115,15 @@ export class MznCalendarMonths {
       const disabled =
         yearDisabledFn?.(monthDate) || disabledFn?.(monthDate) || false;
       const inRange = rangeFn ? rangeFn(monthDate) : false;
+      // Accessible month label for screen readers, as React CalendarMonths.
+      const monthDateObj = new Date(monthDate);
+      const ariaLabel = [
+        `${monthDateObj.toLocaleDateString(locale, { month: 'long' })} ${monthDateObj.getFullYear()}`,
+        active && 'Selected',
+        disabled && 'Not available',
+      ]
+        .filter(Boolean)
+        .join(', ');
       const isRangeStart =
         val && val.length > 0 ? c.isMonthIncluded(monthDate, [val[0]]) : false;
       const isRangeEnd =
@@ -126,6 +136,7 @@ export class MznCalendarMonths {
         date: monthDate,
         name: monthNames[month],
         active,
+        ariaLabel,
         disabled,
         isCurrentMonth: c.isInMonth(monthDate, c.getMonth(now)),
         isRangeStart,

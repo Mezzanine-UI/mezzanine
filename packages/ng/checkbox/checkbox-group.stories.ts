@@ -88,7 +88,7 @@ export const Horizontal: Story = {
   render: () => ({
     props: { values: [] as string[] },
     template: `
-      <div mznCheckboxGroup [(ngModel)]="values" name="horizontal-group" layout="horizontal">
+      <div mznCheckboxGroup [(ngModel)]="values" name="checkbox-group-options" layout="horizontal">
         <div mznCheckbox value="1">Checkbox Label</div>
         <div mznCheckbox value="2">Checkbox Label</div>
         <div mznCheckbox value="3" [disabled]="true">Checkbox Label</div>
@@ -119,7 +119,7 @@ export const Vertical: Story = {
   render: () => ({
     props: { values: [] as string[] },
     template: `
-      <div mznCheckboxGroup [(ngModel)]="values" name="vertical-group" layout="vertical">
+      <div mznCheckboxGroup [(ngModel)]="values" name="checkbox-group-options" layout="vertical">
         <div mznCheckbox value="1">Checkbox Label</div>
         <div mznCheckbox value="2">Checkbox Label</div>
         <div mznCheckbox value="3" [disabled]="true">Checkbox Label</div>
@@ -150,7 +150,7 @@ export const HorizontalChips: Story = {
   render: () => ({
     props: { values: [] as string[] },
     template: `
-      <div mznCheckboxGroup [(ngModel)]="values" name="horizontal-chips-group" layout="horizontal" mode="chip">
+      <div mznCheckboxGroup [(ngModel)]="values" name="checkbox-group-options" layout="horizontal" mode="chip">
         <div mznCheckbox value="1" mode="chip">Checkbox Label</div>
         <div mznCheckbox value="2" mode="chip">Checkbox Label</div>
         <div mznCheckbox value="3" mode="chip" [disabled]="true">Checkbox Label</div>
@@ -181,7 +181,7 @@ export const VerticalChips: Story = {
   render: () => ({
     props: { values: [] as string[] },
     template: `
-      <div mznCheckboxGroup [(ngModel)]="values" name="vertical-chips-group" layout="vertical" mode="chip">
+      <div mznCheckboxGroup [(ngModel)]="values" name="checkbox-group-options" layout="vertical" mode="chip">
         <div mznCheckbox value="1" mode="chip">Checkbox Label</div>
         <div mznCheckbox value="2" mode="chip">Checkbox Label</div>
         <div mznCheckbox value="3" mode="chip" [disabled]="true">Checkbox Label</div>
@@ -386,7 +386,7 @@ export const WithChildren: Story = {
   render: () => ({
     props: { values: [] as string[] },
     template: `
-      <div mznCheckboxGroup [(ngModel)]="values" name="children-group">
+      <div mznCheckboxGroup [(ngModel)]="values" name="checkbox-group-children">
         <div mznCheckbox value="1">Checkbox Label</div>
         <div mznCheckbox value="2">Checkbox Label</div>
         <div mznCheckbox value="3" [disabled]="true">Checkbox Label</div>
@@ -422,8 +422,8 @@ export const WithChildren: Story = {
     >
       <p mznTypography variant="body">CheckboxGroup 可編輯輸入範例</p>
       <p mznTypography variant="body" color="text-neutral">
-        選擇「其他」選項後，會顯示輸入框讓您輸入自訂內容。只設置 withEditInput
-        即可使用默認配置。
+        選擇「其他」選項後，會顯示輸入框讓您輸入自訂內容。只設置
+        \`withEditInput: true\` 即可使用默認配置。
       </p>
       <div
         mznCheckboxGroup

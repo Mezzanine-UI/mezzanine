@@ -344,7 +344,11 @@ function throttleRaf(
             }
           }
           @if (actions(); as act) {
-            <col [style.width]="formatWidth(act.width)" />
+            <!-- React spreads actions into the merged actions column, so its minWidth reaches the col. -->
+            <col
+              [style.width]="formatWidth(act.width)"
+              [style.min-width]="formatWidth(act.minWidth)"
+            />
           }
         </colgroup>
         @if (showHeader()) {
@@ -359,8 +363,9 @@ function throttleRaf(
               }
               @if (isDragEnabled() || isPinEnabled()) {
                 <th
-                  [class]="dragOrPinCellClass()"
+                  [class]="headerDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
+                  scope="col"
                 ></th>
               }
               @if (hasSelection()) {
@@ -456,10 +461,12 @@ function throttleRaf(
                     (resizeStrategy() === 'grow-table' ||
                       colIndex < columns().length - 1)
                   ) {
-                    <span
+                    <div
+                      aria-hidden="true"
                       [class]="resizeHandleClass"
+                      role="presentation"
                       (pointerdown)="onResizeStart($event, colIndex)"
-                    ></span>
+                    ></div>
                   }
                 </th>
               }
@@ -470,7 +477,7 @@ function throttleRaf(
                   scope="col"
                 >
                   <div [class]="headerCellContentClass">
-                    <div [class]="headerCellActionsBaseClass">
+                    <div [class]="toggleableHeaderActionsClass()">
                       <span [class]="headerCellTitleClass">{{
                         toggleable()!.title ?? ''
                       }}</span>
@@ -485,7 +492,7 @@ function throttleRaf(
                   scope="col"
                 >
                   <div [class]="headerCellContentClass">
-                    <div [class]="headerCellActionsBaseClass">
+                    <div [class]="collectableHeaderActionsClass()">
                       <span [class]="headerCellTitleClass">{{
                         collectable()!.title ?? '收藏'
                       }}</span>
@@ -519,7 +526,12 @@ function throttleRaf(
         >
           @if (dataSourceForRender().length === 0 && !loading()) {
             <tr [class]="emptyRowClass">
-              <td [attr.colspan]="totalColumns()" [class]="emptyClass">
+              <!-- Mirrors React TableBody: emptyProps.height sizes the empty cell, not the Empty element. -->
+              <td
+                [attr.colspan]="totalColumns()"
+                [class]="emptyClass"
+                [style.height]="formatEmptyHeight(emptyProps()?.height)"
+              >
                 @if (emptyProps(); as ep) {
                   <div
                     mznEmpty
@@ -527,7 +539,6 @@ function throttleRaf(
                     [type]="ep.type ?? 'initial-data'"
                     [size]="ep.size ?? 'main'"
                     [description]="ep.description"
-                    [style.height]="formatEmptyHeight(ep.height)"
                   ></div>
                 } @else {
                   {{ emptyText() }}
@@ -562,11 +573,11 @@ function throttleRaf(
               @if (isExpandableEnabled()) {
                 <td [class]="bodyExpandCellClass()" [style]="expandCellStyle()">
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else if (canExpandRow(record)) {
                     <button
                       type="button"
@@ -580,16 +591,16 @@ function throttleRaf(
               }
               @if (isDragEnabled()) {
                 <td
-                  [class]="dragOrPinCellClass()"
+                  [class]="bodyDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
                   cdkDragHandle
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <span [class]="dragOrPinHandleClass">
                       <i
@@ -602,15 +613,15 @@ function throttleRaf(
                 </td>
               } @else if (isPinEnabled()) {
                 <td
-                  [class]="dragOrPinCellClass()"
+                  [class]="bodyDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <button
                       type="button"
@@ -637,11 +648,11 @@ function throttleRaf(
                 >
                   <div [class]="selectionCheckboxClass">
                     @if (loading()) {
-                      <span
+                      <div
                         mznSkeleton
                         width="100%"
                         variant="body-highlight"
-                      ></span>
+                      ></div>
                     } @else if (selectionMode() === 'radio') {
                       <div
                         mznRadio
@@ -672,26 +683,29 @@ function throttleRaf(
                   [style]="fixedOffsetStyleMap().get(col.key) ?? {}"
                   (mouseenter)="onCellMouseEnter(idx, colIndex)"
                 >
-                  <div style="display: grid; width: 100%;">
-                    <div [class]="cellContentClassesMap().get(col.key) ?? ''">
-                      @if (loading()) {
-                        <span
-                          mznSkeleton
-                          width="100%"
-                          variant="body-highlight"
-                        ></span>
-                      } @else if (cellRenderMap().get(col.key); as cellTpl) {
-                        <ng-container
-                          *ngTemplateOutlet="
-                            cellTpl;
-                            context: { $implicit: record, index: idx }
-                          "
-                        />
-                      } @else {
-                        {{ getCellValue(record, col) }}
-                      }
+                  <!-- Mirrors React TableCell: while loading the skeleton is the cell's only child, with no content wrappers. -->
+                  @if (loading()) {
+                    <div
+                      mznSkeleton
+                      width="100%"
+                      variant="body-highlight"
+                    ></div>
+                  } @else {
+                    <div style="display: grid; width: 100%;">
+                      <div [class]="cellContentClassesMap().get(col.key) ?? ''">
+                        @if (cellRenderMap().get(col.key); as cellTpl) {
+                          <ng-container
+                            *ngTemplateOutlet="
+                              cellTpl;
+                              context: { $implicit: record, index: idx }
+                            "
+                          />
+                        } @else {
+                          {{ getCellValue(record, col) }}
+                        }
+                      </div>
                     </div>
-                  </div>
+                  }
                 </td>
               }
               @if (toggleable()?.enabled) {
@@ -700,11 +714,11 @@ function throttleRaf(
                   [style]="toggleableCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <div
                       mznToggle
@@ -722,11 +736,11 @@ function throttleRaf(
                   [style]="collectableCellStyle()"
                 >
                   @if (loading()) {
-                    <span
+                    <div
                       mznSkeleton
                       width="100%"
                       variant="body-highlight"
-                    ></span>
+                    ></div>
                   } @else {
                     <button
                       type="button"
@@ -835,7 +849,11 @@ function throttleRaf(
                               mznButton
                               type="button"
                               size="sub"
-                              iconType="leading"
+                              [iconType]="
+                                btnAction.icon
+                                  ? (btnAction.iconType ?? 'leading')
+                                  : undefined
+                              "
                               [variant]="resolveActionVariant(btnAction, act)"
                               [disabled]="btnAction.disabled ?? false"
                               (click)="
@@ -2056,8 +2074,6 @@ export class MznTable {
 
   protected readonly headerClass = tableClasses.header;
   protected readonly headerCellContentClass = tableClasses.headerCellContent;
-  protected readonly headerCellActionsBaseClass =
-    tableClasses.headerCellActions;
   protected readonly headerCellTitleClass = tableClasses.headerCellTitle;
   protected readonly headerCellIconClass = tableClasses.headerCellIcon;
   protected readonly bodyClass = tableClasses.body;
@@ -2126,8 +2142,23 @@ export class MznTable {
         : {},
   );
 
-  protected readonly dragOrPinCellClass = computed((): string =>
-    clsx(tableClasses.dragOrPinHandleCell, {
+  /**
+   * Mirrors React `TableDragOrPinHandleCell`, which prefixes the cell with
+   * `headerCell` (header) or `cell` (body) so the handle column picks up the
+   * same background, positioning and padding as every other cell.
+   */
+  protected readonly bodyDragOrPinCellClass = computed((): string =>
+    clsx(tableClasses.cell, tableClasses.dragOrPinHandleCell, {
+      [tableClasses.cellFixed]: this.isDragOrPinFixed(),
+      [tableClasses.cellFixedStart]: this.isDragOrPinFixed(),
+      [tableClasses.cellFixedShadow]:
+        this.isDragOrPinFixed() &&
+        !!this.shadowMap().get(DRAG_OR_PIN_HANDLE_KEY),
+    }),
+  );
+
+  protected readonly headerDragOrPinCellClass = computed((): string =>
+    clsx(tableClasses.headerCell, tableClasses.dragOrPinHandleCell, {
       [tableClasses.cellFixed]: this.isDragOrPinFixed(),
       [tableClasses.cellFixedStart]: this.isDragOrPinFixed(),
       [tableClasses.cellFixedShadow]:
@@ -2162,6 +2193,18 @@ export class MznTable {
     }),
   );
 
+  /**
+   * React merges the toggleable column into `columns` with
+   * `align: toggleable.align ?? 'start'`, so the shared header path renders
+   * its title wrapper with that align class; mirror it here.
+   */
+  protected readonly toggleableHeaderActionsClass = computed((): string =>
+    clsx(
+      tableClasses.headerCellActions,
+      CELL_ALIGN_MAP[this.toggleable()?.align ?? 'start'],
+    ),
+  );
+
   protected readonly toggleableCellStyle = computed(
     (): Record<string, string> =>
       this.isToggleableFixed()
@@ -2186,6 +2229,18 @@ export class MznTable {
         this.isCollectableFixed() && !!this.shadowMap().get(COLLECTABLE_KEY),
       [tableClasses.headerCellFixed]: this.isCollectableFixed(),
     }),
+  );
+
+  /**
+   * React merges the collectable column into `columns` with
+   * `align: collectable.align ?? 'start'`; mirror the resulting header
+   * align class.
+   */
+  protected readonly collectableHeaderActionsClass = computed((): string =>
+    clsx(
+      tableClasses.headerCellActions,
+      CELL_ALIGN_MAP[this.collectable()?.align ?? 'start'],
+    ),
   );
 
   protected readonly collectableCellStyle = computed(

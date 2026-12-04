@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -33,7 +34,7 @@ interface PanelDescriptor {
  * 串接式選單元件，可逐層展開樹狀選項供使用者選取。
  *
  * 點擊觸發區域開啟下拉面板，每選取一個非葉節點選項就展開下一層面板，
- * 直到選取葉節點後關閉下拉並發出 `valueChange` 事件。
+ * 直到選取葉節點後關閉下拉並發出 `change` 事件。
  * 支援 `clearable`、`disabled`、`fullWidth`、`error` 等常見表單控制項狀態。
  *
  * @example
@@ -43,7 +44,7 @@ interface PanelDescriptor {
  * <div mznCascader
  *   [options]="options"
  *   [value]="selectedPath"
- *   (valueChange)="onValueChange($event)"
+ *   (change)="onValueChange($event)"
  *   placeholder="請選擇"
  * ></div>
  * ```
@@ -63,6 +64,7 @@ interface PanelDescriptor {
   host: {
     '[class]': 'hostClasses()',
     '[attr.clearable]': 'null',
+    '[attr.defaultValue]': 'null',
     '[attr.disabled]': 'null',
     '[attr.error]': 'null',
     '[attr.fullWidth]': 'null',
@@ -86,15 +88,18 @@ interface PanelDescriptor {
       mznSelectTrigger
       [class.mzn-cascader-trigger--partial]="isPartial()"
       [active]="isOpen()"
-      [clearable]="clearable() && !disabled() && !readOnly() && hasValue()"
       [disabled]="disabled()"
       [displayText]="collapsedDisplayValue()"
       [error]="error()"
       [hasValue]="hasValue()"
+      [isForceClearable]="
+        clearable() && !disabled() && !readOnly() && hasValue()
+      "
       [mode]="'single'"
       [placeholder]="placeholder() ?? ''"
       [readOnly]="readOnly()"
       [size]="size()"
+      (change)="$event.stopPropagation()"
       (cleared)="clear($event)"
       (triggerClicked)="toggleOpen()"
     ></div>
@@ -136,6 +141,12 @@ export class MznCascader implements AfterViewInit {
    * @default false
    */
   readonly clearable = input(false);
+
+  /**
+   * Uncontrolled initial path, used only while `value` is unset. Selecting or
+   * clearing then updates the internal path. Mirrors React `defaultValue`.
+   */
+  readonly defaultValue = input<CascaderOption[] | undefined>(undefined);
 
   /**
    * 是否禁用元件。
@@ -194,14 +205,51 @@ export class MznCascader implements AfterViewInit {
   /** 下拉面板的 z-index。 */
   readonly dropdownZIndex = input<number | string | undefined>(undefined);
 
-  /** 當選取路徑改變時發出。 */
-  readonly valueChange = output<CascaderOption[]>();
+  /**
+   * Emitted when the panel closes (leaf selected, toggled closed or cleared
+   * while open). Mirrors React `onBlur`.
+   */
+  readonly blur = output<void>();
 
-  /** 當元件失焦時發出。 */
+  /**
+   * 當元件失焦時發出。
+   * @deprecated Use `(blur)` instead.
+   */
   readonly cascaderBlur = output<void>();
 
-  /** 當元件聚焦時發出。 */
+  /**
+   * 當元件聚焦時發出。
+   * @deprecated Use `(focus)` instead.
+   */
   readonly cascaderFocus = output<void>();
+
+  /**
+   * Emitted with the new path when a leaf is selected, or `[]` when cleared.
+   * Mirrors React `onChange`. The native `change` of the inner read-only
+   * `<input>` is stopped inside the component, so it never reaches this output.
+   */
+  readonly change = output<CascaderOption[]>();
+
+  /**
+   * Emitted when the panel opens. Mirrors React `onFocus`.
+   */
+  readonly focus = output<void>();
+
+  /**
+   * 當選取路徑改變時發出。
+   * @deprecated Use `(change)` instead.
+   */
+  readonly valueChange = output<CascaderOption[]>();
+
+  /** Internal path for uncontrolled usage (`defaultValue`). */
+  private readonly internalValue = linkedSignal(
+    (): CascaderOption[] | undefined => this.defaultValue(),
+  );
+
+  /** Resolved path: `value` > internal (`defaultValue`) > undefined. */
+  private readonly resolvedValue = computed(
+    (): CascaderOption[] | undefined => this.value() ?? this.internalValue(),
+  );
 
   /** 下拉是否展開。 */
   readonly isOpen = signal(false);
@@ -222,7 +270,7 @@ export class MznCascader implements AfterViewInit {
   private readonly isOverflowing = signal(false);
 
   protected readonly fullDisplayValue = computed((): string => {
-    const val = this.value();
+    const val = this.resolvedValue();
 
     if (val?.length) {
       return val.map((o) => o.name).join(' / ');
@@ -232,7 +280,7 @@ export class MznCascader implements AfterViewInit {
   });
 
   protected readonly collapsedDisplayValue = computed((): string => {
-    const val = this.value();
+    const val = this.resolvedValue();
     const full = this.fullDisplayValue();
 
     if (!this.isOpen() && val && val.length >= 3 && this.isOverflowing()) {
@@ -242,14 +290,19 @@ export class MznCascader implements AfterViewInit {
     return full;
   });
 
+  /** Whether the shown path is collapsed (`A / ... / C`), as React's `shouldCollapse`. */
+  private readonly isCollapsed = computed(
+    (): boolean => this.collapsedDisplayValue() !== this.fullDisplayValue(),
+  );
+
   protected readonly hasValue = computed((): boolean => {
-    const val = this.value();
+    const val = this.resolvedValue();
 
     return !!val?.length;
   });
 
   protected readonly selectedLeafId = computed((): string | undefined => {
-    const val = this.value();
+    const val = this.resolvedValue();
 
     if (!val?.length) {
       return undefined;
@@ -301,7 +354,7 @@ export class MznCascader implements AfterViewInit {
     effect(() => {
       const isOpen = this.isOpen();
       const display = this.fullDisplayValue();
-      const val = this.value();
+      const val = this.resolvedValue();
 
       if (isOpen || !val || val.length < 3) {
         this.isOverflowing.set(false);
@@ -311,6 +364,22 @@ export class MznCascader implements AfterViewInit {
       // Need to read display to track it as dependency
       void display;
       queueMicrotask(() => this.checkOverflow());
+    });
+
+    // React sets `title` on the trigger input to the full path while it is
+    // collapsed, so the whole value stays readable on hover.
+    effect(() => {
+      const inputEl =
+        this.triggerElRef()?.nativeElement.querySelector('input') ?? null;
+      const title = this.isCollapsed() ? this.fullDisplayValue() : null;
+
+      if (!inputEl) return;
+
+      if (title === null) {
+        inputEl.removeAttribute('title');
+      } else {
+        inputEl.setAttribute('title', title);
+      }
     });
   }
 
@@ -325,6 +394,15 @@ export class MznCascader implements AfterViewInit {
   }
 
   private checkOverflow(): void {
+    const val = this.resolvedValue();
+
+    // Measure only when the path could collapse, as React does: otherwise
+    // the measurer keeps its inherited font and nothing can overflow.
+    if (this.isOpen() || !val || val.length < 3) {
+      this.isOverflowing.set(false);
+      return;
+    }
+
     const measureEl = this.measureElRef()?.nativeElement;
     const triggerEl = this.triggerElRef()?.nativeElement;
     const inputEl = triggerEl?.querySelector('input');
@@ -346,16 +424,22 @@ export class MznCascader implements AfterViewInit {
 
     if (opening) {
       this.initializeActivePath();
-      this.cascaderFocus.emit();
+      this.emitFocus();
     } else {
-      this.cascaderBlur.emit();
+      this.emitBlur();
     }
   }
 
   clear(event: MouseEvent): void {
+    // Mirrors React's handleClear: clear the value and close an open panel.
     event.stopPropagation();
     this.activePath.set([]);
-    this.valueChange.emit([]);
+    this.emitChange([]);
+
+    if (this.isOpen()) {
+      this.isOpen.set(false);
+      this.emitBlur();
+    }
   }
 
   onOptionSelect(option: CascaderOption, panelIndex: number): void {
@@ -365,14 +449,33 @@ export class MznCascader implements AfterViewInit {
     this.activePath.set(newPath);
 
     if (!option.children?.length) {
-      this.valueChange.emit(newPath);
+      this.emitChange(newPath);
       this.isOpen.set(false);
-      this.cascaderBlur.emit();
+      this.emitBlur();
     }
   }
 
+  private emitBlur(): void {
+    this.blur.emit();
+    this.cascaderBlur.emit();
+  }
+
+  private emitChange(path: CascaderOption[]): void {
+    if (this.value() === undefined && this.defaultValue() !== undefined) {
+      this.internalValue.set(path);
+    }
+
+    this.change.emit(path);
+    this.valueChange.emit(path);
+  }
+
+  private emitFocus(): void {
+    this.focus.emit();
+    this.cascaderFocus.emit();
+  }
+
   private initializeActivePath(): void {
-    const val = this.value();
+    const val = this.resolvedValue();
 
     if (val?.length) {
       this.activePath.set([...val]);

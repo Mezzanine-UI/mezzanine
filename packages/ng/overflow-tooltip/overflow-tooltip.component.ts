@@ -35,6 +35,8 @@ const FADE_FAST_EASING = {
  *
  * 基於 `MznPopper` 定位，支援可關閉與唯讀兩種模式。
  * 開啟時自動量測內容寬度以對齊多列標籤。
+ * Like React, the tooltip always renders into the portal container
+ * (`#mzn-portal-container`); its host element stays empty in place.
  *
  * @example
  * ```html
@@ -67,8 +69,10 @@ const FADE_FAST_EASING = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
+      #popperEl
       mznPopper
       [anchor]="anchor()"
+      [disablePortal]="false"
       [open]="popperOpen()"
       [placement]="placement()"
       [arrowOptions]="arrowConfig"
@@ -166,6 +170,16 @@ export class MznOverflowTooltip {
     viewChild<ElementRef<HTMLElement>>('contentEl');
 
   /**
+   * The tooltip's popper element, which is rendered into the portal
+   * container like React's `OverflowTooltip` (React exposes it through
+   * `ref`). Consumers that listen for outside clicks treat clicks in it as
+   * inside.
+   */
+  readonly popperElement = viewChild('popperEl', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  /**
    * 錨定元素。
    */
   readonly anchor = input.required<HTMLElement | ElementRef<HTMLElement>>();
@@ -249,10 +263,13 @@ export class MznOverflowTooltip {
         const rows = new Map<number, HTMLElement[]>();
         children.forEach((child) => {
           const top = Math.round(child.getBoundingClientRect().top);
-          if (!rows.has(top)) {
-            rows.set(top, []);
+          const row = rows.get(top);
+
+          if (row) {
+            row.push(child);
+          } else {
+            rows.set(top, [child]);
           }
-          rows.get(top)!.push(child);
         });
 
         const computedStyle = getComputedStyle(contentEl);

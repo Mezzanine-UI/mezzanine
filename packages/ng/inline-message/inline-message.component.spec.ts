@@ -10,6 +10,7 @@ import { MznInlineMessage } from './inline-message.component';
       mznInlineMessage
       [severity]="severity"
       [content]="content"
+      (close)="onClose()"
       (closed)="onClosed()"
     ></div>
   `,
@@ -17,7 +18,11 @@ import { MznInlineMessage } from './inline-message.component';
 class TestHostComponent {
   severity: 'info' | 'warning' | 'error' = 'info';
   content = 'Test message';
+  closeCount = 0;
   closedCount = 0;
+  onClose(): void {
+    this.closeCount++;
+  }
   onClosed(): void {
     this.closedCount++;
   }
@@ -125,5 +130,21 @@ describe('MznInlineMessage', () => {
       expect(el.getAttribute('role')).toBe('alert');
       expect(el.getAttribute('aria-live')).toBe('assertive');
     });
+  });
+
+  it('should emit close and closed and hide when the close button is clicked', () => {
+    const { fixture, host } = createFixture({ severity: 'info' });
+    const button = fixture.nativeElement.querySelector(
+      'button',
+    ) as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(host.closeCount).toBe(1);
+    expect(host.closedCount).toBe(1);
+    expect(
+      fixture.nativeElement.querySelector('.mzn-inline-message__content'),
+    ).toBeNull();
   });
 });

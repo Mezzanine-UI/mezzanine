@@ -240,7 +240,7 @@ export const Basic: Story = {
     props: { range: undefined },
     template: `
       <div style="margin: 0 0 24px 0">
-        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Value: {{ range | json }}</h3>
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Value: {{ range ? '[' + range + ']' : 'undefined' }}</h3>
         <div mznTimeRangePicker [(ngModel)]="range" ></div>
       </div>
     `,

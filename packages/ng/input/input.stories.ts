@@ -20,9 +20,9 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
       <h2 mznTypography variant="h2" style="margin: 0 0 12px 0;"
         >Search Input</h2
       >
-      <div>
-        <p style="margin: 0 0 12px 0;"
-          >Default (with SearchIcon and clearable)</p
+      <section style="margin: 0 0 24px 0;">
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >Default (with SearchIcon and clearable)</h3
         >
         <div
           mznInput
@@ -32,7 +32,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
           placeholder="搜尋..."
           (valueChange)="searchValue = $event"
         ></div>
-      </div>
+      </section>
       <section style="margin: 0 0 24px 0;">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
           >Not Clearable</h3
@@ -263,9 +263,9 @@ class StoryPasswordInput {
           [showSpinner]="true"
           (valueChange)="currencyValue = $event"
         ></div>
-        <p style="margin: 0; font-size: 12px; color: #666;">
+        <span mznTypography variant="caption" color="text-neutral">
           Raw value: {{ currencyValue }}
-        </p>
+        </span>
       </section>
     </div>
   `,
@@ -583,32 +583,32 @@ export const BaseInput: Story = {
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Normal</h3>
-          <div mznInput placeholder="請輸入文字"></div>
+          <div mznInput inputName="input1" placeholder="請輸入文字"></div>
         </section>
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">With Value</h3>
-          <div mznInput value="Example"></div>
+          <div mznInput inputName="input2" value="Example"></div>
         </section>
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Error</h3>
-          <div mznInput placeholder="請輸入文字" [error]="true"></div>
+          <div mznInput inputName="input3" placeholder="請輸入文字" [error]="true"></div>
         </section>
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Disabled</h3>
-          <div mznInput placeholder="請輸入文字" [disabled]="true"></div>
+          <div mznInput inputName="input4" placeholder="請輸入文字" [disabled]="true"></div>
         </section>
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Read Only</h3>
-          <div mznInput placeholder="請輸入文字" value="Example" [readonly]="true"></div>
+          <div mznInput inputName="input5" placeholder="請輸入文字" value="Example" [readonly]="true"></div>
         </section>
 
         <section style="margin: 0 0 24px 0;">
           <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">Size Sub</h3>
-          <div mznInput size="sub" placeholder="請輸入文字"></div>
+          <div mznInput inputName="input-sub" size="sub" placeholder="請輸入文字"></div>
         </section>
       </div>
     `,

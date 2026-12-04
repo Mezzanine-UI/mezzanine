@@ -465,6 +465,7 @@ const originOptions: DropdownOption[] = [
   { id: 'apple', name: 'apple' },
   { id: 'very very very long', name: 'very very very long' },
   { id: '?><!@#$^$&^&', name: '?><!@#$^$&^&' },
+  { id: '中文選項', name: '中文選項' },
 ];
 
 const manyOptions: DropdownOption[] = Array.from({ length: 20 }, (_, i) => ({
@@ -984,12 +985,9 @@ export const ReadOnly: Story = {
 })
 class OverflowStrategyStoryComponent {
   readonly options = manyOptions;
-  counterSelections: ReadonlyArray<string> = manyOptions
-    .slice(0, 5)
-    .map((o) => o.id);
-  wrapSelections: ReadonlyArray<string> = manyOptions
-    .slice(0, 5)
-    .map((o) => o.id);
+  // React's story starts with nothing selected.
+  counterSelections: ReadonlyArray<string> = [];
+  wrapSelections: ReadonlyArray<string> = [];
 }
 
 export const OverflowStrategy: Story = {
@@ -1029,12 +1027,8 @@ export const OverflowStrategy: Story = {
         ></div>
       </div>
       <div>
-        <p style="font-size: 12px; color: #666;"
-          >已選擇: {{ selectedName() || '無' }}</p
-        >
-        <p style="font-size: 12px; color: #666;"
-          >選項數量: {{ options().length }}</p
-        >
+        <p>已選擇: {{ selectedName() || '無' }}</p>
+        <p>選項數量: {{ options().length }}</p>
       </div>
     </div>
   `,
@@ -1072,6 +1066,7 @@ class CreatableSingleStoryComponent {
   }
 
   onSelect(option: DropdownOption): void {
+    // eslint-disable-next-line no-console
     console.log('selectionChange', option);
   }
 }
@@ -1114,12 +1109,8 @@ export const CreatableSingle: Story = {
         ></div>
       </div>
       <div>
-        <p style="font-size: 12px; color: #666;"
-          >已選擇數量: {{ selections.length }}</p
-        >
-        <p style="font-size: 12px; color: #666;"
-          >選項數量: {{ options().length }}</p
-        >
+        <p>已選擇數量: {{ selections.length }}</p>
+        <p>選項數量: {{ options().length }}</p>
       </div>
     </div>
   `,
@@ -1184,6 +1175,7 @@ export const CreatableMultiple: Story = {
               >依序建立：點擊建立後只新增第一個項目，輸入框更新為剩餘字串，再建立下一筆</li
             >
             <li>已存在選項會從字串中濾除，不會重複顯示建立按鈕</li>
+            <li>以第一個待建立字串過濾選項；無符合時顯示「沒有符合的項目」</li>
             <li>按 Enter 或點擊建立按鈕新增單筆</li>
             <li>自動去除前後空白、自動清理未選擇的新增選項</li>
           </ul>

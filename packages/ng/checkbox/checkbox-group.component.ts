@@ -3,7 +3,9 @@ import {
   Component,
   computed,
   contentChildren,
+  ElementRef,
   forwardRef,
+  inject,
   input,
   output,
   signal,
@@ -104,15 +106,15 @@ export interface CheckboxGroupLevelConfig {
     '[attr.size]': 'null',
     '[attr.name]': 'null',
   },
-  // The level checkbox gets `levelDisabled() || undefined`, as React passes
-  // `disabled || level?.disabled`: an enabled level leaves `disabled` unset,
-  // so the checkbox carries no `aria-disabled`.
+  // The level checkbox gets `levelDisabledProp()`, React's
+  // `disabled || level?.disabled`: a level without `disabled` leaves it
+  // unset (no `aria-disabled`), an explicit `false` renders "false".
   template: `
     @if (shouldRenderLevelOutside()) {
       <div
         mznCheckbox
         [checked]="levelState().checked"
-        [disabled]="levelDisabled() || undefined"
+        [disabled]="levelDisabledProp()"
         [indeterminate]="levelState().indeterminate"
         [mode]="levelMode()"
         (change)="onLevelInputChange($event)"
@@ -125,9 +127,11 @@ export interface CheckboxGroupLevelConfig {
           mznCheckbox
           [checked]="levelState().checked"
           [detached]="true"
-          [disabled]="levelDisabled() || undefined"
+          [disabled]="levelDisabledProp()"
+          [id]="levelControlName()"
           [indeterminate]="levelState().indeterminate"
           [mode]="levelMode()"
+          [name]="levelControlName()"
           (change)="onLevelInputChange($event)"
           >{{ levelLabel() }}</div
         >
@@ -140,6 +144,16 @@ export interface CheckboxGroupLevelConfig {
   `,
 })
 export class MznCheckboxGroup implements ControlValueAccessor {
+  constructor() {
+    // React's CheckboxGroup renders `role="group"` unless told otherwise. A
+    // `role` the consumer already wrote on the host is kept.
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+
+    if (!host.hasAttribute('role')) {
+      host.setAttribute('role', 'group');
+    }
+  }
+
   /** 是否禁用所有子 Checkbox。 */
   readonly disabled: Signal<boolean> = input(false);
 
@@ -208,6 +222,23 @@ export class MznCheckboxGroup implements ControlValueAccessor {
 
   protected readonly levelDisabled = computed(
     (): boolean => (this.level()?.disabled ?? false) || this.disabled(),
+  );
+
+  /**
+   * The level checkbox's `disabled`, as React's `disabled || level?.disabled`:
+   * `undefined` when neither sets it, so the checkbox renders no
+   * `aria-disabled`; an explicit `level.disabled: false` renders "false".
+   */
+  protected readonly levelDisabledProp = computed(
+    (): boolean | undefined => this.disabled() || this.level()?.disabled,
+  );
+
+  /**
+   * React names (and ids) the level checkbox `${name}-level-control`.
+   * Without a group name it falls back to the checkbox's own generated id.
+   */
+  protected readonly levelControlName = computed((): string | undefined =>
+    this.name() ? `${this.name()}-level-control` : undefined,
   );
 
   /** 全選 checkbox 的 checked / indeterminate 狀態。 */

@@ -1,1 +1,4 @@
-export { MznTimeRangePicker } from './time-range-picker.component';
+export {
+  MznTimeRangePicker,
+  type MznTimeRangePickerPopperProps,
+} from './time-range-picker.component';

@@ -264,19 +264,62 @@ export class MznUploadPictureCard {
   /** 是否顯示 Download 按鈕（done 狀態）。@default false */
   readonly downloadEnabled = input(false);
 
-  /** 刪除按鈕被點擊。 */
+  /**
+   * Emitted when the delete (or cancel-upload) button is clicked.
+   * Mirrors React `onDelete`.
+   */
+  readonly delete = output<MouseEvent>();
+
+  /**
+   * 刪除按鈕被點擊。
+   * @deprecated Use `(delete)` instead.
+   */
   readonly deleted = output<MouseEvent>();
 
-  /** 下載按鈕被點擊。 */
+  /**
+   * Emitted when the download button is clicked. Mirrors React `onDownload`.
+   */
+  readonly download = output<MouseEvent>();
+
+  /**
+   * 下載按鈕被點擊。
+   * @deprecated Use `(download)` instead.
+   */
   readonly downloaded = output<MouseEvent>();
 
-  /** 重試按鈕被點擊。 */
+  /**
+   * Emitted when the retry button is clicked (error status).
+   * Mirrors React `onReload`.
+   */
+  readonly reload = output<MouseEvent>();
+
+  /**
+   * 重試按鈕被點擊。
+   * @deprecated Use `(reload)` instead.
+   */
   readonly reloaded = output<MouseEvent>();
 
-  /** Replace 模式下卡片被點擊。 */
+  /**
+   * Emitted when the card is clicked in replace mode (`replaceEnabled`,
+   * status `'done'`, not readable). Mirrors React `onReplace`.
+   */
+  readonly replace = output<MouseEvent>();
+
+  /**
+   * Replace 模式下卡片被點擊。
+   * @deprecated Use `(replace)` instead.
+   */
   readonly replaced = output<MouseEvent>();
 
-  /** Zoom 按鈕被點擊。 */
+  /**
+   * Emitted when the zoom-in button is clicked. Mirrors React `onZoomIn`.
+   */
+  readonly zoomIn = output<MouseEvent>();
+
+  /**
+   * Zoom 按鈕被點擊。
+   * @deprecated Use `(zoomIn)` instead.
+   */
   readonly zoomed = output<MouseEvent>();
 
   // Icon defs
@@ -400,26 +443,31 @@ export class MznUploadPictureCard {
 
   protected onDelete(event: MouseEvent): void {
     event.stopPropagation();
+    this.delete.emit(event);
     this.deleted.emit(event);
   }
 
   protected onDownload(event: MouseEvent): void {
     event.stopPropagation();
+    this.download.emit(event);
     this.downloaded.emit(event);
   }
 
   protected onReload(event: MouseEvent): void {
     event.stopPropagation();
+    this.reload.emit(event);
     this.reloaded.emit(event);
   }
 
   protected onZoomIn(event: MouseEvent): void {
     event.stopPropagation();
+    this.zoomIn.emit(event);
     this.zoomed.emit(event);
   }
 
   protected onHostClick(event: MouseEvent): void {
     if (!this.readable() && this.replaceEnabled() && this.status() === 'done') {
+      this.replace.emit(event);
       this.replaced.emit(event);
     }
   }

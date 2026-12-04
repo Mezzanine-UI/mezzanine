@@ -81,6 +81,17 @@ describe('MznEmpty', () => {
     expect(getEl().querySelector('i[mznIcon]')).toBeNull();
   });
 
+  it('should render the main pictogram as the svg itself, like React', () => {
+    const { getEl } = createFixture({ type: 'initial-data', size: 'main' });
+    const icon = getEl().querySelector('.mzn-empty__icon');
+
+    expect(icon?.tagName.toLowerCase()).toBe('svg');
+    expect(icon?.getAttribute('viewBox')).toBe('0 0 64 64');
+    expect(icon?.firstElementChild?.namespaceURI).toBe(
+      'http://www.w3.org/2000/svg',
+    );
+  });
+
   it('should render mzn-icon for non-custom type at sub size', () => {
     const { getEl } = createFixture({ type: 'initial-data', size: 'sub' });
 

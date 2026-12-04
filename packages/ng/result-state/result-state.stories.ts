@@ -150,7 +150,11 @@ export const WithoutDescription: Story = {
       <div style="display: flex; flex-direction: column; gap: 48px;">
         <div mznResultState title="No Description" type="information" ></div>
         <div mznResultState size="sub" title="Compact Result" type="success">
-          <button mznButton actions variant="base-secondary">Confirm</button>
+          <!-- Projected buttons do not inherit the size; set it like React's
+               ResultState does for its actions. -->
+          <button mznButton actions size="sub" variant="base-secondary">
+            Confirm
+          </button>
         </div>
       </div>
     `,

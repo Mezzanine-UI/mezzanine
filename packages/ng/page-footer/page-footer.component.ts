@@ -66,6 +66,7 @@ export type PageFooterType = 'standard' | 'overflow' | 'information';
   host: {
     '[class]': 'hostClasses()',
     '[attr.annotation]': 'null',
+    '[attr.annotationClassName]': 'null',
     '[attr.dropdownTriggerAriaLabel]': 'null',
     '[attr.hostClass]': 'null',
     '[attr.supportingActionIcon]': 'null',
@@ -76,7 +77,7 @@ export type PageFooterType = 'standard' | 'overflow' | 'information';
     '[attr.warningMessage]': 'null',
   },
   template: `
-    <div [class]="annotationClass">
+    <div [class]="annotationClasses()">
       @switch (type()) {
         @case ('standard') {
           @if (supportingActionName()) {
@@ -131,6 +132,12 @@ export class MznPageFooter {
    */
   readonly annotation = input<string>();
 
+  /**
+   * Extra class names for the annotation wrapper
+   * (`.mzn-page-footer__annotation`). Mirrors React `annotationClassName`.
+   */
+  readonly annotationClassName = input<string | undefined>(undefined);
+
   /** 額外 CSS class。 */
   readonly hostClass = input('');
 
@@ -179,7 +186,9 @@ export class MznPageFooter {
   /** 支援操作按鈕點擊事件（僅在 `type="standard"` 時發出）。 */
   readonly supportingActionClick = output<MouseEvent>();
 
-  protected readonly annotationClass = classes.annotation;
+  protected readonly annotationClasses = computed((): string =>
+    clsx(classes.annotation, this.annotationClassName()),
+  );
   protected readonly messageClass = classes.message;
 
   protected readonly annotationTextClass = clsx(

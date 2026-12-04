@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MznRadio } from './radio.component';
@@ -167,5 +167,170 @@ describe('MznRadioGroup', () => {
     await fixture.whenStable();
 
     expect(host.selected).toBe('blue');
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznRadio],
+  template: `
+    <div mznRadio [defaultChecked]="true" value="a">A</div>
+    <div mznRadio value="b">B</div>
+  `,
+})
+class TestDefaultCheckedComponent {}
+
+describe('MznRadio React DOM parity', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TestDefaultCheckedComponent, TestGroupComponent],
+    });
+  });
+
+  it('should start checked from defaultChecked and write it into the checked attribute', () => {
+    const { fixture } = createFixture(TestDefaultCheckedComponent);
+    const radios = fixture.nativeElement.querySelectorAll(
+      'input[type="radio"]',
+    ) as NodeListOf<HTMLInputElement>;
+
+    expect(radios[0].checked).toBe(true);
+    expect(radios[0].hasAttribute('checked')).toBe(true);
+    expect(radios[1].checked).toBe(false);
+    expect(radios[1].hasAttribute('checked')).toBe(false);
+  });
+
+  it('should leave out name when neither the radio nor its group has one', () => {
+    const { fixture } = createFixture(TestDefaultCheckedComponent);
+
+    expect(
+      fixture.nativeElement.querySelector('input').hasAttribute('name'),
+    ).toBe(false);
+  });
+
+  it('should keep its starting checked attribute and emit one change per click in a group', async () => {
+    const { fixture, host } = createFixture(TestGroupComponent);
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const radios = fixture.nativeElement.querySelectorAll(
+      'input[type="radio"]',
+    ) as NodeListOf<HTMLInputElement>;
+    let changes = 0;
+
+    radios.forEach((radio) =>
+      radio.addEventListener('change', () => (changes += 1)),
+    );
+
+    expect(radios[0].hasAttribute('checked')).toBe(true);
+    expect(radios[0].name).toBe('color');
+
+    radios[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.selected).toBe('blue');
+    expect(changes).toBe(1);
+    expect(radios[1].checked).toBe(true);
+    expect(radios[0].checked).toBe(false);
+    expect(radios[1].hasAttribute('checked')).toBe(false);
+  });
+
+  it('should not reflect the group name onto the group host', () => {
+    const { fixture } = createFixture(TestGroupComponent);
+
+    expect(
+      fixture.nativeElement
+        .querySelector('[mznRadioGroup]')
+        .hasAttribute('name'),
+    ).toBe(false);
+  });
+});
+
+describe('MznRadio focused and inputProps (as React)', () => {
+  @Component({
+    standalone: true,
+    imports: [MznRadio, MznRadioGroup],
+    template: `
+      <div mznRadioGroup name="group" [type]="type()">
+        <div
+          mznRadio
+          value="a"
+          [focused]="focused()"
+          [inputProps]="inputProps()"
+          >A</div
+        >
+      </div>
+    `,
+  })
+  class InputPropsHost {
+    readonly focused = signal<boolean | undefined>(undefined);
+    readonly inputProps = signal<
+      Record<string, string | number | boolean | null | undefined> | undefined
+    >(undefined);
+    readonly type = signal<'radio' | 'segment'>('radio');
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [InputPropsHost] });
+  });
+
+  it('adds the focused control class only when focused is set', () => {
+    const fixture = TestBed.createComponent(InputPropsHost);
+
+    fixture.detectChanges();
+
+    const control = (): HTMLElement =>
+      fixture.nativeElement.querySelector('.mzn-input-check__control');
+
+    expect(control().className).toBe('mzn-input-check__control');
+
+    fixture.componentInstance.focused.set(true);
+    fixture.detectChanges();
+
+    expect(control().classList).toContain('mzn-input-check__control--focused');
+
+    fixture.componentInstance.type.set('segment');
+    fixture.detectChanges();
+
+    expect(control().classList).toContain('mzn-input-check__control--focused');
+    expect(control().classList).toContain(
+      'mzn-input-check__control--segmented',
+    );
+  });
+
+  it('forwards inputProps to the native input, with id on the label and name over the group', () => {
+    const fixture = TestBed.createComponent(InputPropsHost);
+
+    fixture.detectChanges();
+
+    const input = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input[type="radio"]');
+    const label = (): HTMLLabelElement =>
+      fixture.nativeElement.querySelector('label');
+
+    expect(input().getAttribute('name')).toBe('group');
+    expect(input().hasAttribute('id')).toBe(false);
+    expect(label().hasAttribute('for')).toBe(false);
+
+    fixture.componentInstance.inputProps.set({
+      'data-test': 'x',
+      id: 'radio-a',
+      name: 'own',
+      type: 'text',
+    });
+    fixture.detectChanges();
+
+    expect(input().getAttribute('data-test')).toBe('x');
+    expect(input().getAttribute('id')).toBe('radio-a');
+    expect(input().getAttribute('name')).toBe('own');
+    expect(input().getAttribute('type')).toBe('radio');
+    expect(label().getAttribute('for')).toBe('radio-a');
+
+    fixture.componentInstance.inputProps.set({});
+    fixture.detectChanges();
+
+    expect(input().hasAttribute('data-test')).toBe(false);
+    expect(input().getAttribute('name')).toBe('group');
   });
 });

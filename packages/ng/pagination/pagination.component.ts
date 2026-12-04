@@ -17,6 +17,8 @@ import { MznPaginationPageSize } from './pagination-page-size.component';
 /** 分頁項目描述。 */
 export interface PaginationItem {
   readonly active: boolean;
+  /** Accessible name of the item's button, as React's `usePagination` sets it. */
+  readonly ariaLabel?: string;
   readonly disabled: boolean;
   readonly page: number;
   readonly type: string;
@@ -71,6 +73,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
     '[attr.buttonText]': 'null',
     '[attr.hintText]': 'null',
     '[attr.inputPlaceholder]': 'null',
+    '[attr.itemRender]': 'null',
     '[attr.showPageSizeOptions]': 'null',
     '[attr.pageSizeLabel]': 'null',
     '[attr.pageSizeOptions]': 'null',
@@ -95,7 +98,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
           [options]="pageSizeOptions()"
           [renderOptionName]="renderPageSizeOptionName()"
           [value]="pageSize()"
-          (pageSizeChanged)="pageSizeChanged.emit($event)"
+          (pageSizeChanged)="onPageSizeChange($event)"
         ></div>
       </li>
     }
@@ -104,7 +107,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
         <ul [class]="itemListClass">
           @for (item of items(); track $index) {
             <li [class]="itemClass">
-              @if (itemTemplate(); as tpl) {
+              @if (resolvedItemTemplate(); as tpl) {
                 <ng-container
                   [ngTemplateOutlet]="tpl"
                   [ngTemplateOutletContext]="{ $implicit: item }"
@@ -113,6 +116,7 @@ function range(start: number, end: number): ReadonlyArray<number> {
                 <div
                   mznPaginationItem
                   [active]="item.active"
+                  [aria-label]="item.ariaLabel"
                   [disabled]="item.disabled"
                   [page]="item.page"
                   [type]="item.type"
@@ -204,11 +208,36 @@ export class MznPagination {
   readonly itemTemplate =
     contentChild<TemplateRef<{ $implicit: PaginationItem }>>('itemTemplate');
 
+  /**
+   * Custom renderer for each pagination item, as a `TemplateRef` whose
+   * `$implicit` context is the `PaginationItem`. Mirrors React `itemRender`
+   * (a render function there). Takes precedence over a projected
+   * `#itemTemplate` when both are present.
+   */
+  readonly itemRender = input<
+    TemplateRef<{ $implicit: PaginationItem }> | undefined
+  >(undefined);
+
+  /**
+   * Emitted with the new page size when the page-size select changes.
+   * Mirrors React `onChangePageSize`.
+   */
+  readonly changePageSize = output<number>();
+
   /** 頁碼切換事件。 */
   readonly pageChanged = output<number>();
 
-  /** 每頁筆數變更事件。 */
+  /**
+   * 每頁筆數變更事件。
+   * @deprecated Use `(changePageSize)` instead.
+   */
   readonly pageSizeChanged = output<number>();
+
+  /** Item template: `itemRender` input wins over a projected `#itemTemplate`. */
+  protected readonly resolvedItemTemplate = computed(
+    (): TemplateRef<{ $implicit: PaginationItem }> | undefined =>
+      this.itemRender() ?? this.itemTemplate(),
+  );
 
   protected readonly hostClass = classes.host;
   protected readonly containerClass = classes.container;
@@ -280,6 +309,7 @@ export class MznPagination {
       if (typeof raw === 'number') {
         return {
           active: raw === cur,
+          ariaLabel: `Go to ${raw} page`,
           disabled: dis,
           page: raw,
           type: 'page',
@@ -289,6 +319,7 @@ export class MznPagination {
       if (raw === 'previous') {
         return {
           active: false,
+          ariaLabel: 'Go to previous page',
           disabled: dis || cur === 1,
           page: cur - 1,
           type: 'previous',
@@ -298,6 +329,7 @@ export class MznPagination {
       if (raw === 'next') {
         return {
           active: false,
+          ariaLabel: 'Go to next page',
           disabled: dis || cur === tp,
           page: cur + 1,
           type: 'next',
@@ -312,6 +344,11 @@ export class MznPagination {
       };
     });
   });
+
+  protected onPageSizeChange(size: number): void {
+    this.changePageSize.emit(size);
+    this.pageSizeChanged.emit(size);
+  }
 
   protected onItemClick(item: PaginationItem): void {
     if (!item.disabled && item.page > 0) {

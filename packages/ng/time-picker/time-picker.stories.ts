@@ -282,19 +282,31 @@ export const Sizes: Story = {
   }),
 };
 
+/**
+ * The body line React's DisplayColumn / Steps stories print above each picker:
+ * the raw value plus the formatted one (Typography keeps the line break).
+ */
+const describeValue = (value: string | undefined, format: string): string =>
+  `origin value: ${value}\n          current value: ${
+    value ? dayjs(value).format(format) : ''
+  }`;
+
 export const DisplayColumn: Story = {
   render: () => ({
     props: {
+      describeValue,
       time1: undefined as string | undefined,
       time2: undefined as string | undefined,
     },
     template: `
       <div style="margin: 0 0 32px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">Hours, minutes, seconds</h3>
+        <p mznTypography variant="body" style="margin: 0 0 8px 0;">{{ describeValue(time1, 'HH:mm:ss') }}</p>
         <div mznTimePicker [(ngModel)]="time1" format="HH:mm:ss" placeholder="HH:mm:ss" ></div>
       </div>
       <div style="margin: 0 0 32px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">Hours, minutes</h3>
+        <p mznTypography variant="body" style="margin: 0 0 8px 0;">{{ describeValue(time2, 'HH:mm') }}</p>
         <div mznTimePicker [(ngModel)]="time2" [hideSecond]="true" format="HH:mm" placeholder="HH:mm" ></div>
       </div>
     `,
@@ -304,6 +316,7 @@ export const DisplayColumn: Story = {
 export const Steps: Story = {
   render: () => ({
     props: {
+      describeValue,
       time1: undefined as string | undefined,
       time2: undefined as string | undefined,
       time3: undefined as string | undefined,
@@ -311,14 +324,17 @@ export const Steps: Story = {
     template: `
       <div style="margin: 0 0 32px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">Hour step (15 minutes)</h3>
+        <p mznTypography variant="body" style="margin: 0 0 8px 0;">{{ describeValue(time1, 'HH:mm:ss') }}</p>
         <div mznTimePicker [(ngModel)]="time1" [hourStep]="1" [minuteStep]="15" placeholder="HH:mm:ss" ></div>
       </div>
       <div style="margin: 0 0 32px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">Minute step (30 seconds)</h3>
+        <p mznTypography variant="body" style="margin: 0 0 8px 0;">{{ describeValue(time2, 'HH:mm:ss') }}</p>
         <div mznTimePicker [(ngModel)]="time2" [minuteStep]="1" [secondStep]="30" placeholder="HH:mm:ss" ></div>
       </div>
       <div style="margin: 0 0 32px 0">
         <h3 mznTypography variant="h3" style="margin: 0 0 8px 0;">All steps (6 hours, 15 minutes, 20 seconds)</h3>
+        <p mznTypography variant="body" style="margin: 0 0 8px 0;">{{ describeValue(time3, 'HH:mm:ss') }}</p>
         <div mznTimePicker [(ngModel)]="time3" [hourStep]="6" [minuteStep]="15" [secondStep]="20" placeholder="HH:mm:ss" ></div>
       </div>
     `,

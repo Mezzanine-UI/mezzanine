@@ -1,20 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
-  ElementRef,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
-import { inputSelectButtonClasses as classes } from '@mezzanine-ui/core/input';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import { type Placement } from '@floating-ui/dom';
-import { ChevronDownIcon } from '@mezzanine-ui/icons';
-import clsx from 'clsx';
-import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
+import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
 
 /**
  * 選擇按鈕元件，顯示已選值、下拉箭頭，並內建 Dropdown 選單。
@@ -36,7 +30,7 @@ import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
   selector: '[mznInputSelectButton]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, MznDropdown],
+  imports: [MznDropdown, MznInputSelectButtonTrigger],
   host: {
     style: 'display: contents',
     '[attr.disabled]': 'null',
@@ -48,49 +42,36 @@ import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
     '[attr.value]': 'null',
   },
   template: `
-    <button
-      #buttonEl
-      type="button"
-      [class]="hostClasses()"
-      [disabled]="disabled()"
-      [title]="value()"
-      (click)="onToggle()"
+    <!--
+      Mirrors React SelectButton: Dropdown wraps the button, so the DOM is
+      div.mzn-dropdown > button.mzn-input__select-button.
+    -->
+    <div
+      mznDropdown
+      [anchor]="trigger.elementRef"
+      [customWidth]="dropdownWidth()"
+      [maxHeight]="dropdownMaxHeight()"
+      [open]="open()"
+      [options]="options() ?? []"
+      [placement]="dropdownPlacement()"
+      [value]="value()"
+      [zIndex]="1000"
+      (close)="open.set(false)"
+      (select)="onOptionSelect($event)"
     >
-      <span [class]="textClass">{{ value() }}</span>
-      <i
-        mznIcon
-        [class]="iconClass"
-        [icon]="chevronDownIcon"
-        [size]="16"
-        [style.transform]="open() ? 'rotate(180deg)' : 'rotate(0deg)'"
-        [style.transition]="'transform 150ms ease'"
-      ></i>
-    </button>
-    @if (options()?.length) {
-      <div
-        mznDropdown
-        [anchor]="buttonElRef()"
+      <button
+        mznInputSelectButtonTrigger
+        #trigger
+        [disabled]="disabled()"
         [open]="open()"
-        [options]="options()!"
+        [size]="size()"
         [value]="value()"
-        [customWidth]="dropdownWidth()"
-        [maxHeight]="dropdownMaxHeight()"
-        [placement]="dropdownPlacement()"
-        [zIndex]="1000"
-        (select)="onOptionSelect($event)"
-        (close)="open.set(false)"
-      ></div>
-    }
+        (click)="onToggle()"
+      ></button>
+    </div>
   `,
 })
 export class MznInputSelectButton {
-  protected readonly chevronDownIcon = ChevronDownIcon;
-  protected readonly iconClass = classes.icon;
-  protected readonly textClass = classes.text;
-
-  protected readonly buttonElRef =
-    viewChild.required<ElementRef<HTMLButtonElement>>('buttonEl');
-
   /** 下拉選單開啟狀態。 */
   protected readonly open = signal(false);
 
@@ -139,14 +120,6 @@ export class MznInputSelectButton {
 
   /** 選項選取事件。 */
   readonly selected = output<DropdownOption>();
-
-  protected readonly hostClasses = computed((): string =>
-    clsx(
-      classes.host,
-      this.disabled() && classes.disabled,
-      this.size() === 'main' ? classes.main : classes.sub,
-    ),
-  );
 
   protected onToggle(): void {
     if (!this.disabled()) {

@@ -19,16 +19,70 @@ import {
   getDefaultModeFormat,
 } from '@mezzanine-ui/core/calendar';
 import type { TextFieldSize } from '@mezzanine-ui/core/text-field';
-import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
+import {
+  MZN_CALENDAR_CONFIG,
+  type CalendarDayAnnotation,
+  type MznCalendarBoardProps,
+} from '@mezzanine-ui/ng/calendar';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznCalendar } from '@mezzanine-ui/ng/calendar';
-import { MznCalendarFooterActions } from '@mezzanine-ui/ng/_internal';
-import { MznPopper } from '@mezzanine-ui/ng/popper';
+import {
+  MznCalendarFooterActions,
+  type MznCalendarFooterActionsProps,
+} from '@mezzanine-ui/ng/_internal';
+import {
+  MznPopper,
+  type PopperOffsetOptions,
+  type PopperPlacement,
+} from '@mezzanine-ui/ng/popper';
+import clsx from 'clsx';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import {
   MznMultipleDatePickerTrigger,
   DateValue,
 } from './multiple-date-picker-trigger.component';
+
+/**
+ * Calendar bundle of the multiple date picker, mirroring the part of React
+ * `calendarProps` that the flat props do not override.
+ */
+export interface MznMultipleDatePickerCalendarProps {
+  /** Other props of the day board host. */
+  readonly calendarDaysProps?: MznCalendarBoardProps;
+  /** Other props of the half-year board host. */
+  readonly calendarHalfYearsProps?: MznCalendarBoardProps;
+  /** Other props of the month board host. */
+  readonly calendarMonthsProps?: MznCalendarBoardProps;
+  /** Other props of the quarter board host. */
+  readonly calendarQuartersProps?: MznCalendarBoardProps;
+  /** Other props of the week board host. */
+  readonly calendarWeeksProps?: MznCalendarBoardProps;
+  /** Other props of the year board host. */
+  readonly calendarYearsProps?: MznCalendarBoardProps;
+  /** Extra class of the calendar host. */
+  readonly className?: string;
+  /** The locale of the weekday header. */
+  readonly displayWeekDayLocale?: string;
+  /** Per-date annotation render function. */
+  readonly renderAnnotations?: (date: DateType) => CalendarDayAnnotation;
+}
+
+/**
+ * Popper bundle of the multiple date picker, mirroring the floating-ui
+ * options of React `popperProps`.
+ */
+export interface MznMultipleDatePickerPopperProps {
+  /**
+   * Placement of the calendar popper.
+   * @default 'bottom-start'
+   */
+  readonly placement?: PopperPlacement;
+  /**
+   * Offset of the calendar popper.
+   * @default { mainAxis: 4 }
+   */
+  readonly offsetOptions?: PopperOffsetOptions;
+}
 
 /**
  * 多日期選擇器元件，允許選取多個日期。
@@ -53,11 +107,20 @@ import {
   selector: '[mznMultipleDatePicker]',
   host: {
     style: 'display: contents',
+    '[attr.actions]': 'null',
     '[attr.active]': 'null',
+    '[attr.calendarProps]': 'null',
     '[attr.cancelText]': 'null',
     '[attr.clearable]': 'null',
     '[attr.confirmText]': 'null',
+    '[attr.disableOnDoubleNext]': 'null',
+    '[attr.disableOnDoublePrev]': 'null',
+    '[attr.disableOnNext]': 'null',
+    '[attr.disableOnPrev]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.disabledMonthSwitch]': 'null',
+    '[attr.disabledYearSwitch]': 'null',
+    '[attr.displayMonthLocale]': 'null',
     '[attr.error]': 'null',
     '[attr.format]': 'null',
     '[attr.fullWidth]': 'null',
@@ -66,6 +129,7 @@ import {
     '[attr.mode]': 'null',
     '[attr.overflowStrategy]': 'null',
     '[attr.placeholder]': 'null',
+    '[attr.popperProps]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.referenceDate]': 'null',
     '[attr.required]': 'null',
@@ -104,16 +168,31 @@ import {
       mznPopper
       [anchor]="triggerElement()"
       [open]="isOpen()"
-      placement="bottom-start"
-      [offsetOptions]="{ mainAxis: 4 }"
+      [placement]="resolvedPopperPlacement()"
+      [offsetOptions]="resolvedPopperOffsetOptions()"
       style="z-index: var(--mzn-z-index-popover)"
     >
       <div [class]="calendarHostClass">
         <div [class]="mainWithFooterClass">
           <div
             mznCalendar
-            [class]="noShadowCalendarClass"
+            [class]="calendarClass()"
+            [calendarDaysProps]="calendarProps()?.calendarDaysProps"
+            [calendarHalfYearsProps]="calendarProps()?.calendarHalfYearsProps"
+            [calendarMonthsProps]="calendarProps()?.calendarMonthsProps"
+            [calendarQuartersProps]="calendarProps()?.calendarQuartersProps"
+            [calendarWeeksProps]="calendarProps()?.calendarWeeksProps"
+            [calendarYearsProps]="calendarProps()?.calendarYearsProps"
             [disabledFooterControl]="true"
+            [disabledMonthSwitch]="disabledMonthSwitch() ?? false"
+            [disabledYearSwitch]="disabledYearSwitch() ?? false"
+            [disableOnDoubleNext]="disableOnDoubleNext() ?? false"
+            [disableOnDoublePrev]="disableOnDoublePrev() ?? false"
+            [disableOnNext]="disableOnNext() ?? false"
+            [disableOnPrev]="disableOnPrev() ?? false"
+            [displayMonthLocale]="displayMonthLocale()"
+            [displayWeekDayLocale]="calendarProps()?.displayWeekDayLocale"
+            [renderAnnotations]="calendarProps()?.renderAnnotations"
             [referenceDate]="internalReferenceDate()"
             [value]="pendingValue()"
             [mode]="mode()"
@@ -122,11 +201,21 @@ import {
           ></div>
           <div
             mznCalendarFooterActions
-            [cancelText]="cancelText()"
-            [confirmDisabled]="pendingValue().length === 0"
-            [confirmText]="confirmText()"
-            (confirmed)="onConfirm()"
-            (cancelled)="onCancel()"
+            [cancelDisabled]="
+              actions()?.secondaryButtonProps?.disabled ?? false
+            "
+            [cancelText]="
+              actions()?.secondaryButtonProps?.children ?? cancelText()
+            "
+            [confirmDisabled]="
+              actions()?.primaryButtonProps?.disabled ??
+              pendingValue().length === 0
+            "
+            [confirmText]="
+              actions()?.primaryButtonProps?.children ?? confirmText()
+            "
+            (confirmed)="onFooterConfirm()"
+            (cancelled)="onFooterCancel()"
           ></div>
         </div>
       </div>
@@ -144,11 +233,29 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   // ---------------------------------------------------------------------------
 
   /**
+   * Footer action buttons, mirroring React `actions`. `children` and
+   * `disabled` override the defaults; an `onClick` replaces the built-in
+   * confirm or cancel handler, as in React. Hoist it to a class field or
+   * signal.
+   */
+  readonly actions = input<MznCalendarFooterActionsProps | undefined>(
+    undefined,
+  );
+
+  /**
    * 觸發器是否呈現 active（開啟）樣式。
    * 通常由 isOpen 內部狀態控制，此 input 允許外部覆寫顯示狀態。
    * @default false
    */
   readonly active = input(false);
+
+  /**
+   * Calendar bundle, mirroring React `calendarProps`. Hoist it to a class
+   * field or signal.
+   */
+  readonly calendarProps = input<
+    MznMultipleDatePickerCalendarProps | undefined
+  >(undefined);
 
   /** 取消按鈕文字。 @default 'Cancel' */
   readonly cancelText = input('Cancel');
@@ -159,8 +266,47 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   /** 確認按鈕文字。 @default 'Ok' */
   readonly confirmText = input('Ok');
 
+  /**
+   * Disable the calendar's double-next control.
+   * @default false
+   */
+  readonly disableOnDoubleNext = input<boolean | undefined>(undefined);
+
+  /**
+   * Disable the calendar's double-prev control.
+   * @default false
+   */
+  readonly disableOnDoublePrev = input<boolean | undefined>(undefined);
+
+  /**
+   * Disable the calendar's next control.
+   * @default false
+   */
+  readonly disableOnNext = input<boolean | undefined>(undefined);
+
+  /**
+   * Disable the calendar's prev control.
+   * @default false
+   */
+  readonly disableOnPrev = input<boolean | undefined>(undefined);
+
   /** 是否停用。 @default false */
   readonly disabled = input(false);
+
+  /**
+   * Disable the calendar's month switch.
+   * @default false
+   */
+  readonly disabledMonthSwitch = input<boolean | undefined>(undefined);
+
+  /**
+   * Disable the calendar's year switch.
+   * @default false
+   */
+  readonly disabledYearSwitch = input<boolean | undefined>(undefined);
+
+  /** Locale of the calendar month labels. Defaults to the config locale. */
+  readonly displayMonthLocale = input<string | undefined>(undefined);
 
   /** 是否為錯誤狀態。 @default false */
   readonly error = input(false);
@@ -193,6 +339,14 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   /** 佔位文字。 @default '' */
   readonly placeholder = input('');
 
+  /**
+   * Popper bundle of the calendar, mirroring React `popperProps`. Hoist it to
+   * a class field or signal.
+   */
+  readonly popperProps = input<MznMultipleDatePickerPopperProps | undefined>(
+    undefined,
+  );
+
   /** 是否唯讀。 @default false */
   readonly readOnly = input(false);
 
@@ -212,6 +366,12 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   // Outputs
   // ---------------------------------------------------------------------------
 
+  /**
+   * Emits the open state whenever the calendar opens or closes. Mirrors React
+   * `onCalendarToggle`.
+   */
+  readonly calendarToggle = output<boolean>();
+
   /** 已選取日期變更事件（按下 Confirm 後觸發）。 */
   readonly datesChanged = output<ReadonlyArray<DateType>>();
 
@@ -221,7 +381,18 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
 
   protected readonly calendarHostClass = calendarClasses.host;
   protected readonly mainWithFooterClass = calendarClasses.mainWithFooter;
-  protected readonly noShadowCalendarClass = calendarClasses.noShadowHost;
+  protected readonly calendarClass = computed((): string =>
+    clsx(calendarClasses.noShadowHost, this.calendarProps()?.className),
+  );
+
+  protected readonly resolvedPopperPlacement = computed(
+    (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
+  );
+
+  protected readonly resolvedPopperOffsetOptions = computed(
+    (): PopperOffsetOptions =>
+      this.popperProps()?.offsetOptions ?? { mainAxis: 4 },
+  );
 
   private readonly triggerRef = viewChild(MznMultipleDatePickerTrigger);
   // The trigger host is `display: contents`; anchor to its rendered field.
@@ -313,18 +484,22 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
       }
     });
 
-    // Click-away: revert and close (matches React usePickerDocumentEventClose)
+    // Click-away: revert and close (matches React usePickerDocumentEventClose).
+    // The overflow tooltip is portalled out of the host; a click in it (for
+    // example dismissing a tag) keeps the calendar open and the pending value,
+    // as in React.
     let clickAwayCleanup: (() => void) | null = null;
 
     effect(() => {
       const open = this.isOpen();
+      const overflowTooltipEl = this.triggerRef()?.overflowTooltipElement();
 
       clickAwayCleanup?.();
       clickAwayCleanup = null;
 
       if (open) {
         clickAwayCleanup = this.clickAway.listen(
-          this.hostElRef.nativeElement,
+          [this.hostElRef.nativeElement, overflowTooltipEl],
           () => this.onCancel(),
           this.destroyRef,
         );
@@ -367,7 +542,7 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
     if (this.readOnly() || this.disabled()) return;
     // Reset pending to current committed value when opening
     this.pendingValue.set([...this.committedValue()]);
-    this.isOpen.set(true);
+    this.setOpen(true);
   }
 
   protected toggleCalendar(event: Event): void {
@@ -409,19 +584,45 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
     this.pendingValue.set(next);
   }
 
+  /** Footer confirm: a bundle `onClick` replaces the default, as in React. */
+  protected onFooterConfirm(): void {
+    const custom = this.actions()?.primaryButtonProps?.onClick;
+
+    if (custom) custom();
+    else this.onConfirm();
+  }
+
+  /** Footer cancel: a bundle `onClick` replaces the default, as in React. */
+  protected onFooterCancel(): void {
+    const custom = this.actions()?.secondaryButtonProps?.onClick;
+
+    if (custom) custom();
+    else this.onCancel();
+  }
+
+  /**
+   * Sets the open state and emits `calendarToggle` when it actually changes,
+   * as React `onCalendarToggle`.
+   */
+  private setOpen(open: boolean): void {
+    if (this.isOpen() === open) return;
+    this.isOpen.set(open);
+    this.calendarToggle.emit(open);
+  }
+
   protected onConfirm(): void {
     const confirmed = [...this.pendingValue()];
     this.committedValue.set(confirmed);
     this.onChange?.(confirmed);
     this.datesChanged.emit(confirmed);
     this.onTouched?.();
-    this.isOpen.set(false);
+    this.setOpen(false);
   }
 
   protected onCancel(): void {
     // Revert pending to committed
     this.pendingValue.set([...this.committedValue()]);
-    this.isOpen.set(false);
+    this.setOpen(false);
   }
 
   protected onClear(): void {

@@ -23,22 +23,22 @@ export const Playground: Story = {
         <div>
           <h3 style="margin-bottom: 12px;">Size: main (Normal)</h3>
           <div style="display: flex; gap: 12px;">
-            <div mznInputActionButton size="main" ></div>
-            <div mznInputActionButton [icon]="EyeIcon" label="View" size="main" ></div>
+            <button mznInputActionButton size="main"></button>
+            <button mznInputActionButton [icon]="EyeIcon" label="View" size="main"></button>
           </div>
         </div>
         <div>
           <h3 style="margin-bottom: 12px;">Size: sub (Normal)</h3>
           <div style="display: flex; gap: 12px;">
-            <div mznInputActionButton size="sub" ></div>
-            <div mznInputActionButton [icon]="EyeIcon" label="View" size="sub" ></div>
+            <button mznInputActionButton size="sub"></button>
+            <button mznInputActionButton [icon]="EyeIcon" label="View" size="sub"></button>
           </div>
         </div>
         <div>
           <h3 style="margin-bottom: 12px;">Disabled State</h3>
           <div style="display: flex; gap: 12px;">
-            <div mznInputActionButton [disabled]="true" ></div>
-            <div mznInputActionButton [icon]="EyeIcon" label="View" [disabled]="true" ></div>
+            <button mznInputActionButton [disabled]="true"></button>
+            <button mznInputActionButton [icon]="EyeIcon" label="View" [disabled]="true"></button>
           </div>
         </div>
       </div>

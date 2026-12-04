@@ -32,24 +32,32 @@ const MOCK_OPTIONS: CascaderOption[] = [
     <div
       mznCascader
       [clearable]="clearable()"
+      [defaultValue]="defaultValue()"
       [disabled]="disabled()"
       [fullWidth]="fullWidth()"
       [globalPortal]="false"
       [options]="options()"
       [placeholder]="placeholder()"
       [value]="value()"
+      (blur)="onBlur()"
+      (change)="onChange($event)"
+      (focus)="onFocus()"
       (valueChange)="onValueChange($event)"
     ></div>
   `,
 })
 class TestHostComponent {
   readonly clearable = signal(false);
+  readonly defaultValue = signal<CascaderOption[] | undefined>(undefined);
   readonly disabled = signal(false);
   readonly fullWidth = signal(false);
   readonly options = signal<CascaderOption[]>(MOCK_OPTIONS);
   readonly placeholder = signal<string | undefined>(undefined);
   readonly value = signal<CascaderOption[] | undefined>(undefined);
 
+  onBlur = jest.fn();
+  onChange = jest.fn();
+  onFocus = jest.fn();
   onValueChange = jest.fn();
 }
 
@@ -218,5 +226,197 @@ describe('MznCascader', () => {
     fixture.detectChanges();
 
     expect(getPanels()).toBeNull();
+  });
+
+  describe('collapsed path title', () => {
+    const offsetWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetWidth',
+    );
+    const clientWidth = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'clientWidth',
+    );
+
+    afterEach(() => {
+      if (offsetWidth) {
+        Object.defineProperty(
+          HTMLElement.prototype,
+          'offsetWidth',
+          offsetWidth,
+        );
+      }
+      if (clientWidth) {
+        Object.defineProperty(Element.prototype, 'clientWidth', clientWidth);
+      }
+    });
+
+    const selectDeepPath = (host: TestHostComponent): void => {
+      host.value.set([
+        MOCK_OPTIONS[0],
+        MOCK_OPTIONS[0].children![0],
+        MOCK_OPTIONS[0].children![0].children![0],
+      ]);
+    };
+
+    it('sets title to the full path on the input when the path is collapsed, as React', async () => {
+      // jsdom has no layout: make the measured path wider than the input.
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get: () => 500,
+      });
+      Object.defineProperty(Element.prototype, 'clientWidth', {
+        configurable: true,
+        get: () => 100,
+      });
+
+      const { host, fixture, getTriggerInput } = createFixture();
+
+      selectDeepPath(host);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(getTriggerInput().value).toBe('Option 1 / ... / Option 1-1-1');
+      expect(getTriggerInput().getAttribute('title')).toBe(
+        'Option 1 / Option 1-1 / Option 1-1-1',
+      );
+    });
+
+    it('sets no title while the whole path fits', async () => {
+      const { host, fixture, getTriggerInput } = createFixture();
+
+      selectDeepPath(host);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(getTriggerInput().hasAttribute('title')).toBe(false);
+    });
+  });
+
+  describe('clearable (mirrors React isForceClearable)', () => {
+    const selectPath = (host: TestHostComponent): void => {
+      host.value.set([MOCK_OPTIONS[0], MOCK_OPTIONS[0].children![1]]);
+    };
+
+    const getClearButton = (
+      fixture: ComponentFixture<TestHostComponent>,
+    ): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.mzn-text-field__clear-icon');
+
+    it('renders the clear button when clearable with a value', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      expect(getClearButton(fixture)).toBeTruthy();
+    });
+
+    it('renders no clear button without a value, when disabled or not clearable', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+
+      selectPath(host);
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+
+      host.disabled.set(false);
+      host.clearable.set(false);
+      fixture.detectChanges();
+      expect(getClearButton(fixture)).toBeNull();
+    });
+
+    it('emits an empty path when clicked', () => {
+      const { host, fixture } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      getClearButton(fixture)!.click();
+      fixture.detectChanges();
+
+      // `value` is controlled by the host, so the emit is the contract.
+      expect(host.onValueChange).toHaveBeenCalledWith([]);
+    });
+
+    it('closes an open panel when cleared, as React', () => {
+      const { host, fixture, getTrigger, getPanels } = createFixture();
+
+      host.clearable.set(true);
+      selectPath(host);
+      fixture.detectChanges();
+
+      getTrigger().click();
+      fixture.detectChanges();
+      expect(getPanels()).toBeTruthy();
+
+      getClearButton(fixture)!.click();
+      fixture.detectChanges();
+
+      expect(getPanels()).toBeNull();
+    });
+  });
+
+  describe('React-named outputs and defaultValue', () => {
+    it('emits focus on open, change + blur on leaf select', () => {
+      const { fixture, host, getTrigger, getPanelItems } = createFixture();
+
+      getTrigger().click();
+      fixture.detectChanges();
+
+      expect(host.onFocus).toHaveBeenCalledTimes(1);
+
+      getPanelItems(0)[1].click();
+      fixture.detectChanges();
+
+      expect(host.onChange).toHaveBeenCalledWith([MOCK_OPTIONS[1]]);
+      expect(host.onValueChange).toHaveBeenCalledWith([MOCK_OPTIONS[1]]);
+      expect(host.onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not forward the native change of the inner input', () => {
+      const { getTriggerInput, host } = createFixture();
+
+      getTriggerInput().dispatchEvent(new Event('change', { bubbles: true }));
+
+      expect(host.onChange).not.toHaveBeenCalled();
+    });
+
+    it('renders defaultValue and updates it internally while value is unset', () => {
+      const { fixture, host, getTrigger, getTriggerInput, getPanelItems } =
+        createFixture();
+
+      host.defaultValue.set([MOCK_OPTIONS[1]]);
+      fixture.detectChanges();
+
+      expect(getTriggerInput().value).toBe('Option 2');
+
+      getTrigger().click();
+      fixture.detectChanges();
+      getPanelItems(0)[0].click();
+      fixture.detectChanges();
+      getPanelItems(1)[1].click();
+      fixture.detectChanges();
+
+      expect(getTriggerInput().value).toBe('Option 1 / Option 1-2');
+    });
+
+    it('lets value win over defaultValue', () => {
+      const { fixture, host, getTriggerInput } = createFixture();
+
+      host.defaultValue.set([MOCK_OPTIONS[1]]);
+      host.value.set([MOCK_OPTIONS[0], MOCK_OPTIONS[0].children![1]]);
+      fixture.detectChanges();
+
+      expect(getTriggerInput().value).toBe('Option 1 / Option 1-2');
+    });
   });
 });

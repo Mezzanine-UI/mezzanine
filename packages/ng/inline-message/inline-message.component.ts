@@ -89,7 +89,16 @@ export class MznInlineMessage {
     alias: 'aria-live',
   });
 
-  /** 關閉事件。 */
+  /**
+   * Emitted when the close button (info severity only) is clicked.
+   * Mirrors React `onClose`.
+   */
+  readonly close = output<void>();
+
+  /**
+   * 關閉事件。
+   * @deprecated Use `(close)` instead.
+   */
   readonly closed = output<void>();
 
   readonly visible = signal(true);
@@ -108,6 +117,7 @@ export class MznInlineMessage {
 
   protected handleClose(): void {
     this.visible.set(false);
+    this.close.emit();
     this.closed.emit();
   }
 }

@@ -146,3 +146,40 @@ describe('MznPageFooter', () => {
     });
   });
 });
+
+describe('MznPageFooter annotationClassName (as React)', () => {
+  @Component({
+    standalone: true,
+    imports: [MznPageFooter],
+    template: `
+      <div
+        mznPageFooter
+        type="information"
+        annotation="Note"
+        [annotationClassName]="annotationClassName"
+      ></div>
+    `,
+  })
+  class AnnotationClassHost {
+    annotationClassName: string | undefined = undefined;
+  }
+
+  it('appends annotationClassName to the annotation wrapper only when set', () => {
+    TestBed.configureTestingModule({ imports: [AnnotationClassHost] });
+
+    const fixture = TestBed.createComponent(AnnotationClassHost);
+
+    fixture.detectChanges();
+
+    const wrapper = (): HTMLElement =>
+      fixture.nativeElement.querySelector('.mzn-page-footer__annotation');
+
+    expect(wrapper().className).toBe('mzn-page-footer__annotation');
+
+    fixture.componentInstance.annotationClassName = 'foo';
+    fixture.changeDetectorRef.detectChanges();
+    fixture.detectChanges();
+
+    expect(wrapper().className).toBe('mzn-page-footer__annotation foo');
+  });
+});

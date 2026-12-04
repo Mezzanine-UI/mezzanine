@@ -115,7 +115,7 @@ export const Basic: Story = {
       QuestionOutlineIcon,
       NotificationIcon,
       items: Array.from({ length: 5 }, (_, i) => i + 1),
-      activatedPath: signal<readonly string[]>(['數據分析', '流量報表']),
+      activatedPath: signal<readonly string[]>(['首頁']),
       userMenuOptions,
     },
     template: `
@@ -138,6 +138,11 @@ export const Basic: Story = {
             <mzn-navigation-option title="待處理訂單"></mzn-navigation-option>
             <mzn-navigation-option title="已完成訂單"></mzn-navigation-option>
           </mzn-navigation-option>
+          <!-- Leaf item with only a badge: renders an anchor leaf with a
+               right-aligned badge and no chevron (no expandable group). -->
+          <mzn-navigation-option title="通知中心" href="/notifications" [icon]="NotificationIcon">
+            <div navBadge mznBadge variant="count-alert" [count]="8"></div>
+          </mzn-navigation-option>
           <mzn-navigation-option title="會員管理" [icon]="UserIcon"></mzn-navigation-option>
           @for (i of items; track i) {
             <mzn-navigation-option [title]="'專案 ' + i" [icon]="FolderIcon" [hasChildren]="true">
@@ -150,11 +155,49 @@ export const Basic: Story = {
               imgSrc="https://i.pravatar.cc/150?u=admin"
               [options]="userMenuOptions"
             >王小明</div>
-            <button icons mznNavigationIconButton [icon]="QuestionOutlineIcon"></button>
+            <button icons mznNavigationIconButton aria-label="說明" [icon]="QuestionOutlineIcon"></button>
             <div icons mznBadge variant="dot-error">
-              <button mznNavigationIconButton [icon]="NotificationIcon"></button>
+              <button mznNavigationIconButton aria-label="通知" [icon]="NotificationIcon"></button>
             </div>
           </footer>
+        </nav>
+      </div>
+    `,
+  }),
+};
+
+export const LeafWithBadge: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: {
+      FileIcon,
+      ListIcon,
+      NotificationIcon,
+      activatedPath: signal<readonly string[]>(['通知中心']),
+    },
+    template: `
+      <div style="height: calc(100vh - 32px); display: grid;">
+        <nav
+          mznNavigation
+          [activatedPath]="activatedPath()"
+          (optionClick)="activatedPath.set($event)"
+        >
+          <header mznNavigationHeader title="Mezzanine">
+            <span aria-label="logo" style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"></span>
+          </header>
+          <!-- Leaf with a badge → anchor row, right-aligned badge, no chevron. -->
+          <mzn-navigation-option title="通知中心" href="/notifications" [icon]="NotificationIcon">
+            <div navBadge mznBadge variant="count-alert" [count]="8"></div>
+          </mzn-navigation-option>
+          <mzn-navigation-option title="訂單管理" href="/orders" [icon]="ListIcon">
+            <div navBadge mznBadge variant="count-brand" [count]="5"></div>
+          </mzn-navigation-option>
+          <!-- Group with a badge → keeps chevron + collapsible sub-options. -->
+          <mzn-navigation-option title="數據分析" [icon]="FileIcon" [hasChildren]="true">
+            <div navBadge mznBadge variant="count-brand" [count]="2"></div>
+            <mzn-navigation-option title="流量報表"></mzn-navigation-option>
+            <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
+          </mzn-navigation-option>
         </nav>
       </div>
     `,
@@ -170,6 +213,8 @@ export const Basic: Story = {
     MznNavigationHeader,
     MznNavigationFooter,
     MznNavigationIconButton,
+    MznNavigationUserMenu,
+    MznBadge,
   ],
   template: `
     <div style="height: calc(100vh - 32px); display: grid;">
@@ -209,17 +254,48 @@ export const Basic: Story = {
           [icon]="ListIcon"
           [hasChildren]="true"
         >
+          <div navBadge mznBadge variant="count-brand" [count]="5"></div>
           <mzn-navigation-option title="待處理訂單"></mzn-navigation-option>
           <mzn-navigation-option title="已完成訂單"></mzn-navigation-option>
         </mzn-navigation-option>
         <mzn-navigation-option
           title="會員管理"
-          href="/members"
           [icon]="UserIcon"
         ></mzn-navigation-option>
+        @for (i of items; track i) {
+          <mzn-navigation-option
+            [title]="'專案 ' + i"
+            [icon]="FolderIcon"
+            [hasChildren]="true"
+          >
+            <mzn-navigation-option
+              [title]="'專案設定 ' + i"
+            ></mzn-navigation-option>
+            <mzn-navigation-option
+              [title]="'成員管理 ' + i"
+            ></mzn-navigation-option>
+          </mzn-navigation-option>
+        }
         <footer mznNavigationFooter>
-          <span>王小明</span>
-          <button mznNavigationIconButton [icon]="QuestionOutlineIcon"></button>
+          <div
+            mznNavigationUserMenu
+            imgSrc="https://i.pravatar.cc/150?u=admin"
+            [options]="userMenuOptions"
+            >王小明</div
+          >
+          <button
+            icons
+            mznNavigationIconButton
+            aria-label="說明"
+            [icon]="QuestionOutlineIcon"
+          ></button>
+          <div icons mznBadge variant="dot-error">
+            <button
+              mznNavigationIconButton
+              aria-label="通知"
+              [icon]="NotificationIcon"
+            ></button>
+          </div>
         </footer>
       </nav>
     </div>
@@ -230,7 +306,11 @@ class CustomAnchorStoryComponent {
   readonly FileIcon = FileIcon;
   readonly ListIcon = ListIcon;
   readonly UserIcon = UserIcon;
+  readonly FolderIcon = FolderIcon;
   readonly QuestionOutlineIcon = QuestionOutlineIcon;
+  readonly NotificationIcon = NotificationIcon;
+  readonly items = Array.from({ length: 5 }, (_, i) => i + 1);
+  readonly userMenuOptions = userMenuOptions;
   readonly activatedPath = signal<string[]>(['數據分析', '流量報表']);
 }
 
@@ -270,9 +350,9 @@ export const Overflow: Story = {
               imgSrc="https://i.pravatar.cc/150?u=admin"
               [options]="userMenuOptions"
             >Very long username Very long username Very long username</div>
-            <button icons mznNavigationIconButton [icon]="QuestionOutlineIcon"></button>
+            <button icons mznNavigationIconButton aria-label="說明" [icon]="QuestionOutlineIcon"></button>
             <div icons mznBadge variant="dot-error">
-              <button mznNavigationIconButton [icon]="NotificationIcon"></button>
+              <button mznNavigationIconButton aria-label="通知" [icon]="NotificationIcon"></button>
             </div>
           </footer>
         </nav>
@@ -427,10 +507,15 @@ export const Overflow: Story = {
           <button
             icons
             mznNavigationIconButton
+            aria-label="說明"
             [icon]="QuestionOutlineIcon"
           ></button>
           <div icons mznBadge variant="dot-error">
-            <button mznNavigationIconButton [icon]="NotificationIcon"></button>
+            <button
+              mznNavigationIconButton
+              aria-label="通知"
+              [icon]="NotificationIcon"
+            ></button>
           </div>
         </footer>
       </nav>
@@ -552,10 +637,15 @@ export const Overflow: Story = {
           <button
             icons
             mznNavigationIconButton
+            aria-label="說明"
             [icon]="QuestionOutlineIcon"
           ></button>
           <div icons mznBadge variant="dot-error">
-            <button mznNavigationIconButton [icon]="NotificationIcon"></button>
+            <button
+              mznNavigationIconButton
+              aria-label="通知"
+              [icon]="NotificationIcon"
+            ></button>
           </div>
         </footer>
       </nav>
@@ -650,10 +740,15 @@ export const Overflow: Story = {
           <button
             icons
             mznNavigationIconButton
+            aria-label="說明"
             [icon]="QuestionOutlineIcon"
           ></button>
           <div icons mznBadge variant="dot-error">
-            <button mznNavigationIconButton [icon]="NotificationIcon"></button>
+            <button
+              mznNavigationIconButton
+              aria-label="通知"
+              [icon]="NotificationIcon"
+            ></button>
           </div>
         </footer>
       </nav>
@@ -676,10 +771,12 @@ class NavigationAllStoryComponent {
   readonly NotificationIcon = NotificationIcon;
   readonly userMenuOptions = userMenuOptions;
 
+  // React starts with no activated path and lets Navigation activate the
+  // option whose href matches the current pathname (`/iframe.html` →
+  // 數據分析 › 銷售報表). Start from that same state.
   readonly activatedPath = signal<string[] | undefined>([
-    '用戶管理',
-    '用戶列表',
-    '活躍用戶',
+    '數據分析',
+    '銷售報表',
   ]);
   readonly collapsed = signal(true);
 

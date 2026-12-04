@@ -15,38 +15,38 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
  * 動作按鈕元件，常搭配 Input 使用（如複製、自訂動作）。
  *
  * 預設顯示 CopyIcon 與 "Copy" 文字，可透過 `icon` 與 `label` 自訂。
+ * Hosted on the `<button>` element itself, mirroring React's ActionButton, so
+ * core's `.mzn-input--with-*-external-action > .mzn-input__action-button`
+ * rules apply when it is a direct child of the input.
  *
  * @example
  * ```html
  * import { MznInputActionButton } from '@mezzanine-ui/ng/input';
  *
- * <div mznInputActionButton ></div>
- * <div mznInputActionButton [icon]="CustomIcon" label="Download" ></div>
+ * <button mznInputActionButton (clicked)="copy()"></button>
+ * <button mznInputActionButton [icon]="CustomIcon" label="Download"></button>
  * ```
+ *
+ * @see MznInput
  */
 @Component({
-  selector: '[mznInputActionButton]',
+  selector: 'button[mznInputActionButton]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MznIcon],
   host: {
-    style: 'display: contents',
-    '[attr.disabled]': 'null',
+    type: 'button',
     '[attr.icon]': 'null',
     '[attr.label]': 'null',
     '[attr.size]': 'null',
+    '[attr.title]': 'label()',
+    '[class]': 'hostClasses()',
+    '[disabled]': 'disabled()',
+    '(click)': 'clicked.emit()',
   },
   template: `
-    <button
-      type="button"
-      [class]="hostClasses()"
-      [disabled]="disabled()"
-      [title]="label()"
-      (click)="clicked.emit()"
-    >
-      <i mznIcon [class]="iconClass" [icon]="resolvedIcon()" [size]="16"></i>
-      <span [class]="textClass">{{ label() }}</span>
-    </button>
+    <i mznIcon [class]="iconClass" [icon]="resolvedIcon()" [size]="16"></i>
+    <span [class]="textClass">{{ label() }}</span>
   `,
 })
 export class MznInputActionButton {
