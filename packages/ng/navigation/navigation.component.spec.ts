@@ -251,3 +251,27 @@ describe('MznNavigation', () => {
     expect(content.getAttribute('aria-expanded')).toBeNull();
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznNavigation],
+  template: `<nav mznNavigation></nav><div mznNavigation></div>`,
+})
+class NavigationHostsComponent {}
+
+// React renders a bare <nav>; its implicit role is already navigation.
+describe('MznNavigation role (as React)', () => {
+  it('should leave the implicit role to a <nav> host and keep it on others', () => {
+    TestBed.configureTestingModule({ imports: [NavigationHostsComponent] });
+    const fixture = TestBed.createComponent(NavigationHostsComponent);
+
+    fixture.detectChanges();
+
+    const [nav, div] = Array.from(
+      fixture.nativeElement.querySelectorAll('[mznNavigation]'),
+    ) as HTMLElement[];
+
+    expect(nav.hasAttribute('role')).toBe(false);
+    expect(div.getAttribute('role')).toBe('navigation');
+  });
+});
