@@ -396,7 +396,13 @@ let autocompleteListboxSeq = 0;
           ></button>
         }
         <div [class]="suffixClass">
-          <i mznIcon [icon]="chevronDownIcon" [class]="suffixIconClasses()"></i>
+          <!-- Clickable as React's SelectTrigger chevron (pointer cursor). -->
+          <i
+            mznIcon
+            [class]="suffixIconClasses()"
+            [clickable]="true"
+            [icon]="chevronDownIcon"
+          ></i>
         </div>
       </div>
     } @else {
