@@ -524,17 +524,31 @@ export class MznCalendar {
     });
   }
 
+  /**
+   * @internal Sides whose prev / next controls are left out, so the controls
+   * render React's placeholder there. React renders a side's buttons only
+   * when its `onPrev` / `onNext` handlers are given; Angular cannot tell
+   * whether an output is bound, so `MznRangeCalendar` sets this for the
+   * inner sides of its two calendars. Not an input: it is not part of the
+   * public API.
+   */
+  readonly hiddenControls = signal<{
+    readonly next?: boolean;
+    readonly prev?: boolean;
+  }>({});
+
   /** Control modifiers: what single/double arrows do per mode. */
   protected readonly controlConfig = computed(() => {
     const m = this.currentMode();
+    const hidden = this.hiddenControls();
     const hasSingle = m === 'day' || m === 'week' || m === 'month';
     const hasDouble = m === 'day' || m === 'week';
 
     return {
-      showPrev: hasSingle,
-      showDoublePrev: hasDouble,
-      showNext: hasSingle,
-      showDoubleNext: hasDouble,
+      showPrev: hasSingle && !hidden.prev,
+      showDoublePrev: hasDouble && !hidden.prev,
+      showNext: hasSingle && !hidden.next,
+      showDoubleNext: hasDouble && !hidden.next,
     };
   });
 

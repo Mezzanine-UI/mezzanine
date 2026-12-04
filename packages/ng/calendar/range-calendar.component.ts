@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   calendarClasses,
@@ -130,6 +131,7 @@ export interface MznRangeCalendarCalendarProps {
     <div [class]="mainWithFooterClass">
       <div [class]="rangeWrapperClass">
         <div
+          #firstCalendar
           mznCalendar
           [referenceDate]="firstRef()"
           [value]="calendarValue()"
@@ -171,6 +173,7 @@ export interface MznRangeCalendarCalendarProps {
           (yearControlClicked)="onYearControlClick()"
         ></div>
         <div
+          #secondCalendar
           mznCalendar
           [referenceDate]="secondRef()"
           [value]="calendarValue()"
@@ -387,7 +390,23 @@ export class MznRangeCalendar {
 
   private readonly referenceDateInitialized = signal(false);
 
+  private readonly firstCalendar = viewChild.required('firstCalendar', {
+    read: MznCalendar,
+  });
+
+  private readonly secondCalendar = viewChild.required('secondCalendar', {
+    read: MznCalendar,
+  });
+
   constructor() {
+    // React gives the first calendar no next / double-next handlers and the
+    // second no prev / double-prev handlers, so their controls render a
+    // placeholder on the inner sides instead of buttons.
+    effect(() => {
+      this.firstCalendar().hiddenControls.set({ next: true });
+      this.secondCalendar().hiddenControls.set({ prev: true });
+    });
+
     // Sync referenceDate input -> internal refs on first non-empty value.
     effect(() => {
       const ref = this.referenceDate();
