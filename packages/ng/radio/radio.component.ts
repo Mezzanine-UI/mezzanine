@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -131,12 +132,18 @@ export type RadioInputProps = Record<
             />
           </span>
         </span>
-        <span [class]="labelClass">
-          <ng-container *ngTemplateOutlet="label" />
-          @if (hint()) {
-            <span [class]="hintClass">{{ hint() }}</span>
-          }
-        </span>
+        <!--
+          As React's InputCheck, the label span (and its hint) only renders
+          when the radio has children; see hasLabel.
+        -->
+        @if (hasLabel()) {
+          <span [class]="labelClass">
+            <ng-container #labelOutlet [ngTemplateOutlet]="label" />
+            @if (hint()) {
+              <span [class]="hintClass">{{ hint() }}</span>
+            }
+          </span>
+        }
       </label>
       @if (withInputConfig()) {
         <div
@@ -190,6 +197,17 @@ export class MznRadio implements ControlValueAccessor, OnInit {
 
   constructor() {
     afterNextRender(() => this.setupTextInputClickHandler());
+
+    // The label outlet inserts the projected nodes before its own anchor
+    // comment, so an anchor that is the first child means nothing was
+    // projected.
+    afterRenderEffect(() => {
+      const anchor = this.labelOutletRef()?.nativeElement;
+
+      if (anchor && anchor.parentNode?.firstChild === anchor) {
+        this.hasLabel.set(false);
+      }
+    });
 
     // Apply `inputProps` to the rendered native input, removing dropped keys.
     let applied: { el: HTMLInputElement; keys: string[] } | null = null;
@@ -347,6 +365,19 @@ export class MznRadio implements ControlValueAccessor, OnInit {
   // Host element class: mzn-radio__wrapper for both radio and segment
   protected readonly hostClasses = computed((): string => classes.wrapper);
 
+  /**
+   * Whether the radio has a projected label, as React's `!!children`. Starts
+   * true so the projected content renders; after render, when nothing at all
+   * was projected before the label outlet's anchor (no element, text, or
+   * control-flow anchor that could add one later), it turns false and the
+   * label span and the with-label modifier are left out.
+   */
+  protected readonly hasLabel = signal(true);
+
+  private readonly labelOutletRef = viewChild('labelOutlet', {
+    read: ElementRef<Comment>,
+  });
+
   // <label> classes — InputCheck host
   protected readonly labelHostClasses = computed((): string => {
     if (this.resolvedType() === 'segment') {
@@ -367,7 +398,7 @@ export class MznRadio implements ControlValueAccessor, OnInit {
       {
         [inputCheckClasses.disabled]: this.resolvedDisabled(),
         [inputCheckClasses.error]: this.error(),
-        [inputCheckClasses.withLabel]: true,
+        [inputCheckClasses.withLabel]: this.hasLabel(),
       },
     );
   });

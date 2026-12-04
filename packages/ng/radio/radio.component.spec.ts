@@ -33,6 +33,23 @@ class TestGroupComponent {
   selected = 'red';
 }
 
+@Component({
+  standalone: true,
+  imports: [MznRadio],
+  template: `
+    <div mznRadio hint="Hint" value="bare"></div>
+    <div mznRadio value="labelled">Label</div>
+    <div mznRadio value="conditional">
+      @if (showLabel) {
+        <span>Later</span>
+      }
+    </div>
+  `,
+})
+class TestLabelContentComponent {
+  showLabel = false;
+}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -244,6 +261,58 @@ describe('MznRadio React DOM parity', () => {
         .querySelector('[mznRadioGroup]')
         .hasAttribute('name'),
     ).toBe(false);
+  });
+});
+
+describe('MznRadio label (as React)', () => {
+  // React's InputCheck renders the label span and the with-label modifier
+  // only when the radio has children.
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TestLabelContentComponent],
+    });
+  });
+
+  const setup = async () => {
+    const fixture = TestBed.createComponent(TestLabelContentComponent);
+
+    // The projected label is checked after render (afterRenderEffect).
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('label'),
+    ) as HTMLLabelElement[];
+
+    return { fixture, labels };
+  };
+
+  it('should leave out the label span and modifier without children', async () => {
+    const { labels } = await setup();
+
+    expect(labels[0].querySelector('.mzn-input-check__label')).toBeNull();
+    expect(labels[0].classList).not.toContain('mzn-input-check--with-label');
+  });
+
+  it('should render the label span and modifier with children', async () => {
+    const { labels } = await setup();
+
+    expect(
+      labels[1].querySelector('.mzn-input-check__label')?.textContent?.trim(),
+    ).toBe('Label');
+    expect(labels[1].classList).toContain('mzn-input-check--with-label');
+  });
+
+  it('should keep the label span for a conditionally projected label', async () => {
+    const { fixture, labels } = await setup();
+
+    fixture.componentInstance.showLabel = true;
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+
+    expect(
+      labels[2].querySelector('.mzn-input-check__label')?.textContent?.trim(),
+    ).toBe('Later');
   });
 });
 
