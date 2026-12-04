@@ -721,3 +721,94 @@ describe('MznTable bulk actions separators', () => {
     expect(el.querySelectorAll(separatorSelector)).toHaveLength(2);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznTable],
+  template: `
+    <div
+      mznTable
+      [columns]="columns"
+      [dataSource]="dataSource"
+      [rowSelection]="rowSelection()"
+    ></div>
+  `,
+})
+class RadioSelectionHostComponent {
+  readonly columns: readonly TableColumn[] = [
+    { key: 'name', title: 'Name', dataIndex: 'name' },
+  ];
+
+  readonly dataSource: readonly TableDataSource[] = [
+    { key: '1', name: 'Alice' },
+    { key: '2', name: 'Bob' },
+    { key: '3', name: 'Carol' },
+  ];
+
+  readonly selectedRowKey = signal<string | undefined>(undefined);
+
+  readonly rowSelection = (): TableRowSelection => ({
+    mode: 'radio',
+    onChange: (key) => this.selectedRowKey.set(key),
+    selectedRowKey: this.selectedRowKey(),
+  });
+}
+
+// React's TableSelectionCell renders a bare Radio (no name); selection stays
+// single because the table drives every radio's checked state.
+describe('MznTable radio selection (as React)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [RadioSelectionHostComponent] });
+  });
+
+  const radios = (el: HTMLElement): HTMLInputElement[] =>
+    Array.from(el.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+
+  it('should render the row radios without a name', () => {
+    const fixture = TestBed.createComponent(RadioSelectionHostComponent);
+
+    fixture.detectChanges();
+
+    expect(radios(fixture.nativeElement)).toHaveLength(3);
+    radios(fixture.nativeElement).forEach((radio) => {
+      expect(radio.hasAttribute('name')).toBe(false);
+    });
+  });
+
+  it('should keep a single row selected', async () => {
+    const fixture = TestBed.createComponent(RadioSelectionHostComponent);
+
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    radios(fixture.nativeElement)[0].click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedRowKey()).toBe('1');
+    expect(radios(fixture.nativeElement).map((r) => r.checked)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+
+    radios(fixture.nativeElement)[1].click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedRowKey()).toBe('2');
+    expect(radios(fixture.nativeElement).map((r) => r.checked)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+
+    radios(fixture.nativeElement)[2].click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedRowKey()).toBe('3');
+    expect(radios(fixture.nativeElement).map((r) => r.checked)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+});

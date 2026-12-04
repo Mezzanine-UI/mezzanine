@@ -656,7 +656,6 @@ function throttleRaf(
                     } @else if (selectionMode() === 'radio') {
                       <div
                         mznRadio
-                        name="mzn-table-radio"
                         [value]="getRowKeyOf(record)"
                         [ngModel]="selectedRadioValue()"
                         [disabled]="isSelectionDisabled(record)"
