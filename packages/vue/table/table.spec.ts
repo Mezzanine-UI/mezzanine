@@ -72,6 +72,30 @@ describe('<MznTable />', () => {
     });
   });
 
+  describe('prop: reserveScrollbarSpace', () => {
+    const reserveClass = 'mzn-table-scroll-area--reserve-scrollbar';
+
+    it('should not mark the scroll area by default', () => {
+      const scrollArea = render().find(`.${classes.scrollArea}`);
+
+      expect(scrollArea.classes()).not.toContain(reserveClass);
+    });
+
+    it('should mark the scroll area when enabled', () => {
+      const scrollArea = render({ reserveScrollbarSpace: true }).find(
+        `.${classes.scrollArea}`,
+      );
+
+      expect(scrollArea.classes()).toContain(reserveClass);
+    });
+
+    it('should be ignored for nested tables', () => {
+      const wrapper = render({ nested: true, reserveScrollbarSpace: true });
+
+      expect(wrapper.find(`.${reserveClass}`).exists()).toBe(false);
+    });
+  });
+
   describe('intrinsic width containment', () => {
     it('should contain the scroll area and render a hidden sizer', () => {
       const wrapper = render();

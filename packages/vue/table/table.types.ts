@@ -340,6 +340,15 @@ export interface TableProps<T extends TableDataSource = TableDataSource> {
    */
   pinnable?: TablePinnable<T>;
   /**
+   * Reserves room below the last row for the horizontal scrollbar while the
+   * table overflows horizontally, so the overlaid scrollbar never covers row
+   * content. Pair it with `:scrollbar-options="{ scrollbars: { autoHide: 'never' } }"`
+   * to keep the scrollbar on screen. Nothing is reserved while the columns fit.
+   * Ignored when `nested` is true.
+   * @default false
+   */
+  reserveScrollbarSpace?: boolean;
+  /**
    * Whether columns are resizable by user interaction.
    * Requires `minWidth` on every column and on `actions`.
    * @default false
