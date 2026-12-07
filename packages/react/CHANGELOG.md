@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.13.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.12.0...@mezzanine-ui/react@1.13.0) (2026-12-07)
+
+### Features
+
+- **react/table:** add reserveScrollbarSpace prop ([#547](https://github.com/Mezzanine-UI/mezzanine/issues/547)) ([8bbc77d](https://github.com/Mezzanine-UI/mezzanine/commit/8bbc77d2f8d5d6d313c0f3d0ed45b0d163c07090))
+
 # [1.12.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.11.1...@mezzanine-ui/react@1.12.0) (2026-12-03)
 
 ### Features

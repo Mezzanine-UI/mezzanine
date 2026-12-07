@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.5.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.4.1...@mezzanine-ui/core@1.5.0) (2026-12-07)
+
+### Features
+
+- **core/table:** reserve room for the horizontal scrollbar on request ([#547](https://github.com/Mezzanine-UI/mezzanine/issues/547)) ([58115f5](https://github.com/Mezzanine-UI/mezzanine/commit/58115f58c842a55ba6b1bb294f94191a0e3dd20d))
+
 ## [1.4.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.4.0...@mezzanine-ui/core@1.4.1) (2026-12-01)
 
 ### Bug Fixes

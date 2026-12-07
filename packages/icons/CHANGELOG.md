@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.1.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/icons@1.0.2...@mezzanine-ui/icons@1.1.0) (2026-12-07)
+
+### Features
+
+- **icons:** add 71 icons from the Lapid set ([80f817f](https://github.com/Mezzanine-UI/mezzanine/commit/80f817f84f814e487e52c1465d225b7ef1cf9faa))
+
 ## [1.0.2](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/icons@1.0.1...@mezzanine-ui/icons@1.0.2) (2026-04-17)
 
 **Note:** Version bump only for package @mezzanine-ui/icons
