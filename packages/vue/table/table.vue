@@ -110,6 +110,7 @@ const props = withDefaults(defineProps<TableProps<T>>(), {
   nested: false,
   pagination: undefined,
   pinnable: undefined,
+  reserveScrollbarSpace: false,
   resizable: false,
   resizeStrategy: 'preserve-table-width',
   rowHeightPreset: 'base',
@@ -567,7 +568,11 @@ const handleScrollbarViewportReady = (viewport: HTMLDivElement): void => {
   <div ref="hostRef" :class="classes.host">
     <MznScrollbar
       v-bind="nested ? {} : droppable.droppableProps"
-      :class="[!nested && classes.scrollArea, sticky && classes.sticky]"
+      :class="[
+        !nested && classes.scrollArea,
+        !nested && reserveScrollbarSpace && classes.scrollAreaReserveScrollbar,
+        sticky && classes.sticky,
+      ]"
       :defer="false"
       :disabled="nested"
       :events="scrollbarEvents"

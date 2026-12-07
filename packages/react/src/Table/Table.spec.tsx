@@ -181,6 +181,49 @@ describe('<Table />', () => {
     });
   });
 
+  describe('reserveScrollbarSpace prop', () => {
+    const reserveClass = 'mzn-table-scroll-area--reserve-scrollbar';
+    const getScrollArea = (host: HTMLElement) =>
+      host.querySelector<HTMLElement>('.mzn-table-scroll-area');
+
+    it('should not mark the scroll area by default', () => {
+      const { getHostHTMLElement } = render(
+        <Table columns={testColumns} dataSource={testData} />,
+      );
+
+      expect(
+        getScrollArea(getHostHTMLElement())?.classList.contains(reserveClass),
+      ).toBe(false);
+    });
+
+    it('should mark the scroll area when enabled', () => {
+      const { getHostHTMLElement } = render(
+        <Table
+          columns={testColumns}
+          dataSource={testData}
+          reserveScrollbarSpace
+        />,
+      );
+
+      expect(
+        getScrollArea(getHostHTMLElement())?.classList.contains(reserveClass),
+      ).toBe(true);
+    });
+
+    it('should be ignored for nested tables', () => {
+      const { getHostHTMLElement } = render(
+        <Table
+          columns={testColumns}
+          dataSource={testData}
+          nested
+          reserveScrollbarSpace
+        />,
+      );
+
+      expect(getHostHTMLElement().querySelector(`.${reserveClass}`)).toBeNull();
+    });
+  });
+
   describe('Intrinsic width containment', () => {
     it('should contain the scroll area and render a hidden sizer', () => {
       const { getHostHTMLElement } = render(

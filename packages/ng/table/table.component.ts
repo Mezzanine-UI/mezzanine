@@ -277,6 +277,7 @@ function throttleRaf(
     '[attr.nested]': 'null',
     '[attr.pagination]': 'null',
     '[attr.pinnable]': 'null',
+    '[attr.reserveScrollbarSpace]': 'null',
     '[attr.resizable]': 'null',
     '[attr.scroll]': 'null',
     '[attr.scrollbarOptions]': 'null',
@@ -297,6 +298,9 @@ function throttleRaf(
     <div
       mznScrollbar
       [class.mzn-table-scroll-area]="!nested()"
+      [class.mzn-table-scroll-area--reserve-scrollbar]="
+        !nested() && reserveScrollbarSpace()
+      "
       [class.mzn-table--sticky]="sticky()"
       [defer]="false"
       [disabled]="nested()"
@@ -1790,6 +1794,16 @@ export class MznTable {
    * @default undefined
    */
   readonly pinnable = input<TablePinnable>();
+
+  /**
+   * Reserves room below the last row for the horizontal scrollbar while the
+   * table overflows horizontally, so the overlaid scrollbar never covers row
+   * content. Pair it with `[scrollbarOptions]="{ scrollbars: { autoHide: 'never' } }"`
+   * to keep the scrollbar on screen. Nothing is reserved while the columns fit.
+   * Ignored when `nested` is true.
+   * @default false
+   */
+  readonly reserveScrollbarSpace = input(false);
 
   /**
    * 是否允許使用者拖曳調整欄位寬度。

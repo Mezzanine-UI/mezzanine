@@ -146,6 +146,18 @@ $z-index-config: (
 // instead of widening the page layout.
 .#{$scroll-container-prefix} {
   contain: inline-size;
+
+  // The scrollbars are overlaid and take no layout space, so a horizontal
+  // scrollbar that stays on screen covers the last row. Reserve its height
+  // after the table while the table really overflows horizontally. A pseudo
+  // element is used because OverlayScrollbars owns the viewport's inline styles.
+  &--reserve-scrollbar:has(> .os-scrollbar-horizontal.os-scrollbar-visible:not(.os-scrollbar-unusable)) {
+    > [data-overlayscrollbars-viewport]::after {
+      content: '';
+      display: block;
+      block-size: var(--mzn-scrollbar-horizontal-size);
+    }
+  }
 }
 
 // Containment also hides the table's max-content width from shrink-to-fit
