@@ -1,4 +1,4 @@
-import { RefObject, useRef } from 'react';
+import { RefObject, useCallback, useRef } from 'react';
 import { useClickAway } from '../hooks/useClickAway';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
 import { useDocumentTabKeyDown } from '../hooks/useDocumentTabKeyDown';
@@ -56,17 +56,49 @@ export function usePickerDocumentEventClose({
    * Close popper on Escape and return focus to the trigger input so the
    * user does not lose their place in the page tab order.
    */
+  const closeOnEscape = useCallback(() => {
+    onCloseRef.current();
+    const popper = popperRef.current;
+    const active = document.activeElement as HTMLElement | null;
+    if (popper && active && popper.contains(active)) {
+      lastElementRefInFlow.current?.focus();
+    }
+  }, [lastElementRefInFlow, popperRef]);
+
+  /**
+   * Escape is consumed by closing the popper, so it must not also close a
+   * surrounding Modal / Drawer. Those listen on `document`, and listeners on
+   * the same node cannot stop each other, so the event is handled one level
+   * below, on `document.body`, and stopped there. Every keyboard event passes
+   * through body wherever focus is (the input, the portalled popper or body
+   * itself), and the input's own `onKeyDown` has already run by then.
+   */
+  useIsomorphicLayoutEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (!openRef.current) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      closeOnEscape();
+    };
+
+    document.body.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [closeOnEscape]);
+
+  /**
+   * Fallback for an Escape dispatched on `document` itself, which never
+   * passes through body. A real key press always does.
+   */
   useDocumentEscapeKeyDown(
     () => () => {
       if (!openRef.current) return;
-      onCloseRef.current();
-      const popper = popperRef.current;
-      const active = document.activeElement as HTMLElement | null;
-      if (popper && active && popper.contains(active)) {
-        lastElementRefInFlow.current?.focus();
-      }
+      closeOnEscape();
     },
-    [lastElementRefInFlow, popperRef],
+    [closeOnEscape],
   );
 
   /**

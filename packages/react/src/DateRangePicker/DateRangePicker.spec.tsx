@@ -13,6 +13,7 @@ import {
 } from '../../__test-utils__';
 import { CalendarConfigProvider } from '../Calendar';
 import { maxRangeScanSteps } from '../Calendar/useRangeScan';
+import Modal from '../Modal';
 import DateRangePicker from '.';
 
 describe('<DateRangePicker />', () => {
@@ -168,6 +169,45 @@ describe('<DateRangePicker />', () => {
       await waitFor(() => {
         expect(getRangeCalendar()).toBe(null);
       });
+    });
+
+    it('should close only the calendar on Escape inside a Modal (#549)', async () => {
+      const onModalClose = jest.fn();
+
+      // Modal portals to document.body, so the render container stays empty.
+      render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <Modal modalType="standard" onClose={onModalClose} open>
+            <DateRangePicker />
+          </Modal>
+        </CalendarConfigProvider>,
+      );
+
+      const inputFromElement =
+        document.querySelector<HTMLInputElement>('.mzn-modal input')!;
+
+      await act(async () => {
+        fireEvent.focus(inputFromElement);
+      });
+
+      await waitFor(() => {
+        expect(getRangeCalendar()).toBeInstanceOf(HTMLDivElement);
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(inputFromElement, { key: 'Escape' });
+      });
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(getRangeCalendar()).toBe(null);
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(inputFromElement, { key: 'Escape' });
+      });
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
     });
 
     it('should redirect focus into calendar when tab key down on inputTo element', async () => {
