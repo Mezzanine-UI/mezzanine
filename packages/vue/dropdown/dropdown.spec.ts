@@ -198,6 +198,26 @@ describe('<MznDropdown />', () => {
       expect(wrapper.emitted('visibilityChange')?.at(-1)).toEqual([false]);
     });
 
+    it('should keep Escape from reaching document while a list with no options is open (#550)', async () => {
+      const wrapper = mountDropdown({ options: [] });
+      const documentKeyDown = vi.fn();
+
+      await wrapper.get('button').trigger('click');
+
+      expect(wrapper.emitted('visibilityChange')?.at(-1)).toEqual([true]);
+
+      document.addEventListener('keydown', documentKeyDown);
+
+      try {
+        await wrapper.get('button').trigger('keydown', { key: 'Escape' });
+      } finally {
+        document.removeEventListener('keydown', documentKeyDown);
+      }
+
+      expect(wrapper.emitted('visibilityChange')?.at(-1)).toEqual([false]);
+      expect(documentKeyDown).not.toHaveBeenCalled();
+    });
+
     it('should keep Escape from reaching document while the list is open (#533)', async () => {
       const wrapper = mountDropdown();
       const documentKeyDown = vi.fn();
