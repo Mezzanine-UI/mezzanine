@@ -15,6 +15,10 @@ $scrollbar-padding-vertical: spacing.semantic-variable(padding, vertical, tiny);
 $scrollbar-radius: radius.variable(full);
 
 .#{$prefix} {
+  // Exposed on the host so consumers of the scroll area (e.g. Table) can
+  // reserve room for the overlaid horizontal scrollbar.
+  --#{$prefix}-horizontal-size: calc(#{$scrollbar-size} + 2 * #{$scrollbar-padding-vertical});
+
   width: 100%;
 
   [data-overlayscrollbars-viewport] {
@@ -46,7 +50,7 @@ $scrollbar-radius: radius.variable(full);
   }
 
   .os-scrollbar-horizontal {
-    --os-size: calc(#{$scrollbar-size} + 2 * #{$scrollbar-padding-vertical});
+    --os-size: var(--#{$prefix}-horizontal-size);
     --os-padding-perpendicular: #{$scrollbar-padding-vertical};
     --os-padding-axis: #{$scrollbar-padding-horizontal};
   }
