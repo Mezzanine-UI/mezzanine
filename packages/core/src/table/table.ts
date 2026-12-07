@@ -70,6 +70,7 @@ export const tableClasses = {
   resizeHandle: tableResizeHandlePrefix,
   root: tablePrefix,
   scrollArea: `${tablePrefix}-scroll-area`,
+  scrollAreaReserveScrollbar: `${tablePrefix}-scroll-area--reserve-scrollbar`,
   selectionCell: `${tablePrefix}__selection-cell`,
   selectionCheckbox: `${tablePrefix}__selection-checkbox`,
   sortIcon: `${tablePrefix}__sort-icon`,
