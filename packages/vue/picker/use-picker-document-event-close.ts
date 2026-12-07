@@ -2,7 +2,6 @@ import { onBeforeUnmount, onMounted, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useClickAway } from '../_internal/use-click-away';
 import { useDocumentEscapeKeyDown } from '../_internal/use-document-escape-key-down';
-import { useDocumentTabKeyDown } from '../_internal/use-document-tab-key-down';
 import {
   getFocusableElements,
   getNextTabbableAfter,
@@ -119,54 +118,22 @@ export function usePickerDocumentEventClose({
   }
 
   /**
-   * Escape is consumed by closing the popper, so it must not also close a
-   * surrounding Modal / Drawer. Those listen on `document`, and listeners on
-   * the same node cannot stop each other, so the event is handled one level
-   * below, on `document.body`, and stopped there. Every keyboard event passes
-   * through body wherever focus is (the input, the portalled popper or body
-   * itself), and the input's own keydown handlers have already run by then.
+   * Tab pressed with focus inside the popper. Only the two ends need work:
+   * Tab from the last element closes and moves to the next tab stop after the
+   * anchor, Shift+Tab from the first returns to the trigger input. Any other
+   * Tab is left to the browser.
    */
-  function handleBodyKeyDown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
-    if (!isOpen()) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    closeOnEscape();
-  }
-
-  onMounted(() => document.body.addEventListener('keydown', handleBodyKeyDown));
-  onBeforeUnmount(() =>
-    document.body.removeEventListener('keydown', handleBodyKeyDown),
-  );
-
-  /**
-   * Fallback for an Escape dispatched on `document` itself, which never
-   * passes through body. A real key press always does.
-   */
-  useDocumentEscapeKeyDown(() => () => {
-    if (!isOpen()) return;
-
-    closeOnEscape();
-  });
-
-  useDocumentTabKeyDown(() => (event) => {
-    if (!isOpen()) return;
-
-    const popper = popperRef.value;
+  function handlePopperTab(event: KeyboardEvent, popper: HTMLElement): void {
     const anchor = anchorRef.value;
     const trigger = lastElementRefInFlow.value;
 
-    if (!popper || !anchor) return;
-
-    const active = document.activeElement as HTMLElement | null;
-
-    if (!active || !popper.contains(active)) return;
+    if (!anchor) return;
 
     const focusables = getFocusableElements(popper);
 
     if (focusables.length === 0) return;
 
+    const active = document.activeElement;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
 
@@ -195,6 +162,56 @@ export function usePickerDocumentEventClose({
         getPreviousTabbableBefore(anchor)?.focus();
       }
     }
+  }
+
+  /**
+   * Keys the open popper owns are handled on `document.body` and stopped
+   * there. A surrounding Modal / Drawer listens on `document`, and listeners
+   * on the same node cannot stop each other, so the popper has to act one
+   * level below. Every keyboard event passes through body wherever focus is
+   * (the input, the portalled popper or body itself), and the input's own
+   * keydown handlers have already run by then.
+   *
+   *   - Escape closes the popper, so it must not also close the Modal.
+   *   - Tab inside the popper moves within it. The popper is portalled out of
+   *     the dialog, so the Modal's focus trap would take that for escaped
+   *     focus and pull it back to the dialog's first field.
+   */
+  function handleBodyKeyDown(event: KeyboardEvent): void {
+    if (!isOpen()) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeOnEscape();
+
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const popper = popperRef.value;
+      const active = document.activeElement;
+
+      if (!popper || !active || !popper.contains(active)) return;
+
+      event.stopPropagation();
+      handlePopperTab(event, popper);
+    }
+  }
+
+  onMounted(() => document.body.addEventListener('keydown', handleBodyKeyDown));
+  onBeforeUnmount(() =>
+    document.body.removeEventListener('keydown', handleBodyKeyDown),
+  );
+
+  /**
+   * Fallback for an Escape dispatched on `document` itself, which never
+   * passes through body. A real key press always does.
+   */
+  useDocumentEscapeKeyDown(() => () => {
+    if (!isOpen()) return;
+
+    closeOnEscape();
   });
 
   /**

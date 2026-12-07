@@ -212,6 +212,27 @@ describe('<MznDatePicker />', () => {
       expect(calendarPanel()).toBeNull();
     });
 
+    it('should leave Tab inside the calendar to the browser instead of the Modal focus trap', async () => {
+      const { input } = await mountOpenedInModal();
+      const [, secondButton] = Array.from(
+        calendarPanel()!.querySelectorAll('button'),
+      );
+      const event = new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key: 'Tab',
+      });
+
+      secondButton.focus();
+      secondButton.dispatchEvent(event);
+
+      // The calendar is portalled out of the dialog, so the trap would take
+      // this for escaped focus and send it back to the input.
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(secondButton);
+      expect(document.activeElement).not.toBe(input);
+    });
+
     it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
       const { onModalClose } = await mountOpenedInModal();
 
