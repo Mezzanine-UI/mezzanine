@@ -207,7 +207,7 @@ describe('<DatePicker />', () => {
         expect(onModalClose).toHaveBeenCalledTimes(1);
       });
 
-      it('should keep the Modal open when Escape is pressed inside the calendar', async () => {
+      it('should close the calendar and keep the Modal open when Escape is pressed inside the calendar', async () => {
         const { inputElement, onModalClose } = await renderOpenedInModal();
         const calendarButton = getCalendar()!.querySelector('button')!;
 
@@ -219,6 +219,9 @@ describe('<DatePicker />', () => {
 
         expect(onModalClose).not.toHaveBeenCalled();
         expect(document.activeElement).toBe(inputElement);
+        await waitFor(() => {
+          expect(getCalendar()).toBe(null);
+        });
       });
 
       it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
