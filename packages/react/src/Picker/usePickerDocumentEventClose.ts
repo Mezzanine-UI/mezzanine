@@ -18,6 +18,22 @@ export interface UsePickerDocumentEventCloseProps {
   popperRef: RefObject<HTMLElement | null>;
 }
 
+interface OpenedAt {
+  epoch: number;
+  sinceOrigin: number;
+}
+
+/**
+ * Whether the event was created no later than the popper opened. An epoch
+ * time stamp is far larger than any page lifetime in milliseconds, which
+ * tells the two clocks apart.
+ */
+function startedBeforeOpen(event: Event, openedAt: OpenedAt): boolean {
+  const usesEpoch = event.timeStamp > performance.timeOrigin;
+
+  return event.timeStamp <= (usesEpoch ? openedAt.epoch : openedAt.sinceOrigin);
+}
+
 export function usePickerDocumentEventClose({
   anchorRef,
   lastElementRefInFlow,
@@ -34,8 +50,20 @@ export function usePickerDocumentEventClose({
   const openRef = useRef(open);
   const onCloseRef = useRef(onClose);
   const onChangeCloseRef = useRef(onChangeClose);
+  /**
+   * When the popper last opened, on both clocks `Event.timeStamp` may use:
+   * browsers count from the time origin, older engines and jsdom from the epoch.
+   */
+  const openedAtRef = useRef({ epoch: 0, sinceOrigin: 0 });
 
   useIsomorphicLayoutEffect(() => {
+    if (open && !openRef.current) {
+      openedAtRef.current = {
+        epoch: Date.now(),
+        sinceOrigin: performance.now(),
+      };
+    }
+
     openRef.current = open;
     onCloseRef.current = onClose;
     onChangeCloseRef.current = onChangeClose;
@@ -44,6 +72,11 @@ export function usePickerDocumentEventClose({
   useClickAway(
     () => (event) => {
       if (!openRef.current) return;
+      // A click that began before the popper opened cannot be a click away
+      // from it. It is the click that opened it: the one that focused the
+      // input, or that opened a Modal which focuses the input, and that is
+      // still on its way to document.
+      if (startedBeforeOpen(event, openedAtRef.current)) return;
       if (!popperRef.current?.contains(event.target as HTMLElement)) {
         onChangeCloseRef.current();
       }

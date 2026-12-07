@@ -1,5 +1,6 @@
 /* global document */
 import moment from 'moment';
+import { flushSync } from 'react-dom';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   cleanup,
@@ -157,6 +158,119 @@ describe('<DatePicker />', () => {
       });
 
       jest.useRealTimers();
+    });
+
+    it('should stay open when the click that focuses the input reaches document afterwards', async () => {
+      const onCalendarToggle = jest.fn();
+      const { getHostHTMLElement } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <button
+            onClick={() => {
+              // A real click lets React render before it reaches document.
+              flushSync(() => {
+                document.querySelector('input')?.focus();
+              });
+            }}
+            type="button"
+          >
+            focus the picker
+          </button>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const button = getHostHTMLElement();
+
+      expect(button).toBeInstanceOf(HTMLButtonElement);
+
+      // The picker opens while this click is still being dispatched, like a
+      // Modal that focuses its first field when the click opens it.
+      await act(async () => {
+        fireEvent.click(button);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+      expect(onCalendarToggle).not.toHaveBeenCalledWith(false);
+    });
+
+    it('should open from the icon while the input is focused and the calendar is closed', async () => {
+      const onCalendarToggle = jest.fn();
+      const { container } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const inputElement = container.querySelector('input')!;
+      const iconElement = container.querySelector(
+        '[data-icon-name="calendar"]',
+      )!;
+
+      await act(async () => {
+        inputElement.focus();
+      });
+
+      const calendarButton = document.querySelector<HTMLButtonElement>(
+        '.mzn-calendar button',
+      )!;
+
+      // Escape inside the calendar leaves the input focused and the calendar closed.
+      calendarButton.focus();
+      await act(async () => {
+        fireEvent.keyDown(calendarButton, { key: 'Escape' });
+      });
+      await waitFor(() => {
+        expect(document.querySelector('.mzn-calendar')).toBe(null);
+      });
+      expect(document.activeElement).toBe(inputElement);
+
+      // Pressing the mouse on the icon blurs the input before the click lands.
+      onCalendarToggle.mockClear();
+      await act(async () => {
+        inputElement.blur();
+      });
+
+      expect(onCalendarToggle).not.toHaveBeenCalledWith(true);
+
+      await act(async () => {
+        fireEvent.click(iconElement);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    });
+
+    it('should close from the icon while the input is focused and the calendar is open', async () => {
+      const onCalendarToggle = jest.fn();
+      const { container } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const inputElement = container.querySelector('input')!;
+      const iconElement = container.querySelector(
+        '[data-icon-name="calendar"]',
+      )!;
+
+      await act(async () => {
+        inputElement.focus();
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+
+      // Pressing the mouse on the icon blurs the input before the click lands.
+      onCalendarToggle.mockClear();
+      await act(async () => {
+        inputElement.blur();
+      });
+
+      expect(onCalendarToggle).not.toHaveBeenCalled();
+
+      await act(async () => {
+        fireEvent.click(iconElement);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(false);
     });
 
     describe('inside a Modal (#549)', () => {
