@@ -19,6 +19,7 @@ import {
   getDefaultModeFormat,
 } from '@mezzanine-ui/core/calendar';
 import type { TextFieldSize } from '@mezzanine-ui/core/text-field';
+import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
   type CalendarDayAnnotation,
@@ -459,6 +460,13 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   private onTouched: (() => void) | null = null;
 
   constructor() {
+    // Escape reverts, closes the popper and stays away from a surrounding Modal / Drawer.
+    listenPickerEscapeClose({
+      destroyRef: this.destroyRef,
+      isOpen: (): boolean => this.isOpen(),
+      onClose: (): void => this.onCancel(),
+    });
+
     // Sync external value input to committedValue
     effect(() => {
       const v = this.value();
@@ -506,16 +514,7 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
       }
     });
 
-    // Escape key: revert and close
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && this.isOpen()) {
-        this.onCancel();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
     this.destroyRef.onDestroy(() => {
-      document.removeEventListener('keydown', onKeyDown);
       clickAwayCleanup?.();
     });
   }

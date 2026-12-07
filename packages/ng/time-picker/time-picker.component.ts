@@ -18,6 +18,7 @@ import { DateType } from '@mezzanine-ui/core/calendar';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ClockIcon } from '@mezzanine-ui/icons';
+import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import {
@@ -307,6 +308,13 @@ export class MznTimePicker
   private onTouched: (() => void) | null = null;
 
   constructor() {
+    // Escape closes the popper and stays away from a surrounding Modal / Drawer.
+    listenPickerEscapeClose({
+      destroyRef: this.destroyRef,
+      isOpen: (): boolean => this.isOpen(),
+      onClose: (): void => this.onCancel(),
+    });
+
     effect(() => {
       const v = this.value();
       if (v !== undefined) {
@@ -450,9 +458,6 @@ export class MznTimePicker
   protected onKeydown(event: KeyboardEvent): void {
     if (isImeComposing(event)) return;
 
-    if (event.key === 'Escape') {
-      this.onCancel();
-    }
     if (event.key === 'Enter') {
       this.onConfirm();
     }

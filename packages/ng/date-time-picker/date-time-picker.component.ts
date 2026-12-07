@@ -16,8 +16,8 @@ import { ControlValueAccessor } from '@angular/forms';
 import { CalendarMode, DateType } from '@mezzanine-ui/core/calendar';
 import { pickerClasses } from '@mezzanine-ui/core/picker';
 import { TextFieldSize, textFieldClasses } from '@mezzanine-ui/core/text-field';
-import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { CalendarTimeIcon } from '@mezzanine-ui/icons';
+import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
 import {
@@ -164,7 +164,6 @@ export interface MznDateTimePickerPopperProps {
     '[attr.role]': "'presentation'",
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
-    '(keydown)': 'onKeydown($event)',
     '[attr.calendarProps]': 'null',
     '[attr.clearable]': 'null',
     '[attr.defaultValue]': 'null',
@@ -881,6 +880,13 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
   private _onTouched: (() => void) | null = null;
 
   constructor() {
+    // Escape closes the popper and stays away from a surrounding Modal / Drawer.
+    listenPickerEscapeClose({
+      destroyRef: this.destroyRef,
+      isOpen: (): boolean => this.isOpen(),
+      onClose: (): void => this.onTimeCancel(),
+    });
+
     // One-shot defaultValue initialization (React uncontrolled pattern).
     const initial = this.defaultValue();
     if (initial !== undefined) {
@@ -1029,14 +1035,6 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
 
   protected onMouseLeave(): void {
     this.isHovered.set(false);
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if (isImeComposing(event)) return;
-
-    if (event.key === 'Escape') {
-      this.onTimeCancel();
-    }
   }
 
   // ---------------------------------------------------------------------------
