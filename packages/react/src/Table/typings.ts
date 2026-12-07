@@ -81,6 +81,15 @@ export interface TableBaseProps<T extends TableDataSource = TableDataSource>
   /** Pagination configuration */
   pagination?: TablePaginationProps;
   /**
+   * Reserves room below the last row for the horizontal scrollbar while the
+   * table overflows horizontally, so the overlaid scrollbar never covers row
+   * content. Pair it with `scrollbarOptions={{ scrollbars: { autoHide: 'never' } }}`
+   * to keep the scrollbar on screen. Nothing is reserved while the columns fit.
+   * Ignored when `nested` is true.
+   * @default false
+   */
+  reserveScrollbarSpace?: boolean;
+  /**
    * Row height preset token.
    */
   rowHeightPreset?: 'base' | 'condensed' | 'detailed' | 'roomy';

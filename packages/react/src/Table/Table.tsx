@@ -146,6 +146,7 @@ export function Table<T extends TableDataSource = TableDataSource>({
     onColumnWidthsChange,
     pagination,
     pinnable,
+    reserveScrollbarSpace = false,
     resizable = false,
     resizeStrategy = 'preserve-table-width',
     rowState,
@@ -742,8 +743,13 @@ export function Table<T extends TableDataSource = TableDataSource>({
             <Scrollbar
               {...droppableProvided?.droppableProps}
               className={
-                cx(!nested && classes.scrollArea, sticky && classes.sticky) ||
-                undefined
+                cx(
+                  !nested && classes.scrollArea,
+                  !nested &&
+                    reserveScrollbarSpace &&
+                    classes.scrollAreaReserveScrollbar,
+                  sticky && classes.sticky,
+                ) || undefined
               }
               defer={false}
               disabled={nested}
