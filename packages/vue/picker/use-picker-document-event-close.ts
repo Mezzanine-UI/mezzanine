@@ -1,8 +1,7 @@
-import { onBeforeUnmount, watch } from 'vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useClickAway } from '../_internal/use-click-away';
 import { useDocumentEscapeKeyDown } from '../_internal/use-document-escape-key-down';
-import { useDocumentTabKeyDown } from '../_internal/use-document-tab-key-down';
 import {
   getFocusableElements,
   getNextTabbableAfter,
@@ -22,6 +21,22 @@ export interface UsePickerDocumentEventCloseProps {
   open?: Ref<boolean | undefined>;
   /** The popper element. */
   popperRef: Ref<HTMLElement | null>;
+}
+
+interface OpenedAt {
+  epoch: number;
+  sinceOrigin: number;
+}
+
+/**
+ * Whether the event was created no later than the popper opened. An epoch
+ * time stamp is far larger than any page lifetime in milliseconds, which
+ * tells the two clocks apart.
+ */
+function startedBeforeOpen(event: Event, openedAt: OpenedAt): boolean {
+  const usesEpoch = event.timeStamp > performance.timeOrigin;
+
+  return event.timeStamp <= (usesEpoch ? openedAt.epoch : openedAt.sinceOrigin);
 }
 
 /**
@@ -51,9 +66,31 @@ export function usePickerDocumentEventClose({
 }: UsePickerDocumentEventCloseProps): void {
   const isOpen = (): boolean => Boolean(open?.value);
 
+  /**
+   * When the popper last opened, on both clocks `Event.timeStamp` may use:
+   * browsers count from the time origin, older engines and jsdom from the epoch.
+   */
+  let openedAt: OpenedAt = { epoch: 0, sinceOrigin: 0 };
+
+  watch(
+    isOpen,
+    (opened) => {
+      if (!opened) return;
+
+      openedAt = { epoch: Date.now(), sinceOrigin: performance.now() };
+    },
+    { flush: 'sync' },
+  );
+
   useClickAway(
     () => (event) => {
       if (!isOpen()) return;
+
+      // A click that began before the popper opened cannot be a click away
+      // from it. It is the click that opened it: the one that focused the
+      // input, or that opened a Modal which focuses the input, and that is
+      // still on its way to document.
+      if (startedBeforeOpen(event, openedAt)) return;
 
       if (!popperRef.value?.contains(event.target as HTMLElement)) {
         onChangeClose();
@@ -65,37 +102,38 @@ export function usePickerDocumentEventClose({
   /**
    * Close popper on Escape and return focus to the trigger input so the
    * user does not lose their place in the page tab order.
+   *
+   * Focus moves first: the input opens the popper when it receives focus, so
+   * closing has to come after it to be the state that sticks.
    */
-  useDocumentEscapeKeyDown(() => () => {
-    if (!isOpen()) return;
-
-    onClose();
-
+  function closeOnEscape(): void {
     const popper = popperRef.value;
     const active = document.activeElement as HTMLElement | null;
 
     if (popper && active && popper.contains(active)) {
       lastElementRefInFlow.value?.focus();
     }
-  });
 
-  useDocumentTabKeyDown(() => (event) => {
-    if (!isOpen()) return;
+    onClose();
+  }
 
-    const popper = popperRef.value;
+  /**
+   * Tab pressed with focus inside the popper. Only the two ends need work:
+   * Tab from the last element closes and moves to the next tab stop after the
+   * anchor, Shift+Tab from the first returns to the trigger input. Any other
+   * Tab is left to the browser.
+   */
+  function handlePopperTab(event: KeyboardEvent, popper: HTMLElement): void {
     const anchor = anchorRef.value;
     const trigger = lastElementRefInFlow.value;
 
-    if (!popper || !anchor) return;
-
-    const active = document.activeElement as HTMLElement | null;
-
-    if (!active || !popper.contains(active)) return;
+    if (!anchor) return;
 
     const focusables = getFocusableElements(popper);
 
     if (focusables.length === 0) return;
 
+    const active = document.activeElement;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
 
@@ -124,6 +162,56 @@ export function usePickerDocumentEventClose({
         getPreviousTabbableBefore(anchor)?.focus();
       }
     }
+  }
+
+  /**
+   * Keys the open popper owns are handled on `document.body` and stopped
+   * there. A surrounding Modal / Drawer listens on `document`, and listeners
+   * on the same node cannot stop each other, so the popper has to act one
+   * level below. Every keyboard event passes through body wherever focus is
+   * (the input, the portalled popper or body itself), and the input's own
+   * keydown handlers have already run by then.
+   *
+   *   - Escape closes the popper, so it must not also close the Modal.
+   *   - Tab inside the popper moves within it. The popper is portalled out of
+   *     the dialog, so the Modal's focus trap would take that for escaped
+   *     focus and pull it back to the dialog's first field.
+   */
+  function handleBodyKeyDown(event: KeyboardEvent): void {
+    if (!isOpen()) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeOnEscape();
+
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const popper = popperRef.value;
+      const active = document.activeElement;
+
+      if (!popper || !active || !popper.contains(active)) return;
+
+      event.stopPropagation();
+      handlePopperTab(event, popper);
+    }
+  }
+
+  onMounted(() => document.body.addEventListener('keydown', handleBodyKeyDown));
+  onBeforeUnmount(() =>
+    document.body.removeEventListener('keydown', handleBodyKeyDown),
+  );
+
+  /**
+   * Fallback for an Escape dispatched on `document` itself, which never
+   * passes through body. A real key press always does.
+   */
+  useDocumentEscapeKeyDown(() => () => {
+    if (!isOpen()) return;
+
+    closeOnEscape();
   });
 
   /**

@@ -909,16 +909,11 @@ export class MznDropdown {
     // `event.preventDefault()` 表示它已消化掉此 key,MznDropdown 不重複處理。
     if (event.defaultPrevented) return;
 
-    const type = this.type();
-
-    if (type === 'tree') return;
-
-    const count = this.flatOptionCount();
-
-    if (count === 0) return;
-
     const key = event.key;
 
+    // Escape closes the list whatever it shows, so it is handled before the
+    // tree / empty-list early returns below: only the navigation keys need
+    // flat options to move through (#550).
     if (key === 'Escape') {
       event.preventDefault();
       // Escape is consumed by closing the list. Stop it here so a surrounding
@@ -929,6 +924,14 @@ export class MznDropdown {
 
       return;
     }
+
+    const type = this.type();
+
+    if (type === 'tree') return;
+
+    const count = this.flatOptionCount();
+
+    if (count === 0) return;
 
     if (key === 'Enter') {
       const current = this.effectiveKeyboardIndex();

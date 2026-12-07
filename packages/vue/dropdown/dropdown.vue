@@ -436,7 +436,9 @@ function handleBuiltinKeyDown(event: KeyboardEvent): void {
     return;
   }
 
-  if (count === 0) return;
+  // Escape closes the list whether or not it has options; only the arrow /
+  // Enter keys need something to navigate (#550).
+  if (count === 0 && event.key !== 'Escape') return;
 
   switch (event.key) {
     case 'ArrowDown': {

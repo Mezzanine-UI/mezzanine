@@ -1,7 +1,7 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { DropdownOption, DropdownType } from '@mezzanine-ui/core/dropdown';
 import { MznDropdown } from './dropdown.component';
 
 const MOCK_OPTIONS: DropdownOption[] = [
@@ -20,6 +20,7 @@ const MOCK_OPTIONS: DropdownOption[] = [
       [anchor]="anchorRef()"
       [open]="open"
       [options]="options"
+      [type]="type"
       [value]="value"
       [disableClickAway]="true"
       [flip]="flip"
@@ -32,6 +33,7 @@ class TestHostComponent {
   readonly anchorRef = viewChild.required<ElementRef<HTMLElement>>('anchor');
   open = false;
   options = MOCK_OPTIONS;
+  type: DropdownType = 'default';
   value = '';
   flip = false;
   lastSelected: DropdownOption | null = null;
@@ -209,6 +211,58 @@ describe('MznDropdown Escape (#533)', () => {
 
     return { anchor: host.anchorRef().nativeElement, fixture, host };
   }
+
+  it('should close an open tree list without letting Escape reach document (#550)', () => {
+    const { fixture, host } = createFixture(TestHostComponent);
+    const documentKeyDown = jest.fn();
+
+    host.type = 'tree';
+    host.open = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    document.addEventListener('keydown', documentKeyDown);
+
+    try {
+      host
+        .anchorRef()
+        .nativeElement.dispatchEvent(
+          new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+        );
+    } finally {
+      document.removeEventListener('keydown', documentKeyDown);
+    }
+
+    expect(host.open).toBe(false);
+    expect(documentKeyDown).not.toHaveBeenCalled();
+  });
+
+  it('should close an open list with no options without letting Escape reach document (#550)', () => {
+    const { fixture, host } = createFixture(TestHostComponent);
+    const documentKeyDown = jest.fn();
+
+    host.options = [];
+    host.open = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    document.addEventListener('keydown', documentKeyDown);
+
+    try {
+      host
+        .anchorRef()
+        .nativeElement.dispatchEvent(
+          new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+        );
+    } finally {
+      document.removeEventListener('keydown', documentKeyDown);
+    }
+
+    expect(host.open).toBe(false);
+    expect(documentKeyDown).not.toHaveBeenCalled();
+  });
 
   it('should close the open list without letting Escape reach document', () => {
     const { anchor, host } = openDropdown();

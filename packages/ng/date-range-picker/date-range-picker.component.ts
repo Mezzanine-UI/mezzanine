@@ -21,7 +21,7 @@ import {
 } from '@mezzanine-ui/core/calendar';
 import { pickerClasses, RangePickerValue } from '@mezzanine-ui/core/picker';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
-import { isImeComposing } from '@mezzanine-ui/core/utils';
+import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
   type CalendarDayAnnotation,
@@ -572,6 +572,13 @@ export class MznDateRangePicker
   private _onTouched: (() => void) | null = null;
 
   constructor() {
+    // Escape closes the popper and stays away from a surrounding Modal / Drawer.
+    listenPickerEscapeClose({
+      destroyRef: this.destroyRef,
+      isOpen: (): boolean => this.isOpen(),
+      onClose: (): void => this.onCancel(),
+    });
+
     effect(() => {
       const v = this.value();
       if (v) this.committedValue.set(v);
@@ -763,14 +770,6 @@ export class MznDateRangePicker
     this._onChange?.(empty);
     this.emitChange(empty);
     this._onTouched?.();
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if (isImeComposing(event)) return;
-
-    if (event.key === 'Escape') {
-      this.onCancel();
-    }
   }
 
   /**

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {
   CalendarLocale,
   CalendarMode,
@@ -21,6 +22,12 @@ import {
   MZN_CALENDAR_CONFIG,
   createCalendarConfig,
 } from '@mezzanine-ui/ng/calendar';
+import { MznButton } from '@mezzanine-ui/ng/button';
+import {
+  MznModal,
+  MznModalFooter,
+  MznModalHeader,
+} from '@mezzanine-ui/ng/modal';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznDatePicker } from './date-picker.component';
 
@@ -895,5 +902,78 @@ export const CalendarIntegration: Story = {
   ],
   render: () => ({
     template: `<story-date-picker-calendar-integration />`,
+  }),
+};
+
+@Component({
+  selector: 'story-date-picker-inside-modal',
+  standalone: true,
+  imports: [
+    MznButton,
+    MznDatePicker,
+    MznModal,
+    MznModalFooter,
+    MznModalHeader,
+    MznTypography,
+  ],
+  template: `
+    <button mznButton variant="base-primary" (click)="open.set(true)"
+      >Open Modal</button
+    >
+    <div
+      mznModal
+      modalType="standard"
+      size="regular"
+      [open]="open()"
+      [showModalFooter]="true"
+      [showModalHeader]="true"
+      (closed)="open.set(false)"
+    >
+      <div mznModalHeader title="DatePicker inside Modal"></div>
+      <div class="mzn-modal__body-container">
+        <div
+          style="display: flex; flex-direction: column; height: 360px; justify-content: flex-end"
+        >
+          <p mznTypography variant="body" style="margin: 0 0 12px 0;">
+            The calendar popper should visually overflow the modal bounds.
+          </p>
+          <div
+            mznDatePicker
+            placeholder="選擇日期"
+            [value]="value()"
+            (dateChanged)="value.set($event)"
+          ></div>
+        </div>
+      </div>
+      <div
+        mznModalFooter
+        cancelText="Cancel"
+        confirmText="OK"
+        (cancelled)="open.set(false)"
+        (confirmed)="open.set(false)"
+      ></div>
+    </div>
+  `,
+})
+class InsideModalStoryComponent {
+  readonly open = signal(false);
+  readonly value = signal<DateType | undefined>(undefined);
+}
+
+/**
+ * Regression guard for DatePicker rendered inside a Modal: because the Modal
+ * body has `overflow: hidden` / `overflow-y: auto`, the calendar popper must
+ * portal out of the modal DOM subtree so it can visually overflow the modal
+ * bounds when anchored near the bottom. The trigger is deliberately placed at
+ * the end of a tall body so the dropdown would otherwise be clipped.
+ */
+export const InsideModal: Story = {
+  decorators: [
+    moduleMetadata({
+      imports: [BrowserAnimationsModule, InsideModalStoryComponent],
+    }),
+  ],
+  render: () => ({
+    template: `<story-date-picker-inside-modal />`,
   }),
 };

@@ -649,6 +649,40 @@ describe('<Select />', () => {
 
       expect(onModalClose).toHaveBeenCalledTimes(1);
     });
+
+    it('should close only the open list on Escape when it has no options (#550)', async () => {
+      const onModalClose = jest.fn();
+
+      render(
+        <Modal modalType="standard" onClose={onModalClose} open>
+          <Select options={[]} placeholder="Pick one" />
+        </Modal>,
+      );
+      const textField = document.querySelector('.mzn-select .mzn-text-field');
+      const expandedHost = () => document.querySelector('[aria-expanded]');
+
+      await act(async () => {
+        fireEvent.click(textField!);
+      });
+      await waitFor(() => {
+        expect(expandedHost()?.getAttribute('aria-expanded')).toBe('true');
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(textField!, { key: 'Escape' });
+      });
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(expandedHost()?.getAttribute('aria-expanded')).toBe('false');
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(textField!, { key: 'Escape' });
+      });
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('prop: readOnly', () => {

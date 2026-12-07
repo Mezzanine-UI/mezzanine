@@ -246,8 +246,15 @@ function onIconClick(event: MouseEvent): void {
 
 function handleTriggerChange(value: string): void {
   onInputChange({ target: { value } } as unknown as Event);
-  onCalendarChange(value);
-  onCalendarToggle(true);
+  onChange(value);
+  emit('change', value);
+
+  // A typed date opens the calendar. Leaving the input with an incomplete
+  // value reports an empty one to clear it; that is not an interaction with
+  // the calendar, so its open state is kept.
+  if (value) {
+    onCalendarToggle(true);
+  }
 }
 
 const hoverDisplayValue = computed((): string | undefined =>

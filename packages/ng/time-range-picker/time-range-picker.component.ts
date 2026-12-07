@@ -16,8 +16,8 @@ import { ControlValueAccessor } from '@angular/forms';
 import { DateType } from '@mezzanine-ui/core/calendar';
 import { RangePickerValue } from '@mezzanine-ui/core/picker';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
-import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ClockIcon } from '@mezzanine-ui/icons';
+import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import {
@@ -352,6 +352,13 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   private onTouched: (() => void) | null = null;
 
   constructor() {
+    // Escape closes the popper and stays away from a surrounding Modal / Drawer.
+    listenPickerEscapeClose({
+      destroyRef: this.destroyRef,
+      isOpen: (): boolean => this.focusedInput() !== null,
+      onClose: (): void => this.onCancel(),
+    });
+
     effect(() => {
       const v = this.value();
 
@@ -518,11 +525,5 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   private emitPanelToggle(open: boolean): void {
     this.panelToggled.emit(open);
     this.panelToggle.emit(open);
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if (isImeComposing(event)) return;
-
-    if (event.key === 'Escape') this.onCancel();
   }
 }

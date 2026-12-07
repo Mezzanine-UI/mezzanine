@@ -392,9 +392,18 @@ function DatePicker({
         inputProps={resolvedInputProps}
         inputRef={inputRef}
         onChange={(e) => {
+          const nextValue = e.target.value;
+
           onInputChange(e);
-          onCalendarChange(e.target.value);
-          onCalendarToggle(true);
+          onChange(nextValue);
+          onChangeProp?.(nextValue);
+
+          // A typed date opens the calendar. Leaving the input with an
+          // incomplete value reports an empty one to clear it; that is not
+          // an interaction with the calendar, so its open state is kept.
+          if (nextValue) {
+            onCalendarToggle(true);
+          }
         }}
         onClear={onClear}
         onFocus={() => onCalendarToggle(true)}

@@ -161,6 +161,44 @@ describe('<MznSelect />', () => {
 
       expect(onModalClose).toHaveBeenCalledTimes(1);
     });
+
+    it('should close only the open list on Escape when it has no options (#550)', async () => {
+      const onModalClose = vi.fn();
+
+      mount(MznModal, {
+        attachTo: document.body,
+        props: { modalType: 'standard', onClose: onModalClose, open: true },
+        slots: {
+          default: () => h(MznSelect, { options: [], placeholder: 'Pick one' }),
+        },
+      });
+      await flushPromises();
+
+      const trigger = document.body.querySelector(
+        `.${selectClasses.trigger}`,
+      ) as HTMLElement;
+      const expanded = (): string | null | undefined =>
+        trigger.querySelector('input')?.getAttribute('aria-expanded');
+
+      trigger.click();
+      await nextTick();
+
+      expect(expanded()).toBe('true');
+
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+      await nextTick();
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      expect(expanded()).toBe('false');
+
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('single mode', () => {

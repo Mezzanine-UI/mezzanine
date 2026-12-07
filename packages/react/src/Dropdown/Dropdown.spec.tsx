@@ -195,6 +195,40 @@ describe('<Dropdown />', () => {
   });
 
   describe('keyboard: Escape', () => {
+    it('should close an open list with no options without letting Escape reach document (#550)', async () => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      const documentKeyDown = jest.fn();
+
+      render(
+        <Dropdown inputPosition="outside" onClose={onClose} options={[]}>
+          <Button>Trigger</Button>
+        </Dropdown>,
+      );
+
+      const trigger = screen.getByText('Trigger');
+
+      await user.click(trigger);
+      await waitFor(() => {
+        expect(
+          trigger.closest('[aria-expanded]')?.getAttribute('aria-expanded'),
+        ).toBe('true');
+      });
+
+      document.addEventListener('keydown', documentKeyDown);
+
+      try {
+        fireEvent.keyDown(trigger, { key: 'Escape' });
+      } finally {
+        document.removeEventListener('keydown', documentKeyDown);
+      }
+
+      await waitFor(() => {
+        expect(onClose).toHaveBeenCalled();
+      });
+      expect(documentKeyDown).not.toHaveBeenCalled();
+    });
+
     it('should close the open list without letting Escape reach document (#533)', async () => {
       const user = userEvent.setup();
       const onClose = jest.fn();

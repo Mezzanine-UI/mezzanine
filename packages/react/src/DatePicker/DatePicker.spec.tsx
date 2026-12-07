@@ -1,5 +1,6 @@
 /* global document */
 import moment from 'moment';
+import { flushSync } from 'react-dom';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   cleanup,
@@ -14,6 +15,7 @@ import {
   describeHostElementClassNameAppendable,
 } from '../../__test-utils__/common';
 import { CalendarConfigProvider } from '../Calendar';
+import Modal from '../Modal';
 import DatePicker, { DatePickerProps } from '.';
 
 describe('<DatePicker />', () => {
@@ -156,6 +158,215 @@ describe('<DatePicker />', () => {
       });
 
       jest.useRealTimers();
+    });
+
+    it('should stay open when the click that focuses the input reaches document afterwards', async () => {
+      const onCalendarToggle = jest.fn();
+      const { getHostHTMLElement } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <button
+            onClick={() => {
+              // A real click lets React render before it reaches document.
+              flushSync(() => {
+                document.querySelector('input')?.focus();
+              });
+            }}
+            type="button"
+          >
+            focus the picker
+          </button>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const button = getHostHTMLElement();
+
+      expect(button).toBeInstanceOf(HTMLButtonElement);
+
+      // The picker opens while this click is still being dispatched, like a
+      // Modal that focuses its first field when the click opens it.
+      await act(async () => {
+        fireEvent.click(button);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+      expect(onCalendarToggle).not.toHaveBeenCalledWith(false);
+    });
+
+    it('should open from the icon while the input is focused and the calendar is closed', async () => {
+      const onCalendarToggle = jest.fn();
+      const { container } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const inputElement = container.querySelector('input')!;
+      const iconElement = container.querySelector(
+        '[data-icon-name="calendar"]',
+      )!;
+
+      await act(async () => {
+        inputElement.focus();
+      });
+
+      const calendarButton = document.querySelector<HTMLButtonElement>(
+        '.mzn-calendar button',
+      )!;
+
+      // Escape inside the calendar leaves the input focused and the calendar closed.
+      calendarButton.focus();
+      await act(async () => {
+        fireEvent.keyDown(calendarButton, { key: 'Escape' });
+      });
+      await waitFor(() => {
+        expect(document.querySelector('.mzn-calendar')).toBe(null);
+      });
+      expect(document.activeElement).toBe(inputElement);
+
+      // Pressing the mouse on the icon blurs the input before the click lands.
+      onCalendarToggle.mockClear();
+      await act(async () => {
+        inputElement.blur();
+      });
+
+      expect(onCalendarToggle).not.toHaveBeenCalledWith(true);
+
+      await act(async () => {
+        fireEvent.click(iconElement);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    });
+
+    it('should close from the icon while the input is focused and the calendar is open', async () => {
+      const onCalendarToggle = jest.fn();
+      const { container } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <DatePicker onCalendarToggle={onCalendarToggle} />
+        </CalendarConfigProvider>,
+      );
+
+      const inputElement = container.querySelector('input')!;
+      const iconElement = container.querySelector(
+        '[data-icon-name="calendar"]',
+      )!;
+
+      await act(async () => {
+        inputElement.focus();
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+
+      // Pressing the mouse on the icon blurs the input before the click lands.
+      onCalendarToggle.mockClear();
+      await act(async () => {
+        inputElement.blur();
+      });
+
+      expect(onCalendarToggle).not.toHaveBeenCalled();
+
+      await act(async () => {
+        fireEvent.click(iconElement);
+      });
+
+      expect(onCalendarToggle).toHaveBeenLastCalledWith(false);
+    });
+
+    describe('inside a Modal (#549)', () => {
+      const getCalendar = () => document.querySelector('.mzn-calendar');
+
+      // Modal portals to document.body, so the render container stays empty.
+      async function renderOpenedInModal() {
+        const onModalClose = jest.fn();
+
+        render(
+          <CalendarConfigProvider methods={CalendarMethodsMoment}>
+            <Modal modalType="standard" onClose={onModalClose} open>
+              <DatePicker />
+            </Modal>
+          </CalendarConfigProvider>,
+        );
+
+        const inputElement =
+          document.querySelector<HTMLInputElement>('.mzn-modal input')!;
+
+        await act(async () => {
+          fireEvent.focus(inputElement);
+        });
+
+        await waitFor(() => {
+          expect(getCalendar()).toBeInstanceOf(HTMLDivElement);
+        });
+
+        return { inputElement, onModalClose };
+      }
+
+      it('should close only the calendar on the first Escape, then the Modal on the second', async () => {
+        const { inputElement, onModalClose } = await renderOpenedInModal();
+
+        await act(async () => {
+          fireEvent.keyDown(inputElement, { key: 'Escape' });
+        });
+
+        expect(onModalClose).not.toHaveBeenCalled();
+        await waitFor(() => {
+          expect(getCalendar()).toBe(null);
+        });
+
+        await act(async () => {
+          fireEvent.keyDown(inputElement, { key: 'Escape' });
+        });
+
+        expect(onModalClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('should close the calendar and keep the Modal open when Escape is pressed inside the calendar', async () => {
+        const { inputElement, onModalClose } = await renderOpenedInModal();
+        const calendarButton = getCalendar()!.querySelector('button')!;
+
+        calendarButton.focus();
+
+        await act(async () => {
+          fireEvent.keyDown(calendarButton, { key: 'Escape' });
+        });
+
+        expect(onModalClose).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(inputElement);
+        await waitFor(() => {
+          expect(getCalendar()).toBe(null);
+        });
+      });
+
+      it('should leave Tab inside the calendar to the browser instead of the Modal focus trap', async () => {
+        const { inputElement } = await renderOpenedInModal();
+        const [, secondButton] = Array.from(
+          getCalendar()!.querySelectorAll('button'),
+        );
+
+        secondButton.focus();
+
+        const notPrevented = fireEvent.keyDown(secondButton, { key: 'Tab' });
+
+        // The calendar is portalled out of the dialog, so the trap would take
+        // this for escaped focus and send it back to the input.
+        expect(notPrevented).toBe(true);
+        expect(document.activeElement).toBe(secondButton);
+        expect(document.activeElement).not.toBe(inputElement);
+      });
+
+      it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
+        const { onModalClose } = await renderOpenedInModal();
+
+        await act(async () => {
+          fireEvent.keyDown(document.body, { key: 'Escape' });
+        });
+
+        expect(onModalClose).not.toHaveBeenCalled();
+        await waitFor(() => {
+          expect(getCalendar()).toBe(null);
+        });
+      });
     });
 
     it('should redirect focus into calendar when tab key down from input', async () => {

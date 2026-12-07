@@ -257,4 +257,34 @@ describe('MznSelect inside a Modal (#533)', () => {
 
     expect(host.closedCount).toBe(1);
   });
+
+  it('should close only the open list on Escape when it has no options (#550)', () => {
+    const { fixture, host } = createFixture(ModalHostComponent, {
+      options: [],
+    });
+    const trigger = document.querySelector<HTMLElement>('.mzn-select-trigger');
+    const expanded = (): string | null | undefined =>
+      document.querySelector('[aria-expanded]')?.getAttribute('aria-expanded');
+    const pressEscape = (): void => {
+      trigger?.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+      fixture.detectChanges();
+    };
+
+    trigger?.click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(expanded()).toBe('true');
+
+    pressEscape();
+
+    expect(host.closedCount).toBe(0);
+    expect(expanded()).toBe('false');
+
+    pressEscape();
+
+    expect(host.closedCount).toBe(1);
+  });
 });

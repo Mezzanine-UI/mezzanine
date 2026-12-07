@@ -1,11 +1,12 @@
 import { h, nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import { calendarClasses } from '@mezzanine-ui/core/calendar';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import { pickerClasses } from '@mezzanine-ui/core/picker';
 import moment from 'moment';
 import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue';
+import MznModal from '../modal/modal.vue';
 import { initializePortals, resetPortals } from '../portal/portal-registry';
 import MznDatePicker from './date-picker.vue';
 
@@ -70,6 +71,177 @@ describe('<MznDatePicker />', () => {
     });
 
     expect(displayText(wrapper)).toBe('2026-09');
+  });
+
+  it('should stay open when the click that focuses the input reaches document afterwards', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+    const button = document.createElement('button');
+
+    document.body.appendChild(button);
+    // The picker opens while this click is still being dispatched, like a
+    // Modal that focuses its first field when the click opens it.
+    button.addEventListener('click', () => input.focus());
+    button.click();
+    await nextTick();
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    expect(onCalendarToggle).not.toHaveBeenCalledWith(false);
+    expect(calendarPanel()).not.toBeNull();
+  });
+
+  it('should open from the icon while the input is focused and the calendar is closed', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+
+    input.focus();
+    await nextTick();
+
+    const calendarButton = calendarPanel()!.querySelector('button')!;
+
+    // Escape inside the calendar leaves the input focused and the calendar closed.
+    calendarButton.focus();
+    calendarButton.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    await nextTick();
+
+    expect(calendarPanel()).toBeNull();
+    expect(document.activeElement).toBe(input);
+
+    // Pressing the mouse on the icon blurs the input before the click lands.
+    onCalendarToggle.mockClear();
+    input.blur();
+    await nextTick();
+
+    expect(onCalendarToggle).not.toHaveBeenCalledWith(true);
+
+    await wrapper.get('.mzn-text-field__suffix .mzn-icon').trigger('click');
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    expect(calendarPanel()).not.toBeNull();
+  });
+
+  it('should close from the icon while the input is focused and the calendar is open', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+
+    input.focus();
+    await nextTick();
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+
+    // Pressing the mouse on the icon blurs the input before the click lands.
+    onCalendarToggle.mockClear();
+    input.blur();
+    await nextTick();
+
+    expect(onCalendarToggle).not.toHaveBeenCalled();
+
+    await wrapper.get('.mzn-text-field__suffix .mzn-icon').trigger('click');
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(false);
+  });
+
+  describe('inside a Modal (#549)', () => {
+    const pressEscape = (target: HTMLElement): void => {
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+    };
+
+    async function mountOpenedInModal(): Promise<{
+      input: HTMLInputElement;
+      onModalClose: ReturnType<typeof vi.fn>;
+    }> {
+      const onModalClose = vi.fn();
+
+      mount(MznCalendarConfigProvider, {
+        attachTo: document.body,
+        props: { locale: 'en-US', methods: CalendarMethodsMoment },
+        slots: {
+          default: () =>
+            h(
+              MznModal,
+              { modalType: 'standard', onClose: onModalClose, open: true },
+              { default: () => h(MznDatePicker, { referenceDate }) },
+            ),
+        },
+      });
+      await flushPromises();
+
+      const input = document.body.querySelector(
+        '.mzn-modal input',
+      ) as HTMLInputElement;
+
+      input.dispatchEvent(new FocusEvent('focus'));
+      await nextTick();
+
+      expect(calendarPanel()).not.toBeNull();
+
+      return { input, onModalClose };
+    }
+
+    it('should close only the calendar on the first Escape, then the Modal on the second', async () => {
+      const { input, onModalClose } = await mountOpenedInModal();
+
+      pressEscape(input);
+      await nextTick();
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      expect(calendarPanel()).toBeNull();
+
+      pressEscape(input);
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close the calendar and keep the Modal open when Escape is pressed inside the calendar', async () => {
+      const { input, onModalClose } = await mountOpenedInModal();
+      const calendarButton = calendarPanel()!.querySelector('button')!;
+
+      calendarButton.focus();
+      pressEscape(calendarButton);
+      await nextTick();
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(input);
+      expect(calendarPanel()).toBeNull();
+    });
+
+    it('should leave Tab inside the calendar to the browser instead of the Modal focus trap', async () => {
+      const { input } = await mountOpenedInModal();
+      const [, secondButton] = Array.from(
+        calendarPanel()!.querySelectorAll('button'),
+      );
+      const event = new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key: 'Tab',
+      });
+
+      secondButton.focus();
+      secondButton.dispatchEvent(event);
+
+      // The calendar is portalled out of the dialog, so the trap would take
+      // this for escaped focus and send it back to the input.
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(secondButton);
+      expect(document.activeElement).not.toBe(input);
+    });
+
+    it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
+      const { onModalClose } = await mountOpenedInModal();
+
+      pressEscape(document.body);
+      await nextTick();
+
+      expect(onModalClose).not.toHaveBeenCalled();
+      expect(calendarPanel()).toBeNull();
+    });
   });
 
   describe('calendar', () => {
