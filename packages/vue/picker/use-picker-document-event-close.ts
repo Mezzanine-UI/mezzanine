@@ -65,16 +65,19 @@ export function usePickerDocumentEventClose({
   /**
    * Close popper on Escape and return focus to the trigger input so the
    * user does not lose their place in the page tab order.
+   *
+   * Focus moves first: the input opens the popper when it receives focus, so
+   * closing has to come after it to be the state that sticks.
    */
   function closeOnEscape(): void {
-    onClose();
-
     const popper = popperRef.value;
     const active = document.activeElement as HTMLElement | null;
 
     if (popper && active && popper.contains(active)) {
       lastElementRefInFlow.value?.focus();
     }
+
+    onClose();
   }
 
   /**

@@ -126,7 +126,7 @@ describe('<MznDatePicker />', () => {
       expect(onModalClose).toHaveBeenCalledTimes(1);
     });
 
-    it('should keep the Modal open when Escape is pressed inside the calendar', async () => {
+    it('should close the calendar and keep the Modal open when Escape is pressed inside the calendar', async () => {
       const { input, onModalClose } = await mountOpenedInModal();
       const calendarButton = calendarPanel()!.querySelector('button')!;
 
@@ -136,6 +136,7 @@ describe('<MznDatePicker />', () => {
 
       expect(onModalClose).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(input);
+      expect(calendarPanel()).toBeNull();
     });
 
     it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
