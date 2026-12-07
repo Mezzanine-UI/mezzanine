@@ -498,6 +498,7 @@ describe('MznTable row action accessibility', () => {
       [columns]="columns"
       [dataSource]="dataSource"
       [nested]="nested()"
+      [reserveScrollbarSpace]="reserveScrollbarSpace()"
       [scrollbarOptions]="scrollbarOptions()"
     ></div>
   `,
@@ -512,6 +513,7 @@ class ScrollContainmentHostComponent {
   ];
 
   readonly nested = signal(false);
+  readonly reserveScrollbarSpace = signal(false);
   readonly scrollbarOptions = signal<PartialOptions | undefined>(undefined);
 }
 
@@ -564,6 +566,37 @@ describe('MznTable scroll containment', () => {
 
     expect(options.overflow).toEqual({ x: 'visible', y: 'visible' });
     expect(options.scrollbars.autoHide).toBe('never');
+  });
+
+  it('should not mark the scroll area for scrollbar space by default', async () => {
+    const host = await render();
+
+    expect(
+      host.querySelector('.mzn-table-scroll-area--reserve-scrollbar'),
+    ).toBeNull();
+  });
+
+  it('should mark the scroll area when reserveScrollbarSpace is enabled', async () => {
+    const host = await render((instance) =>
+      instance.reserveScrollbarSpace.set(true),
+    );
+
+    expect(
+      host
+        .querySelector('.mzn-table-scroll-area')
+        ?.classList.contains('mzn-table-scroll-area--reserve-scrollbar'),
+    ).toBe(true);
+  });
+
+  it('should ignore reserveScrollbarSpace for nested tables', async () => {
+    const host = await render((instance) => {
+      instance.nested.set(true);
+      instance.reserveScrollbarSpace.set(true);
+    });
+
+    expect(
+      host.querySelector('.mzn-table-scroll-area--reserve-scrollbar'),
+    ).toBeNull();
   });
 
   it('should contain the scroll area and render a hidden sizer', async () => {
