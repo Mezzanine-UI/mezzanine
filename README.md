@@ -8,12 +8,12 @@ Current releases:
 
 ```json
 {
-  "@mezzanine-ui/core": "1.4.1",
-  "@mezzanine-ui/react": "1.12.0",
-  "@mezzanine-ui/ng": "1.0.0-rc.29",
-  "@mezzanine-ui/vue": "1.0.0-rc.17",
+  "@mezzanine-ui/core": "1.5.0",
+  "@mezzanine-ui/react": "1.13.0",
+  "@mezzanine-ui/ng": "1.0.0-rc.30",
+  "@mezzanine-ui/vue": "1.0.0-rc.18",
   "@mezzanine-ui/system": "1.0.2",
-  "@mezzanine-ui/icons": "1.0.2"
+  "@mezzanine-ui/icons": "1.1.0"
 }
 ```
 
