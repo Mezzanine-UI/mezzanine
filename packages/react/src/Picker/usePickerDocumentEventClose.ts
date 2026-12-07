@@ -1,7 +1,6 @@
 import { RefObject, useCallback, useRef } from 'react';
 import { useClickAway } from '../hooks/useClickAway';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
-import { useDocumentTabKeyDown } from '../hooks/useDocumentTabKeyDown';
 import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect';
 import {
   getFocusableElements,
@@ -102,77 +101,28 @@ export function usePickerDocumentEventClose({
   }, [lastElementRefInFlow, popperRef]);
 
   /**
-   * Escape is consumed by closing the popper, so it must not also close a
-   * surrounding Modal / Drawer. Those listen on `document`, and listeners on
-   * the same node cannot stop each other, so the event is handled one level
-   * below, on `document.body`, and stopped there. Every keyboard event passes
-   * through body wherever focus is (the input, the portalled popper or body
-   * itself), and the input's own `onKeyDown` has already run by then.
-   */
-  useIsomorphicLayoutEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      if (!openRef.current) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-      closeOnEscape();
-    };
-
-    document.body.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [closeOnEscape]);
-
-  /**
-   * Fallback for an Escape dispatched on `document` itself, which never
-   * passes through body. A real key press always does.
-   */
-  useDocumentEscapeKeyDown(
-    () => () => {
-      if (!openRef.current) return;
-      closeOnEscape();
-    },
-    [closeOnEscape],
-  );
-
-  /**
-   * Keyboard navigation across the trigger input and the portalled popper.
+   * Tab pressed with focus inside the popper. Only the two ends need work:
    *
-   * The popper is rendered into document.body via Portal, so the natural
-   * Tab order skips it entirely. We bridge the trigger and the popper as
-   * a logical sequence:
+   *   - Tab from the last element       → close + focus the next tab stop
+   *     after the anchor
+   *   - Shift+Tab from the first        → return focus to the trigger input
    *
-   *   - Tab from trigger input  → first focusable inside popper  (handled by
-   *     the direct trigger listener below, which uses `stopPropagation` so
-   *     this document-level handler does not run again for that case)
-   *   - Shift+Tab from trigger  → close popper                  (same)
-   *   - Tab from last popper    → close + focus next tab stop after anchor
-   *   - Shift+Tab from first    → return focus to trigger input
-   *
-   * Other Tabs inside the popper fall through to the browser's default
-   * focus traversal, so users can walk through calendar buttons, footer
-   * actions, etc. with the regular keyboard.
+   * Any other Tab is left to the browser, so users can walk through calendar
+   * buttons, footer actions, etc. with the regular keyboard. (Tab from the
+   * trigger input into the popper is the direct trigger listener below.)
    */
-  useDocumentTabKeyDown(
-    () => (event) => {
-      if (!openRef.current) return;
-
-      const popper = popperRef.current;
+  const handlePopperTab = useCallback(
+    (event: KeyboardEvent, popper: HTMLElement) => {
       const anchor = anchorRef.current;
       const trigger = lastElementRefInFlow.current;
 
-      if (!popper || !anchor) return;
-
-      const active = document.activeElement as HTMLElement | null;
-
-      if (!active || !popper.contains(active)) return;
+      if (!anchor) return;
 
       const focusables = getFocusableElements(popper);
 
       if (focusables.length === 0) return;
 
+      const active = document.activeElement;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
 
@@ -198,7 +148,60 @@ export function usePickerDocumentEventClose({
         }
       }
     },
-    [anchorRef, popperRef, lastElementRefInFlow],
+    [anchorRef, lastElementRefInFlow],
+  );
+
+  /**
+   * Keys the open popper owns are handled on `document.body` and stopped
+   * there. A surrounding Modal / Drawer listens on `document`, and listeners
+   * on the same node cannot stop each other, so the popper has to act one
+   * level below. Every keyboard event passes through body wherever focus is
+   * (the input, the portalled popper or body itself), and the input's own
+   * `onKeyDown` has already run by then.
+   *
+   *   - Escape closes the popper, so it must not also close the Modal.
+   *   - Tab inside the popper moves within it. The popper is portalled out of
+   *     the dialog, so the Modal's focus trap would take that for escaped
+   *     focus and pull it back to the dialog's first field.
+   */
+  useIsomorphicLayoutEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!openRef.current) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeOnEscape();
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const popper = popperRef.current;
+        const active = document.activeElement;
+
+        if (!popper || !active || !popper.contains(active)) return;
+
+        event.stopPropagation();
+        handlePopperTab(event, popper);
+      }
+    };
+
+    document.body.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [closeOnEscape, handlePopperTab, popperRef]);
+
+  /**
+   * Fallback for an Escape dispatched on `document` itself, which never
+   * passes through body. A real key press always does.
+   */
+  useDocumentEscapeKeyDown(
+    () => () => {
+      if (!openRef.current) return;
+      closeOnEscape();
+    },
+    [closeOnEscape],
   );
 
   /**

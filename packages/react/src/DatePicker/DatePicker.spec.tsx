@@ -338,6 +338,23 @@ describe('<DatePicker />', () => {
         });
       });
 
+      it('should leave Tab inside the calendar to the browser instead of the Modal focus trap', async () => {
+        const { inputElement } = await renderOpenedInModal();
+        const [, secondButton] = Array.from(
+          getCalendar()!.querySelectorAll('button'),
+        );
+
+        secondButton.focus();
+
+        const notPrevented = fireEvent.keyDown(secondButton, { key: 'Tab' });
+
+        // The calendar is portalled out of the dialog, so the trap would take
+        // this for escaped focus and send it back to the input.
+        expect(notPrevented).toBe(true);
+        expect(document.activeElement).toBe(secondButton);
+        expect(document.activeElement).not.toBe(inputElement);
+      });
+
       it('should keep the Modal open when Escape is pressed while focus rests on body', async () => {
         const { onModalClose } = await renderOpenedInModal();
 
