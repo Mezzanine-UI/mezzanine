@@ -24,6 +24,22 @@ export interface UsePickerDocumentEventCloseProps {
   popperRef: Ref<HTMLElement | null>;
 }
 
+interface OpenedAt {
+  epoch: number;
+  sinceOrigin: number;
+}
+
+/**
+ * Whether the event was created no later than the popper opened. An epoch
+ * time stamp is far larger than any page lifetime in milliseconds, which
+ * tells the two clocks apart.
+ */
+function startedBeforeOpen(event: Event, openedAt: OpenedAt): boolean {
+  const usesEpoch = event.timeStamp > performance.timeOrigin;
+
+  return event.timeStamp <= (usesEpoch ? openedAt.epoch : openedAt.sinceOrigin);
+}
+
 /**
  * 以點擊外部、Escape 與 Tab 關閉 picker 浮層。
  *
@@ -51,9 +67,31 @@ export function usePickerDocumentEventClose({
 }: UsePickerDocumentEventCloseProps): void {
   const isOpen = (): boolean => Boolean(open?.value);
 
+  /**
+   * When the popper last opened, on both clocks `Event.timeStamp` may use:
+   * browsers count from the time origin, older engines and jsdom from the epoch.
+   */
+  let openedAt: OpenedAt = { epoch: 0, sinceOrigin: 0 };
+
+  watch(
+    isOpen,
+    (opened) => {
+      if (!opened) return;
+
+      openedAt = { epoch: Date.now(), sinceOrigin: performance.now() };
+    },
+    { flush: 'sync' },
+  );
+
   useClickAway(
     () => (event) => {
       if (!isOpen()) return;
+
+      // A click that began before the popper opened cannot be a click away
+      // from it. It is the click that opened it: the one that focused the
+      // input, or that opened a Modal which focuses the input, and that is
+      // still on its way to document.
+      if (startedBeforeOpen(event, openedAt)) return;
 
       if (!popperRef.value?.contains(event.target as HTMLElement)) {
         onChangeClose();

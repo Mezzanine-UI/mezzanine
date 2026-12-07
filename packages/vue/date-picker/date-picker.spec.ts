@@ -73,6 +73,79 @@ describe('<MznDatePicker />', () => {
     expect(displayText(wrapper)).toBe('2026-09');
   });
 
+  it('should stay open when the click that focuses the input reaches document afterwards', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+    const button = document.createElement('button');
+
+    document.body.appendChild(button);
+    // The picker opens while this click is still being dispatched, like a
+    // Modal that focuses its first field when the click opens it.
+    button.addEventListener('click', () => input.focus());
+    button.click();
+    await nextTick();
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    expect(onCalendarToggle).not.toHaveBeenCalledWith(false);
+    expect(calendarPanel()).not.toBeNull();
+  });
+
+  it('should open from the icon while the input is focused and the calendar is closed', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+
+    input.focus();
+    await nextTick();
+
+    const calendarButton = calendarPanel()!.querySelector('button')!;
+
+    // Escape inside the calendar leaves the input focused and the calendar closed.
+    calendarButton.focus();
+    calendarButton.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    await nextTick();
+
+    expect(calendarPanel()).toBeNull();
+    expect(document.activeElement).toBe(input);
+
+    // Pressing the mouse on the icon blurs the input before the click lands.
+    onCalendarToggle.mockClear();
+    input.blur();
+    await nextTick();
+
+    expect(onCalendarToggle).not.toHaveBeenCalledWith(true);
+
+    await wrapper.get('.mzn-text-field__suffix .mzn-icon').trigger('click');
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+    expect(calendarPanel()).not.toBeNull();
+  });
+
+  it('should close from the icon while the input is focused and the calendar is open', async () => {
+    const onCalendarToggle = vi.fn();
+    const wrapper = mountPicker({ onCalendarToggle });
+    const input = wrapper.get('input').element;
+
+    input.focus();
+    await nextTick();
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(true);
+
+    // Pressing the mouse on the icon blurs the input before the click lands.
+    onCalendarToggle.mockClear();
+    input.blur();
+    await nextTick();
+
+    expect(onCalendarToggle).not.toHaveBeenCalled();
+
+    await wrapper.get('.mzn-text-field__suffix .mzn-icon').trigger('click');
+
+    expect(onCalendarToggle).toHaveBeenLastCalledWith(false);
+  });
+
   describe('inside a Modal (#549)', () => {
     const pressEscape = (target: HTMLElement): void => {
       target.dispatchEvent(
