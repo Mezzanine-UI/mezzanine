@@ -33,6 +33,7 @@ import {
   STYLE_KEYS,
   type NormalizedNode,
   type StoryArgs,
+  type StoryArgsResult,
 } from './normalize.ts';
 import { loadDeviations, isSuppressed } from './deviations.ts';
 import { renderReport } from './report.ts';
@@ -295,14 +296,42 @@ async function snapshotStory(
 async function readStoryArgs(
   page: Page,
   storyId: string,
-): Promise<StoryArgs | null> {
+): Promise<StoryArgsResult> {
   try {
-    return (await page.evaluate(
+    const result = (await page.evaluate(
       `(${ARGS_SOURCE})(${JSON.stringify(storyId)})`,
-    )) as StoryArgs | null;
-  } catch {
-    return null;
+    )) as StoryArgsResult | null;
+
+    return result ?? { unreadable: 'the argTypes reader returned nothing' };
+  } catch (e) {
+    return { unreadable: `page.evaluate failed: ${(e as Error).message}` };
   }
+}
+
+/**
+ * Fail the story when either Storybook's argTypes could not be read, and
+ * compare them otherwise. An unreadable side used to skip the comparison,
+ * which let a run report 0 diffs with the check switched off.
+ */
+function diffStoryArgs(
+  story: string,
+  react: StoryArgsResult,
+  target: StoryArgsResult,
+  out: Diff[],
+): void {
+  if ('unreadable' in react || 'unreadable' in target) {
+    out.push({
+      story,
+      path: 'argTypes',
+      kind: 'error',
+      react: 'unreadable' in react ? react.unreadable : null,
+      target: 'unreadable' in target ? target.unreadable : null,
+    });
+
+    return;
+  }
+
+  diffArgs(story, react, target, out);
 }
 
 /**
@@ -319,12 +348,10 @@ async function readStoryArgs(
  */
 function diffArgs(
   story: string,
-  react: StoryArgs | null,
-  target: StoryArgs | null,
+  react: StoryArgs,
+  target: StoryArgs,
   out: Diff[],
 ): void {
-  if (!react || !target) return;
-
   // A story that declares no args has no meaningful Controls panel, and
   // Storybook populates argTypes inconsistently for those: React leaves the
   // control and options null on a render-only story while Vue's docgen still
@@ -769,7 +796,7 @@ async function runComponent(
           readStoryArgs(targetPage, entry.id),
         ]);
 
-        diffArgs(story, reactArgs, targetArgs, storyDiffs);
+        diffStoryArgs(story, reactArgs, targetArgs, storyDiffs);
       }
       writeFileSync(
         resolve(compDir, `${slug(story)}.react.json`),

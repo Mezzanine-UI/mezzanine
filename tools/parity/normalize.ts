@@ -476,19 +476,31 @@ export type StoryArgs = {
 };
 
 /**
+ * Why the preview store could not be read. Reported instead of `null` so the
+ * harness can fail the story: the reader leans on Storybook internals
+ * (`__STORYBOOK_PREVIEW__`, the story store), and a Storybook upgrade that
+ * moves them must not turn the argTypes comparison off without a trace.
+ */
+export type StoryArgsUnreadable = { unreadable: string };
+
+export type StoryArgsResult = StoryArgs | StoryArgsUnreadable;
+
+/**
  * In-page argTypes/initialArgs reader. Authored as a string for the same
  * reason as SNAPSHOT_SOURCE — avoid esbuild helpers leaking into the browser.
  */
 export const ARGS_SOURCE = `
 async (storyId) => {
   var preview = window.__STORYBOOK_PREVIEW__;
-  if (!preview) return null;
+  if (!preview) return { unreadable: 'window.__STORYBOOK_PREVIEW__ is missing' };
   var store = preview.storyStoreValue || preview.storyStore;
-  if (!store) return null;
+  if (!store) return { unreadable: 'the preview exposes no story store' };
+  if (typeof store.loadStory !== 'function') return { unreadable: 'the story store has no loadStory()' };
   var story = null;
   try { story = await store.loadStory({ storyId: storyId }); }
-  catch (e) { return null; }
-  if (!story) return null;
+  catch (e) { return { unreadable: 'loadStory() threw: ' + String(e && e.message ? e.message : e) }; }
+  if (!story) return { unreadable: 'loadStory() returned no story' };
+  if (!story.argTypes || typeof story.argTypes !== 'object') return { unreadable: 'the prepared story has no argTypes' };
   var argTypes = {};
   var defs = story.argTypes || {};
   var names = Object.keys(defs);
