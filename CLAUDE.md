@@ -19,7 +19,7 @@
 3. **Core Union Type JSDoc**：`packages/core/src/` 中的每個 union type 必須有 JSDoc，以 `- \`'value'\` —` 格式逐值說明。
 4. **Hook JSDoc**：每個公開 hook 必須有 JSDoc，包含搭配元件說明與 `@example`。
 5. **元件目錄**：`packages/react/COMPONENTS.md` 為元件索引，新增元件時須同步更新。
-6. **Storybook manifest**：上述 JSDoc 也是 Storybook 11 components manifest（`npx storybook tools docs list|show`、`/manifests/components.json`）的來源。元件描述較長時可加 `@summary`（一句話，agent 看不到完整描述時改看它）；不需給 agent 看的 story 或 MDX 頁用 `tags: ['!manifest']` 排除。story 檔的 default export 必須設定 `component`，否則 manifest 找不到元件。
+6. **Storybook manifest**：上述 JSDoc 也是 Storybook 11 components manifest（`npx storybook tools docs list|show`；`/manifests/components.json` 只存在於 build 產出，dev server 在 server-side docgen 下不提供）的來源。元件描述較長時可加 `@summary`（一句話，agent 看不到完整描述時改看它）；不需給 agent 看的 story 或 MDX 頁用 `tags: ['!manifest']` 排除。story 檔的 default export 必須設定 `component`，否則 manifest 找不到元件。
 
 ---
 
@@ -69,7 +69,7 @@ Vue 3 移植（`packages/vue`）沿用同一套「diff 即規格」機制，驗�
 
 下方 `storybook-skills` 區塊由 Storybook 自動維護（升級時會覆寫，請勿在區塊內修改）。與本專案規則衝突時，**一律以本專案規則為準**：
 
-- **`/component-docs`**：只涵蓋 React Storybook（`.storybook`）。`npx storybook tools docs list|show` 不需啟動 dev server；若 :6006 與 :6008 同時在跑，它會連 :6006 並印出警告，屬正常。Vue 在 Storybook 12 前改用 server-side docgen 之前沒有 components manifest，查 Vue／Angular 元件請直接讀 `packages/vue`、`packages/ng` 原始碼。
+- **`/component-docs`**：預設連 React Storybook（`.storybook`）。`npx storybook tools docs list|show` 不需啟動 dev server；若 :6006 與 :6008 同時在跑，它會連 :6006 並印出警告，屬正常。Vue 現在也有 server-side docgen，查 Vue 元件加上 `-c .storybook-vue`（或對執行中的 server 用 `-p 6008`），選項要放在 toolset 名稱之前，例如 `npx storybook tools -c .storybook-vue docs show --id navigation-tab`。Angular 沒有 components manifest，請直接讀 `packages/ng` 原始碼。
 - **`/write-stories`**：其規則預設單一 React Storybook，與本專案衝突處以下列為準：
   - 保留明確的 `title`（parity 以 title 對應三套 Storybook 的 story id），不要省略。
   - React story 新增、改名或刪除時，Vue 與 Angular 必須鏡像同名 story（`yarn parity:stories` 會檢查）。
