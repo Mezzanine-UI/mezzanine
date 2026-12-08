@@ -30,20 +30,7 @@ const config: StorybookConfig = {
 
   addons: [getAbsolutePath('@storybook/addon-docs')],
 
-  framework: {
-    name: getAbsolutePath('@storybook/vue3-vite'),
-    options: {
-      // Builder docgen, which this option configures, is deprecated in
-      // Storybook 11 and goes away in 12; it only runs while `docgenServer`
-      // is off (see `features` below). `vue-component-meta` reads props
-      // through Volar's type checker, so it needs the tsconfig that sees
-      // `packages/vue`.
-      docgen: {
-        plugin: 'vue-component-meta',
-        tsconfig: 'packages/vue/tsconfig.json',
-      },
-    },
-  },
+  framework: getAbsolutePath('@storybook/vue3-vite'),
 
   viteFinal: (config) => {
     // `@storybook/vue3-vite` does not depend on, or inject, `@vitejs/plugin-vue`
@@ -60,13 +47,10 @@ const config: StorybookConfig = {
           p && typeof p === 'object' && 'name' in p && p.name === 'vite:vue',
       );
 
-    // `unshift`, not `push`: Storybook's `storybook:vue-component-meta-plugin`
-    // appends generated JS to whatever source it receives. If `vite:vue` runs
-    // after it, that JS is appended to the raw SFC and then parsed as one —
-    // a component JSDoc containing a `<template>`/`lang="ts"` example then
-    // fails the SFC tokenizer and the module 404s. In a normal project
-    // `@vitejs/plugin-vue` comes from the user's own Vite config, which
-    // Storybook merges ahead of its own plugins; this restores that order.
+    // `unshift`, not `push`: in a normal project `@vitejs/plugin-vue` comes
+    // from the user's own Vite config, which Storybook merges ahead of its own
+    // plugins. This keeps that order, so every Storybook plugin receives
+    // compiled JS rather than a raw SFC.
     if (!hasVuePlugin) config.plugins.unshift(vue());
 
     config.resolve = config.resolve ?? {};
@@ -94,14 +78,6 @@ const config: StorybookConfig = {
     };
 
     return config;
-  },
-
-  features: {
-    // Storybook 11 turns on server-side docgen (`docgenServer`) by default,
-    // which changes how argTypes are inferred. The parity harness compares
-    // React's argTypes against Vue's, so both stay on builder docgen until the
-    // switch is made on purpose, in one step for both Storybooks.
-    docgenServer: false,
   },
 
   // React's sidebar order is an accident of its builder: webpack expands
