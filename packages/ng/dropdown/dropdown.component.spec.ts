@@ -22,7 +22,6 @@ const MOCK_OPTIONS: DropdownOption[] = [
       [options]="options"
       [type]="type"
       [value]="value"
-      [disableClickAway]="true"
       [flip]="flip"
       (select)="onSelect($event)"
       (close)="open = false"

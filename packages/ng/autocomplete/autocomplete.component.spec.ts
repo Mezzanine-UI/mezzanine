@@ -134,7 +134,7 @@ class ReadOnlyHostComponent {
       mznAutocomplete
       [id]="id"
       [mode]="mode"
-      [name]="name"
+      [name]="$any(name)"
       [options]="options"
       [(ngModel)]="selected"
     ></div>

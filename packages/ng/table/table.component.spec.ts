@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { OverlayScrollbars, type PartialOptions } from 'overlayscrollbars';
 import { MznTable } from './table.component';
 import type {
+  TableActions,
   TableBulkActions,
   TableColumn,
   TableDataSource,
@@ -417,12 +418,13 @@ class RowActionsHostComponent {
     { id: '1', name: 'Alice' },
   ]);
 
-  readonly actions = signal({
+  readonly actions = signal<TableActions>({
     render: () => [
       {
         key: 'more',
         type: 'dropdown' as const,
         label: 'More actions',
+        onSelect: (): void => undefined,
         options: [{ id: 'copy', name: 'Copy' }],
       },
     ],
@@ -478,6 +480,7 @@ describe('MznTable row action accessibility', () => {
           type: 'dropdown' as const,
           label: 'More actions',
           listboxLabel: 'Row actions menu',
+          onSelect: (): void => undefined,
           options: [{ id: 'copy', name: 'Copy' }],
         },
       ],
