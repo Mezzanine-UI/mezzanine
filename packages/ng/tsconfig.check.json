@@ -1,0 +1,19 @@
+{
+  // Everything in the package — sources, specs and stories — under the same
+  // options the library is built with. `rootDir` moves to the repo root
+  // because the `@mezzanine-ui/*` path mappings pull in sibling packages'
+  // sources. The file list is a glob, so a new component directory is checked
+  // without being registered anywhere.
+  //
+  // Deliberately not based on `tsconfig.spec.json`: its `@angular/core` path
+  // overrides exist for jest and give the compiler a second identity for
+  // Angular's types, which ngc then reports as template errors.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../..",
+    "types": ["jest"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

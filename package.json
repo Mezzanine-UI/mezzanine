@@ -29,9 +29,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "check": "./scripts/check.sh",
-    "check:lint": "./scripts/check.sh --lint-only",
-    "check:types": "./scripts/check.sh --types-only",
+    "check": "node scripts/check/index.mjs",
+    "check:lint": "node scripts/check/index.mjs --lint-only",
+    "check:types": "node scripts/check/index.mjs --types-only",
+    "check:test": "node --test \"scripts/check/**/*.test.mjs\"",
     "format": "prettier './**/*.{json,md,mdx,html}' --write",
     "lint:css": "stylelint ./**/*.scss",
     "lint:es": "eslint . --ext .js,.ts,.tsx,.mdx,.html",

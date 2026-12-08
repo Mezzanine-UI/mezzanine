@@ -1,0 +1,21 @@
+{
+  // Type-checks what lives outside `packages/*`: the parity tooling and the
+  // three Storybook configurations. Read by `yarn check tools`.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "target": "es2022"
+  },
+  "include": [
+    "tools/**/*.ts",
+    ".storybook/*.ts",
+    ".storybook-ng/*.ts",
+    ".storybook-vue/*.ts"
+  ],
+  "exclude": ["**/node_modules", ".claude"]
+}
