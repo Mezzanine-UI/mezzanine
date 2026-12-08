@@ -1,0 +1,30 @@
+import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as TableStories from './table.stories';
+
+<Meta of={TableStories} />
+
+# Table
+
+資料表格元件，支援排序、選取、展開、虛擬捲動與拖曳排序等功能。
+
+透過 `columns` 定義欄位結構，`dataSource` 傳入資料列；可搭配 `rowSelection` 啟用勾選功能、`expandable` 展開子列、`scroll.virtualized` 開啟虛擬捲動以渲染大量資料。
+`draggable` 與 `pinnable` 為互斥選項，無法同時啟用。
+
+啟用 `resizable` 時，欄寬由 `columnWidths`（或 `v-model:columnWidths`）控制；`columnWidthsChange` 在每次拖曳結束（mouseup）時觸發一次。其餘 callback 都放在各自的設定物件裡，與 React 相同。
+
+```vue
+<script setup lang="ts">
+import { MznTable } from '@mezzanine-ui/vue/table';
+
+const columns = [{ dataIndex: 'name', key: 'name', title: 'Name' }];
+const dataSource = [{ key: '1', name: 'Mezzanine' }];
+</script>
+
+<template>
+  <MznTable :columns="columns" :data-source="dataSource" />
+</template>
+```
+
+[Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/vue/table/table.vue)
+
+<ArgTypes of={TableStories} />
