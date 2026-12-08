@@ -416,7 +416,7 @@ export const DisablePortal: Story = {
       <div mznModalBodyContainer>
         <div
           mznSelect
-          fullWidth
+          [fullWidth]="true"
           placeholder="Select an option"
           [options]="selectOptions"
           [(ngModel)]="selectValue"

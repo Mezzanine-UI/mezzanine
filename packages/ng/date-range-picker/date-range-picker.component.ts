@@ -439,7 +439,7 @@ export class MznDateRangePicker
     'triggerEl',
     { read: ElementRef },
   );
-  protected readonly triggerElement = computed(() => this.triggerRef());
+  protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   /**
    * Directive instance of the trigger, used to imperatively focus the

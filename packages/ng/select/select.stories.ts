@@ -355,7 +355,7 @@ const treeOptions: DropdownOption[] = [
 @Component({
   selector: 'div[storySelectWithTree]',
   standalone: true,
-  imports: [MznSelect, MznTypography],
+  imports: [FormsModule, MznSelect, MznTypography],
   host: {
     '[style.display]': "'flex'",
     '[style.flex-direction]': "'column'",

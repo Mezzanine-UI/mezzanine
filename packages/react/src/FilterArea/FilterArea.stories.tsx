@@ -103,7 +103,6 @@ export const Playground: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"
@@ -192,7 +191,6 @@ export const Basic: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"
@@ -207,7 +205,6 @@ export const Basic: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"
@@ -266,7 +263,6 @@ export const SubSize: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   name="advanced1"
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
@@ -282,7 +278,6 @@ export const SubSize: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   name="advanced3"
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
@@ -343,7 +338,6 @@ export const SingleLine: Story = {
                 layout={horizontal.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"
@@ -503,7 +497,6 @@ export const VerticalLabel: Story = {
                 layout={vertical.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"
@@ -518,7 +511,6 @@ export const VerticalLabel: Story = {
                 layout={vertical.layout}
               >
                 <AutoComplete
-                  fullWidth
                   menuMaxHeight={140}
                   options={autoCompleteOptions}
                   placeholder="請輸入"

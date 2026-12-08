@@ -123,12 +123,14 @@ export const Playground: Story = {
     props: {
       ...args,
       onChange: (event: Event): void => {
+        // eslint-disable-next-line no-console
         console.log('Uploader changed:', {
           files: (event.target as HTMLInputElement).files,
           name: args['name'],
         });
       },
       onUpload: (files: File[]): void => {
+        // eslint-disable-next-line no-console
         console.log('Files uploaded:', files);
       },
     },

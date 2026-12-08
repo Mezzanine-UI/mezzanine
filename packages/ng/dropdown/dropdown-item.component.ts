@@ -330,7 +330,7 @@ export interface DropdownFlatTreeNode {
           <div style="position: relative; z-index: 0">
             <div
               mznDropdownAction
-              [showActions]="ac.showActions ?? false"
+              [showActions]="ac.showActions"
               [showTopBar]="ac.showTopBar ?? false"
               [actionText]="ac.actionText"
               [cancelText]="ac.cancelText"
@@ -667,8 +667,12 @@ export class MznDropdownItem {
           result.push({ hasChildren, index: currentIndex, level, option });
           currentIndex++;
 
-          if (hasChildren && this.resolvedExpandedNodes().has(option.id)) {
-            walk(option.children!, depth + 1);
+          if (
+            option.children &&
+            hasChildren &&
+            this.resolvedExpandedNodes().has(option.id)
+          ) {
+            walk(option.children, depth + 1);
           }
         }
       };

@@ -67,9 +67,11 @@ export const Playground: Story = {
     props: {
       ...args,
       onCancel(): void {
+        // eslint-disable-next-line no-console
         console.log('cancel');
       },
       onConfirm(): void {
+        // eslint-disable-next-line no-console
         console.log('confirm');
       },
     },
@@ -93,6 +95,7 @@ export const withCustomAction: Story = {
   render: () => ({
     props: {
       onClick(): void {
+        // eslint-disable-next-line no-console
         console.log('custom action clicked');
       },
     },
@@ -112,6 +115,7 @@ export const withClearAction: Story = {
   render: () => ({
     props: {
       onClear(): void {
+        // eslint-disable-next-line no-console
         console.log('clear');
       },
     },

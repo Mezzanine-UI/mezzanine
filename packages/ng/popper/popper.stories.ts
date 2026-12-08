@@ -51,7 +51,7 @@ const OFFSET_MAIN_AXIS = getCSSVariablePixelValue('--mzn-spacing-gap-base', 8);
 @Component({
   selector: 'story-popper-basic',
   standalone: true,
-  imports: [MznPopper, MznButton, MznTypography, DemoPopperContentComponent],
+  imports: [MznPopper, MznButton, DemoPopperContentComponent],
   template: `
     <div style="display: flex; gap: 10px;">
       <div

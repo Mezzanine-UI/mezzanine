@@ -1001,7 +1001,7 @@ export default function DropdownItem<
 
       event.preventDefault();
     },
-    [],
+    [headerRef],
   );
 
   return (

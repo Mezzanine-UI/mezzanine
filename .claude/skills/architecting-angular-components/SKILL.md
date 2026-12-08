@@ -177,6 +177,7 @@ Angular output 名稱必須跟 React 對齊（去掉 `on` 前綴、lowerCamelCas
 7. **Stories 更新**：可用 flat 或 hoist 的 bundle 寫法，禁止 inline object literal
 8. **JSDoc `@example`** 示範使用方式
 9. **跑 `npm run parity -- <comp>`** 確認 diff 歸零（除了已寫 deviation 的）
+10. **跑 `yarn check packages/ng/<comp>`** 必須 exit 0（0 error、0 warning）。預設用 `tsc`，看不到樣板；動到 template、input 或 story 時必須再跑 `yarn check packages/ng/<comp> --templates`（`ngc` + `strictTemplates`），同樣要 exit 0 — CI 跑的是 `yarn check --templates`
 
 ## Parity 工具對此規範的支援
 

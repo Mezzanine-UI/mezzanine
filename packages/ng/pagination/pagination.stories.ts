@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, input, linkedSignal, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { MznPagination } from './pagination.component';
 
@@ -25,7 +25,7 @@ type Story = StoryObj;
       [disabled]="disabled()"
       [hintText]="hintText()"
       [inputPlaceholder]="inputPlaceholder()"
-      [pageSize]="pageSize()"
+      [pageSize]="currentPageSize()"
       [pageSizeLabel]="pageSizeLabel()"
       [pageSizeOptions]="pageSizeOptions()"
       [renderResultSummary]="showResultSummary() ? resultSummaryFn : undefined"
@@ -34,7 +34,7 @@ type Story = StoryObj;
       [siblingCount]="siblingCount()"
       [total]="total()"
       (pageChanged)="current.set($event)"
-      (pageSizeChanged)="pageSize.set($event)"
+      (pageSizeChanged)="currentPageSize.set($event)"
     ></nav>
   `,
 })
@@ -56,6 +56,10 @@ class PaginationPlaygroundComponent {
   readonly total = input(100);
 
   readonly current = signal(1);
+
+  // The `pageSize` control seeds the page size; picking another size in the
+  // component overrides it until the control changes again.
+  readonly currentPageSize = linkedSignal(() => this.pageSize());
 
   readonly resultSummaryFn = (
     from: number,

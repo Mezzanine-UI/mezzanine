@@ -9,7 +9,9 @@ const theme = create({
 
 addons.setConfig({
   theme,
-  panelPosition: 'bottom',
+  layout: {
+    panelPosition: 'bottom',
+  },
   sidebar: {
     showRoots: true,
   },

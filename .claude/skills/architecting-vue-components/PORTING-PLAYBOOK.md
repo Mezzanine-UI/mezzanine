@@ -169,7 +169,7 @@ read the React component + typings + stories + mdx
 write types → SFC → stories
 yarn react:storybook (:6006)  +  yarn vue:storybook (:6008)
 yarn parity:vue -- <component>   →  read report.txt  →  fix top diff  →  repeat
-yarn check packages/vue/<component>
+yarn check packages/vue/<component>   →  must exit 0 (0 errors, 0 warnings)
 stuck / impossible → STOP, ask the user, only then a DEVIATIONS-VUE.md row
 ```
 

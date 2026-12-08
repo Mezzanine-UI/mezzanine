@@ -110,6 +110,20 @@ export default {
 
 type Story = StoryObj;
 
+/**
+ * Cell templates receive rows as `TableDataSource`, whose fields are
+ * `unknown`; these narrow the fields the story templates read.
+ */
+function tagsOf(record: TableDataSource): readonly string[] {
+  const { tags } = record;
+
+  return Array.isArray(tags) ? tags : [];
+}
+
+function firstNameOf(record: TableDataSource): string {
+  return String(record['name']).split(' ')[0];
+}
+
 export const Basic: Story = {
   parameters: { controls: { disable: true } },
   render: () => ({
@@ -1683,18 +1697,18 @@ const RESIZABLE_DATA: readonly ResizableRowType[] = [
           <span mznTypography variant="body-mono">{{ record.age }}</span>
         </ng-template>
         <ng-template mznTableCellRender="status" let-record>
-          <span mznTypography variant="body2">{{
-            record.tags?.[0] ?? '-'
+          <span mznTypography variant="body">{{
+            tagsOf(record)[0] || '-'
           }}</span>
         </ng-template>
         <ng-template mznTableCellRender="role" let-record>
-          <span mznTypography variant="body2">{{
-            record.tags?.[1] ?? '-'
+          <span mznTypography variant="body">{{
+            tagsOf(record)[1] || '-'
           }}</span>
         </ng-template>
         <ng-template mznTableCellRender="tagsCount" let-record>
           <span mznTypography variant="body-mono">{{
-            record.tags?.length ?? 0
+            tagsOf(record).length
           }}</span>
         </ng-template>
       </div>
@@ -1702,6 +1716,7 @@ const RESIZABLE_DATA: readonly ResizableRowType[] = [
   `,
 })
 class WithResizableColumnsStoryComponent {
+  protected readonly tagsOf = tagsOf;
   readonly legendText =
     `Resize strategy: drag any column's right handle — the rightmost column (Address) absorbs the change first, so middle columns stay put. Once Address shrinks to its minWidth (200), the next column to the right of the dragged handle starts to compensate.\n\n` +
     `Try: drag "Name" right → only Address shrinks. Keep dragging until Address hits 200px → "Age" starts shrinking.\n\n` +
@@ -1905,13 +1920,14 @@ const readGrowTableWidths = (): Record<string, number> => {
     >
       @for (col of fieldColumns; track col.key; let index = $index) {
         <ng-template [mznTableCellRender]="col.key" let-record>{{
-          record.name.split(' ')[0] + ' #' + (index + 1)
+          firstNameOf(record) + ' #' + (index + 1)
         }}</ng-template>
       }
     </div>
   `,
 })
 class WithGrowTableResizeStrategyStoryComponent {
+  protected readonly firstNameOf = firstNameOf;
   readonly columnWidths = signal(readGrowTableWidths());
 
   readonly columnWidthsText = computed(() =>
@@ -2003,7 +2019,7 @@ interface CustomRenderRowType extends TableDataSource {
       </ng-template>
       <ng-template mznTableCellRender="tags" let-record>
         <div style="display: flex; gap: 4px;">
-          @for (tag of record.tags ?? []; track tag) {
+          @for (tag of tagsOf(record); track tag) {
             <span mznTag [label]="tag" size="sub"></span>
           }
         </div>
@@ -2012,6 +2028,7 @@ interface CustomRenderRowType extends TableDataSource {
   `,
 })
 class WithCustomRenderStoryComponent {
+  protected readonly tagsOf = tagsOf;
   readonly userIcon = UserIcon;
 
   readonly dataSource: readonly CustomRenderRowType[] = [
@@ -2798,7 +2815,7 @@ const combinedBaseData: readonly CombinedRowType[] = [
         </ng-template>
         <ng-template mznTableCellRender="tags" let-row>
           <div style="display: flex; gap: 4px;">
-            @for (tag of row.tags ?? []; track tag) {
+            @for (tag of tagsOf(row); track tag) {
               <span mznTag [label]="tag" size="sub"></span>
             }
           </div>
@@ -2835,7 +2852,7 @@ const combinedBaseData: readonly CombinedRowType[] = [
         </ng-template>
         <ng-template mznTableCellRender="tags" let-record>
           <div style="display: flex; gap: 4px;">
-            @for (tag of record.tags ?? []; track tag) {
+            @for (tag of tagsOf(record); track tag) {
               <span mznTag [label]="tag" size="sub"></span>
             }
           </div>
@@ -2845,6 +2862,7 @@ const combinedBaseData: readonly CombinedRowType[] = [
   `,
 })
 class CombinedStoryComponent {
+  protected readonly tagsOf = tagsOf;
   readonly scroll = { y: 300 };
 
   /**

@@ -155,7 +155,7 @@ export class MznCheckboxGroup implements ControlValueAccessor {
   }
 
   /** 是否禁用所有子 Checkbox。 */
-  readonly disabled: Signal<boolean> = input(false);
+  readonly disabled = input(false);
 
   /** 佈局方向。 */
   readonly layout = input<CheckboxGroupLayout>('horizontal');
@@ -164,13 +164,13 @@ export class MznCheckboxGroup implements ControlValueAccessor {
   readonly level = input<CheckboxGroupLevelConfig>();
 
   /** 顯示模式。 */
-  readonly mode: Signal<CheckboxMode> = input<CheckboxMode>('default');
+  readonly mode = input<CheckboxMode>('default');
 
   /** 群組名稱。 */
-  readonly name: Signal<string> = input('');
+  readonly name = input('');
 
   /** 尺寸。 */
-  readonly size: Signal<CheckboxSize> = input<CheckboxSize>('main');
+  readonly size = input<CheckboxSize>('main');
 
   /** 值變更事件。 */
   readonly valueChange = output<ReadonlyArray<string>>();

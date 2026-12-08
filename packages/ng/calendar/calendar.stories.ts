@@ -127,9 +127,7 @@ class InnerCalendarPlaygroundComponent {
     return formatValueByMode(v, this.mode);
   });
 
-  readonly annotationFn = (
-    date: DateType,
-  ): CalendarDayAnnotation | undefined => {
+  readonly annotationFn = (date: DateType): CalendarDayAnnotation => {
     const dateKey = moment(date as string).format('YYYY-MM-DD');
     const availableAnnotations: Record<string, CalendarDayAnnotation> = {
       [moment().format('YYYY-MM-DD')]: {

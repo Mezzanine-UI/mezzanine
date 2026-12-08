@@ -1,18 +1,12 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MznDescription } from './description.component';
-import { MznDescriptionTitle } from './description-title.component';
 import { MznDescriptionContent } from './description-content.component';
 import { MznDescriptionGroup } from './description-group.component';
 
 @Component({
   standalone: true,
-  imports: [
-    MznDescription,
-    MznDescriptionTitle,
-    MznDescriptionContent,
-    MznDescriptionGroup,
-  ],
+  imports: [MznDescription, MznDescriptionContent],
   template: `
     <div
       mznDescription

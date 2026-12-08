@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { CalendarMethods, DateType } from '@mezzanine-ui/core/calendar';
+import {
+  CalendarMethods,
+  CalendarMode,
+  DateType,
+} from '@mezzanine-ui/core/calendar';
 import {
   MznCalendar,
   type MznCalendarFooterControlProps,
@@ -218,7 +222,7 @@ class TestHost {
   );
   readonly refDate = signal('2024-06-15T00:00:00.000Z');
   readonly selected = signal<DateType | undefined>(undefined);
-  readonly mode = signal<string>('day');
+  readonly mode = signal<CalendarMode>('day');
   lastEmitted: DateType | undefined;
   onDateChanged(d: DateType): void {
     this.lastEmitted = d;
@@ -267,7 +271,7 @@ describe('MznCalendar', () => {
         ),
       ).map((button) => button.getAttribute('aria-pressed'));
 
-    it.each([
+    it.each<[CalendarMode, string]>([
       ['day', '[mznCalendarDays] button'],
       ['month', '[mznCalendarMonths] button'],
       ['year', '[mznCalendarYears] button'],

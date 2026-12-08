@@ -272,9 +272,11 @@ export const Basic: Story = {
         confirmText: '套用設定',
       },
       onCancel(): void {
+        // eslint-disable-next-line no-console
         console.log('cancel');
       },
       onConfirm(): void {
+        // eslint-disable-next-line no-console
         console.log('confirm');
       },
     },
@@ -338,7 +340,7 @@ class DropdownItemTreeComponent {
   readonly treeOptions = treeOptions;
   readonly treeCheckedOptions = treeCheckedOptions;
 
-  readonly singleValue = signal<string | null>(null);
+  readonly singleValue = signal<string | undefined>(undefined);
   readonly multiValue = signal<string[]>([]);
 
   selectSingle(option: DropdownOption): void {

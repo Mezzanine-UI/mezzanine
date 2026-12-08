@@ -292,25 +292,30 @@ export class MznButton {
       this.createTooltipElement();
     }
 
+    const tooltipEl = this.tooltipEl;
+
+    // `createTooltipElement` always assigns it; this only narrows the type.
+    if (!tooltipEl) return;
+
     // Update text content
-    this.tooltipEl!.childNodes.forEach((node) => {
+    tooltipEl.childNodes.forEach((node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         node.textContent = title;
       }
     });
 
     if (
-      !Array.from(this.tooltipEl!.childNodes).some(
+      !Array.from(tooltipEl.childNodes).some(
         (n) => n.nodeType === Node.TEXT_NODE,
       )
     ) {
-      this.tooltipEl!.insertBefore(
+      tooltipEl.insertBefore(
         document.createTextNode(title),
-        this.tooltipEl!.firstChild,
+        tooltipEl.firstChild,
       );
     }
 
-    this.tooltipEl!.style.display = '';
+    tooltipEl.style.display = '';
     this.startPositioning();
   }
 
@@ -382,8 +387,11 @@ export class MznButton {
       this.cleanupAutoUpdate();
     }
 
+    const floating = this.tooltipEl;
+
+    if (!floating) return;
+
     const reference = this.elRef.nativeElement;
-    const floating = this.tooltipEl!;
     const arrowElement = this.arrowEl;
     const placementVal = this.tooltipPosition();
 

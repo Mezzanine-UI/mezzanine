@@ -135,8 +135,10 @@ export class MznTooltip implements OnInit {
   );
 
   private readonly isVisible = computed((): boolean => {
-    if (this.tooltipOpen() !== undefined) {
-      return this.tooltipOpen()!;
+    const controlledOpen = this.tooltipOpen();
+
+    if (controlledOpen !== undefined) {
+      return controlledOpen;
     }
 
     if (this.isDismissed()) {
@@ -237,7 +239,12 @@ export class MznTooltip implements OnInit {
       this.createTooltipElement();
     }
 
-    this.tooltipEl!.childNodes.forEach((node) => {
+    const tooltipEl = this.tooltipEl;
+
+    // `createTooltipElement` always assigns it; this only narrows the type.
+    if (!tooltipEl) return;
+
+    tooltipEl.childNodes.forEach((node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         node.textContent = title;
       }
@@ -245,17 +252,17 @@ export class MznTooltip implements OnInit {
 
     // If there's no text node yet, insert one before the arrow
     if (
-      !Array.from(this.tooltipEl!.childNodes).some(
+      !Array.from(tooltipEl.childNodes).some(
         (n) => n.nodeType === Node.TEXT_NODE,
       )
     ) {
-      this.tooltipEl!.insertBefore(
+      tooltipEl.insertBefore(
         document.createTextNode(title),
-        this.tooltipEl!.firstChild,
+        tooltipEl.firstChild,
       );
     }
 
-    this.tooltipEl!.style.display = '';
+    tooltipEl.style.display = '';
     this.startPositioning();
   }
 
@@ -340,8 +347,11 @@ export class MznTooltip implements OnInit {
       this.cleanupAutoUpdate();
     }
 
+    const floating = this.tooltipEl;
+
+    if (!floating) return;
+
     const reference = this.elRef.nativeElement;
-    const floating = this.tooltipEl!;
     const arrowElement = this.arrowEl;
     const placementVal = this.tooltipPlacement();
     const offsetVal = this.tooltipOffset();

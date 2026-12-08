@@ -163,7 +163,7 @@ describe('MznNotificationCenter', () => {
     });
 
     it('should clear refresh timer on destroy', () => {
-      const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+      const clearIntervalSpy = jest.spyOn(window, 'clearInterval');
       const { fixture } = createFixture({ timeStamp: Date.now() });
 
       fixture.destroy();

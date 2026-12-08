@@ -227,66 +227,6 @@ function analyseFile(src) {
 // ---- Var() / calc() awareness
 
 /**
- * Mask out characters inside `funcName(...)` calls by replacing them with
- * spaces so downstream regex scanners skip those regions.
- *
- * `funcNames` may contain a bare name ("var", "calc") OR a dotted SCSS
- * module function ("typography.px-to-rem", "palette.semantic-variable");
- * the latter is matched case-sensitively as a literal prefix.
- */
-function maskFunctionCalls(line, funcNames) {
-  let result = '';
-  let i = 0;
-  while (i < line.length) {
-    let matched = false;
-    for (const name of funcNames) {
-      const prefix = `${name}(`;
-      if (line.startsWith(prefix, i)) {
-        // Make sure `name` is not a suffix of a longer identifier/module path
-        const before = i === 0 ? '' : line[i - 1];
-        if (/[a-zA-Z0-9_-]/.test(before)) continue;
-        let depth = 1;
-        let j = i + prefix.length;
-        while (j < line.length && depth > 0) {
-          if (line[j] === '(') depth += 1;
-          else if (line[j] === ')') depth -= 1;
-          j += 1;
-        }
-        result += ' '.repeat(j - i);
-        i = j;
-        matched = true;
-        break;
-      }
-    }
-    if (!matched) {
-      result += line[i];
-      i += 1;
-    }
-  }
-  return result;
-}
-
-/**
- * Mask out any SCSS module function call of the form `foo.bar(...)` or
- * `foo(...)` where foo is a known sass-module namespace. We cannot
- * enumerate every helper, so instead we mask any identifier that contains
- * a dot followed by a `(`, plus a short hand-curated list of well-known
- * helpers without module prefix.
- */
-function maskScssFunctionCalls(line) {
-  // Dotted helpers: typography.px-to-rem(...), palette.semantic-variable(...)
-  let masked = line.replace(
-    /\b[a-zA-Z_][a-zA-Z0-9_-]*\.[a-zA-Z_][a-zA-Z0-9_-]*\(/g,
-    (match) => ' '.repeat(match.length),
-  );
-  // Open-paren for the matched helpers stays unmasked; mask through close
-  return maskFunctionCalls(masked, [
-    // We already stripped the prefix in the previous replace, so here we
-    // only need to catch top-level helpers without a module prefix.
-  ]);
-}
-
-/**
  * Replace any dotted SCSS helper call (e.g. `palette.semantic-variable(...)`)
  * plus `var(...)` and `calc(...)` content with spaces. This is the scanner's
  * main "safe zone" — anything inside these brackets is exempt.

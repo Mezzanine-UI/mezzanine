@@ -1298,7 +1298,7 @@ export const WithResizableColumns: Story = {
         {
           key: 'status',
           render: (record) => (
-            <Typography component="span" variant="body2">
+            <Typography component="span" variant="body">
               {record.tags?.[0] ?? '-'}
             </Typography>
           ),
@@ -1309,7 +1309,7 @@ export const WithResizableColumns: Story = {
         {
           key: 'role',
           render: (record) => (
-            <Typography component="span" variant="body2">
+            <Typography component="span" variant="body">
               {record.tags?.[1] ?? '-'}
             </Typography>
           ),
@@ -1664,7 +1664,7 @@ export const LoadingWithRecordCallbacks: Story = {
           key: 'name',
           title: 'Name',
           width: 150,
-          render: (record) => record.subData![0].name,
+          render: (record) => record.subData?.[0]?.name,
         },
         { dataIndex: 'address', key: 'address', title: 'Address' },
       ],
@@ -1675,7 +1675,7 @@ export const LoadingWithRecordCallbacks: Story = {
       () => ({
         render: (record) => [
           {
-            name: record.subData![0].name,
+            name: record.subData?.[0]?.name ?? '',
             onClick: () => {},
             type: 'button' as const,
           },
@@ -1688,8 +1688,8 @@ export const LoadingWithRecordCallbacks: Story = {
       () => ({
         // Collides with the placeholder keys the table used to fabricate.
         expandedRowKeys: ['0', '1', '2'],
-        expandedRowRender: (record) => <div>{record.subData![0].name}</div>,
-        rowExpandable: (record) => !!record.subData![0],
+        expandedRowRender: (record) => <div>{record.subData?.[0]?.name}</div>,
+        rowExpandable: (record) => !!record.subData?.[0],
       }),
       [],
     );
@@ -1697,7 +1697,7 @@ export const LoadingWithRecordCallbacks: Story = {
     const rowSelection = useMemo<TableRowSelectionCheckbox<DataType>>(
       () => ({
         getCheckboxProps: (record) => ({
-          selected: !!record.subData![0],
+          selected: !!record.subData?.[0],
         }),
         isSelectionDisabled: (record) => !!record.subData?.length,
         mode: 'checkbox',
@@ -1708,7 +1708,7 @@ export const LoadingWithRecordCallbacks: Story = {
     );
 
     const rowState = useCallback(
-      (record: DataType) => (record.subData![0] ? 'added' : undefined),
+      (record: DataType) => (record.subData?.[0] ? 'added' : undefined),
       [],
     );
 

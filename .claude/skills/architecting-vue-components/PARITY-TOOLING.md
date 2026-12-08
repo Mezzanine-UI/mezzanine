@@ -154,6 +154,21 @@ about the two docgen tools, not about a component: every future component whose 
 through `DateType`, `CalendarMode` or `Pick<>` — the whole picker family — would otherwise need
 its own row.
 
+**The reader must never fail quietly.** `ARGS_SOURCE` reads Storybook internals —
+`window.__STORYBOOK_PREVIEW__`, its story store and `loadStory()` — none of which is public API.
+When any of them is missing or throws, the reader returns `{ unreadable: <reason> }` and
+`compare.ts` reports an `error` diff on `argTypes` for that story. It used to return `null`,
+which skipped the comparison and still let the run report 0 diffs; a Storybook upgrade that moves
+these internals must show up as a failed run, not as a silently weaker check.
+
+**Both Storybooks stay on builder docgen (`features.docgenServer: false`).** Storybook 11 turns
+on server-side docgen by default, and with it the preview no longer infers argTypes from the
+component. The exemption above is written against `react-docgen-typescript` and
+`vue-component-meta` running in the builder, so `.storybook/main.ts` and `.storybook-vue/main.ts`
+both opt out until the switch is made deliberately, for both sides in one change, with this
+section rewritten for whatever the server docgen reports. Builder docgen is removed in
+Storybook 12, so that switch has a deadline.
+
 ---
 
 ## 3. New Vue-specific static checks

@@ -373,6 +373,30 @@ yarn nx test react --testPathPatterns=packages/react/src/Button/Button.spec.tsx
 yarn build
 ```
 
+#### 型別與 Lint 檢查：`yarn check`
+
+```bash
+yarn check                                # 整個 repo
+yarn check --templates                    # 整個 repo，Angular 連樣板一起檢查（CI 跑這個，發 PR 前必跑）
+yarn check --changed                      # 只檢查相對 origin/main 有變動、以及尚未提交的檔案
+yarn check react                          # 整個 package：core | system | icons | react | ng | vue | tools
+yarn check packages/react/src/Button      # 任意檔案或資料夾，可一次給多個、可跨 package
+yarn check --lint-only <target>           # 只跑 ESLint
+yarn check --types-only <target>          # 只跑型別檢查
+yarn check ng --templates                 # 只檢查 Angular，改用 ngc（strictTemplates，約 8 秒）
+yarn check --no-cache <target>            # 忽略快取
+```
+
+**驗收標準：exit code 0，代表範圍內 0 error、0 warning。** `main` 上每個專案都是乾淨的，
+所以印出來的任何問題都來自你的修改。
+
+- 型別檢查一律以「整個所屬專案」為單位（各專案的 `tsconfig.check.json`），再把結果過濾到
+  指定範圍；範圍外若有錯，只會顯示數量提示，不會讓 scoped 的檢查失敗。
+- 結果快取在 `node_modules/.cache/mzn-check`：輸入檔案沒變就直接重播上次結果（不到 1 秒），
+  有變動時走 TypeScript 增量編譯與 ESLint 快取（改一個元件約 2–5 秒）；全新環境或 CI 約 35 秒。
+  懷疑結果過期時加 `--no-cache`。
+- 檢查器本身的測試：`yarn check:test`。
+
 ### 5. 提交與發 PR
 
 ```bash

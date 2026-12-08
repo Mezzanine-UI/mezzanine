@@ -17,7 +17,6 @@ import type {
   TableRowSelectionCheckbox,
   TableRowSelectionRadio,
 } from '@mezzanine-ui/core/table';
-import type { TypographySemanticType } from '@mezzanine-ui/system/typography';
 import {
   CopyIcon,
   DotHorizontalIcon,
@@ -1359,11 +1358,7 @@ const WithResizableColumnsStory = defineComponent({
             MznTypography,
             {
               component: 'span',
-              // React's story passes `body2`, which is not a
-              // `TypographySemanticType` — it is one of the 13 type errors
-              // `packages/react` already reports. Mirrored so the rendered
-              // class matches.
-              variant: 'body2' as TypographySemanticType,
+              variant: 'body',
             },
             () => record.tags?.[0] ?? '-',
           ),
@@ -1378,7 +1373,7 @@ const WithResizableColumnsStory = defineComponent({
             MznTypography,
             {
               component: 'span',
-              variant: 'body2' as TypographySemanticType,
+              variant: 'body',
             },
             () => record.tags?.[1] ?? '-',
           ),

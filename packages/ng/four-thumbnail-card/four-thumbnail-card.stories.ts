@@ -6,8 +6,9 @@ import { MznFourThumbnailCard } from './four-thumbnail-card.component';
 import { MznThumbnail } from '@mezzanine-ui/ng/thumbnail';
 import { MznCardGroup } from '@mezzanine-ui/ng/card';
 
-const createSampleImage = (seed: number): string =>
-  `<img alt="Sample thumbnail ${seed}" src="https://picsum.photos/seed/${seed}/320/240" style="display: block; object-fit: cover; width: 160px; height: 120px;" />`;
+function createSampleImage(seed: number): string {
+  return `<img alt="Sample thumbnail ${seed}" src="https://picsum.photos/seed/${seed}/320/240" style="display: block; object-fit: cover; width: 160px; height: 120px;" />`;
+}
 
 export default {
   title: 'Data Display/Card/FourThumbnailCard',

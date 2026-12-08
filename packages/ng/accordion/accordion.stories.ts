@@ -92,12 +92,7 @@ export const Basic: Story = {
 @Component({
   selector: '[mznAccordionControlledDemo]',
   standalone: true,
-  imports: [
-    MznAccordion,
-    MznAccordionTitle,
-    MznAccordionContent,
-    MznAccordionGroup,
-  ],
+  imports: [MznAccordion, MznAccordionContent, MznAccordionGroup],
   host: { style: 'max-width: 680px; width: 100%; display: block;' },
   template: `
     <div mznAccordionGroup>

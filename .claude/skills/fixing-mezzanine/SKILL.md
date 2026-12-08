@@ -4,7 +4,7 @@ description: >-
   End-to-end workflow for fixing a bug or adding a small cross-framework feature
   in Mezzanine UI (core / React / Vue / Angular): branching from main, finding
   the same defect in every framework, TDD with a revert check, the verification
-  gate (scoped yarn check, unit tests, parity, real-browser checks), per-package
+  gate (yarn check exit 0, unit tests, parity, real-browser checks), per-package
   commits and the English PR format. Use when the user asks to fix an issue
   ("修 #123", "fix issue 517", "修正 mezzanine 的 …"), reports a component bug,
   asks to add a prop across React/Vue/Angular, or asks how to verify, commit or
@@ -130,23 +130,25 @@ Work through these in order. Each one has caught real defects before.
 
 Run the gate in `verification.md`. Minimum, for every change:
 
-| Check          | Command                                                         | Pass condition                        |
-| -------------- | --------------------------------------------------------------- | ------------------------------------- |
-| React unit     | `yarn nx test react --testPathPatterns=<Component>`             | all green                             |
-| Vue unit       | `cd packages/vue && npx vitest run <component>/`                | all green                             |
-| Angular unit   | `cd packages/ng && npx jest <component>/`                       | all green                             |
-| Lint + types   | `yarn check <dir>` — **one per modified directory, never bare** | no new errors vs. `main`              |
-| Vue parity     | `yarn parity:vue -- <component>`                                | 0 diffs                               |
-| Vue static     | `yarn parity:vue:lint-api && yarn parity:vue:lint-styles`       | 0 problems                            |
-| Angular parity | `yarn parity -- <component> --baseline` (record `main` first)   | **`+0 new`** against `main` baseline  |
-| Real browser   | Storybook + Playwright (`verification.md` §5)                   | when the bug is visual / timing / hit |
+| Check          | Command                                                                   | Pass condition                        |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------- |
+| React unit     | `yarn nx test react --testPathPatterns=<Component>`                       | all green                             |
+| Vue unit       | `cd packages/vue && npx vitest run <component>/`                          | all green                             |
+| Angular unit   | `cd packages/ng && npx jest <component>/`                                 | all green                             |
+| Lint + types   | `yarn check <dir>…` while working, `yarn check --templates` before the PR | **exit 0** — 0 errors, 0 warnings     |
+| Vue parity     | `yarn parity:vue -- <component>`                                          | 0 diffs                               |
+| Vue static     | `yarn parity:vue:lint-api && yarn parity:vue:lint-styles`                 | 0 problems                            |
+| Angular parity | `yarn parity -- <component> --baseline` (record `main` first)             | **`+0 new`** against `main` baseline  |
+| Real browser   | Storybook + Playwright (`verification.md` §5)                             | when the bug is visual / timing / hit |
 
 Rules:
 
-- **Never run bare `yarn check`** — it checks the whole repo and floods with
-  pre-existing errors.
-- Errors that exist on `main` are not yours: measure the baseline on `main` first
-  (`verification.md` §3) and report them as pre-existing in the PR.
+- `yarn check` is clean on `main` for every project, so **any error or warning it
+  prints is yours** — there is no "pre-existing" allowance for lint or types. It takes
+  paths, package names (`react`, `ng`, `vue`, `core`, `system`, `icons`, `tools`),
+  `--changed`, or nothing at all for the whole repo (`verification.md` §2).
+- Parity is different: Angular parity is still red on `main`, so measure its baseline
+  first (`verification.md` §3) and report those diffs as pre-existing in the PR.
 - Run the full suite of a package when the change touches shared code (core styles,
   hooks, `_internal`).
 - Kill every Storybook you started: `lsof -ti tcp:6006,6007,6008 | xargs kill -9`.
@@ -208,7 +210,7 @@ Use `pr-template.md` exactly. Essentials:
 - [ ] Branched from fresh `main`
 - [ ] Every affected framework fixed, or the PR says why it is not affected
 - [ ] New tests fail without the fix, pass with it (revert check done)
-- [ ] `yarn check` clean for each modified directory (only pre-existing errors remain)
+- [ ] `yarn check --templates` (whole repo) exits 0 — no errors, no warnings
 - [ ] Unit tests green in each touched package
 - [ ] `parity:vue` 0 diffs; Angular parity `+0 new` against the `main` baseline
 - [ ] Real-browser check done when jsdom cannot see the bug

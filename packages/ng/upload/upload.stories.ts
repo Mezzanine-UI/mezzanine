@@ -1,6 +1,6 @@
 import { Component, input, signal, OnInit } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { MznUpload } from './upload.component';
+import { MznUpload, type UploadHint } from './upload.component';
 import { MznUploader } from './uploader.component';
 import { MznUploadItem } from './upload-item.component';
 import { UploadFile } from './upload-file';
@@ -47,7 +47,7 @@ async function createFileFromUrl(url: string, name: string): Promise<File> {
 class UploadPlaygroundStoryComponent implements OnInit {
   readonly accept = input<string>('image/*');
   readonly disabled = input(false);
-  readonly hints = input<readonly { label: string; type?: string }[]>([
+  readonly hints = input<readonly UploadHint[]>([
     { label: '支援 JPG、PNG；單檔上限 500 KB。', type: 'info' },
   ]);
   readonly mode = input<
@@ -202,6 +202,7 @@ async function simulateUpload(
   files: File[],
   setProgress?: (fileIndex: number, progress: number) => void,
 ): Promise<void> {
+  // eslint-disable-next-line no-console
   console.log('onUpload', files);
   for (let i = 0; i < files.length; i += 1) {
     for (let progress = 0; progress <= 100; progress += 20) {
@@ -379,18 +380,22 @@ class BasicStoryComponent implements OnInit {
   }
 
   onDelete(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onReload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onReload', event);
   }
 
   onDownload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDownload', event);
   }
 
   onZoomIn(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onZoomIn', event);
   }
 }
@@ -468,18 +473,22 @@ class FormBindingStoryComponent {
   }
 
   onDelete(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onReload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onReload', event);
   }
 
   onDownload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDownload', event);
   }
 
   onZoomIn(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onZoomIn', event);
   }
 }
@@ -683,18 +692,22 @@ class PreloadedImageFromUrlStoryComponent implements OnInit {
   }
 
   onDelete(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onReload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onReload', event);
   }
 
   onDownload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDownload', event);
   }
 
   onZoomIn(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onZoomIn', event);
   }
 }
@@ -769,18 +782,22 @@ class SingleFileLimitStoryComponent {
   }
 
   onDelete(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onReload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onReload', event);
   }
 
   onDownload(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onDownload', event);
   }
 
   onZoomIn(event: { fileId: string; file: File }): void {
+    // eslint-disable-next-line no-console
     console.log('onZoomIn', event);
   }
 
@@ -789,6 +806,7 @@ class SingleFileLimitStoryComponent {
     selectedCount: number;
     currentCount: number;
   }): void {
+    // eslint-disable-next-line no-console
     console.log('onMaxFilesExceeded', event);
   }
 }

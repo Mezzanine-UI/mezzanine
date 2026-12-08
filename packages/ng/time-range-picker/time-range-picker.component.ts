@@ -283,7 +283,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     'triggerEl',
     { read: ElementRef },
   );
-  protected readonly triggerElement = computed(() => this.triggerRef());
+  protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   readonly focusedInput = signal<'from' | 'to' | null>(null);
   private readonly committedFrom = signal<DateType | undefined>(undefined);

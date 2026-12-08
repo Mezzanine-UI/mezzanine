@@ -1228,7 +1228,7 @@ export function extractAngularApi(file: string): ApiSet {
     for (const m of block.matchAll(/\b(inputs|outputs)\s*:\s*\[([^\]]*)\]/g)) {
       const target = m[1] === 'inputs' ? inputs : outputs;
       for (const item of m[2].matchAll(/['"`]([^'"`]+)['"`]/g)) {
-        const exposed = item[1].split(':').pop()!.trim();
+        const exposed = (item[1].split(':').pop() ?? '').trim();
         if (exposed) target.add(exposed);
       }
     }

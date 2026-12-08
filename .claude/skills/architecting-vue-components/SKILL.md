@@ -349,7 +349,8 @@ yarn vue:storybook            # :6008
 yarn parity:vue -- <component>       # → tools/parity/.out-vue/<component>/report.txt, exit 0
 yarn parity:vue:lint-styles          # no <style> blocks / literal px in packages/vue
 yarn parity:check-tokens             # unchanged core-scss token scan
-yarn check packages/vue/<component>  # eslint + type check
+yarn check packages/vue/<component>  # eslint + vue-tsc, must exit 0 (0 errors, 0 warnings)
+yarn check vue                       # the whole package, before the PR
 ```
 
 Never report a component complete on visual inspection. `report.txt` saying `PARITY OK` is the

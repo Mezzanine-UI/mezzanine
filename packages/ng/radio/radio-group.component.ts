@@ -94,30 +94,27 @@ export interface RadioGroupOption {
 })
 export class MznRadioGroup implements ControlValueAccessor {
   /** 是否禁用所有子 Radio。 */
-  readonly disabled: Signal<boolean> = input(false);
+  readonly disabled = input(false);
 
   /**
    * 排列方向。控制 aria-orientation 與對應 CSS class。
    * @default 'horizontal'
    */
-  readonly orientation: Signal<InputCheckGroupOrientation> =
-    input<InputCheckGroupOrientation>('horizontal');
+  readonly orientation = input<InputCheckGroupOrientation>('horizontal');
 
   /**
    * 選項陣列，設定後自動渲染對應 Radio 子元件。若同時傳入 children，此選項會先渲染，children 接在後方。
    */
-  readonly options: Signal<readonly RadioGroupOption[]> = input<
-    readonly RadioGroupOption[]
-  >([]);
+  readonly options = input<readonly RadioGroupOption[]>([]);
 
   /** 群組名稱。 */
-  readonly name: Signal<string> = input('');
+  readonly name = input('');
 
   /** 尺寸。 */
-  readonly size: Signal<InputCheckSize> = input<InputCheckSize>('main');
+  readonly size = input<InputCheckSize>('main');
 
   /** 類型。 */
-  readonly type: Signal<RadioType> = input<RadioType>('radio');
+  readonly type = input<RadioType>('radio');
 
   /** 值變更事件。 */
   readonly valueChange = output<string>();

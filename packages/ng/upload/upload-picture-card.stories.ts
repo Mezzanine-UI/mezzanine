@@ -81,6 +81,7 @@ class UploadPictureCardPlaygroundStoryComponent implements OnInit {
   }
 
   onDeleted(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 }
@@ -272,22 +273,27 @@ class UploadPictureCardBasicComponent implements OnInit {
   }
 
   onDelete(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onZoom(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onZoomIn', event);
   }
 
   onDownload(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onDownload', event);
   }
 
   onReload(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onReload', event);
   }
 
   onReplace(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onReplace', event);
   }
 }
@@ -485,10 +491,12 @@ class UploadPictureCardReplaceComponent {
   readonly ariaLabels = { clickToReplace: 'Replace' };
 
   onDelete(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onDelete', event);
   }
 
   onReplace(event: MouseEvent): void {
+    // eslint-disable-next-line no-console
     console.log('onReplace', event);
   }
 }

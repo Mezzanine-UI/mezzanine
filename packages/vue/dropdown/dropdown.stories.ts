@@ -106,7 +106,6 @@ export const Playground: Story = {
     },
     showDropdownActions: {
       control: 'boolean',
-      defaultValue: false,
     },
     type: {
       control: 'select',

@@ -397,8 +397,8 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
 
   private readonly triggerRef = viewChild(MznMultipleDatePickerTrigger);
   // The trigger host is `display: contents`; anchor to its rendered field.
-  protected readonly triggerElement = computed(() =>
-    this.triggerRef()?.fieldElement(),
+  protected readonly triggerElement = computed(
+    () => this.triggerRef()?.fieldElement() ?? null,
   );
 
   readonly isOpen = signal(false);
