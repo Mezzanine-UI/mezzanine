@@ -88,7 +88,6 @@ export const Playground: Story = {
   argTypes: {
     showDropdownActions: {
       control: 'boolean',
-      defaultValue: false,
     },
     type: {
       control: 'select',
