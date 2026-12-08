@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.13.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.0...@mezzanine-ui/react@1.13.1) (2026-12-08)
+
+### Bug Fixes
+
+- **react/date-picker:** stop the calendar closing right after it opens ([fd72738](https://github.com/Mezzanine-UI/mezzanine/commit/fd72738a226de81701bb171905e8aeefd9a30f25))
+- **react/dropdown:** close an empty list on Escape without closing a surrounding Modal ([#550](https://github.com/Mezzanine-UI/mezzanine/issues/550)) ([22b38f9](https://github.com/Mezzanine-UI/mezzanine/commit/22b38f977b5ec370085b288aba1934c6edd3c8f9))
+- **react/dropdown:** list headerRef in the handleListMouseDown dependencies ([88b4e74](https://github.com/Mezzanine-UI/mezzanine/commit/88b4e744662d67d066bc6060d524cb045ff2df91))
+- **react/picker:** keep Escape from closing a surrounding Modal ([#549](https://github.com/Mezzanine-UI/mezzanine/issues/549)) ([d11f4b2](https://github.com/Mezzanine-UI/mezzanine/commit/d11f4b2a0ba58902b738e15e8b7b60985e5e5f34))
+- **react/picker:** keep the popper closed after Escape inside it ([8e05864](https://github.com/Mezzanine-UI/mezzanine/commit/8e05864c7539db42f3284150081bbdec7d7ef522))
+- **react/picker:** let Tab move inside the popper when in a Modal ([8ebf42d](https://github.com/Mezzanine-UI/mezzanine/commit/8ebf42d29d023d51593f5d9ad3786c6195faf6fe))
+- **react/stories:** fix the type errors in the FilterArea, Table and Tag stories ([7ead75b](https://github.com/Mezzanine-UI/mezzanine/commit/7ead75ba7160be3f2a18939856a4da8b1641d732))
+
 # [1.13.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.12.0...@mezzanine-ui/react@1.13.0) (2026-12-07)
 
 ### Features

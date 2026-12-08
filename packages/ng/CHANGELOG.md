@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.31](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.30...@mezzanine-ui/ng@1.0.0-rc.31) (2026-12-08)
+
+### Bug Fixes
+
+- **ng/dropdown:** close an empty or tree list on Escape without closing a surrounding Modal ([#550](https://github.com/Mezzanine-UI/mezzanine/issues/550)) ([31e32ce](https://github.com/Mezzanine-UI/mezzanine/commit/31e32ce290417474d3de7d8ff94ba2f066011180))
+- **ng/picker:** close every picker on Escape without closing a surrounding Modal ([#549](https://github.com/Mezzanine-UI/mezzanine/issues/549)) ([88faf98](https://github.com/Mezzanine-UI/mezzanine/commit/88faf9842ae551b62bdf797184ef1035aceea4c4))
+- **ng/stepper:** drop the Injectable decorator from MznStepperState ([bb0f913](https://github.com/Mezzanine-UI/mezzanine/commit/bb0f91397fa9cee06bf8a4ef183fea4d48667369))
+- **ng/stories:** fix bindings the template type check rejects ([d4e4cb5](https://github.com/Mezzanine-UI/mezzanine/commit/d4e4cb5152d73e34998d4361dc408e7493305603))
+- **ng:** let radio and checkbox group inputs take static attributes ([dab61ba](https://github.com/Mezzanine-UI/mezzanine/commit/dab61ba3b0f846cd70af3b1f914258048d2d11cd))
+
 # [1.0.0-rc.30](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.29...@mezzanine-ui/ng@1.0.0-rc.30) (2026-12-07)
 
 ### Bug Fixes

@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.19](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.18...@mezzanine-ui/vue@1.0.0-rc.19) (2026-12-08)
+
+### Bug Fixes
+
+- **vue/date-picker:** stop the calendar closing right after it opens ([bf144b4](https://github.com/Mezzanine-UI/mezzanine/commit/bf144b420c2847aa28fe5ddab28afd1f1668d75b))
+- **vue/dropdown:** close an empty list on Escape without closing a surrounding Modal ([#550](https://github.com/Mezzanine-UI/mezzanine/issues/550)) ([deb897c](https://github.com/Mezzanine-UI/mezzanine/commit/deb897c7ed9fd51eca87cea048f8b45ba8ef5611))
+- **vue/picker:** keep Escape from closing a surrounding Modal ([#549](https://github.com/Mezzanine-UI/mezzanine/issues/549)) ([2c8afc6](https://github.com/Mezzanine-UI/mezzanine/commit/2c8afc649c46b447f24ec92cbd68e41579b7ad46))
+- **vue/picker:** keep the popper closed after Escape inside it ([cd875cb](https://github.com/Mezzanine-UI/mezzanine/commit/cd875cb0f53cc37d31e82c12867255fba2281412))
+- **vue/picker:** let Tab move inside the popper when in a Modal ([4911fb6](https://github.com/Mezzanine-UI/mezzanine/commit/4911fb6e3af43592fd3e1715c82de062fcb5d82f))
+- **vue/radio:** narrow size to RadioSize, as React types it ([abdaadc](https://github.com/Mezzanine-UI/mezzanine/commit/abdaadc7c98f432bd975a0237cc90fa1f1321fc9))
+- **vue/stories:** fix the Typography story type and stop mirroring body2 ([03636a2](https://github.com/Mezzanine-UI/mezzanine/commit/03636a20284efbc5956d7334e25df4a922609699))
+
 # [1.0.0-rc.18](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.17...@mezzanine-ui/vue@1.0.0-rc.18) (2026-12-07)
 
 ### Features

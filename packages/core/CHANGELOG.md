@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.5.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.5.0...@mezzanine-ui/core@1.5.1) (2026-12-08)
+
+**Note:** Version bump only for package @mezzanine-ui/core
+
 # [1.5.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.4.1...@mezzanine-ui/core@1.5.0) (2026-12-07)
 
 ### Features

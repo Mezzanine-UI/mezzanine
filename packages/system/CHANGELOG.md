@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.3](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/system@1.0.2...@mezzanine-ui/system@1.0.3) (2026-12-08)
+
+**Note:** Version bump only for package @mezzanine-ui/system
+
 ## [1.0.2](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/system@1.0.1...@mezzanine-ui/system@1.0.2) (2026-04-17)
 
 **Note:** Version bump only for package @mezzanine-ui/system
