@@ -1,5 +1,8 @@
 import { PropsWithoutRef, ReactElement, RefAttributes } from 'react';
-import SelectionCard, { SelectionCardProps, SelectionCardPropsBase } from './SelectionCard';
+import SelectionCard, {
+  SelectionCardProps,
+  SelectionCardPropsBase,
+} from './SelectionCard';
 
 export type {
   SelectionCardDirection,
@@ -16,4 +19,7 @@ type GenericSelectionCard = (
 ) => ReactElement<any>;
 
 export { SelectionCard };
+/**
+ * The react component for `mezzanine` selection card.
+ */
 export default SelectionCard as GenericSelectionCard;
