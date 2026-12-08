@@ -34,46 +34,73 @@ Write the outcome in the PR: which cases failed, and that nothing else did.
 ## 2. Lint and types — `yarn check`
 
 ```bash
-yarn check packages/react/src/<Component>
-yarn check packages/vue/<component>
-yarn check packages/ng/<component>
-yarn check packages/core/src/<component>
-yarn check --lint-only  <dir>     # ESLint only
-yarn check --types-only <dir>     # tsc only, filtered to <dir>
+yarn check                          # whole repo — run this before opening the PR
+yarn check --changed                # files changed against origin/main + uncommitted
+yarn check react                    # one whole project: core | system | icons | react | ng | vue | tools
+yarn check packages/react/src/<Component> packages/vue/<component> packages/ng/<component>
+yarn check --lint-only  <target>    # ESLint only
+yarn check --types-only <target>    # type check only
+yarn check ng --templates           # Angular: ngc, so templates are type-checked too
+yarn check --no-cache <target>      # ignore the caches
 ```
 
-- **One run per modified directory. Never bare `yarn check`** — it defaults to `.` and
-  reports hundreds of unrelated errors.
-- The script finds the nearest `tsconfig.json` and filters TS errors to the target path.
+**Pass condition: exit 0, which means 0 errors and 0 warnings.** `main` is clean for
+every project, so there is nothing pre-existing to subtract — whatever it prints came
+from your change.
+
+- Any number of targets, mixed freely: paths (files or directories, anywhere in the
+  repo) and project names. No target means the whole repo. Run it from the repo root.
+- Types are always checked for the **whole owning project** and then filtered to the
+  targets; a line such as `(3 more outside the requested scope)` means the project has
+  errors elsewhere — they do not fail a scoped run, but they will fail the bare one.
+- Each project has a `tsconfig.check.json` (sources + specs + stories). Vue uses
+  `vue-tsc`; Angular uses `tsc` by default.
+- **Angular templates:** plain `tsc` does not look inside templates. `--templates` runs
+  `ngc` with `strictTemplates` (~8s, never cached). It is **not part of the gate yet**:
+  it reports ~110 template type errors that predate this tooling (most in stories and
+  specs). Use it to check that the files you touched add none; the Angular Storybook AOT
+  build in CI remains the template safety net.
+
+Speed, measured on this repo (cache lives in `node_modules/.cache/mzn-check`):
+
+| Situation                                  | Time |
+| ------------------------------------------ | ---- |
+| Nothing changed since the last run         | < 1s |
+| Edited one component, check its folder     | 2–5s |
+| Edited one file, check the whole repo      | 4–9s |
+| Cold (fresh clone, CI, after `--no-cache`) | ~35s |
+
+A task is skipped entirely when none of its input files changed (by modification time
+and size), so switching branches or reinstalling dependencies makes the next run slower,
+not wrong. If a result ever looks stale, rerun with `--no-cache`.
 
 ---
 
 ## 3. Baseline on `main` (for anything that is not green)
 
-Some checks are already red on `main`. Before blaming your change, measure the same
-check on `main` and compare counts:
+`yarn check` is **not** one of these — it is clean on `main`. What is still red on `main`
+is Angular parity and `yarn check ng --templates`. Before blaming your change, measure
+the same check on `main` and compare counts:
 
 ```bash
 git stash            # or commit your work first
 git checkout main
-yarn check packages/ng/<component>      # or: yarn parity -- <component>
+yarn parity -- <component>              # or: yarn check ng --templates
 git checkout -       # back to your branch
 git stash pop
 ```
 
 Known pre-existing failures at the time of writing (re-measure — do not trust blindly):
 
-- `yarn check packages/ng/<any>` → 6 × `TS6059` (rootDir) errors on `@mezzanine-ui/core`
-  imports, in files you did not touch.
-- `yarn check packages/react/src/Table` → `Table.stories.tsx` typing errors (`"body2"`).
-- `yarn check packages/vue/drawer` → a Vue ESLint rule matching `Drawer.stories.tsx`.
+- `yarn check ng --templates` → ~110 `strictTemplates` errors, mostly in stories and
+  specs.
 - `yarn parity -- <component>` (Angular) → non-zero diffs on most components (host
   structure, story markup, output naming, `data-*` attributes). Do not compare counts by
   hand: record `main` with `--save-baseline` and check your branch with `--baseline`
   (§4). Pass condition is **`+0 new`**.
 
-Report them as: "ESLint passes; TypeScript still has the 6 pre-existing `TS6059` errors,
-same as `main`, unrelated to this change".
+Report them as: "Angular parity: 23 diffs, identical to `main`, unrelated to this
+change".
 
 ---
 
@@ -202,7 +229,7 @@ Write what was run and what came out, with numbers:
 - [x] Vue: `vitest run drawer/` — 32/32
 - [x] Angular: `jest drawer/` — 15/15
 - [x] Reverting the fix: exactly the 8 new focus-model specs fail in each framework
-- [x] `yarn check` on `packages/react/src/Drawer`, `packages/vue/drawer`, `packages/ng/drawer` — no errors in changed files (pre-existing: …)
+- [x] `yarn check` (whole repo) — exit 0
 - [x] `yarn parity:vue -- drawer` — 0 diffs
 - [x] `yarn parity -- drawer --baseline` (Angular) — +0 new, -0 resolved against `main`
 - [ ] Manual keyboard check in Storybook — not done
