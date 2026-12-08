@@ -340,7 +340,7 @@ class DropdownItemTreeComponent {
   readonly treeOptions = treeOptions;
   readonly treeCheckedOptions = treeCheckedOptions;
 
-  readonly singleValue = signal<string | null>(null);
+  readonly singleValue = signal<string | undefined>(undefined);
   readonly multiValue = signal<string[]>([]);
 
   selectSingle(option: DropdownOption): void {

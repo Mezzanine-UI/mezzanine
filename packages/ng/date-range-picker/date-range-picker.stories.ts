@@ -284,7 +284,7 @@ export const Basic: Story = {
   ],
   template: `
     <div
-      [mznCalendarConfigProvider]
+      mznCalendarConfigProvider
       [methods]="momentMethods"
       style="margin: 0 0 24px 0;"
     >
@@ -294,7 +294,7 @@ export const Basic: Story = {
       <div mznDateRangePicker [(ngModel)]="rangeMoment"></div>
     </div>
     <div
-      [mznCalendarConfigProvider]
+      mznCalendarConfigProvider
       [methods]="dayjsMethods"
       style="margin: 0 0 24px 0;"
     >
@@ -304,7 +304,7 @@ export const Basic: Story = {
       <div mznDateRangePicker [(ngModel)]="rangeDayjs"></div>
     </div>
     <div
-      [mznCalendarConfigProvider]
+      mznCalendarConfigProvider
       [methods]="luxonMethods"
       style="margin: 0 0 24px 0;"
     >
@@ -838,12 +838,10 @@ class DateRangePickerCalendarIntegrationStoryComponent {
 
   readonly annotationFn = (
     date: string,
-  ):
-    | {
-        value: string;
-        color: 'text-success' | 'text-error' | 'text-warning' | 'text-neutral';
-      }
-    | undefined => {
+  ): {
+    value: string;
+    color: 'text-success' | 'text-error' | 'text-warning' | 'text-neutral';
+  } => {
     const key = this.config.formatToString(
       this.config.locale,
       date,

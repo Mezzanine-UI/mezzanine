@@ -1,6 +1,6 @@
 import { Component, input, signal, OnInit } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { MznUpload } from './upload.component';
+import { MznUpload, type UploadHint } from './upload.component';
 import { MznUploader } from './uploader.component';
 import { MznUploadItem } from './upload-item.component';
 import { UploadFile } from './upload-file';
@@ -47,7 +47,7 @@ async function createFileFromUrl(url: string, name: string): Promise<File> {
 class UploadPlaygroundStoryComponent implements OnInit {
   readonly accept = input<string>('image/*');
   readonly disabled = input(false);
-  readonly hints = input<readonly { label: string; type?: string }[]>([
+  readonly hints = input<readonly UploadHint[]>([
     { label: '支援 JPG、PNG；單檔上限 500 KB。', type: 'info' },
   ]);
   readonly mode = input<

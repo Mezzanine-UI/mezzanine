@@ -1,6 +1,12 @@
 import { Component, input, signal } from '@angular/core';
 import type { ArgTypes } from '@storybook/angular';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
+import type {
+  ButtonIconType,
+  ButtonSize,
+  ButtonVariant,
+} from '@mezzanine-ui/core/button';
+import type { DrawerSize } from '@mezzanine-ui/core/drawer';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import {
   CheckedFilledIcon,
@@ -8,6 +14,7 @@ import {
   ClockIcon,
   CloseIcon,
   DownloadIcon,
+  type IconDefinition,
   InfoOutlineIcon,
   PlusIcon,
   UploadIcon,
@@ -21,6 +28,32 @@ import {
 } from '@mezzanine-ui/ng/modal';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznDrawer } from './drawer.component';
+
+interface BottomActionArgs {
+  readonly Disabled?: boolean;
+  readonly Icon?: IconDefinition;
+  readonly IconType?: ButtonIconType;
+  readonly Loading?: boolean;
+  readonly Size?: ButtonSize;
+  readonly Text?: string;
+  readonly Variant: ButtonVariant;
+}
+
+type PrefixedActionArgs<Prefix extends string> = {
+  readonly [Key in keyof BottomActionArgs as `${Prefix}${Key}`]: BottomActionArgs[Key];
+};
+
+/** The Storybook controls the Playground story forwards to the drawer. */
+type PlaygroundArgs = PrefixedActionArgs<'bottomGhostAction'> &
+  PrefixedActionArgs<'bottomPrimaryAction'> &
+  PrefixedActionArgs<'bottomSecondaryAction'> & {
+    readonly disableCloseOnBackdropClick?: boolean;
+    readonly disableCloseOnEscapeKeyDown?: boolean;
+    readonly headerTitle?: string;
+    readonly isBottomDisplay?: boolean;
+    readonly isHeaderDisplay?: boolean;
+    readonly size: DrawerSize;
+  };
 
 /**
  * Mirrors React `CustomComponent` (packages/react/src/Drawer/Drawer.stories.tsx).
@@ -247,7 +280,7 @@ class PlaygroundStoryComponent {
   readonly open = signal(false);
   readonly items = signal<readonly number[]>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   // Receive Storybook-controlled args as a signal input so template reads stay reactive.
-  readonly args = input<Record<string, unknown>>({});
+  readonly args = input.required<PlaygroundArgs>();
 
   close(): void {
     this.open.set(false);

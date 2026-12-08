@@ -311,7 +311,7 @@ class CustomAnchorStoryComponent {
   readonly NotificationIcon = NotificationIcon;
   readonly items = Array.from({ length: 5 }, (_, i) => i + 1);
   readonly userMenuOptions = userMenuOptions;
-  readonly activatedPath = signal<string[]>(['數據分析', '流量報表']);
+  readonly activatedPath = signal<readonly string[]>(['數據分析', '流量報表']);
 }
 
 export const CustomAnchorComponent: Story = {
@@ -774,7 +774,7 @@ class NavigationAllStoryComponent {
   // React starts with no activated path and lets Navigation activate the
   // option whose href matches the current pathname (`/iframe.html` →
   // 數據分析 › 銷售報表). Start from that same state.
-  readonly activatedPath = signal<string[] | undefined>([
+  readonly activatedPath = signal<readonly string[] | undefined>([
     '數據分析',
     '銷售報表',
   ]);

@@ -3,7 +3,7 @@ import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FormFieldDensity, FormFieldLayout } from '@mezzanine-ui/core/form';
 import { DotHorizontalIcon } from '@mezzanine-ui/icons';
 import { MznButton, MznButtonGroup } from '@mezzanine-ui/ng/button';
-import { MznBreadcrumb, MznBreadcrumbItem } from '@mezzanine-ui/ng/breadcrumb';
+import { MznBreadcrumb } from '@mezzanine-ui/ng/breadcrumb';
 import { MznContentHeader } from '@mezzanine-ui/ng/content-header';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import {
@@ -19,24 +19,38 @@ import { MznTabItem, MznTabs } from '@mezzanine-ui/ng/tab';
 import { MznSection } from './section.component';
 import { MznSectionGroup } from './section-group.component';
 
-const SECTION_STORY_IMPORTS = [
+// Each story component lists only what its own template renders: Angular
+// reports an import a template never uses.
+const CONTENT_HEADER_IMPORTS = [
   MznButton,
   MznButtonGroup,
-  MznBreadcrumb,
-  MznBreadcrumbItem,
   MznContentHeader,
   MznDropdown,
-  MznFilterArea,
-  MznFilter,
-  MznFilterLine,
-  MznFormField,
   MznIcon,
   MznInput,
-  MznPageHeader,
   MznSection,
-  MznSectionGroup,
+];
+
+const SECTION_ALL_IMPORTS = [
+  ...CONTENT_HEADER_IMPORTS,
+  MznFilter,
+  MznFilterArea,
+  MznFilterLine,
+  MznFormField,
   MznTabItem,
   MznTabs,
+];
+
+const SECTION_VERTICAL_IMPORTS = [
+  ...SECTION_ALL_IMPORTS,
+  MznBreadcrumb,
+  MznPageHeader,
+  MznSectionGroup,
+];
+
+const SECTION_CONTENT_VERTICAL_IMPORTS = [
+  ...CONTENT_HEADER_IMPORTS,
+  MznPageHeader,
 ];
 
 const dropdownOptions = [
@@ -44,7 +58,8 @@ const dropdownOptions = [
   { id: '2', name: 'Option 2' },
 ];
 
-const sampleContentHeader = (index: number): string => `
+function sampleContentHeader(index: number): string {
+  return `
   <header mznContentHeader title="Section Title" description="This is a Description." size="sub">
     <div mznInput contentHeaderFilter variant="search" placeholder="Search..." size="sub" ></div>
     <div mznButtonGroup contentHeaderActions>
@@ -65,6 +80,7 @@ const sampleContentHeader = (index: number): string => `
     </span>
   </header>
 `;
+}
 
 const sampleFilterArea = `
   <div mznFilterArea actionsAlign="end" resetText="Reset" size="sub" submitText="Search">
@@ -100,7 +116,7 @@ const sampleContent = `
 @Component({
   selector: '[storySectionAll]',
   standalone: true,
-  imports: SECTION_STORY_IMPORTS,
+  imports: SECTION_ALL_IMPORTS,
   host: {
     style:
       'background-color: #F3F4F6; display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); padding: 16px;',
@@ -148,7 +164,7 @@ class StorySectionAll {
 @Component({
   selector: '[storySectionVertical]',
   standalone: true,
-  imports: SECTION_STORY_IMPORTS,
+  imports: SECTION_VERTICAL_IMPORTS,
   host: {
     style:
       'background-color: #F3F4F6; display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); padding: 16px;',
@@ -194,7 +210,7 @@ class StorySectionVertical {
 @Component({
   selector: '[storySectionContentVertical]',
   standalone: true,
-  imports: SECTION_STORY_IMPORTS,
+  imports: SECTION_CONTENT_VERTICAL_IMPORTS,
   host: {
     style:
       'background-color: #F3F4F6; display: flex; flex-direction: column; gap: var(--mzn-spacing-gap-calm); padding: 16px;',

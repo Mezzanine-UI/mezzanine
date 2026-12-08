@@ -93,10 +93,10 @@ class LayoutPlaygroundComponent {
   readonly FileIcon = FileIcon;
   readonly UserIcon = UserIcon;
   readonly PlusIcon = PlusIcon;
-  readonly activatedPath = signal(['首頁']);
+  readonly activatedPath = signal<readonly string[]>(['首頁']);
   readonly rightOpen = signal(false);
 
-  onOptionClick(path: string[]): void {
+  onOptionClick(path: readonly string[]): void {
     if (path) {
       this.activatedPath.set(path);
     }
@@ -186,11 +186,11 @@ class LayoutDualPanelsComponent {
   readonly HomeIcon = HomeIcon;
   readonly FileIcon = FileIcon;
   readonly UserIcon = UserIcon;
-  readonly activatedPath = signal(['首頁']);
+  readonly activatedPath = signal<readonly string[]>(['首頁']);
   readonly leftOpen = signal(true);
   readonly rightOpen = signal(false);
 
-  onOptionClick(path: string[]): void {
+  onOptionClick(path: readonly string[]): void {
     if (path) {
       this.activatedPath.set(path);
     }
@@ -278,11 +278,11 @@ class LayoutNarrowViewportComponent {
   readonly HomeIcon = HomeIcon;
   readonly FileIcon = FileIcon;
   readonly UserIcon = UserIcon;
-  readonly activatedPath = signal(['首頁']);
+  readonly activatedPath = signal<readonly string[]>(['首頁']);
   readonly shrinkContent = signal(false);
   readonly viewportHeight = signal(false);
 
-  onOptionClick(path: string[]): void {
+  onOptionClick(path: readonly string[]): void {
     if (path) {
       this.activatedPath.set(path);
     }

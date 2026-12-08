@@ -1,5 +1,7 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
+import type { Placement as FloatingPlacement } from '@floating-ui/dom';
+import type { TagSize } from '@mezzanine-ui/core/tag';
 import { ChevronDownIcon } from '@mezzanine-ui/icons';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTag } from '@mezzanine-ui/ng/tag';
@@ -49,9 +51,9 @@ class PlaygroundComponent {
 
   className = '';
   open = true;
-  placement: string = 'top-start';
+  placement: FloatingPlacement = 'top-start';
   readOnly = false;
-  tagSize: string = 'main';
+  tagSize: TagSize = 'main';
   tags: string[] = ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5'];
 
   onDismiss(index: number): void {
@@ -246,7 +248,7 @@ export const States: Story = {
   `,
 })
 class PlacementComponent {
-  readonly placements = [
+  readonly placements: readonly { placement: FloatingPlacement }[] = [
     { placement: 'top-start' },
     { placement: 'top' },
     { placement: 'top-end' },
@@ -325,7 +327,7 @@ export const Placement: Story = {
   `,
 })
 class PlacementOnClickComponent {
-  readonly placements = [
+  readonly placements: readonly { placement: FloatingPlacement }[] = [
     { placement: 'top-start' },
     { placement: 'top' },
     { placement: 'top-end' },

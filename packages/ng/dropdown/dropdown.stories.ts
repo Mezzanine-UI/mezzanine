@@ -190,7 +190,6 @@ export const Playground: Story = {
       <div style="margin-top: 12px;">
         <div
           mznAutocomplete
-          [fullWidth]="true"
           [menuMaxHeight]="300"
           mode="single"
           [options]="options"

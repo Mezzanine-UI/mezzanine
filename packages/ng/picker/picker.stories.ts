@@ -282,7 +282,7 @@ export const PickerTriggerWithSeparatorPlayground: StoryObj = {
 @Component({
   selector: 'story-range-picker-trigger',
   standalone: true,
-  imports: [MznRangePickerTrigger, MznIcon, MznCalendarConfigProvider],
+  imports: [MznRangePickerTrigger, MznCalendarConfigProvider],
   template: `
     <div mznCalendarConfigProvider [methods]="DayjsMethods">
       <p style="margin: 0 0 8px 0"

@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { FolderIcon } from '@mezzanine-ui/icons';
-import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTabs } from './tabs.component';
 import { MznTabItem } from './tab-item.component';
 
@@ -141,7 +140,7 @@ export const TabItemAPI: Story = {
 @Component({
   selector: 'story-tab-all',
   standalone: true,
-  imports: [MznTabs, MznTabItem, MznIcon],
+  imports: [MznTabs, MznTabItem],
   template: `
     <div style="display: grid; gap: 40px;">
       Basic (Horizontal)
@@ -208,7 +207,7 @@ export const All: Story = {
 @Component({
   selector: 'story-tab-error',
   standalone: true,
-  imports: [MznTabs, MznTabItem, MznIcon],
+  imports: [MznTabs, MznTabItem],
   template: `
     <div style="display: grid; gap: 40px;">
       Error (Horizontal)

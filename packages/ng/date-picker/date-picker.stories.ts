@@ -799,12 +799,10 @@ class CalendarIntegrationStoryComponent {
 
   readonly annotationFn = (
     date: string,
-  ):
-    | {
-        value: string;
-        color: 'text-success' | 'text-error' | 'text-warning' | 'text-neutral';
-      }
-    | undefined => {
+  ): {
+    value: string;
+    color: 'text-success' | 'text-error' | 'text-warning' | 'text-neutral';
+  } => {
     const key = this.config.formatToString(
       this.config.locale,
       date,
