@@ -468,10 +468,15 @@ export type StoryArgs = {
       type: string | null;
       options: string[] | null;
       control: string | null;
-      /** Whether the docgen failed to enumerate the type (see ARGS_SOURCE). */
+      /** Whether docgen failed to enumerate the type (see docgen.ts). */
       unresolved: boolean;
     }
   >;
+  /**
+   * Rows the story hides from the Controls panel (`table.disable`). Listed
+   * so that merging the component's docgen back in does not restore them.
+   */
+  hidden: string[];
   initialArgs: Record<string, unknown>;
 };
 
@@ -502,6 +507,7 @@ async (storyId) => {
   if (!story) return { unreadable: 'loadStory() returned no story' };
   if (!story.argTypes || typeof story.argTypes !== 'object') return { unreadable: 'the prepared story has no argTypes' };
   var argTypes = {};
+  var hidden = [];
   var defs = story.argTypes || {};
   var names = Object.keys(defs);
   for (var i = 0; i < names.length; i++) {
@@ -512,28 +518,17 @@ async (storyId) => {
     // reader compares by hand. React's docgen infers option lists that Vue's
     // does not, and comparing those on a disabled row reports a difference
     // nobody can see.
-    if (def && def.table && def.table.disable) continue;
+    if (def && def.table && def.table.disable) { hidden.push(name); continue; }
     var t = def && def.type;
     var typeName = typeof t === 'string' ? t : (t && typeof t === 'object' && 'name' in t ? String(t.name) : null);
     var opts = def && Array.isArray(def.options) ? def.options.slice().sort() : null;
     var ctl = def && def.control;
     var ctlName = typeof ctl === 'string' ? ctl : (ctl && typeof ctl === 'object' && 'type' in ctl ? String(ctl.type) : null);
-    // Whether the target's docgen actually enumerated the type. \`other\` is
-    // what vue-component-meta reports for anything it could not follow, and a
-    // union whose every member is \`other\` is the same gap one level down —
-    // an inline \`'left' | 'right'\` comes back that way, so Storybook has no
-    // option list to build a radio from and falls back to the object control.
-    var unresolved = false;
-    if (t && typeof t === 'object') {
-      if (t.name === 'other') unresolved = true;
-      else if (t.name === 'union' && Array.isArray(t.value) && t.value.length) {
-        unresolved = t.value.every(function (member) {
-          return member && member.name === 'other';
-        });
-      }
-    }
-    argTypes[name] = { type: typeName, options: opts, control: ctlName, unresolved: unresolved };
+    // The preview only knows what the story file declares, which is never an
+    // unresolved type: that verdict comes with the component's docgen, merged
+    // in on the Node side (docgen.ts).
+    argTypes[name] = { type: typeName, options: opts, control: ctlName, unresolved: false };
   }
-  return { argTypes: argTypes, initialArgs: story.initialArgs || {} };
+  return { argTypes: argTypes, hidden: hidden, initialArgs: story.initialArgs || {} };
 }
 `;

@@ -84,6 +84,7 @@
     "parity:vue:lint-styles": "node tools/parity/check-vue-no-local-styles.mjs",
     "parity:vue:lint-api": "tsx tools/parity/check-vue-emit-syntax.ts && tsx tools/parity/check-vue-slots.ts && tsx tools/parity/check-vue-single-root.ts && node tools/parity/check-vue-comment-tags.mjs && node tools/parity/check-vue-dom-handler-keys.mjs && node tools/parity/check-vue-core-redeclarations.mjs",
     "parity:stories": "node tools/parity/check-story-parity.mjs",
+    "parity:test": "tsx --test \"tools/parity/__tests__/*.test.ts\"",
     "components:graph": "node tools/parity/component-graph.mjs"
   },
   "devDependencies": {
