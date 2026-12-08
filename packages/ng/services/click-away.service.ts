@@ -33,7 +33,7 @@ export class ClickAwayService {
       const target = event.target as HTMLElement | null;
 
       // 已經從 DOM 移除的 target（React 的等效行為）略過，避免誤觸關閉。
-      if (!document.contains(target!)) return;
+      if (!target || !document.contains(target)) return;
 
       // 只要 target 落在任一 container 內就視為「inside」，不觸發 handler。
       // 典型多 container 用法：主元件 host + 被 portal 出去的 popper element，

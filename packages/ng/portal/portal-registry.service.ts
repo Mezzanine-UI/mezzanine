@@ -29,33 +29,44 @@ export class MznPortalRegistry {
 
   /** 取得指定層級的容器 DOM 元素。首次呼叫時自動建立。 */
   getContainer(layer: PortalLayer = 'default'): HTMLElement {
-    this.ensureContainers();
+    const { alertContainer, defaultContainer } = this.ensureContainers();
 
-    return layer === 'alert' ? this.alertContainer! : this.defaultContainer!;
+    return layer === 'alert' ? alertContainer : defaultContainer;
   }
 
-  private ensureContainers(): void {
+  private ensureContainers(): {
+    alertContainer: HTMLElement;
+    defaultContainer: HTMLElement;
+  } {
     if (this.defaultContainer && this.alertContainer) {
-      return;
+      return {
+        alertContainer: this.alertContainer,
+        defaultContainer: this.defaultContainer,
+      };
     }
 
     const body = this.document.body;
 
-    this.alertContainer =
+    const alertContainer =
       this.document.getElementById(ALERT_CONTAINER_ID) ??
       this.createContainer(ALERT_CONTAINER_ID, 'mzn-portal-alert');
 
-    this.defaultContainer =
+    const defaultContainer =
       this.document.getElementById(PORTAL_CONTAINER_ID) ??
       this.createContainer(PORTAL_CONTAINER_ID, 'mzn-portal-default');
 
-    if (!this.alertContainer.parentElement) {
-      body.insertBefore(this.alertContainer, body.firstChild);
+    if (!alertContainer.parentElement) {
+      body.insertBefore(alertContainer, body.firstChild);
     }
 
-    if (!this.defaultContainer.parentElement) {
-      body.appendChild(this.defaultContainer);
+    if (!defaultContainer.parentElement) {
+      body.appendChild(defaultContainer);
     }
+
+    this.alertContainer = alertContainer;
+    this.defaultContainer = defaultContainer;
+
+    return { alertContainer, defaultContainer };
   }
 
   private createContainer(id: string, className: string): HTMLElement {

@@ -94,17 +94,19 @@ export class MznBadge {
     classes.container(this._hasChildren()),
   );
 
-  protected readonly hostClasses = computed((): string =>
-    clsx(
+  protected readonly hostClasses = computed((): string => {
+    const size = this.size();
+
+    return clsx(
       classes.host,
       classes.variant(this.variant()),
       {
         [classes.hide]: this.isCountVariant() && this.count() === 0,
       },
-      this.size() && classes.size(this.size()!),
+      size && classes.size(size),
       this.className(),
-    ),
-  );
+    );
+  });
 
   protected readonly displayText = computed((): string | number => {
     if (this.isCountVariant()) {

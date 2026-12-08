@@ -53,14 +53,18 @@ export type SingleThumbnailCardType = 'default' | 'action' | 'overflow';
       @if (tag()) {
         <div [class]="tagClass">{{ tag() }}</div>
       }
-      @if (personalActionIcon()) {
+      @if (personalActionIcon(); as baseIcon) {
         <button
           type="button"
           [class]="personalActionClass"
           [attr.aria-label]="'Personal Action'"
           (click)="onPersonalActionClick($event)"
         >
-          <i mznIcon [icon]="currentPersonalActionIcon()" [size]="16"></i>
+          <i
+            mznIcon
+            [icon]="currentPersonalActionIcon(baseIcon)"
+            [size]="16"
+          ></i>
         </button>
       }
       <ng-content />
@@ -137,11 +141,13 @@ export class MznSingleThumbnailCard {
   @HostBinding('class')
   protected readonly hostClass = classes.thumbnail;
 
-  protected currentPersonalActionIcon(): IconDefinition {
+  protected currentPersonalActionIcon(
+    baseIcon: IconDefinition,
+  ): IconDefinition {
     if (this.personalActionActive()) {
-      return this.personalActionActiveIcon() ?? this.personalActionIcon()!;
+      return this.personalActionActiveIcon() ?? baseIcon;
     }
-    return this.personalActionIcon()!;
+    return baseIcon;
   }
 
   protected onPersonalActionClick(event: MouseEvent): void {

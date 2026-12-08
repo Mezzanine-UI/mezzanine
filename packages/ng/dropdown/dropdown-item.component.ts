@@ -667,8 +667,12 @@ export class MznDropdownItem {
           result.push({ hasChildren, index: currentIndex, level, option });
           currentIndex++;
 
-          if (hasChildren && this.resolvedExpandedNodes().has(option.id)) {
-            walk(option.children!, depth + 1);
+          if (
+            option.children &&
+            hasChildren &&
+            this.resolvedExpandedNodes().has(option.id)
+          ) {
+            walk(option.children, depth + 1);
           }
         }
       };
