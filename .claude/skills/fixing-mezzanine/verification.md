@@ -87,6 +87,11 @@ yarn vue:storybook     # :6008 — for parity:vue
 yarn ng:storybook      # :6007 — for parity (Angular)
 ```
 
+If `yarn ng:storybook` fails with `Module not found` on an absolute path into
+`node_modules/<pkg>/node_modules/…` that no longer exists, the Angular build is reading a cache
+written before a `yarn install` or `yarn dedupe` moved that package. Clear both caches and start
+again: `rm -rf .angular/cache node_modules/.cache/storybook`.
+
 `yarn parity` and `npm run parity` are the same script (`CLAUDE.md` uses the npm form).
 The Angular comparison needs :6006 + :6007, the Vue one :6006 + :6008. Then:
 
