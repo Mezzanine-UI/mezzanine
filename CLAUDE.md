@@ -19,6 +19,7 @@
 3. **Core Union Type JSDoc**：`packages/core/src/` 中的每個 union type 必須有 JSDoc，以 `- \`'value'\` —` 格式逐值說明。
 4. **Hook JSDoc**：每個公開 hook 必須有 JSDoc，包含搭配元件說明與 `@example`。
 5. **元件目錄**：`packages/react/COMPONENTS.md` 為元件索引，新增元件時須同步更新。
+6. **Storybook manifest**：上述 JSDoc 也是 Storybook 11 components manifest（`npx storybook tools docs list|show`、`/manifests/components.json`）的來源。元件描述較長時可加 `@summary`（一句話，agent 看不到完整描述時改看它）；不需給 agent 看的 story 或 MDX 頁用 `tags: ['!manifest']` 排除。story 檔的 default export 必須設定 `component`，否則 manifest 找不到元件。
 
 ---
 
@@ -63,3 +64,29 @@ Vue 3 移植（`packages/vue`）沿用同一套「diff 即規格」機制，驗�
 樣式一律取自 `@mezzanine-ui/core`：**任何 `.vue` 檔皆不得出現 `<style>` 區塊**；若出現 Vue 專屬樣式需求，必須停下來向使用者確認。
 
 **完整規範、移植方法論、parity 工具契約** 見 `.claude/skills/architecting-vue-components/`。所有 `packages/vue/` 下的新元件與重構必須遵守。
+
+## Storybook 官方 skills 與專案規則
+
+下方 `storybook-skills` 區塊由 Storybook 自動維護（升級時會覆寫，請勿在區塊內修改）。與本專案規則衝突時，**一律以本專案規則為準**：
+
+- **`/component-docs`**：只涵蓋 React Storybook（`.storybook`）。`npx storybook tools docs list|show` 不需啟動 dev server；若 :6006 與 :6008 同時在跑，它會連 :6006 並印出警告，屬正常。Vue 在 Storybook 12 前改用 server-side docgen 之前沒有 components manifest，查 Vue／Angular 元件請直接讀 `packages/vue`、`packages/ng` 原始碼。
+- **`/write-stories`**：其規則預設單一 React Storybook，與本專案衝突處以下列為準：
+  - 保留明確的 `title`（parity 以 title 對應三套 Storybook 的 story id），不要省略。
+  - React story 新增、改名或刪除時，Vue 與 Angular 必須鏡像同名 story（`yarn parity:stories` 會檢查）。
+  - 不主動加 `play` 函式或 `storybook/test` 的 `fn`／`expect`：Vue／Angular 尚無對應的 story 測試管線（Vitest addon 只支援 Vite builder），使用者要求時才加。
+  - 不遷移到 CSF 4（`tools/parity/check-story-parity.mjs` 以 regex 解析 CSF 3）。
+- **修 bug 的流程**仍以 `.claude/skills/fixing-mezzanine/` 為主；區塊中「每次 UI 變更前先呼叫 `/component-docs`、`/write-stories`」只在新增元件或新增／改寫 story 時適用。
+- **`/test-stories`** 目前不可用（需要 `@storybook/addon-vitest`，React 為 webpack5 builder、Angular 為 webpack builder）。
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->
