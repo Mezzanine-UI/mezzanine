@@ -272,9 +272,11 @@ export const Basic: Story = {
         confirmText: '套用設定',
       },
       onCancel(): void {
+        // eslint-disable-next-line no-console
         console.log('cancel');
       },
       onConfirm(): void {
+        // eslint-disable-next-line no-console
         console.log('confirm');
       },
     },

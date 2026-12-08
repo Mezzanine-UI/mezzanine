@@ -84,6 +84,7 @@ export const Playground: Story = {
       ...args,
       appendIcon: FolderIcon,
       onClicked(): void {
+        // eslint-disable-next-line no-console
         console.log('clicked');
       },
     },

@@ -41,6 +41,7 @@ export const Basic: Story = {
     props: {
       ...args,
       onItemClose: (key: string | number): void => {
+        // eslint-disable-next-line no-console
         console.log('itemClose:', key);
       },
     },

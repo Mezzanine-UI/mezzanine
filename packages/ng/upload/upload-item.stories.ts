@@ -96,6 +96,7 @@ export const Playground: Story = {
     props: {
       ...args,
       onDelete: (event: MouseEvent): void => {
+        // eslint-disable-next-line no-console
         console.log('onDelete', event);
       },
     },
@@ -135,9 +136,11 @@ export const Type: Story = {
         pdfFile,
         textFile,
         onDelete: (event: MouseEvent): void => {
+          // eslint-disable-next-line no-console
           console.log('onDelete', event);
         },
         onReload: (event: MouseEvent): void => {
+          // eslint-disable-next-line no-console
           console.log('onReload', event);
         },
       },
@@ -188,9 +191,11 @@ export const Status: Story = {
         imageFile,
         pdfFile,
         onDelete: (event: MouseEvent): void => {
+          // eslint-disable-next-line no-console
           console.log('onDelete', event);
         },
         onReload: (event: MouseEvent): void => {
+          // eslint-disable-next-line no-console
           console.log('onReload', event);
         },
       },
@@ -295,6 +300,7 @@ export const Size: Story = {
         errorFile,
         loadingFile,
         onDelete: (event: MouseEvent): void => {
+          // eslint-disable-next-line no-console
           console.log('onDelete', event);
         },
       },
