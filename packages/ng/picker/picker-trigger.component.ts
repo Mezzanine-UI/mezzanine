@@ -14,7 +14,6 @@ import {
 import { pickerClasses as classes } from '@mezzanine-ui/core/picker';
 import { TextFieldSize, textFieldClasses } from '@mezzanine-ui/core/text-field';
 import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
-import { MznIcon } from '@mezzanine-ui/ng/icon';
 import clsx from 'clsx';
 import {
   FormattedInputErrorMessages,
@@ -49,7 +48,7 @@ import {
 @Component({
   selector: '[mznPickerTrigger]',
   standalone: true,
-  imports: [MznClearActions, MznIcon, MznFormattedInput],
+  imports: [MznClearActions, MznFormattedInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',

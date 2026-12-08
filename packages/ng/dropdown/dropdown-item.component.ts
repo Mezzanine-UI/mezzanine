@@ -330,7 +330,7 @@ export interface DropdownFlatTreeNode {
           <div style="position: relative; z-index: 0">
             <div
               mznDropdownAction
-              [showActions]="ac.showActions ?? false"
+              [showActions]="ac.showActions"
               [showTopBar]="ac.showTopBar ?? false"
               [actionText]="ac.actionText"
               [cancelText]="ac.cancelText"

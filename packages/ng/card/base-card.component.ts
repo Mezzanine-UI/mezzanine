@@ -137,7 +137,7 @@ export type BaseCardType = 'default' | 'action' | 'overflow' | 'toggle';
               [label]="toggleLabel()"
               [ngModel]="resolvedToggleChecked()"
               (ngModelChange)="onToggleInternalChange($event)"
-              [size]="toggleSize()"
+              [size]="toggleSize() ?? 'main'"
               [supportingText]="toggleSupportingText()"
             ></div>
           </div>

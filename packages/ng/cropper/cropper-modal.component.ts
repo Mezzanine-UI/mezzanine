@@ -100,7 +100,7 @@ export interface CropperModalConfirmContext {
       [showModalFooter]="showModalFooter()"
       [showModalHeader]="showModalHeader()"
       [size]="size()"
-      [dialogStyle]="dialogStyle() ?? null"
+      [dialogStyle]="dialogStyle()"
       (closed)="closed.emit()"
     >
       @if (showModalHeader()) {

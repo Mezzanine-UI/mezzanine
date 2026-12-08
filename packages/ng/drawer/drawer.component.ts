@@ -132,7 +132,7 @@ import {
     <div
       mznBackdrop
       [class]="overlayClass"
-      [container]="container()"
+      [container]="container() ?? null"
       [open]="open()"
       [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
       [disablePortal]="disablePortal()"

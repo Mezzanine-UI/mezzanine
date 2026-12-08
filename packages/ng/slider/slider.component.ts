@@ -85,7 +85,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
         [inputType]="'number'"
         [value]="startInputValue()"
         (valueChange)="onStartInputValueChange($event)"
-        [disabled]="disabled()"
+        [disabled]="disabled() ?? false"
       ></div>
     }
     @if (prefixIcon()) {
@@ -200,7 +200,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
         [inputType]="'number'"
         [value]="endInputValue()"
         (valueChange)="onEndInputValueChange($event)"
-        [disabled]="disabled()"
+        [disabled]="disabled() ?? false"
       ></div>
     }
     @if (suffixIcon()) {

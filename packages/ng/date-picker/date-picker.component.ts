@@ -414,7 +414,7 @@ export class MznDatePicker
     { read: ElementRef },
   );
 
-  protected readonly triggerElement = computed(() => this.triggerRef());
+  protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   readonly isOpen = signal(false);
   readonly internalValue = signal<DateType | undefined>(undefined);
