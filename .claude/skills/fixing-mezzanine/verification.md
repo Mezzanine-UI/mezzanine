@@ -34,7 +34,8 @@ Write the outcome in the PR: which cases failed, and that nothing else did.
 ## 2. Lint and types — `yarn check`
 
 ```bash
-yarn check                          # whole repo — run this before opening the PR
+yarn check                          # whole repo
+yarn check --templates              # whole repo, Angular templates included — what CI runs; run it before opening the PR
 yarn check --changed                # files changed against origin/main + uncommitted
 yarn check react                    # one whole project: core | system | icons | react | ng | vue | tools
 yarn check packages/react/src/<Component> packages/vue/<component> packages/ng/<component>
@@ -56,10 +57,16 @@ from your change.
 - Each project has a `tsconfig.check.json` (sources + specs + stories). Vue uses
   `vue-tsc`; Angular uses `tsc` by default.
 - **Angular templates:** plain `tsc` does not look inside templates. `--templates` runs
-  `ngc` with `strictTemplates` (~8s, never cached). It is **not part of the gate yet**:
-  it reports ~110 template type errors that predate this tooling (most in stories and
-  specs). Use it to check that the files you touched add none; the Angular Storybook AOT
-  build in CI remains the template safety net.
+  `ngc` with `strictTemplates` instead (~8s whenever an Angular file changed — it has no incremental mode), which also type-checks every
+  binding in components, specs and stories. It is **part of the gate**: CI runs
+  `yarn check --templates`, and `main` is clean under it. Use plain `yarn check` for the
+  fast loop and add `--templates` whenever you touched an Angular template, and always
+  before the PR.
+- What `--templates` typically catches: a value whose type the input does not accept
+  (`undefined` into a non-optional input, `string` into a union), a binding to something
+  that is not an input (`Can't bind to 'x'`), an `imports` entry the template never uses,
+  and a `??` whose left side can never be nullish. Fix the code; do not reach for `$any()`
+  unless two directives on one host genuinely disagree about an input's type.
 
 Speed, measured on this repo (cache lives in `node_modules/.cache/mzn-check`):
 
@@ -78,22 +85,20 @@ not wrong. If a result ever looks stale, rerun with `--no-cache`.
 
 ## 3. Baseline on `main` (for anything that is not green)
 
-`yarn check` is **not** one of these — it is clean on `main`. What is still red on `main`
-is Angular parity and `yarn check ng --templates`. Before blaming your change, measure
-the same check on `main` and compare counts:
+`yarn check` is **not** one of these — it is clean on `main`, with and without
+`--templates`. What is still red on `main` is Angular parity. Before blaming your change,
+measure the same check on `main` and compare counts:
 
 ```bash
 git stash            # or commit your work first
 git checkout main
-yarn parity -- <component>              # or: yarn check ng --templates
+yarn parity -- <component>
 git checkout -       # back to your branch
 git stash pop
 ```
 
 Known pre-existing failures at the time of writing (re-measure — do not trust blindly):
 
-- `yarn check ng --templates` → ~110 `strictTemplates` errors, mostly in stories and
-  specs.
 - `yarn parity -- <component>` (Angular) → non-zero diffs on most components (host
   structure, story markup, output naming, `data-*` attributes). Do not compare counts by
   hand: record `main` with `--save-baseline` and check your branch with `--baseline`

@@ -130,16 +130,16 @@ Work through these in order. Each one has caught real defects before.
 
 Run the gate in `verification.md`. Minimum, for every change:
 
-| Check          | Command                                                            | Pass condition                        |
-| -------------- | ------------------------------------------------------------------ | ------------------------------------- |
-| React unit     | `yarn nx test react --testPathPatterns=<Component>`                | all green                             |
-| Vue unit       | `cd packages/vue && npx vitest run <component>/`                   | all green                             |
-| Angular unit   | `cd packages/ng && npx jest <component>/`                          | all green                             |
-| Lint + types   | `yarn check <dir>…` while working, bare `yarn check` before the PR | **exit 0** — 0 errors, 0 warnings     |
-| Vue parity     | `yarn parity:vue -- <component>`                                   | 0 diffs                               |
-| Vue static     | `yarn parity:vue:lint-api && yarn parity:vue:lint-styles`          | 0 problems                            |
-| Angular parity | `yarn parity -- <component> --baseline` (record `main` first)      | **`+0 new`** against `main` baseline  |
-| Real browser   | Storybook + Playwright (`verification.md` §5)                      | when the bug is visual / timing / hit |
+| Check          | Command                                                                   | Pass condition                        |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------- |
+| React unit     | `yarn nx test react --testPathPatterns=<Component>`                       | all green                             |
+| Vue unit       | `cd packages/vue && npx vitest run <component>/`                          | all green                             |
+| Angular unit   | `cd packages/ng && npx jest <component>/`                                 | all green                             |
+| Lint + types   | `yarn check <dir>…` while working, `yarn check --templates` before the PR | **exit 0** — 0 errors, 0 warnings     |
+| Vue parity     | `yarn parity:vue -- <component>`                                          | 0 diffs                               |
+| Vue static     | `yarn parity:vue:lint-api && yarn parity:vue:lint-styles`                 | 0 problems                            |
+| Angular parity | `yarn parity -- <component> --baseline` (record `main` first)             | **`+0 new`** against `main` baseline  |
+| Real browser   | Storybook + Playwright (`verification.md` §5)                             | when the bug is visual / timing / hit |
 
 Rules:
 
@@ -210,7 +210,7 @@ Use `pr-template.md` exactly. Essentials:
 - [ ] Branched from fresh `main`
 - [ ] Every affected framework fixed, or the PR says why it is not affected
 - [ ] New tests fail without the fix, pass with it (revert check done)
-- [ ] `yarn check` (whole repo) exits 0 — no errors, no warnings
+- [ ] `yarn check --templates` (whole repo) exits 0 — no errors, no warnings
 - [ ] Unit tests green in each touched package
 - [ ] `parity:vue` 0 diffs; Angular parity `+0 new` against the `main` baseline
 - [ ] Real-browser check done when jsdom cannot see the bug

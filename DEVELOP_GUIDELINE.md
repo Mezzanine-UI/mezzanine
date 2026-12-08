@@ -376,13 +376,14 @@ yarn build
 #### 型別與 Lint 檢查：`yarn check`
 
 ```bash
-yarn check                                # 整個 repo（發 PR 前必跑）
+yarn check                                # 整個 repo
+yarn check --templates                    # 整個 repo，Angular 連樣板一起檢查（CI 跑這個，發 PR 前必跑）
 yarn check --changed                      # 只檢查相對 origin/main 有變動、以及尚未提交的檔案
 yarn check react                          # 整個 package：core | system | icons | react | ng | vue | tools
 yarn check packages/react/src/Button      # 任意檔案或資料夾，可一次給多個、可跨 package
 yarn check --lint-only <target>           # 只跑 ESLint
 yarn check --types-only <target>          # 只跑型別檢查
-yarn check ng --templates                 # Angular 改用 ngc，連樣板一起檢查
+yarn check ng --templates                 # 只檢查 Angular，改用 ngc（strictTemplates，約 8 秒）
 yarn check --no-cache <target>            # 忽略快取
 ```
 

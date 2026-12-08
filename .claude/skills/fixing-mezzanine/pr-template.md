@@ -49,7 +49,7 @@ Closes #<issue>
 - [x] Vue: `<command>` — <passed>/<total>
 - [x] Angular: `<command>` — <passed>/<total>
 - [x] Reverting the fix: <exactly which new tests fail>
-- [x] `yarn check` (whole repo) — exit 0
+- [x] `yarn check --templates` (whole repo) — exit 0
 - [x] `yarn parity:vue -- <component>` — 0 diffs
 - [x] `yarn parity -- <component> --baseline` (Angular) — +0 new, -<m> resolved against `main`
 - [x] <Real-browser check and its measured result>
@@ -90,7 +90,7 @@ None.
 
 - [x] 8 new focus-model specs per platform — all failed before the fix, pass after
 - [x] React `Drawer.spec.tsx` 67/67, Vue `drawer.spec.ts` 32/32, Angular `drawer.component.spec.ts` 15/15
-- [x] `yarn check` (whole repo): exit 0
+- [x] `yarn check --templates` (whole repo): exit 0
 - [x] `yarn parity:vue -- drawer`: 0 diffs
 - [x] `yarn parity -- drawer` (Angular): 23 diffs, identical to `main`
 - [ ] Manual Storybook keyboard check — not done
