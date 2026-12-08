@@ -1,10 +1,13 @@
 import { Meta, StoryObj } from '@storybook/react-webpack5';
-import { Key, useEffect, useState } from 'react';
+import { ComponentType, Key, useEffect, useState } from 'react';
 import Button, { ButtonGroup } from '../Button';
 import { createNotifier } from '.';
 import { NotifierData } from './typings';
 
 export default {
+  // A factory, not a component. Declared as one so the docs page can resolve
+  // its options table, which docgen reads from the first parameter.
+  component: createNotifier as unknown as ComponentType,
   title: 'Internal/Notifier',
 } as Meta;
 

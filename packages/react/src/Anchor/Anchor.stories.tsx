@@ -5,6 +5,7 @@ import AnchorGroup from './AnchorGroup';
 export default {
   title: 'Navigation/Anchor',
   component: Anchor,
+  subcomponents: { AnchorGroup },
 } satisfies Meta<typeof Anchor>;
 
 type Story = StoryObj<AnchorProps>;
@@ -100,7 +101,7 @@ const anchors: AnchorPropsWithAnchors['anchors'] = [
     href: '/?path=/story/navigation-anchor--all#anchor3',
     id: 'Anchor3',
     name: 'Anchor 3',
-    title: 'Anchor 3'
+    title: 'Anchor 3',
   },
   {
     href: '/?path=/story/navigation-anchor--all#anchor4',
@@ -118,12 +119,23 @@ export const All: Story = {
   render: () => (
     <div style={{ display: 'flex', flexFlow: 'column', gap: '24px' }}>
       <AnchorGroup>
-        <Anchor href="/?path=/story/navigation-anchor--all#child1" title="Child 1">
+        <Anchor
+          href="/?path=/story/navigation-anchor--all#child1"
+          title="Child 1"
+        >
           Child 1
         </Anchor>
-        <Anchor href="/?path=/story/navigation-anchor--all#child2" title="Child 2">
+        <Anchor
+          href="/?path=/story/navigation-anchor--all#child2"
+          title="Child 2"
+        >
           Child 2
-          <Anchor href="/?path=/story/navigation-anchor--all#child2-1" title="Child 2-1">Child 2-1</Anchor>
+          <Anchor
+            href="/?path=/story/navigation-anchor--all#child2-1"
+            title="Child 2-1"
+          >
+            Child 2-1
+          </Anchor>
         </Anchor>
       </AnchorGroup>
 

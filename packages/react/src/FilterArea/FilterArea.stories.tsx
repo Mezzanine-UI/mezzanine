@@ -17,6 +17,7 @@ import { SelectValue } from '../Select/typings';
 export default {
   title: 'Data Entry/FilterArea',
   component: FilterArea,
+  subcomponents: { Filter, FilterLine },
 } satisfies Meta<typeof FilterArea>;
 
 const autoCompleteOptions: SelectValue[] = [

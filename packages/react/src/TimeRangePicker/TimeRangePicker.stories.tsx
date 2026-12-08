@@ -9,6 +9,7 @@ import TimeRangePicker, { TimeRangePickerProps } from './TimeRangePicker';
 import { TimeRangePickerValue } from './useTimeRangePickerValue';
 
 export default {
+  component: TimeRangePicker,
   title: 'Data Entry/TimeRangePicker',
 } as Meta;
 

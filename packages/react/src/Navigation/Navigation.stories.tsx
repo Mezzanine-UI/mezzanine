@@ -23,6 +23,8 @@ import Badge from '../Badge';
 import NavigationOptionCategory from './NavigationOptionCategory';
 
 export default {
+  component: Navigation,
+  subcomponents: { NavigationFooter, NavigationHeader, NavigationOption },
   title: 'Navigation/Navigation',
 } as Meta;
 

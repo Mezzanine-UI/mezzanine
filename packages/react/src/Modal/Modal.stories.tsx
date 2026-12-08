@@ -10,9 +10,11 @@ import Modal, {
 import Button from '../Button';
 import { ModalType } from '@mezzanine-ui/core/modal';
 import Typography from '../Typography';
+import { ModalFooter, ModalHeader } from '.';
 
 export default {
   component: Modal,
+  subcomponents: { ModalFooter, ModalHeader },
   title: 'Feedback/Modal',
 } as Meta<typeof Modal>;
 

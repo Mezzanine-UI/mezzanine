@@ -9,6 +9,7 @@ import Typography from '../Typography';
 import DescriptionContent from './DescriptionContent';
 
 export default {
+  component: DescriptionContent,
   title: 'Data Display/Description/DescriptionContent',
 } as Meta;
 

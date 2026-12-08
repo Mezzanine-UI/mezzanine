@@ -6,8 +6,11 @@ import CalendarMethodsLuxon from '@mezzanine-ui/core/calendarMethodsLuxon';
 import { useState } from 'react';
 import { CalendarConfigProvider } from '../Calendar';
 import TimePanel, { TimePanelProps } from './TimePanel';
+import TimePanelColumn from './TimePanelColumn';
 
 export default {
+  component: TimePanel,
+  subcomponents: { TimePanelColumn },
   title: 'Internal/Time Panel',
 } as Meta;
 

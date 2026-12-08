@@ -4,6 +4,8 @@ import Tab, { TabItem } from '.';
 import { FolderIcon } from '@mezzanine-ui/icons';
 
 export default {
+  component: Tab,
+  subcomponents: { TabItem },
   title: 'Navigation/Tab',
 } as Meta;
 

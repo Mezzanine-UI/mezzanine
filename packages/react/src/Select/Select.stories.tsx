@@ -3,10 +3,12 @@ import { Meta, StoryObj } from '@storybook/react-webpack5';
 import { useCallback, useRef, useState } from 'react';
 import Select from '.';
 import Typography from '../Typography';
+import { SelectTrigger } from '.';
 
 export default {
   title: 'Data Entry/Select',
   component: Select,
+  subcomponents: { SelectTrigger },
   argTypes: {
     clearable: {
       control: { type: 'boolean' },

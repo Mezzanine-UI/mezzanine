@@ -5,6 +5,7 @@ import DescriptionContent from './DescriptionContent';
 import DescriptionGroup from './DescriptionGroup';
 
 export default {
+  component: DescriptionGroup,
   title: 'Data Display/Description/DescriptionGroup',
 } as Meta;
 

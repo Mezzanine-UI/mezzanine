@@ -8,6 +8,7 @@ import { parseNumberWithCommas } from '../utils/parse-number-with-commas';
 import { PasswordStrengthIndicatorProps } from './PasswordStrengthIndicator';
 
 export default {
+  component: Input,
   title: 'Data Entry/Input',
 };
 

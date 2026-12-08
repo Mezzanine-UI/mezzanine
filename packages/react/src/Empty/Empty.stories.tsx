@@ -5,6 +5,7 @@ import { EmptyProps } from './typings';
 import Button from '../Button';
 
 export default {
+  component: Empty,
   title: 'Feedback/Empty',
 } as Meta;
 

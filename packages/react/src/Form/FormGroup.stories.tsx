@@ -4,6 +4,7 @@ import Input from '../Input';
 import { FormField, FormGroup } from '.';
 
 export default {
+  component: FormGroup,
   title: 'Data Entry/Form/FormGroup',
 } as Meta;
 

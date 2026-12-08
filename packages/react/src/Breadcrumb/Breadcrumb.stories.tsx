@@ -6,6 +6,7 @@ import BreadcrumbItem from './BreadcrumbItem';
 export default {
   title: 'Navigation/Breadcrumb',
   component: Breadcrumb,
+  subcomponents: { BreadcrumbItem },
 } satisfies Meta<typeof Breadcrumb>;
 
 type Story = StoryObj<BreadcrumbProps>;

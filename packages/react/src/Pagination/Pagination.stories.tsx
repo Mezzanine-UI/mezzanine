@@ -1,8 +1,12 @@
 import { StoryFn, Meta } from '@storybook/react-webpack5';
 import { useState } from 'react';
 import Pagination, { PaginationProps } from './Pagination';
+import PaginationItem from './PaginationItem';
+import PaginationJumper from './PaginationJumper';
 
 export default {
+  component: Pagination,
+  subcomponents: { PaginationItem, PaginationJumper },
   title: 'Navigation/Pagination',
 } as Meta;
 

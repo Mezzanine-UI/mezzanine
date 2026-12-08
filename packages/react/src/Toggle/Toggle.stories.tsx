@@ -2,6 +2,7 @@ import { Meta, StoryFn } from '@storybook/react-webpack5';
 import Toggle, { ToggleProps } from '.';
 
 export default {
+  component: Toggle,
   title: 'Data Entry/Toggle',
 } as Meta;
 
