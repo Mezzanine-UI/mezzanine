@@ -386,31 +386,33 @@ export const Addable_Interactive = {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <TagGroup>
-          {selections.map((selection) => (
+          {[
+            ...selections.map((selection) => (
+              <Tag
+                key={selection.id}
+                label={selection.name}
+                type="dismissable"
+                onClose={() =>
+                  setSelections((prev) =>
+                    prev.filter((s) => s.id !== selection.id),
+                  )
+                }
+              />
+            )),
             <Tag
-              key={selection.id}
-              label={selection.name}
-              type="dismissable"
-              onClose={() =>
-                setSelections((prev) =>
-                  prev.filter((s) => s.id !== selection.id),
-                )
-              }
-            />
-          ))}
-          <Tag
-            label={open ? '收起選單' : '新增標籤'}
-            type="addable"
-            onMouseDown={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              setOpen((prev) => !prev);
-            }}
-          />
+              key="addable-trigger"
+              label={open ? '收起選單' : '新增標籤'}
+              type="addable"
+              onMouseDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setOpen((prev) => !prev);
+              }}
+            />,
+          ]}
         </TagGroup>
         <AutoComplete
           addable
-          fullWidth
           inputPosition="inside"
           mode="multiple"
           onChange={setSelections}
