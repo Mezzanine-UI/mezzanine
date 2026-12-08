@@ -101,7 +101,7 @@ async function fetchIndex(url: string): Promise<StoryIndex> {
 }
 
 function lastTitleSegment(title: string): string {
-  return title.split('/').pop()!.replace(/\s+/g, '');
+  return (title.split('/').pop() ?? '').replace(/\s+/g, '');
 }
 
 function componentSlug(title: string): string {
@@ -991,7 +991,9 @@ async function main(): Promise<void> {
   const reactByComp = groupByComponent(reactIndex);
   const targetByComp = groupByComponent(targetIndex);
 
-  const components = all ? [...reactByComp.keys()].sort() : [component!];
+  // `main` has already exited when neither `--all` nor a component is given.
+  const components =
+    all || !component ? [...reactByComp.keys()].sort() : [component];
   const browser = await chromium.launch();
   let totalDiffs = 0;
   let totalAdded = 0;
@@ -1007,6 +1009,7 @@ async function main(): Promise<void> {
   for (const c of components) {
     const reactIds = reactByComp.get(c) ?? [];
     if (reactIds.length === 0) {
+      // eslint-disable-next-line no-console
       console.log(`! ${c}: no React stories found, skipping`);
       continue;
     }
@@ -1060,6 +1063,7 @@ async function main(): Promise<void> {
       summary.push({ component: c, count: diffs.length });
     }
 
+    // eslint-disable-next-line no-console
     console.log(
       baseline
         ? `${baseline.added.length === 0 ? 'OK' : 'XX'} ${c}: ` +
@@ -1095,6 +1099,7 @@ async function main(): Promise<void> {
       );
     }
   }
+  // eslint-disable-next-line no-console
   console.log(footer.join('\n'));
 
   if (shouldCompareBaseline) {
