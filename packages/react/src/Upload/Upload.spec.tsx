@@ -313,7 +313,7 @@ describe('<Upload />', () => {
         | ((fileIndex: number, progress: number) => void)
         | undefined;
 
-      const onUpload = jest.fn().mockImplementation((files, setProgress) => {
+      const onUpload = jest.fn().mockImplementation((_files, setProgress) => {
         progressCallback = setProgress;
         return Promise.resolve([{ id: 'backend-id-1' }]);
       });
