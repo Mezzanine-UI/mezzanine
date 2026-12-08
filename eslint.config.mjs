@@ -25,6 +25,18 @@ export default tseslint.config(
       '**/*.mdx',
       '**/*.html',
       '.storybook/**',
+      // Local agent worktrees are full copies of this repository.
+      '.claude/**',
+      // Generated output.
+      '**/storybook-static/**',
+      '**/storybook-ng-static/**',
+      '**/storybook-vue-static/**',
+      '.storybook-ng/preview.js',
+      '.angular/**',
+      '.yarn/**',
+      'tools/parity/.out/**',
+      'tools/parity/.out-vue/**',
+      'tools/parity/.baseline/**',
     ],
   },
 
@@ -136,7 +148,14 @@ export default tseslint.config(
   // rule in CLAUDE.md. Essential keeps the genuine bug-catchers
   // (`vue/no-mutating-props`, `vue/require-v-for-key`, …) without the
   // stylistic opinions.
-  ...vuePlugin.configs['flat/essential'],
+  //
+  // Every entry is pinned to `.vue` files. The preset's rule entries carry no
+  // `files` of their own, so spread as-is they apply repo-wide and
+  // `vue/multi-word-component-names` reports React's `Drawer.stories.tsx`.
+  ...vuePlugin.configs['flat/essential'].map((config) => ({
+    ...config,
+    files: ['**/*.vue'],
+  })),
   {
     /**
      * `packages/vue` has no React in it, but its `.ts` files — stories and
