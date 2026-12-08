@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 
 export interface MznStepperStateOptions {
   /**
@@ -21,8 +21,8 @@ export interface MznStepperStateOptions {
  * 維護當前步驟索引，並提供 `nextStep`、`prevStep`、`goToStep` 等導航方法，
  * 同時暴露 `isFirstStep` 與 `isLastStep` 兩個信號以簡化邊界判斷。
  *
- * 可手動實例化（`new MznStepperState({ totalSteps: 3 })`）
- * 或作為可注入服務透過 DI 提供。
+ * 以 `new MznStepperState({ totalSteps: 3 })` 實例化；建構參數是一般的設定物件，
+ * 因此不是可注入的服務。
  *
  * @example
  * ```ts
@@ -43,7 +43,6 @@ export interface MznStepperStateOptions {
  *
  * @see {@link MznStepper} 搭配的元件
  */
-@Injectable()
 export class MznStepperState {
   private readonly _totalSteps: number;
   private readonly _currentStep = signal(0);
