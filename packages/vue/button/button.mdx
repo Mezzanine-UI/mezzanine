@@ -1,0 +1,31 @@
+import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+通用按鈕元件，支援多種外觀變體與尺寸。
+
+`variant` 控制外觀，`iconType` 決定圖示的位置（`leading`、`trailing` 或 `icon-only`）。
+當 `iconType` 為 `icon-only` 時，預設 slot 的內容會作為 tooltip 的提示文字而不是按鈕文字。
+`loading` 會以轉圈取代圖示，並擋下點擊。
+
+```vue
+<script setup lang="ts">
+import { MznButton } from '@mezzanine-ui/vue/button';
+import { PlusIcon } from '@mezzanine-ui/icons';
+</script>
+
+<template>
+  <MznButton variant="base-primary">送出</MznButton>
+  <MznButton :icon="PlusIcon" icon-type="leading" variant="outlined-primary">
+    新增項目
+  </MznButton>
+  <MznButton :icon="PlusIcon" icon-type="icon-only">新增</MznButton>
+</template>
+```
+
+[Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/vue/button/button.vue)
+
+<ArgTypes of={ButtonStories} />

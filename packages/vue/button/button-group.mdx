@@ -1,0 +1,27 @@
+import { Meta, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as ButtonGroupStories from './button-group.stories';
+
+<Meta of={ButtonGroupStories} />
+
+# ButtonGroup
+
+按鈕群組，將多個 `MznButton` 水平或垂直排列。
+
+群組的 `disabled`、`size`、`variant` 會填補子按鈕未指定的同名 prop，子按鈕自己指定的一律優先。
+
+```vue
+<script setup lang="ts">
+import { MznButton, MznButtonGroup } from '@mezzanine-ui/vue/button';
+</script>
+
+<template>
+  <MznButtonGroup size="large" variant="base-secondary">
+    <MznButton>取消</MznButton>
+    <MznButton variant="base-primary">確認</MznButton>
+  </MznButtonGroup>
+</template>
+```
+
+[Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/vue/button/button-group.vue)
+
+<ArgTypes of={ButtonGroupStories} />
