@@ -54,6 +54,7 @@ jobs:
           yarn parity:vue:lint-api
           yarn parity:vue:lint-styles
           yarn parity:stories
+          yarn parity:test
 
       - name: Lint ng-content selectors (parity guard)
         run: yarn parity:lint-ng-content

@@ -7,8 +7,11 @@ import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue'
 import MznTimePicker from './time-picker.vue';
 import type { TimePickerProps } from './time-picker.types';
 import MznTypography from '../typography/typography.vue';
+import MznTimePickerPanel from './time-picker-panel.vue';
 
 export default {
+  component: MznTimePicker,
+  subcomponents: { MznTimePickerPanel },
   title: 'Data Entry/TimePicker',
 } as Meta;
 

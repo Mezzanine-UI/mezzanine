@@ -6,8 +6,11 @@ import moment from 'moment';
 import { CalendarConfigProvider } from '../Calendar';
 import TimePicker, { TimePickerProps } from './TimePicker';
 import Typography from '../Typography';
+import TimePickerPanel from './TimePickerPanel';
 
 export default {
+  component: TimePicker,
+  subcomponents: { TimePickerPanel },
   title: 'Data Entry/TimePicker',
 } as Meta;
 

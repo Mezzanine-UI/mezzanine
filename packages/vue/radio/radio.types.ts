@@ -1,4 +1,3 @@
-import type { InputCheckSize } from '@mezzanine-ui/core/_internal/input-check';
 import type { RadioSize, RadioType } from '@mezzanine-ui/core/radio';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import type { InputHTMLAttributes } from 'vue';
@@ -51,7 +50,7 @@ export interface RadioProps extends Omit<InputCheckProps, 'control'> {
    * The size of radio.
    * @default 'main'
    */
-  size?: InputCheckSize | RadioSize;
+  size?: RadioSize;
   /**
    * The type of radio.
    * @default 'radio'

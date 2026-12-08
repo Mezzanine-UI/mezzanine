@@ -16,6 +16,7 @@ import AccordionActions from './AccordionActions';
 import AccordionGroup from './AccordionGroup';
 
 export default {
+  component: Accordion,
   title: 'Data Display/Accordion',
 };
 

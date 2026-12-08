@@ -5,6 +5,7 @@ import { radioClasses } from '@mezzanine-ui/core/radio';
 import { LightIcon } from '@mezzanine-ui/icons';
 import MznRadio from './radio.vue';
 import MznRadioGroup from './radio-group.vue';
+import type { RadioProps } from './radio.types';
 
 describe('<MznRadio />', () => {
   it('should render a radio input inside a label', () => {
@@ -150,6 +151,15 @@ describe('<MznRadio />', () => {
         wrapper.get('input[type="text"]').element,
       );
     });
+  });
+});
+
+describe('RadioProps', () => {
+  it('should not accept the minor size, which only a group can set', () => {
+    // @ts-expect-error -- React's RadioSize excludes 'minor', and so must Vue's.
+    const props: RadioProps = { size: 'minor' };
+
+    expect(props.size).toBe('minor');
   });
 });
 

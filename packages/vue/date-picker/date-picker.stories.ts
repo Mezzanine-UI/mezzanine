@@ -14,10 +14,12 @@ import MznTypography from '../typography/typography.vue';
 import MznCalendarConfigProviderDayjs from '../calendar/calendar-config-provider-dayjs.vue';
 import MznCalendarConfigProviderLuxon from '../calendar/calendar-config-provider-luxon.vue';
 import MznCalendarConfigProviderMoment from '../calendar/calendar-config-provider-moment.vue';
+import MznDatePickerCalendar from './date-picker-calendar.vue';
 
 const meta: Meta<typeof MznDatePicker> = {
   title: 'Data Entry/DatePicker',
   component: MznDatePicker,
+  subcomponents: { MznDatePickerCalendar },
 };
 
 export default meta;

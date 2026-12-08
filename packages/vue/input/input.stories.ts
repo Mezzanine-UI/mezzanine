@@ -10,6 +10,7 @@ import type { InputProps } from './input.types';
 import type { PasswordStrengthIndicatorProps } from './password-strength-indicator.types';
 
 export default {
+  component: MznInput,
   title: 'Data Entry/Input',
 } as Meta;
 

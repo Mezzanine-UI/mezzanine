@@ -5,6 +5,8 @@ import MznTab from './tab.vue';
 import MznTabItem from './tab-item.vue';
 
 export default {
+  component: MznTab,
+  subcomponents: { MznTabItem },
   title: 'Navigation/Tab',
 } satisfies Meta;
 

@@ -1,0 +1,65 @@
+import { Meta, ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as LayoutStories from './layout.stories';
+
+<Meta of={LayoutStories} />
+
+# Layout
+
+頁面版面：導航、左面板、主要區域、右面板。
+
+slot 裡的順序無所謂，會依元件種類重新排成正確的 DOM 順序；導航另外被包進自己的容器裡。
+
+```vue
+<script setup lang="ts">
+import { MznLayout, MznLayoutMain } from '@mezzanine-ui/vue/layout';
+</script>
+
+<template>
+  <MznLayout>
+    <MznNavigation>...</MznNavigation>
+    <MznLayoutMain>...</MznLayoutMain>
+  </MznLayout>
+</template>
+```
+
+[Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/vue/layout/layout.vue)
+
+<ArgTypes of={LayoutStories} />
+
+## Narrow viewports
+
+`MznLayoutMain` 的內容寬度至少為 `--mzn-spacing-size-container-expanded`（720px）。視窗比「導航加上這個寬度」還窄時，內容會橫向捲動。有兩個不必覆寫元件樣式的選項：
+
+- **讓內容可以縮小**：在 `MznLayout`（或任一祖先）設定 `--mzn-layout-main-content-min-inline-size`，例如 `0`。
+- **讓水平捲軸留在視窗內**：對 `MznLayoutMain` 傳入 `:scrollbar-props="{ maxHeight: '100dvh' }"`。主要區域改為在視窗內捲動，水平捲軸就會貼在視窗底部。前提是 `MznLayout` 從頁面頂端開始。
+
+```vue
+<template>
+  <MznLayout :style="{ '--mzn-layout-main-content-min-inline-size': '0' }">
+    <MznLayoutMain :scrollbar-props="{ maxHeight: '100dvh' }">…</MznLayoutMain>
+  </MznLayout>
+</template>
+```
+
+<Canvas of={LayoutStories.NarrowViewport} />
+
+## Width limits
+
+`MznLayoutLeftPanel` 與 `MznLayoutRightPanel` 的寬度可在 `minWidth`（預設 `240`）與 `maxWidth`（預設無上限）之間調整。拖曳、方向鍵與 `defaultWidth` 都會被限制在這個範圍內，分隔線也會透過 `aria-valuemin`／`aria-valuemax` 宣告範圍。不論 `maxWidth` 多大，面板都不會超過主要區域能讓出的空間。
+
+請使用這些 prop，而不是在面板上寫 CSS `min-inline-size`／`max-inline-size`：CSS 只會在視覺上擋住面板，面板內部記錄的寬度仍會超出限制。
+
+```vue
+<template>
+  <MznLayoutRightPanel
+    :default-width="400"
+    :max-width="560"
+    :min-width="360"
+    open
+  >
+    …
+  </MznLayoutRightPanel>
+</template>
+```
+
+<Canvas of={LayoutStories.WidthLimits} />

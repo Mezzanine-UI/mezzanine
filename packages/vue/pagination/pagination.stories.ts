@@ -2,8 +2,12 @@ import type { Meta, StoryFn } from '@storybook/vue3-vite';
 import { ref } from 'vue';
 import MznPagination from './pagination.vue';
 import type { PaginationProps } from './pagination.types';
+import MznPaginationItem from './pagination-item.vue';
+import MznPaginationJumper from './pagination-jumper.vue';
 
 export default {
+  component: MznPagination,
+  subcomponents: { MznPaginationItem, MznPaginationJumper },
   title: 'Navigation/Pagination',
 } as Meta;
 

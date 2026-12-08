@@ -6,6 +6,7 @@ import Typography from '../Typography';
 import { MinusIcon, PlusIcon } from '@mezzanine-ui/icons';
 
 export default {
+  component: Slider,
   title: 'Data Entry/Slider',
 } as Meta;
 
@@ -211,7 +212,9 @@ export const WithIconCustomClick: StoryFn = () => {
       }}
     >
       <div style={{ display: 'grid', gap: '0.5rem' }}>
-        <Typography variant="h3">Single - 自訂 onClick（每次 +/- 10）</Typography>
+        <Typography variant="h3">
+          Single - 自訂 onClick（每次 +/- 10）
+        </Typography>
         <Typography variant="body">
           透過 onPrefixIconClick / onSuffixIconClick 自訂點擊行為。
         </Typography>
@@ -227,7 +230,9 @@ export const WithIconCustomClick: StoryFn = () => {
       </div>
 
       <div style={{ display: 'grid', gap: '0.5rem' }}>
-        <Typography variant="h3">Range - 自訂 onClick（整體位移 10）</Typography>
+        <Typography variant="h3">
+          Range - 自訂 onClick（整體位移 10）
+        </Typography>
         <Typography variant="body">
           onPrefixIconClick 整體左移，onSuffixIconClick 整體右移。
         </Typography>
@@ -237,10 +242,16 @@ export const WithIconCustomClick: StoryFn = () => {
           prefixIcon={MinusIcon}
           suffixIcon={PlusIcon}
           onPrefixIconClick={() =>
-            setRangeValue((v) => [Math.max(0, v[0] - 10), Math.max(v[0] - 10 + (v[1] - v[0]), 0)])
+            setRangeValue((v) => [
+              Math.max(0, v[0] - 10),
+              Math.max(v[0] - 10 + (v[1] - v[0]), 0),
+            ])
           }
           onSuffixIconClick={() =>
-            setRangeValue((v) => [Math.min(v[0] + 10, 100), Math.min(v[1] + 10, 100)])
+            setRangeValue((v) => [
+              Math.min(v[0] + 10, 100),
+              Math.min(v[1] + 10, 100),
+            ])
           }
         />
         <Typography variant="h3">
@@ -265,7 +276,9 @@ export const WithIcon: StoryFn = () => {
     >
       <div style={{ display: 'grid', gap: '0.5rem' }}>
         <Typography variant="h3">Single</Typography>
-        <Typography variant="body">透過點擊（Click）圖示（Icon）來觸發值的變化。</Typography>
+        <Typography variant="body">
+          透過點擊（Click）圖示（Icon）來觸發值的變化。
+        </Typography>
         <Slider
           value={singleValue}
           onChange={setSingleValue}
@@ -277,7 +290,9 @@ export const WithIcon: StoryFn = () => {
 
       <div style={{ display: 'grid', gap: '0.5rem' }}>
         <Typography variant="h3">Range</Typography>
-        <Typography variant="body">點擊「-」減少下限，點擊「+」增加上限。</Typography>
+        <Typography variant="body">
+          點擊「-」減少下限，點擊「+」增加上限。
+        </Typography>
         <Slider
           value={rangeValue}
           onChange={setRangeValue}

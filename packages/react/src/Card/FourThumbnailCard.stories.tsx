@@ -12,6 +12,7 @@ import type { FourThumbnailCardComponentProps } from './FourThumbnailCard';
 export default {
   title: 'Data Display/Card/FourThumbnailCard',
   component: FourThumbnailCard,
+  subcomponents: { Thumbnail },
 } satisfies Meta<typeof FourThumbnailCard>;
 
 type Story = StoryObj<FourThumbnailCardComponentProps>;

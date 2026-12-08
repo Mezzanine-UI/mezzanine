@@ -7,6 +7,8 @@ import { useStepper } from './useStepper';
 import { StepperProps } from './typings';
 
 export default {
+  component: Stepper,
+  subcomponents: { Step },
   title: 'Navigation/Stepper',
 } as Meta;
 

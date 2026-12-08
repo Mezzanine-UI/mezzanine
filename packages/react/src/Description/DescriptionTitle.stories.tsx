@@ -3,6 +3,7 @@ import { QuestionOutlineIcon } from '@mezzanine-ui/icons';
 import DescriptionTitle from './DescriptionTitle';
 
 export default {
+  component: DescriptionTitle,
   title: 'Data Display/Description/DescriptionTitle',
 } as Meta;
 

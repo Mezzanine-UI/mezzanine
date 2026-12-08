@@ -21,7 +21,7 @@ import Input from '../Input';
 import Radio, { RadioGroup } from '../Radio';
 import Switch from '../Toggle';
 import Textarea from '../Textarea';
-import { FormField, FormGroup } from '.';
+import { FormField, FormGroup, FormHintText, FormLabel } from '.';
 import { SeverityWithInfo } from '@mezzanine-ui/system/severity';
 
 const hintTextIconOptions = {
@@ -37,6 +37,8 @@ const hintTextIconOptions = {
 type HintTextIconOptionKey = keyof typeof hintTextIconOptions;
 
 export default {
+  component: FormField,
+  subcomponents: { FormHintText, FormLabel },
   title: 'Data Entry/Form',
 } as Meta;
 

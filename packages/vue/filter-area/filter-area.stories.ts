@@ -19,6 +19,7 @@ import type { FilterAreaProps } from './filter-area.types';
 export default {
   title: 'Data Entry/FilterArea',
   component: MznFilterArea,
+  subcomponents: { MznFilter, MznFilterLine },
 } satisfies Meta<typeof MznFilterArea>;
 
 const autoCompleteOptions: SelectValue[] = [

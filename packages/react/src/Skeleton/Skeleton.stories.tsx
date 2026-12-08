@@ -3,6 +3,7 @@ import Skeleton from '.';
 import Typography from '../Typography';
 
 export default {
+  component: Skeleton,
   title: 'Feedback/Skeleton',
 } as Meta;
 

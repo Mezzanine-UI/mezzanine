@@ -21,10 +21,28 @@ import { Temporal } from '@js-temporal/polyfill';
 // Register the polyfill so CalendarMethodsTemporal can use globalThis.Temporal.
 (globalThis as { Temporal?: unknown }).Temporal = Temporal;
 import CalendarMethodsTemporal from '@mezzanine-ui/core/calendarMethodsTemporal';
+import {
+  CalendarCell,
+  CalendarControls,
+  CalendarDayOfWeek,
+  CalendarDays,
+  CalendarMonths,
+  CalendarWeeks,
+  CalendarYears,
+} from '.';
 
 const meta: Meta<typeof Calendar> = {
   title: 'Internal/Calendar',
   component: Calendar,
+  subcomponents: {
+    CalendarCell,
+    CalendarControls,
+    CalendarDayOfWeek,
+    CalendarDays,
+    CalendarMonths,
+    CalendarWeeks,
+    CalendarYears,
+  },
 };
 
 export default meta;

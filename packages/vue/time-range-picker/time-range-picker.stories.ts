@@ -10,6 +10,7 @@ import type { TimeRangePickerProps } from './time-range-picker.types';
 import type { TimeRangePickerValue } from './use-time-range-picker-value';
 
 export default {
+  component: MznTimeRangePicker,
   title: 'Data Entry/TimeRangePicker',
 } as Meta;
 

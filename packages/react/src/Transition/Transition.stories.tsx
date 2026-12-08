@@ -11,8 +11,11 @@ import Icon from '../Icon';
 import Toggle from '../Toggle';
 import Button from '../Button';
 import { Fade, Rotate, Scale, TranslateFrom, Translate, Slide } from '.';
+import Transition from './Transition';
 
 export default {
+  component: Transition,
+  subcomponents: { Fade, Rotate, Scale, Slide, Translate },
   title: 'Motion/Transition',
 } as Meta;
 

@@ -12,6 +12,8 @@ import Radio, {
 } from '.';
 
 export default {
+  component: Radio,
+  subcomponents: { RadioGroup },
   title: 'Data Entry/Radio',
 };
 

@@ -3,6 +3,7 @@ import MznToggle from './toggle.vue';
 import type { ToggleProps } from './toggle.types';
 
 export default {
+  component: MznToggle,
   title: 'Data Entry/Toggle',
 } as Meta;
 

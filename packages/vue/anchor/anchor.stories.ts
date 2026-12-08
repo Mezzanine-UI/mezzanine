@@ -6,6 +6,7 @@ import type { AnchorPropsWithAnchors } from './anchor.types';
 export default {
   title: 'Navigation/Anchor',
   component: MznAnchor,
+  subcomponents: { MznAnchorGroup },
 } satisfies Meta<typeof MznAnchor>;
 
 type Story = StoryObj;

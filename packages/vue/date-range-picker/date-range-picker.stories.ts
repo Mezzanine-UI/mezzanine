@@ -13,9 +13,11 @@ import MznTypography from '../typography/typography.vue';
 import MznCalendarConfigProviderDayjs from '../calendar/calendar-config-provider-dayjs.vue';
 import MznCalendarConfigProviderLuxon from '../calendar/calendar-config-provider-luxon.vue';
 import MznCalendarConfigProviderMoment from '../calendar/calendar-config-provider-moment.vue';
+import MznDateRangePickerCalendar from './date-range-picker-calendar.vue';
 
 const meta: Meta<typeof MznDateRangePicker> = {
   component: MznDateRangePicker,
+  subcomponents: { MznDateRangePickerCalendar },
   title: 'Data Entry/DateRangePicker',
 };
 

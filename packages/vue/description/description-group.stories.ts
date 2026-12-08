@@ -5,6 +5,7 @@ import MznDescriptionGroup from './description-group.vue';
 import MznDescription from './description.vue';
 
 export default {
+  component: MznDescriptionGroup,
   title: 'Data Display/Description/DescriptionGroup',
 } as Meta;
 

@@ -28,6 +28,8 @@ import MznTextarea from '../textarea/textarea.vue';
 import MznSwitch from '../toggle/toggle.vue';
 import MznFormField from './form-field.vue';
 import MznFormGroup from './form-group.vue';
+import MznFormHintText from './form-hint-text.vue';
+import MznFormLabel from './form-label.vue';
 
 const hintTextIconOptions = {
   none: undefined,
@@ -42,6 +44,8 @@ const hintTextIconOptions = {
 type HintTextIconOptionKey = keyof typeof hintTextIconOptions;
 
 export default {
+  component: MznFormField,
+  subcomponents: { MznFormHintText, MznFormLabel },
   title: 'Data Entry/Form',
 } as Meta;
 

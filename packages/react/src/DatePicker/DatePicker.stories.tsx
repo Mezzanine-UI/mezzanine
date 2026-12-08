@@ -13,10 +13,12 @@ import {
   CalendarConfigProviderLuxon,
   CalendarConfigProviderMoment,
 } from '../Calendar';
+import DatePickerCalendar from './DatePickerCalendar';
 
 const meta: Meta<typeof DatePicker> = {
   title: 'Data Entry/DatePicker',
   component: DatePicker,
+  subcomponents: { DatePickerCalendar },
 };
 
 export default meta;

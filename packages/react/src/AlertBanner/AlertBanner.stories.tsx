@@ -2,6 +2,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5';
 import { useCallback, useEffect } from 'react';
 import AlertBanner from '.';
 import Button, { ButtonGroup } from '../Button';
+import { AlertBannerComponent } from './AlertBanner';
 
 function formatMessage(content: string) {
   const now = new Date();
@@ -13,6 +14,7 @@ function formatMessage(content: string) {
 }
 
 export default {
+  component: AlertBannerComponent,
   title: 'Feedback/Alert Banner',
 } as Meta;
 
@@ -27,7 +29,7 @@ function InfoExample() {
         {
           content: '了解更多',
           onClick: () => {
-            console.warn('on click:了解更多')
+            console.warn('on click:了解更多');
           },
         },
       ],
@@ -48,7 +50,7 @@ function InfoExample() {
           {
             content: '了解更多',
             onClick: () => {
-              console.warn('on click:了解更多')
+              console.warn('on click:了解更多');
             },
           },
         ]}
@@ -75,13 +77,13 @@ function WarningExample() {
         {
           content: '查看詳情',
           onClick: () => {
-            console.warn('on click:查看詳情')
+            console.warn('on click:查看詳情');
           },
         },
         {
           content: '忽略',
           onClick: () => {
-            console.warn('on click:忽略')
+            console.warn('on click:忽略');
           },
         },
       ],
@@ -102,13 +104,13 @@ function WarningExample() {
           {
             content: '查看詳情',
             onClick: () => {
-              console.warn('on click:查看詳情')
+              console.warn('on click:查看詳情');
             },
           },
           {
             content: '忽略',
             onClick: () => {
-              console.warn('on click:忽略')
+              console.warn('on click:忽略');
             },
           },
         ]}
@@ -135,13 +137,13 @@ function ErrorExample() {
         {
           content: '重試',
           onClick: () => {
-            console.warn('on click:重試')
+            console.warn('on click:重試');
           },
         },
         {
           content: '取消',
           onClick: () => {
-            console.warn('on click:取消')
+            console.warn('on click:取消');
           },
         },
       ],
@@ -162,13 +164,13 @@ function ErrorExample() {
           {
             content: '重試',
             onClick: () => {
-              console.warn('on click:重試')
+              console.warn('on click:重試');
             },
           },
           {
             content: '取消',
             onClick: () => {
-              console.warn('on click:取消')
+              console.warn('on click:取消');
             },
           },
         ]}
@@ -245,18 +247,18 @@ function ActionsExample() {
         {
           content: '檢視紀錄',
           onClick: () => {
-            console.warn('on click:檢視紀錄')
+            console.warn('on click:檢視紀錄');
           },
         },
         {
           content: '瞭解更多',
           onClick: () => {
-            console.warn('on click:瞭解更多')
+            console.warn('on click:瞭解更多');
           },
         },
       ],
       onClose: () => {
-        console.warn('on close: Info AlertBanner')
+        console.warn('on close: Info AlertBanner');
       },
     });
   }, []);
@@ -271,18 +273,18 @@ function ActionsExample() {
         {
           content: '查看詳情',
           onClick: () => {
-            console.warn('on click:查看詳情')
+            console.warn('on click:查看詳情');
           },
         },
         {
           content: '忽略',
           onClick: () => {
-            console.warn('on click:忽略')
+            console.warn('on click:忽略');
           },
         },
       ],
       onClose: () => {
-        console.warn('on close: Warning AlertBanner')
+        console.warn('on close: Warning AlertBanner');
       },
     });
   }, []);
@@ -293,18 +295,18 @@ function ActionsExample() {
         {
           content: '重試',
           onClick: () => {
-            console.warn('on click:重試')
+            console.warn('on click:重試');
           },
         },
         {
           content: '取消',
           onClick: () => {
-            console.warn('on click:取消')
+            console.warn('on click:取消');
           },
         },
       ],
       onClose: () => {
-        console.warn('on close: Error AlertBanner')
+        console.warn('on close: Error AlertBanner');
       },
     });
   }, []);

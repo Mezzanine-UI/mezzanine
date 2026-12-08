@@ -268,9 +268,11 @@ export interface TableProps<T extends TableDataSource = TableDataSource> {
    * or non-positive values are ignored, so stale persisted widths stay valid.
    * Leave undefined for uncontrolled mode (the table keeps widths internally).
    * Only takes effect when `resizable` is true.
-   * @example
+   *
+   * ```vue
    * <!-- Persist widths: v-model writes back the widths reported on mouseup -->
    * <MznTable v-model:column-widths="widths" :columns="columns" :data-source="data" resizable />
+   * ```
    */
   columnWidths?: Record<string, number>;
   /**
@@ -383,9 +385,11 @@ export interface TableProps<T extends TableDataSource = TableDataSource> {
    * Ignored when `nested` is true, because nested tables render without a scrollbar.
    * Do not set `overflow` to `'visible'` together with `scroll.virtualized`:
    * virtualization needs the table's own scroll viewport.
-   * @example
+   *
+   * ```vue
    * <!-- Let an outer scroll container handle overflow instead of the table -->
    * <MznTable :scrollbar-options="{ overflow: { x: 'visible', y: 'visible' } }" />
+   * ```
    * @see https://kingsora.github.io/OverlayScrollbars/#!documentation/options
    */
   scrollbarOptions?: PartialOptions;

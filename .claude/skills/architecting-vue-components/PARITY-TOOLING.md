@@ -131,43 +131,65 @@ sorted `options`, `control.type`) and `initialArgs` for each story on both sides
 `args` diffs. This is what enforces R6 ("stories must be scenario-identical") at the control
 level rather than just the rendered-DOM level.
 
-**One documented exemption, in two halves (approved 2026-09-04).** `react-docgen-typescript` resolves type
-aliases and the props a component inherits through `Pick<>`; `vue-component-meta` does not — it
-reports both as `{ name: 'other' }` (for `Pick<>`-inherited props, with an empty `value`), and
-Storybook then falls back to `control: 'object'`. So `Calendar`'s `referenceDate: DateType`
-offers a text box on the React side and an object editor on the Vue side, with nothing either
-port can do about it. `diffArgs` therefore skips the `control` comparison when the **target's**
-docgen type is unresolved **and** its control is exactly that `object` fallback. Everything else
-is still compared: option lists always, and `control` whenever the story declares one itself (a
-`select` with its own options) or both docgens resolved the type. Verified by injection — changing
-a Vue story's `mode` control to `radio` still fails the run.
+**Where the controls come from.** Both Storybooks run server-side docgen (`features.docgenServer`,
+the Storybook 11 default). A prepared story then carries only the argTypes its own file declares;
+the Controls panel gets the component's props from the server's `core/docgen` service. The harness
+reads both and merges them the way the panel does (`tools/parity/docgen.ts`):
 
-The same gap costs the option list: `react-docgen-typescript` expands a union alias into its
-members, `vue-component-meta` does not, so `DateTimePicker`'s `mode` offers a six-way select on
-one side and nothing on the other. `diffArgs` therefore also skips the `options` comparison when
-the target's type is unresolved **and** it produced no list at all. A list a story declares
-itself is still compared on both counts — shortening DateRangePicker's own `mode` options fails
-the run.
+1. `ARGS_SOURCE` reads what the story declares from the preview — options, control, the rows it
+   hides with `table.disable`, and `initialArgs`.
+2. `fetchComponentDocgen` asks each running Storybook for the component's docgen through
+   `npx storybook tools -p <port> --json docs show --id <component-id>`, once per component and
+   side. `/manifests/components.json` is not an option: a dev server answers 404 for it while
+   the docgen server is on.
+3. `mergeStoryArgs` lays the story's declarations over the docgen props, adds a row for every arg
+   that is no prop (Storybook infers its control from the value), and drops the hidden rows.
+
+React's payload (`reactComponentMeta`) and Vue's (`vueComponentMeta`) differ in shape, so each is
+reduced to the same four fields before the merge: `type`, sorted `options`, `control` and
+`unresolved`. A Vue slot is listed as an unresolved row, because it is where Vue takes what React
+takes as a `ReactNode` prop and the panel lists both.
+
+**One documented exemption (approved 2026-09-04, restated for server docgen).** A type docgen
+cannot reduce to a primitive or a list of string literals — an object, a function, a `ReactNode`,
+a slot — is `unresolved`, and Storybook falls back to `control: 'object'` for it. That fallback
+says a docgen gave up, not that the two stories offer different scenarios. `diffArgs` therefore
+skips the `control` comparison when either side is unresolved **and** its control is exactly that
+`object` fallback, and skips the `options` comparison when the target is unresolved **and** has no
+list at all. Everything else is still compared: a control or a list the story declares itself, and
+every prop both docgens resolved. Verified by injection — narrowing Vue Button's `iconType` to
+`'leading' | 'trailing'` fails the run on `argTypes.iconType.options`.
+
+Server docgen resolves far more on the Vue side than `vue-component-meta` did as a builder plugin:
+type aliases (`ButtonVariant`, `GeneralSize`) and inherited props now come back as full literal
+lists, so the exemption applies to fewer props than it used to.
 
 This exemption lives in the harness rather than in `DEVIATIONS-VUE.md` because it is a statement
-about the two docgen tools, not about a component: every future component whose props are typed
-through `DateType`, `CalendarMode` or `Pick<>` — the whole picker family — would otherwise need
-its own row.
+about docgen, not about a component.
 
 **The reader must never fail quietly.** `ARGS_SOURCE` reads Storybook internals —
-`window.__STORYBOOK_PREVIEW__`, its story store and `loadStory()` — none of which is public API.
-When any of them is missing or throws, the reader returns `{ unreadable: <reason> }` and
-`compare.ts` reports an `error` diff on `argTypes` for that story. It used to return `null`,
-which skipped the comparison and still let the run report 0 diffs; a Storybook upgrade that moves
-these internals must show up as a failed run, not as a silently weaker check.
+`window.__STORYBOOK_PREVIEW__`, its story store and `loadStory()` — none of which is public API,
+and the docgen CLI answers "did not acknowledge remote command in time" when the server is busy.
+When either source is missing, throws, or keeps timing out after its retries, the reader returns
+`{ unreadable: <reason> }` and `compare.ts` reports an `error` diff on `argTypes` for that story.
+So does a component whose docgen comes back with an error (a story file without `meta.component`
+gets "No component found") or with no props at all.
 
-**Both Storybooks stay on builder docgen (`features.docgenServer: false`).** Storybook 11 turns
-on server-side docgen by default, and with it the preview no longer infers argTypes from the
-component. The exemption above is written against `react-docgen-typescript` and
-`vue-component-meta` running in the builder, so `.storybook/main.ts` and `.storybook-vue/main.ts`
-both opt out until the switch is made deliberately, for both sides in one change, with this
-section rewritten for whatever the server docgen reports. Builder docgen is removed in
-Storybook 12, so that switch has a deadline.
+This matters because the comparison is intersection-only. When the switch to server docgen was
+first tried with the harness unchanged, the run still reported 0 diffs — on 274 props instead of
+1127, since the docgen-derived rows had left the preview without any error. Each story's
+`<story>.args.json` in the output directory holds both sides as compared; count the shared rows
+there when a change to the harness or to Storybook could have narrowed the comparison.
+
+**Every story file declares `meta.component`.** The docgen server finds a component through the
+story file whose `meta.component` it is, and so do the docs blocks: `<ArgTypes of={X} />` only
+resolves when an imported story file has `X` as its component. Components documented beside the
+main one go in `subcomponents`, which shows their props as tabs of the main table. `yarn
+parity:stories` fails when the React meta declares `component` and the Vue one does not.
+
+**Run one full parity at a time**, and leave the working tree alone while it runs. Two runs share
+the output directory and the same two dev servers, and a file change makes the server re-index —
+both show up as docgen timeouts.
 
 ---
 

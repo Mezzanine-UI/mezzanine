@@ -15,9 +15,11 @@ import {
   CalendarConfigProviderLuxon,
   CalendarConfigProviderMoment,
 } from '../Calendar';
+import DateRangePickerCalendar from './DateRangePickerCalendar';
 
 const meta: Meta<typeof DateRangePicker> = {
   component: DateRangePicker,
+  subcomponents: { DateRangePickerCalendar },
   title: 'Data Entry/DateRangePicker',
 };
 

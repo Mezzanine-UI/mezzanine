@@ -7,7 +7,7 @@ import {
   DownloadIcon,
   InfoOutlineIcon,
   PlusIcon,
-  UploadIcon
+  UploadIcon,
 } from '@mezzanine-ui/icons';
 import { StoryObj } from '@storybook/react-webpack5';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -25,6 +25,7 @@ const iconOptions = {
 };
 
 export default {
+  component: Drawer,
   title: 'Feedback/Drawer',
 };
 

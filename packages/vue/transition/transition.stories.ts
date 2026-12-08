@@ -17,6 +17,10 @@ import MznTranslate from './translate.vue';
 import type { TranslateFrom } from './translate.types';
 
 export default {
+  // Vue has no base Transition component to document: the first concrete
+  // transition stands in, and the rest are listed beside it.
+  component: MznFade,
+  subcomponents: { MznRotate, MznScale, MznSlide, MznTranslate },
   title: 'Motion/Transition',
 } as Meta;
 

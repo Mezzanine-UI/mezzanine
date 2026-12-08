@@ -10,6 +10,7 @@ import Description from './Description';
 import DescriptionContent from './DescriptionContent';
 
 export default {
+  component: Description,
   title: 'Data Display/Description/Description',
 } as Meta;
 

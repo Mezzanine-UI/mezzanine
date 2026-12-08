@@ -7,8 +7,11 @@ import CalendarMethodsLuxon from '@mezzanine-ui/core/calendarMethodsLuxon';
 import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue';
 import MznTimePanel from './time-panel.vue';
 import type { TimePanelProps } from './time-panel.types';
+import MznTimePanelColumn from './time-panel-column.vue';
 
 export default {
+  component: MznTimePanel,
+  subcomponents: { MznTimePanelColumn },
   title: 'Internal/Time Panel',
 } as Meta;
 

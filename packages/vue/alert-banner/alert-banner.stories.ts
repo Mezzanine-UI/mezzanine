@@ -15,6 +15,7 @@ function formatMessage(content: string): string {
 }
 
 export default {
+  component: MznAlertBanner,
   title: 'Feedback/Alert Banner',
 } as Meta;
 

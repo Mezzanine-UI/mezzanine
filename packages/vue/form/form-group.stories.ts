@@ -5,6 +5,7 @@ import MznFormField from './form-field.vue';
 import MznFormGroup from './form-group.vue';
 
 export default {
+  component: MznFormGroup,
   title: 'Data Entry/Form/FormGroup',
 } as Meta;
 
