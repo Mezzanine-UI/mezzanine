@@ -11,6 +11,7 @@ import MznSlider from './slider.vue';
 import type { SliderProps } from './slider.types';
 
 export default {
+  component: MznSlider,
   title: 'Data Entry/Slider',
 } as Meta;
 

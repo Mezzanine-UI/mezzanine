@@ -29,6 +29,7 @@ const iconOptions = {
 };
 
 export default {
+  component: MznDrawer,
   title: 'Feedback/Drawer',
 };
 

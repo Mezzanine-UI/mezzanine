@@ -8,6 +8,7 @@ import MznThumbnail from './thumbnail.vue';
 export default {
   title: 'Data Display/Card/FourThumbnailCard',
   component: MznFourThumbnailCard,
+  subcomponents: { MznThumbnail },
 } satisfies Meta<typeof MznFourThumbnailCard>;
 
 type Story = StoryObj<typeof MznFourThumbnailCard>;

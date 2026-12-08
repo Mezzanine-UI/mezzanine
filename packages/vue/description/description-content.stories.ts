@@ -9,6 +9,7 @@ import MznTypography from '../typography/typography.vue';
 import MznDescriptionContent from './description-content.vue';
 
 export default {
+  component: MznDescriptionContent,
   title: 'Data Display/Description/DescriptionContent',
 } as Meta;
 

@@ -3,6 +3,7 @@ import MznTypography from '../typography/typography.vue';
 import MznSkeleton from './skeleton.vue';
 
 export default {
+  component: MznSkeleton,
   title: 'Feedback/Skeleton',
 } satisfies Meta;
 

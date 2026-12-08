@@ -10,9 +10,12 @@ import MznButton from '../button/button.vue';
 import MznTypography from '../typography/typography.vue';
 import MznModalBodyForVerification from './modal-body-for-verification.vue';
 import MznModal from './modal.vue';
+import MznModalFooter from './modal-footer.vue';
+import MznModalHeader from './modal-header.vue';
 
 export default {
   component: MznModal,
+  subcomponents: { MznModalFooter, MznModalHeader },
   title: 'Feedback/Modal',
 } as Meta<typeof MznModal>;
 

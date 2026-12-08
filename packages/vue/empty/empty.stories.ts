@@ -6,6 +6,7 @@ import MznEmpty from './empty.vue';
 import type { EmptyProps } from './empty.types';
 
 export default {
+  component: MznEmpty,
   title: 'Feedback/Empty',
 } as Meta;
 

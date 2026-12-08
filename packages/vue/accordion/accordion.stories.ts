@@ -19,6 +19,7 @@ import MznAccordionTitle from './accordion-title.vue';
 import MznAccordion from './accordion.vue';
 
 export default {
+  component: MznAccordion,
   title: 'Data Display/Accordion',
 } satisfies Meta;
 

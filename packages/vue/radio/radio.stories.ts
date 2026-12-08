@@ -11,6 +11,8 @@ import MznRadioGroup from './radio-group.vue';
 import type { RadioGroupOption } from './radio-group.types';
 
 export default {
+  component: MznRadio,
+  subcomponents: { MznRadioGroup },
   title: 'Data Entry/Radio',
 } as Meta;
 

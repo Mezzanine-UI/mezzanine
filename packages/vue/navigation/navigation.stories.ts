@@ -24,6 +24,12 @@ import MznNavigationUserMenu from './navigation-user-menu.vue';
 import MznNavigation from './navigation.vue';
 
 export default {
+  component: MznNavigation,
+  subcomponents: {
+    MznNavigationFooter,
+    MznNavigationHeader,
+    MznNavigationOption,
+  },
   title: 'Navigation/Navigation',
 } as Meta;
 

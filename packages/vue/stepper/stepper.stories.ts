@@ -8,6 +8,8 @@ import MznStepper from './stepper.vue';
 import { useStepper } from './use-stepper';
 
 export default {
+  component: MznStepper,
+  subcomponents: { MznStep },
   title: 'Navigation/Stepper',
 } as Meta;
 

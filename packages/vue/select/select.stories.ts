@@ -4,6 +4,7 @@ import type { DropdownOption } from '@mezzanine-ui/core/dropdown/dropdown';
 import MznTypography from '../typography/typography.vue';
 import MznSelect from './select.vue';
 import type { SelectValue } from './select.types';
+import MznSelectTrigger from './select-trigger.vue';
 
 export default {
   argTypes: {
@@ -80,6 +81,7 @@ export default {
     },
   },
   component: MznSelect,
+  subcomponents: { MznSelectTrigger },
   title: 'Data Entry/Select',
 } as Meta;
 

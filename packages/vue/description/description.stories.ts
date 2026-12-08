@@ -10,6 +10,7 @@ import MznDescriptionContent from './description-content.vue';
 import MznDescription from './description.vue';
 
 export default {
+  component: MznDescription,
   title: 'Data Display/Description/Description',
 } as Meta;
 

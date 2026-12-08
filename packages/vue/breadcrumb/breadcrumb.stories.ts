@@ -7,6 +7,7 @@ import type { BreadcrumbProps } from './breadcrumb.types';
 export default {
   title: 'Navigation/Breadcrumb',
   component: MznBreadcrumb,
+  subcomponents: { MznBreadcrumbItem },
 } satisfies Meta<typeof MznBreadcrumb>;
 
 type Story = StoryObj<BreadcrumbProps>;

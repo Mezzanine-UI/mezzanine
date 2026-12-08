@@ -3,6 +3,7 @@ import { QuestionOutlineIcon } from '@mezzanine-ui/icons';
 import MznDescriptionTitle from './description-title.vue';
 
 export default {
+  component: MznDescriptionTitle,
   title: 'Data Display/Description/DescriptionTitle',
 } as Meta;
 
