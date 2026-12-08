@@ -59,9 +59,40 @@ const config: StorybookConfig = {
     return config;
   },
 
+  features: {
+    // Storybook 11 turns on server-side docgen (`docgenServer`) by default,
+    // which changes how argTypes are inferred. The parity harness compares
+    // React's argTypes against Vue's, so both stay on builder docgen until the
+    // switch is made on purpose, in one step for both Storybooks.
+    docgenServer: false,
+  },
+
   typescript: {
     reactDocgen: 'react-docgen-typescript',
   },
+
+  // Without this the sidebar falls back to the order the builder happens
+  // to index files in — webpack's path order here, Vite's module graph in
+  // `.storybook-vue`, which is no order at all. Sorting explicitly keeps
+  // the Storybooks comparable and survives a file being moved.
+  // `includeNames` stays at its default, so this orders sections and
+  // components only and leaves each component's stories as declared.
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Foundation',
+        'Motion',
+        'Navigation',
+        'Data Entry',
+        'Data Display',
+        'Feedback',
+        'Others',
+        'Internal',
+        'V1',
+      ],
+    },
+  ],
 };
 
 export default config;

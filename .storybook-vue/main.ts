@@ -33,9 +33,11 @@ const config: StorybookConfig = {
   framework: {
     name: getAbsolutePath('@storybook/vue3-vite'),
     options: {
-      // `vue-docgen-api`, the default, is deprecated in Storybook 10 and
-      // removed in 11. `vue-component-meta` reads props through Volar's type
-      // checker, so it needs the tsconfig that sees `packages/vue`.
+      // Builder docgen, which this option configures, is deprecated in
+      // Storybook 11 and goes away in 12; it only runs while `docgenServer`
+      // is off (see `features` below). `vue-component-meta` reads props
+      // through Volar's type checker, so it needs the tsconfig that sees
+      // `packages/vue`.
       docgen: {
         plugin: 'vue-component-meta',
         tsconfig: 'packages/vue/tsconfig.json',
@@ -93,6 +95,36 @@ const config: StorybookConfig = {
 
     return config;
   },
+
+  features: {
+    // Storybook 11 turns on server-side docgen (`docgenServer`) by default,
+    // which changes how argTypes are inferred. The parity harness compares
+    // React's argTypes against Vue's, so both stay on builder docgen until the
+    // switch is made on purpose, in one step for both Storybooks.
+    docgenServer: false,
+  },
+
+  // React's sidebar order is an accident of its builder: webpack expands
+  // the stories glob in path order, which happens to read alphabetically.
+  // Vite's indexer has no such order at all, so the tree is sorted here
+  // explicitly. `includeNames` stays off, so this orders the title tree
+  // and leaves each component's own stories in declaration order.
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Foundation',
+        'Motion',
+        'Navigation',
+        'Data Entry',
+        'Data Display',
+        'Feedback',
+        'Others',
+        'Internal',
+        'V1',
+      ],
+    },
+  ],
 };
 
 export default config;
