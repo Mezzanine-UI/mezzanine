@@ -100,7 +100,7 @@ export const Playground: Story = {
       options: variants,
     },
   },
-  render: ({ children, ...args }) => ({
+  render: ({ children, ...args }: TypographyProps & { children?: string }) => ({
     components: { MznTypography },
     setup: () => ({ args, children }),
     template: '<MznTypography v-bind="args">{{ children }}</MznTypography>',
