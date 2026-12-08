@@ -43,10 +43,11 @@ jobs:
         run: yarn test
 
       # Types + ESLint for every project; zero errors and zero warnings.
+      # `--templates` type-checks Angular templates too (ngc, strictTemplates).
       - name: Type check and lint
         run: |
           yarn check:test
-          yarn check
+          yarn check --templates
 
       - name: Vue parity guards
         run: |
