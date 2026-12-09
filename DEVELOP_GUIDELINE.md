@@ -22,19 +22,24 @@
 
 ### Node.js 版本
 
-- **必須使用 Node.js v22**
+- **必須使用 Node.js v26**
 - 建議使用 nvm 管理版本：
   ```bash
   nvm use
   # 或
-  nvm install 22
-  nvm use 22
+  nvm install 26
+  nvm use 26
   ```
 
 ### 套件管理工具
 
-- 使用 **Yarn v4**
+- 使用 **Yarn v4**（版本由 `package.json` 的 `packageManager` 欄位指定）
 - 不使用 npm 或 pnpm
+- Node.js v25 起不再內建 Corepack，安裝 Node 後需自行安裝並啟用，`yarn` 指令才會存在：
+  ```bash
+  npm install --global corepack@latest
+  corepack enable
+  ```
 
 ### Linter
 

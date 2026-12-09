@@ -26,7 +26,7 @@
     "packages/vue"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "check": "node scripts/check/index.mjs",
