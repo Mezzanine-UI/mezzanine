@@ -186,5 +186,5 @@
     "webpack": "^5.102.1",
     "zone.js": "~0.16.1"
   },
-  "packageManager": "yarn@4.10.3"
+  "packageManager": "yarn@4.19.0"
 }
