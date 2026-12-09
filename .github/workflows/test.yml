@@ -23,17 +23,25 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      # Corepack honours the `packageManager` field (yarn@4.10.3). Enabled
-      # before setup-node so the yarn cache lookup below can resolve.
-      - name: Enable Corepack
-        run: corepack enable
-
+      # Must satisfy both this repo's `engines` and Angular 21's
+      # (^20.19.0 || ^22.12.0 || >=24.0.0).
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          # Must satisfy both this repo's `engines` (>=20.9.0) and Angular
-          # 21's (^20.19.0 || ^22.12.0 || >=24.0.0).
-          node-version: '22.x'
+          node-version: '26.x'
+
+      # Node 25+ ships without Corepack. It honours the `packageManager`
+      # field, so `yarn` resolves to the release pinned there.
+      - name: Install Corepack
+        run: |
+          npm install --global corepack@latest
+          corepack enable
+
+      # Runs after Corepack because the cache lookup calls `yarn`.
+      - name: Cache Yarn packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
           cache: 'yarn'
 
       - name: Install Dependencies
