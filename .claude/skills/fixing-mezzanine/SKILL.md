@@ -149,8 +149,14 @@ Rules:
   `--changed`, or nothing at all for the whole repo (`verification.md` §2).
 - Parity is different: Angular parity is still red on `main`, so measure its baseline
   first (`verification.md` §3) and report those diffs as pre-existing in the PR.
-- Run the full suite of a package when the change touches shared code (core styles,
-  hooks, `_internal`).
+- **Run targeted tests, not the full suite.** When the change touches shared code (core
+  styles, hooks, `utils/`, `_internal`, a base component such as `Popper`), run the specs
+  of the changed code **and of its direct consumers** — find them with `grep`. The full
+  suite of a package is left to CI and reported as an unchecked `[ ]` item, unless the
+  user asks for it.
+- **One heavy job at a time.** Unit tests, each Storybook and each parity run all load the
+  machine. Never run tests in the background while Storybooks or parity are running, start
+  only the Storybooks the next check needs, and stop each one as soon as that check is done.
 - Kill every Storybook you started: `lsof -ti tcp:6006,6007,6008 | xargs kill -9`.
 - Anything not run is reported as an unchecked `[ ]` item. Never claim a check that
   did not happen.
@@ -211,7 +217,7 @@ Use `pr-template.md` exactly. Essentials:
 - [ ] Every affected framework fixed, or the PR says why it is not affected
 - [ ] New tests fail without the fix, pass with it (revert check done)
 - [ ] `yarn check --templates` (whole repo) exits 0 — no errors, no warnings
-- [ ] Unit tests green in each touched package
+- [ ] Targeted unit tests green in each touched package (changed code + direct consumers)
 - [ ] `parity:vue` 0 diffs; Angular parity `+0 new` against the `main` baseline
 - [ ] Real-browser check done when jsdom cannot see the bug
 - [ ] Storybooks killed
