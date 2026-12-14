@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.20](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.19...@mezzanine-ui/vue@1.0.0-rc.20) (2026-12-14)
+
+### Bug Fixes
+
+- **vue/popper:** size the arrow with css variables ([#556](https://github.com/Mezzanine-UI/mezzanine/issues/556)) ([0bb72a5](https://github.com/Mezzanine-UI/mezzanine/commit/0bb72a5bb4ca175ab87e4e2e41a74e72eef4cc31))
+- **vue/tooltip:** read spacing tokens from the trigger element ([#556](https://github.com/Mezzanine-UI/mezzanine/issues/556)) ([15cc1c6](https://github.com/Mezzanine-UI/mezzanine/commit/15cc1c6d139765f8e6a49539aa39a633a55e0dc0))
+
 # [1.0.0-rc.19](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.18...@mezzanine-ui/vue@1.0.0-rc.19) (2026-12-08)
 
 ### Bug Fixes

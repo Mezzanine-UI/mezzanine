@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.13.2](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.1...@mezzanine-ui/react@1.13.2) (2026-12-14)
+
+### Bug Fixes
+
+- **react/popper:** size the arrow with css variables ([#556](https://github.com/Mezzanine-UI/mezzanine/issues/556)) ([6f415cf](https://github.com/Mezzanine-UI/mezzanine/commit/6f415cf3c5adb41130293448f01fc93fdd2ba7f6))
+- **react/tooltip:** read spacing tokens from the trigger element ([#556](https://github.com/Mezzanine-UI/mezzanine/issues/556)) ([6cf461f](https://github.com/Mezzanine-UI/mezzanine/commit/6cf461fe1710c02d0a2c56936476207ba9d717fc))
+
 ## [1.13.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.0...@mezzanine-ui/react@1.13.1) (2026-12-08)
 
 ### Bug Fixes
