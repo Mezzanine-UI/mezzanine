@@ -1,4 +1,4 @@
-import { createRef } from 'react';
+import { createRef, CSSProperties } from 'react';
 import { act, cleanupHook, render, fireEvent } from '../../__test-utils__';
 import { tooltipClasses as classes } from '@mezzanine-ui/core/tooltip';
 import Tooltip from '.';
@@ -225,6 +225,33 @@ describe('<Tooltip />', () => {
         // 因為 isTooltipVisible = open || (visible && Boolean(title))
         // 當 open=false 但 visible=true 時，仍然會顯示
         expect(element).not.toBeNull();
+      });
+    });
+
+    describe('Tooltip with tokens scoped below the document root', () => {
+      it('should read the offset token from the trigger element', async () => {
+        // The token only exists on the trigger, as it would inside a shadow
+        // root whose tokens are declared on `:host`.
+        const TestComponent = () => (
+          <Tooltip open title="Test">
+            {({ ref: targetRef }) => (
+              <div
+                ref={targetRef}
+                style={{ '--mzn-spacing-gap-base': '0.5rem' } as CSSProperties}
+              />
+            )}
+          </Tooltip>
+        );
+
+        await act(async () => {
+          render(<TestComponent />);
+        });
+
+        const element = getPopperContainer() as HTMLElement | null;
+
+        // jsdom lays everything out at 0x0, so the popper's block offset is
+        // exactly the `offset` middleware's main axis: 0.5rem → 8px above.
+        expect(element?.style.transform).toBe('translate(0px, -8px)');
       });
     });
 

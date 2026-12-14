@@ -18,6 +18,7 @@ import { useComposeRefs } from '../hooks/useComposeRefs';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
 import { useDelayMouseEnterLeave } from './useDelayMouseEnterLeave';
 import { cx } from '../utils/cx';
+import { getElement } from '../utils/getElement';
 import { getCSSVariableValue } from '../utils/get-css-variable-value';
 import { Fade } from '../Transition';
 import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
@@ -207,10 +208,17 @@ function Tooltip({
     return () => setDismissed(true);
   }, [isTriggerVisible]);
 
+  // Resolve the tokens against the trigger rather than the document root, so
+  // tokens declared below the root (e.g. on a shadow root's `:host`) are found.
+  const tokenScope = getElement(anchorProp) || targetRef.current;
+
   const offsetValue =
     offsetMainAxis ??
     Number(
-      getCSSVariableValue(`--${spacingPrefix}-gap-base`).replace('rem', ''),
+      getCSSVariableValue(`--${spacingPrefix}-gap-base`, tokenScope).replace(
+        'rem',
+        '',
+      ),
     ) * 16;
 
   const placement = options.placement || 'top';
@@ -262,6 +270,7 @@ function Tooltip({
                     ? Number(
                         getCSSVariableValue(
                           `--${spacingPrefix}-padding-horizontal-comfort`,
+                          tokenScope,
                         ).replace('rem', ''),
                       ) * 16
                     : 0,
