@@ -1,6 +1,19 @@
-export function getCSSVariableValue(variableName: string): string {
+/**
+ * Read the computed value of a CSS custom property.
+ *
+ * Custom properties are inherited, so pass the element the value is used for
+ * whenever one is at hand: tokens declared below the document root (a shadow
+ * root's `:host`, a scoped theme wrapper) are invisible from the root.
+ *
+ * @param variableName Name of the custom property, e.g. `'--mzn-spacing-gap-base'`.
+ * @param element Element to resolve the property against. Defaults to the document root.
+ */
+export function getCSSVariableValue(
+  variableName: string,
+  element?: Element | null,
+): string {
   return typeof document !== 'undefined'
-    ? getComputedStyle(document.documentElement)
+    ? getComputedStyle(element ?? document.documentElement)
         .getPropertyValue(variableName)
         .trim()
     : '';
