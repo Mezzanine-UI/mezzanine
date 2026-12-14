@@ -151,6 +151,31 @@ describe('MznTooltip', () => {
     });
   });
 
+  describe('tokens scoped below the document root', () => {
+    it('should read the offset token from the trigger element', async () => {
+      // The token only exists on the trigger, as it would inside a shadow
+      // root whose tokens are declared on `:host`.
+      mount(MznTooltip, {
+        attachTo: document.body,
+        props: { open: true, title: 'tip' },
+        slots: {
+          default: (payload: TooltipTriggerProps) =>
+            h('button', {
+              ...payload,
+              style: { '--mzn-spacing-gap-base': '0.5rem' },
+              type: 'button',
+            }),
+        },
+      });
+
+      await flushPromises();
+
+      // jsdom lays everything out at 0x0, so the popper's block offset is
+      // exactly the `offset` middleware's main axis: 0.5rem → 8px above.
+      expect(tooltip()?.style.transform).toBe('translate(0px, -8px)');
+    });
+  });
+
   describe('prop: arrow', () => {
     it('should render an arrow by default', async () => {
       await renderTooltip({ open: true });
