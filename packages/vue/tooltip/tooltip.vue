@@ -17,6 +17,7 @@ import { spacingPrefix } from '@mezzanine-ui/system/spacing';
 import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import clsx from 'clsx';
 import { getCSSVariableValue } from '../_internal/css-variable';
+import { getElement } from '../_internal/get-element';
 import { resolveElement } from '../_internal/resolve-element';
 import { useDocumentEscapeKeyDown } from '../_internal/use-document-escape-key-down';
 import MznPopper from '../popper/popper.vue';
@@ -189,8 +190,18 @@ useDocumentEscapeKeyDown(() => {
   };
 });
 
+/**
+ * Resolve the tokens against the trigger rather than the document root, so
+ * tokens declared below the root (e.g. on a shadow root's `:host`) are found.
+ */
+const tokenScope = computed(
+  (): HTMLElement | null => getElement(props.anchor) || targetElement.value,
+);
+
 const remToPx = (variableName: string): number =>
-  Number(getCSSVariableValue(variableName).replace('rem', '')) * 16;
+  Number(
+    getCSSVariableValue(variableName, tokenScope.value).replace('rem', ''),
+  ) * 16;
 
 const offsetValue = computed(
   (): number => props.offsetMainAxis ?? remToPx(`--${spacingPrefix}-gap-base`),

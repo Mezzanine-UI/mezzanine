@@ -7,16 +7,24 @@ PR's Test plan. Anything skipped is an unchecked `[ ]` item.
 
 ## 1. Unit tests
 
-| Package | Targeted run (from repo root unless noted)          | Full suite        |
-| ------- | --------------------------------------------------- | ----------------- |
-| React   | `yarn nx test react --testPathPatterns=<Component>` | `yarn react:test` |
-| Vue     | `cd packages/vue && npx vitest run <component>/`    | `yarn vue:test`   |
-| Angular | `cd packages/ng && npx jest <component>/`           | `yarn ng:test`    |
+| Package | Targeted run (from repo root unless noted)          | Full suite (only on request) |
+| ------- | --------------------------------------------------- | ---------------------------- |
+| React   | `yarn nx test react --testPathPatterns=<Component>` | `yarn react:test`            |
+| Vue     | `cd packages/vue && npx vitest run <component>/`    | `yarn vue:test`              |
+| Angular | `cd packages/ng && npx jest <component>/`           | `yarn ng:test`               |
 
 - `--testPathPatterns` is a regex over the path: `Picker` also runs `DateTimePicker`,
   `DateRangePicker`… which is usually what you want for a shared hook.
-- Run the **full suite** of a package when you touched shared code (`core` styles,
-  `hooks/`, `utils/`, `_internal/`, a base component like `Tooltip` or `Popper`).
+- **Do not run the full suite by default.** It takes minutes and saturates the machine;
+  CI runs it on the PR. When you touched shared code (`core` styles, `hooks/`, `utils/`,
+  `_internal/`, a base component like `Tooltip` or `Popper`), widen the targeted run to the
+  **direct consumers** instead: `grep -rl "<helper or component>" packages/<pkg>` and pass
+  those folders / a regex that covers them. Run a full suite only when the user asks, and
+  then on its own — not alongside Storybook or parity. Otherwise list it in the Test plan
+  as an unchecked `[ ]` item ("full suite — left to CI").
+- **One heavy job at a time.** Do not start tests in the background and then launch
+  Storybooks or parity on top of them. Start only the Storybooks the next check needs
+  (§4) and kill each one when that check is done.
 - Report counts: "React Picker/DateTimePicker 261/261, DateTimeRangePicker 20/20".
 
 ### Revert check (mandatory for new tests)
@@ -111,7 +119,8 @@ change".
 
 ## 4. Parity (React is always the reference)
 
-Start the Storybooks the harness needs (leave them running while you iterate):
+Start only the Storybooks the next comparison needs, and stop them as soon as it is done —
+three Storybooks at once make the machine unusable:
 
 ```bash
 yarn react:storybook   # :6006 — needed for both comparisons
@@ -238,4 +247,5 @@ Write what was run and what came out, with numbers:
 - [x] `yarn parity:vue -- drawer` — 0 diffs
 - [x] `yarn parity -- drawer --baseline` (Angular) — +0 new, -0 resolved against `main`
 - [ ] Manual keyboard check in Storybook — not done
+- [ ] Full unit suites — not run locally, left to CI
 ```

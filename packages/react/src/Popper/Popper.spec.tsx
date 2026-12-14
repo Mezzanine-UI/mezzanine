@@ -222,6 +222,31 @@ describe('<Popper />', () => {
       expect(arrow?.classList.contains('test-arrow')).toBeTruthy();
     });
 
+    it('should size the arrow with CSS variables rather than values read from the document root', async () => {
+      // No spacing token is declared on the document root here — the same
+      // situation as a shadow root whose tokens live on `:host`.
+      await act(async () => {
+        await render(
+          <Popper
+            anchor={document.body}
+            arrow={{
+              className: 'test-arrow',
+              enabled: true,
+              padding: 0,
+            }}
+            open
+          >
+            <div />
+          </Popper>,
+        );
+      });
+
+      const arrow = getArrowElement();
+
+      expect(arrow?.style.width).toBe('var(--mzn-spacing-size-element-slim)');
+      expect(arrow?.style.height).toBe('var(--mzn-spacing-size-element-tight)');
+    });
+
     it('should not render arrow when enabled is false', async () => {
       await act(async () => {
         await render(

@@ -22,7 +22,6 @@ import { ElementGetter, getElement } from '../utils/getElement';
 import { NativeElementPropsWithoutKeyAndRef } from '../utils/jsx-types';
 import { useComposeRefs } from '../hooks/useComposeRefs';
 import Portal, { PortalProps } from '../Portal';
-import { getCSSVariableValue } from '../utils/get-css-variable-value';
 
 export type PopperPlacement = Placement;
 export type PopperPositionStrategy = Strategy;
@@ -152,8 +151,11 @@ function Popper({
     }[placement.split('-')[0]] as { property: string; value: string };
 
     const arrowStyles: React.CSSProperties = {
-      width: getCSSVariableValue(`--${spacingPrefix}-size-element-slim`),
-      height: getCSSVariableValue(`--${spacingPrefix}-size-element-tight`),
+      // `var()` lets the browser resolve the tokens where the arrow lives, so
+      // they are found even when declared below the document root (e.g. on a
+      // shadow root's `:host`).
+      width: `var(--${spacingPrefix}-size-element-slim)`,
+      height: `var(--${spacingPrefix}-size-element-tight)`,
       transformOrigin: 'center',
       position: 'absolute',
       left: typeof arrowX === 'number' ? `${arrowX}px` : undefined,

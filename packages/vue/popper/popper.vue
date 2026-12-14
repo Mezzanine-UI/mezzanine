@@ -3,7 +3,6 @@ import { computed, ref, useAttrs, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 import { arrow as arrowMiddleware } from '@floating-ui/dom';
 import { spacingPrefix } from '@mezzanine-ui/system/spacing';
-import { getCSSVariableValue } from '../_internal/css-variable';
 import { getElement } from '../_internal/get-element';
 import MznPortal from '../portal/portal.vue';
 import { useFloating } from './use-floating';
@@ -156,8 +155,11 @@ const arrowStyles = computed((): CSSProperties => {
   const arrowY = middlewareData.value.arrow?.y;
 
   const styles: CSSProperties = {
-    width: getCSSVariableValue(`--${spacingPrefix}-size-element-slim`),
-    height: getCSSVariableValue(`--${spacingPrefix}-size-element-tight`),
+    // `var()` lets the browser resolve the tokens where the arrow lives, so
+    // they are found even when declared below the document root (e.g. on a
+    // shadow root's `:host`).
+    width: `var(--${spacingPrefix}-size-element-slim)`,
+    height: `var(--${spacingPrefix}-size-element-tight)`,
     transformOrigin: 'center',
     position: 'absolute',
     left: typeof arrowX === 'number' ? `${arrowX}px` : undefined,
