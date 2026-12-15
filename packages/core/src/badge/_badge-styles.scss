@@ -8,25 +8,33 @@
 
 $dot-size: spacing.semantic-variable(size, element, tight);
 
+// `label-color` is the text next to a dot: the dot carries the status hue, so the
+// label stays neutral and keeps a 4.5:1 contrast (WCAG 2.1 AA). `text-color` is for
+// the dot-less `text-*` variants, where the hue is the only status signal.
 $dot-type-config: (
   success: (
     icon-color: palette.semantic-variable(icon, success),
+    label-color: palette.semantic-variable(text, neutral-strong),
     text-color: palette.semantic-variable(text, success)
   ),
   error: (
     icon-color: palette.semantic-variable(icon, error),
+    label-color: palette.semantic-variable(text, neutral-strong),
     text-color: palette.semantic-variable(text, error),
   ),
   warning: (
     icon-color: palette.semantic-variable(icon, warning),
+    label-color: palette.semantic-variable(text, neutral-strong),
     text-color: palette.semantic-variable(text, warning)
   ),
   info: (
     icon-color: palette.semantic-variable(icon, info),
+    label-color: palette.semantic-variable(text, neutral-strong),
     text-color: palette.semantic-variable(text, info)
   ),
   inactive: (
     icon-color: palette.semantic-variable(icon, neutral-light),
+    label-color: palette.semantic-variable(text, neutral),
     text-color: palette.semantic-variable(text, neutral-light)
   )
 );
@@ -72,7 +80,7 @@ $count-type-config: (
       @include typography.semantic-variable(body);
 
       column-gap: spacing.semantic-variable(gap, tight-fixed);
-      color: map.get($dot-type-config, $type, text-color);
+      color: map.get($dot-type-config, $type, label-color);
 
       &::before {
         content: '';
