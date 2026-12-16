@@ -207,7 +207,15 @@ let dropdownListboxSeq = 0;
         [zIndex]="zIndex() ?? undefined"
         (placementChange)="onPositionUpdated($event)"
       >
-        <div [class]="popperWithPortalClass()" data-mzn-dropdown-popper="true">
+        <!--
+          The CDK pane is a flex container, so the list only takes the pane's
+          width (sameWidth) when this item is told to fill it.
+        -->
+        <div
+          data-mzn-dropdown-popper="true"
+          [class]="popperWithPortalClass()"
+          [style.width]="fillsPopperWidth() ? '100%' : null"
+        >
           <div
             mznTranslate
             [in]="open()"
@@ -532,6 +540,11 @@ export class MznDropdown {
    */
   protected readonly popperWithPortalClass = computed((): string =>
     this.globalPortal() ? classes.popperWithPortal : '',
+  );
+
+  /** Whether the popper is sized to the anchor; `customWidth` wins, as in React. */
+  protected readonly fillsPopperWidth = computed(
+    (): boolean => this.sameWidth() && !this.customWidth(),
   );
 
   /**
