@@ -1,5 +1,6 @@
 import {
   computed,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
@@ -15,8 +16,13 @@ import {
   type TransitionDelay,
   type TransitionDuration,
   type TransitionEasing,
+  type TransitionMode,
 } from './transition-types';
-import { buildTransitionString, reflow } from './transition-utils';
+import {
+  buildTransitionString,
+  getTransitionStyleProps,
+  reflow,
+} from './transition-utils';
 
 const defaultDuration: TransitionDuration = {
   enter: MOTION_DURATION.moderate,
@@ -27,6 +33,9 @@ const defaultEasing: TransitionEasing = {
   enter: MOTION_EASING.entrance,
   exit: MOTION_EASING.exit,
 };
+
+/** How long to wait for a `transitionend` past the transition's own length. */
+const END_TIMEOUT_MARGIN = 50;
 
 /**
  * Fade transition directive. Animates opacity on the host element.
@@ -123,6 +132,8 @@ export class MznFade {
     'entered' | 'entering' | 'exiting' | 'exited'
   >('exited');
   private isFirstRun = true;
+  private frame = 0;
+  private stopWaiting: (() => void) | undefined;
 
   /** Resolved duration (fallback for 'auto'). */
   private readonly resolvedDuration = computed(() => {
@@ -164,6 +175,8 @@ export class MznFade {
         this.handleExit();
       }
     });
+
+    inject(DestroyRef).onDestroy(() => this.cancelRun());
   }
 
   private getRootElement(): HTMLElement {
@@ -185,22 +198,20 @@ export class MznFade {
   private handleEnter(): void {
     const node = this.getRootElement();
 
+    this.cancelRun();
     this.setTransition(node, 'enter');
     reflow(node);
     this.onEnter.emit({ element: node, isAppearing: false });
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
+    this.frame = requestAnimationFrame(() => {
+      this.frame = requestAnimationFrame(() => {
         this.state.set('entering');
 
-        const handler = (): void => {
-          node.removeEventListener('transitionend', handler);
+        this.onRunEnd('enter', () => {
           this.state.set('entered');
           this.resetTransition(node);
           this.onEntered.emit({ element: node, isAppearing: false });
-        };
-
-        node.addEventListener('transitionend', handler);
+        });
       });
     });
   }
@@ -208,18 +219,50 @@ export class MznFade {
   private handleExit(): void {
     const node = this.getRootElement();
 
+    this.cancelRun();
     this.setTransition(node, 'exit');
     this.onExit.emit({ element: node });
 
     this.state.set('exiting');
 
-    const handler = (): void => {
-      node.removeEventListener('transitionend', handler);
+    this.onRunEnd('exit', () => {
       this.state.set('exited');
       this.resetTransition(node);
       this.onExited.emit({ element: node });
+    });
+  }
+
+  /**
+   * Call `onEnd` once the host's own transition ends. The timer covers a run
+   * whose opacity does not change, for which `transitionend` never fires.
+   */
+  private onRunEnd(mode: TransitionMode, onEnd: () => void): void {
+    const node = this.getRootElement();
+    const { delay, duration } = getTransitionStyleProps(mode, {
+      delay: this.delay(),
+      duration: this.resolvedDuration(),
+      easing: this.easing(),
+    });
+    const finish = (): void => {
+      this.cancelRun();
+      onEnd();
+    };
+    const handler = (event: Event): void => {
+      if (event.target === node) finish();
     };
 
     node.addEventListener('transitionend', handler);
+    const timer = setTimeout(finish, duration + delay + END_TIMEOUT_MARGIN);
+
+    this.stopWaiting = (): void => {
+      node.removeEventListener('transitionend', handler);
+      clearTimeout(timer);
+    };
+  }
+
+  private cancelRun(): void {
+    cancelAnimationFrame(this.frame);
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
   }
 }
