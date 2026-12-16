@@ -68,15 +68,16 @@ function sampleContentHeader(index: number): string {
       <button mznButton size="sub" type="button">Primary</button>
     </div>
     <span contentHeaderUtilities style="display: contents">
-      <button #sectionMoreAnchor${index} mznButton variant="base-secondary" size="sub" iconType="icon-only" type="button">
-        <i mznIcon [icon]="dotHorizontalIcon" [size]="16"></i>
-      </button>
       <div mznDropdown
         [anchor]="sectionMoreAnchor${index}"
         [open]="false"
         [options]="dropdownOptions"
         placement="bottom-end"
-      ></div>
+      >
+        <button #sectionMoreAnchor${index} mznButton variant="base-secondary" size="sub" iconType="icon-only" type="button">
+          <i mznIcon [icon]="dotHorizontalIcon" [size]="16"></i>
+        </button>
+      </div>
     </span>
   </header>
 `;

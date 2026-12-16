@@ -319,14 +319,6 @@ export const AsLink: Story = {
   imports: [MznButton, MznIcon, MznDropdown],
   template: `
     <div>
-      <button
-        #anchorEl
-        mznButton
-        variant="base-secondary"
-        iconType="icon-only"
-        (click)="toggle()"
-        ><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i
-      ></button>
       <div
         mznDropdown
         [anchor]="anchorEl"
@@ -335,7 +327,16 @@ export const AsLink: Story = {
         placement="bottom-start"
         (close)="open.set(false)"
         (select)="onSelect($event)"
-      ></div>
+      >
+        <button
+          #anchorEl
+          mznButton
+          variant="base-secondary"
+          iconType="icon-only"
+          (click)="toggle()"
+          ><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i
+        ></button>
+      </div>
     </div>
   `,
 })

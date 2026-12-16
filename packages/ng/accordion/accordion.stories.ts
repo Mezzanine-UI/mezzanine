@@ -239,7 +239,15 @@ export const Exclusive: Story = {
         <div mznAccordionTitle id="accordion-3">
           產品標籤
           <div actions mznAccordionActions>
-            <div class="mzn-dropdown mzn-dropdown--outside">
+            <div
+              mznDropdown
+              [anchor]="anchor"
+              [open]="dropdownOpen()"
+              [options]="dropdownOptions"
+              placement="bottom-end"
+              (select)="onDropdownSelect()"
+              (close)="dropdownOpen.set(false)"
+            >
               <button
                 #anchor
                 mznButton
@@ -250,15 +258,6 @@ export const Exclusive: Story = {
               >
                 <i mznIcon [icon]="dotHorizontalIcon" [size]="16"></i>
               </button>
-              <div
-                mznDropdown
-                [anchor]="anchor"
-                [open]="dropdownOpen()"
-                [options]="dropdownOptions"
-                placement="bottom-end"
-                (select)="onDropdownSelect()"
-                (close)="dropdownOpen.set(false)"
-              ></div>
             </div>
           </div>
         </div>
