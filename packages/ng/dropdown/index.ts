@@ -6,3 +6,4 @@ export { MznDropdown } from './dropdown.component';
 // MznDropdownItemCard is re-exported so MznSelect can render listbox
 // items with the same structure as React (which composes Dropdown → DropdownItemCard).
 export { MznDropdownItemCard } from './dropdown-item-card.component';
+export type { DropdownActionButtonProps } from './dropdown-action.component';

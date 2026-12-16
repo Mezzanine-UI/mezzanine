@@ -2,7 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { navigationFooterClasses as classes } from '@mezzanine-ui/core/navigation';
 import clsx from 'clsx';
@@ -12,14 +16,28 @@ import {
 } from './navigation-context';
 
 /**
- * 導覽列底部元件。
+ * Footer of the navigation: the user menu on one side, icon buttons marked
+ * with `icons` on the other.
+ *
+ * The width of the icons is measured into `--icons-width`, which the styles
+ * use to keep a long user name from pushing them out, as in React.
  *
  * @example
  * ```html
+ * import {
+ *   MznNavigationFooter,
+ *   MznNavigationIconButton,
+ *   MznNavigationUserMenu,
+ * } from '@mezzanine-ui/ng/navigation';
+ *
  * <footer mznNavigationFooter>
- *   <button>設定</button>
+ *   <div mznNavigationUserMenu [options]="options">John Doe</div>
+ *   <button icons mznNavigationIconButton aria-label="Help" [icon]="icon"></button>
  * </footer>
  * ```
+ *
+ * @see MznNavigation
+ * @see MznNavigationUserMenu
  */
 @Component({
   selector: '[mznNavigationFooter]',
@@ -27,10 +45,11 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    '[style.--icons-width.px]': 'iconsWidth()',
   },
   template: `
     <ng-content />
-    <span [class]="iconsClass">
+    <span #iconsEl [class]="iconsClass">
       <ng-content select="[icons]" />
     </span>
   `,
@@ -41,6 +60,11 @@ export class MznNavigationFooter {
     { optional: true },
   );
 
+  private readonly iconsEl =
+    viewChild.required<ElementRef<HTMLElement>>('iconsEl');
+
+  protected readonly iconsWidth = signal(0);
+
   protected readonly iconsClass = classes.icons;
 
   protected readonly hostClasses = computed((): string =>
@@ -48,4 +72,19 @@ export class MznNavigationFooter {
       [classes.collapsed]: this.navState?.collapsed,
     }),
   );
+
+  constructor() {
+    effect((onCleanup) => {
+      const el = this.iconsEl().nativeElement;
+
+      if (typeof ResizeObserver === 'undefined') return;
+
+      const observer = new ResizeObserver(() =>
+        this.iconsWidth.set(el.offsetWidth),
+      );
+
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 }

@@ -568,7 +568,7 @@ export const Overflow: Story = {
             mznNavigationUserMenu
             imgSrc="https://i.pravatar.cc/150?u=manager"
             [options]="userMenuOptions"
-            (optionSelected)="onUserMenuSelect($event)"
+            (select)="onUserMenuSelect($event)"
             >李經理</div
           >
           <button
@@ -733,7 +733,7 @@ export const Overflow: Story = {
             mznNavigationUserMenu
             imgSrc="https://i.pravatar.cc/150?u=manager"
             [options]="userMenuOptions"
-            (optionSelected)="onUserMenuSelect($event)"
+            (select)="onUserMenuSelect($event)"
             >李經理</div
           >
           <button
@@ -867,7 +867,7 @@ export const Overflow: Story = {
             mznNavigationUserMenu
             imgSrc="https://i.pravatar.cc/150?u=manager"
             [options]="userMenuOptions"
-            (optionSelected)="onUserMenuSelect($event)"
+            (select)="onUserMenuSelect($event)"
             >李經理</div
           >
           <button
