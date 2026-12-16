@@ -49,7 +49,6 @@ import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznEmpty } from '@mezzanine-ui/ng/empty';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznPagination } from '@mezzanine-ui/ng/pagination';
-import { MznPortal } from '@mezzanine-ui/ng/portal';
 import { MznRadio } from '@mezzanine-ui/ng/radio';
 import { MznScrollbar } from '@mezzanine-ui/ng/scrollbar';
 import { MznSkeleton } from '@mezzanine-ui/ng/skeleton';
@@ -223,7 +222,6 @@ function throttleRaf(
     MznEmpty,
     MznIcon,
     MznPagination,
-    MznPortal,
     MznRadio,
     MznScrollbar,
     MznSkeleton,
@@ -435,9 +433,20 @@ function throttleRaf(
                       }
                     </div>
                     @if (col.titleMenu; as tm) {
-                      <span #titleMenuAnchor>
+                      <div
+                        mznDropdown
+                        [anchor]="titleMenuAnchor.elementRef"
+                        [maxHeight]="tm.maxHeight"
+                        [open]="titleMenuOpenKey() === col.key"
+                        [options]="tm.options"
+                        [placement]="tm.placement ?? 'bottom-end'"
+                        (select)="onTitleMenuSelect(col, $event)"
+                        (close)="titleMenuOpenKey.set(null)"
+                      >
                         <i
                           mznIcon
+                          #titleMenuAnchor
+                          [clickable]="true"
                           [icon]="dotVerticalIcon"
                           [size]="16"
                           [class]="headerCellIconClass"
@@ -445,18 +454,6 @@ function throttleRaf(
                             onTitleMenuToggle(col.key); $event.stopPropagation()
                           "
                         ></i>
-                      </span>
-                      <div mznPortal>
-                        <div
-                          mznDropdown
-                          [anchor]="titleMenuAnchor"
-                          [maxHeight]="tm.maxHeight"
-                          [open]="titleMenuOpenKey() === col.key"
-                          [options]="tm.options"
-                          [placement]="tm.placement ?? 'bottom-end'"
-                          (select)="onTitleMenuSelect(col, $event)"
-                          (close)="titleMenuOpenKey.set(null)"
-                        ></div>
                       </div>
                     }
                   </div>
@@ -794,58 +791,54 @@ function throttleRaf(
                               actions.variant; icon fallback to DotHorizontalIcon). The trigger
                               renders no text, so label doubles as its accessible name.
                             -->
-                            <button
-                              #rowActionDropdownAnchor
-                              mznButton
-                              type="button"
-                              size="sub"
-                              iconType="icon-only"
-                              [attr.aria-label]="dropAction.label ?? null"
-                              [variant]="dropAction.variant ?? 'base-text-link'"
-                              [disabled]="dropAction.disabled ?? false"
-                              (click)="
-                                onRowActionDropdownToggle(idx, dropAction.key);
-                                $event.stopPropagation()
+                            <div
+                              mznDropdown
+                              [anchor]="rowActionDropdownAnchor"
+                              [open]="
+                                rowActionDropdownOpenKey() ===
+                                rowActionDropdownKey(idx, dropAction.key)
                               "
+                              [listboxLabel]="
+                                dropAction.listboxLabel ?? dropAction.label
+                              "
+                              [options]="dropAction.options"
+                              [placement]="dropAction.placement ?? 'bottom-end'"
+                              [shift]="true"
+                              (select)="
+                                onRowActionDropdownSelect(
+                                  dropAction,
+                                  record,
+                                  idx,
+                                  $event
+                                )
+                              "
+                              (close)="rowActionDropdownOpenKey.set(null)"
                             >
-                              <i
-                                mznIcon
-                                [icon]="dropAction.icon ?? dotHorizontalIcon"
-                                [size]="16"
-                              ></i>
-                            </button>
-                            <!--
-                              Portal the dropdown to the global layer so its
-                              popper escapes the overlayscrollbars viewport
-                              (contain: strict) and sticky-cell stacking
-                              contexts that would otherwise clip or cover it.
-                            -->
-                            <div mznPortal>
-                              <div
-                                mznDropdown
-                                [anchor]="rowActionDropdownAnchor"
-                                [open]="
-                                  rowActionDropdownOpenKey() ===
-                                  rowActionDropdownKey(idx, dropAction.key)
+                              <button
+                                #rowActionDropdownAnchor
+                                mznButton
+                                type="button"
+                                size="sub"
+                                iconType="icon-only"
+                                [attr.aria-label]="dropAction.label ?? null"
+                                [variant]="
+                                  dropAction.variant ?? 'base-text-link'
                                 "
-                                [listboxLabel]="
-                                  dropAction.listboxLabel ?? dropAction.label
-                                "
-                                [options]="dropAction.options"
-                                [placement]="
-                                  dropAction.placement ?? 'bottom-end'
-                                "
-                                [shift]="true"
-                                (select)="
-                                  onRowActionDropdownSelect(
-                                    dropAction,
-                                    record,
+                                [disabled]="dropAction.disabled ?? false"
+                                (click)="
+                                  onRowActionDropdownToggle(
                                     idx,
-                                    $event
-                                  )
+                                    dropAction.key
+                                  );
+                                  $event.stopPropagation()
                                 "
-                                (close)="rowActionDropdownOpenKey.set(null)"
-                              ></div>
+                              >
+                                <i
+                                  mznIcon
+                                  [icon]="dropAction.icon ?? dotHorizontalIcon"
+                                  [size]="16"
+                                ></i>
+                              </button>
                             </div>
                           } @else if (asButtonAction(action); as btnAction) {
                             <button
@@ -996,20 +989,6 @@ function throttleRaf(
               @if (hasBulkMainActions(cfg) || cfg.destructiveAction) {
                 <div [class]="bulkActionsSeparatorClass"></div>
               }
-              <button
-                #bulkOverflowAnchor
-                mznButton
-                type="button"
-                size="sub"
-                variant="inverse-ghost"
-                iconType="leading"
-                (click)="bulkOverflowOpen.set(!bulkOverflowOpen())"
-              >
-                @if (oa.icon) {
-                  <i mznIcon [icon]="oa.icon" [size]="16"></i>
-                }
-                {{ oa.label }}
-              </button>
               <div
                 mznDropdown
                 [anchor]="bulkOverflowAnchor"
@@ -1019,7 +998,22 @@ function throttleRaf(
                 [placement]="oa.placement ?? 'top'"
                 (select)="onBulkOverflowSelect(oa, $event)"
                 (close)="bulkOverflowOpen.set(false)"
-              ></div>
+              >
+                <button
+                  #bulkOverflowAnchor
+                  mznButton
+                  type="button"
+                  size="sub"
+                  variant="inverse-ghost"
+                  iconType="leading"
+                  (click)="bulkOverflowOpen.set(!bulkOverflowOpen())"
+                >
+                  @if (oa.icon) {
+                    <i mznIcon [icon]="oa.icon" [size]="16"></i>
+                  }
+                  {{ oa.label }}
+                </button>
+              </div>
             }
           </div>
         </div>
