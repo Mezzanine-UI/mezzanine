@@ -1,14 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   forwardRef,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { navigationOptionClasses as classes } from '@mezzanine-ui/core/navigation';
 import {
@@ -18,6 +21,7 @@ import {
 } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
 import {
   MZN_NAVIGATION_ACTIVATED,
   MZN_NAVIGATION_OPTION_LEVEL,
@@ -25,11 +29,15 @@ import {
   NavigationOptionLevel,
 } from './navigation-context';
 
+/** Same distance as React: the default gap (8) plus the item's padding (6). */
+const TOOLTIP_OFFSET = 8 + 6;
+
 /**
  * An option of the side navigation: a link, or a toggle for nested options.
  *
  * Reads the activated path and its own level from `MZN_NAVIGATION_ACTIVATED`
- * and `MZN_NAVIGATION_OPTION_LEVEL`.
+ * and `MZN_NAVIGATION_OPTION_LEVEL`. While the navigation is collapsed, or
+ * when the title is cut off, the full title shows in a tooltip.
  *
  * Angular closes an `<li>` as soon as another `<li>` opens directly inside it,
  * so wrap hand-written nested options in an `<ng-container>`. Options rendered
@@ -55,7 +63,7 @@ import {
   selector: 'li[mznNavigationOption]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, NgTemplateOutlet],
+  imports: [MznIcon, MznTooltip, NgTemplateOutlet],
   providers: [
     {
       provide: MZN_NAVIGATION_OPTION_LEVEL,
@@ -80,7 +88,7 @@ import {
         <i mznIcon [class]="iconClass" [icon]="icon()!"></i>
       }
       <span [class]="titleWrapperClass">
-        <span [class]="titleClass">{{ displayTitle() }}</span>
+        <span #titleEl [class]="titleClass">{{ displayTitle() }}</span>
       </span>
       <ng-content select="[navBadge]" />
       @if (hasChildren()) {
@@ -94,7 +102,11 @@ import {
         renders its Component as 'a' when href is set and there are no sub-options.
       -->
       <a
+        [attr.aria-label]="contentLabel()"
         [class]="contentClasses()"
+        [mznTooltip]="tooltipTitle()"
+        [tooltipOffset]="tooltipOffset"
+        [tooltipPlacement]="tooltipPlacement()"
         [href]="href()"
         tabindex="0"
         (click)="onTriggerClick()"
@@ -110,7 +122,11 @@ import {
         contract.
       -->
       <div
+        [attr.aria-label]="contentLabel()"
         [class]="contentClasses()"
+        [mznTooltip]="tooltipTitle()"
+        [tooltipOffset]="tooltipOffset"
+        [tooltipPlacement]="tooltipPlacement()"
         role="button"
         [attr.aria-expanded]="hasChildren() ? open() : null"
         tabindex="0"
@@ -146,8 +162,14 @@ export class MznNavigationOption implements NavigationOptionLevel {
   protected readonly titleClass = classes.title;
   protected readonly titleWrapperClass = classes.titleWrapper;
   protected readonly toggleIconClass = classes.toggleIcon;
+  protected readonly tooltipOffset = TOOLTIP_OFFSET;
+
+  private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   protected readonly open = signal(false);
+
+  /** Whether the title is cut off by its container. */
+  private readonly titleOverflow = signal(false);
 
   /**
    * 是否為啟用狀態（手動覆蓋）。
@@ -230,6 +252,26 @@ export class MznNavigationOption implements NavigationOptionLevel {
     return title;
   });
 
+  private readonly collapsed = computed(
+    (): boolean => this.navState?.collapsed ?? false,
+  );
+
+  /**
+   * While collapsed the title is hidden or cut to two characters, so the
+   * control is named by its full title.
+   */
+  protected readonly contentLabel = computed((): string | null =>
+    this.collapsed() ? this.title() : null,
+  );
+
+  protected readonly tooltipPlacement = computed((): 'right' | 'top' =>
+    this.collapsed() ? 'right' : 'top',
+  );
+
+  protected readonly tooltipTitle = computed((): string | undefined =>
+    this.collapsed() || this.titleOverflow() ? this.title() : undefined,
+  );
+
   /**
    * 是否符合目前的搜尋關鍵字；空關鍵字時恆為 true。
    * 對應 React NavigationOption 內部的 `filter` useState（title/href includes 比對）。
@@ -290,6 +332,27 @@ export class MznNavigationOption implements NavigationOptionLevel {
       }
 
       this.open.set(true);
+    });
+
+    // Runs after render, so a new title is measured with its own width.
+    afterRenderEffect((onCleanup) => {
+      this.displayTitle();
+
+      const el = this.titleEl()?.nativeElement;
+
+      if (!el) return;
+
+      const checkOverflow = (): void =>
+        this.titleOverflow.set(el.scrollWidth > el.clientWidth);
+
+      checkOverflow();
+
+      if (typeof ResizeObserver === 'undefined') return;
+
+      const observer = new ResizeObserver(checkOverflow);
+
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
     });
   }
 

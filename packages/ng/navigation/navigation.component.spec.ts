@@ -361,7 +361,80 @@ describe('MznNavigation list structure (as React)', () => {
     TestBed.configureTestingModule({ imports: [TestHostComponent] });
     const { getEl } = createFixture();
 
-    // A leftover `title` would show the browser's own tooltip.
+    // A leftover `title` would show the browser tooltip next to MznTooltip.
     expect(getEl().querySelectorAll('li[title], li[href]').length).toBe(0);
+  });
+});
+
+describe('MznNavigationOption tooltip and name (as React)', () => {
+  const shownTooltip = (): HTMLElement | undefined =>
+    Array.from(document.querySelectorAll<HTMLElement>('[role="tooltip"]')).find(
+      (el) => el.style.display !== 'none',
+    );
+
+  const contentOf = (el: HTMLElement, key: string): HTMLElement =>
+    el.querySelector(
+      `li[data-id="${key}"] > .mzn-navigation-option__content`,
+    ) as HTMLElement;
+
+  const mockTitleWidth = (scrollWidth: number, clientWidth: number): void => {
+    jest
+      .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(scrollWidth);
+    jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(clientWidth);
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [TestHostComponent] });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    document.querySelectorAll('[role="tooltip"]').forEach((el) => el.remove());
+  });
+
+  it('should name the options by their full title while collapsed', () => {
+    const { getEl } = createFixture({ collapsed: true });
+
+    expect(contentOf(getEl(), '首頁').getAttribute('aria-label')).toBe('首頁');
+    expect(contentOf(getEl(), '設定').getAttribute('aria-label')).toBe('設定');
+  });
+
+  it('should leave the name to the visible title while expanded', () => {
+    const { getEl } = createFixture();
+
+    expect(contentOf(getEl(), '首頁').hasAttribute('aria-label')).toBe(false);
+    expect(contentOf(getEl(), '設定').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it.each(['首頁', '設定'])(
+    'should show the title of %s in a tooltip while collapsed',
+    (key) => {
+      const { getEl } = createFixture({ collapsed: true });
+
+      contentOf(getEl(), key).dispatchEvent(new MouseEvent('mouseenter'));
+
+      expect(shownTooltip()?.textContent).toContain(key);
+    },
+  );
+
+  it('should not show a tooltip while expanded and the title fits', () => {
+    const { getEl } = createFixture();
+
+    contentOf(getEl(), '首頁').dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(shownTooltip()).toBeUndefined();
+  });
+
+  it('should show a tooltip while expanded when the title is cut off', () => {
+    mockTitleWidth(200, 100);
+    const { fixture, getEl } = createFixture();
+
+    fixture.detectChanges();
+    contentOf(getEl(), '首頁').dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(shownTooltip()?.textContent).toContain('首頁');
   });
 });
