@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import {
   CalendarIcon,
@@ -213,6 +213,19 @@ export const LeafWithBadge: Story = {
 };
 
 @Component({
+  selector: 'a[storyMyComponent]',
+  standalone: true,
+  template: '<ng-content />',
+  host: {
+    'data-message': 'MyComponent',
+    '[attr.href]': 'href()',
+  },
+})
+class MyComponent {
+  readonly href = input<string>();
+}
+
+@Component({
   selector: 'story-custom-anchor',
   standalone: true,
   imports: [
@@ -229,6 +242,7 @@ export const LeafWithBadge: Story = {
       <nav
         mznNavigation
         [activatedPath]="activatedPath()"
+        [optionsAnchorComponent]="MyComponent"
         (optionClick)="activatedPath.set($event)"
       >
         <header mznNavigationHeader title="Mezzanine">
@@ -315,6 +329,7 @@ export const LeafWithBadge: Story = {
   `,
 })
 class CustomAnchorStoryComponent {
+  readonly MyComponent = MyComponent;
   readonly HomeIcon = HomeIcon;
   readonly FileIcon = FileIcon;
   readonly ListIcon = ListIcon;

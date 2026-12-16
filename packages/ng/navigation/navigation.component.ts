@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  Type,
 } from '@angular/core';
 import { navigationClasses as classes } from '@mezzanine-ui/core/navigation';
 import { MznInput } from '@mezzanine-ui/ng/input';
@@ -28,6 +29,8 @@ import { MznNavigationOptionCategory } from './navigation-option-category.compon
 export interface NavigationOptionConfig {
   /** 是否為啟用狀態（手動覆蓋）。 */
   active?: boolean;
+  /** Component that renders this option's link instead of a plain `<a>`. */
+  anchorComponent?: Type<unknown>;
   /** 巢狀子選項。 */
   children?: NavigationOptionConfig[];
   /** 預設展開。 */
@@ -110,6 +113,9 @@ export type NavigationItemConfig =
         get filterText(): string {
           return nav.internalFilterText();
         },
+        get optionsAnchorComponent(): Type<unknown> | undefined {
+          return nav.optionsAnchorComponent();
+        },
         setActivatedPath(path: readonly string[]): void {
           nav.onActivatedPathChange(path);
         },
@@ -133,6 +139,7 @@ export type NavigationItemConfig =
     '[attr.exactActivatedMatch]': 'null',
     '[attr.filter]': 'null',
     '[attr.items]': 'null',
+    '[attr.optionsAnchorComponent]': 'null',
   },
   template: `
     <ng-content select="[mznNavigationHeader]" />
@@ -162,6 +169,7 @@ export type NavigationItemConfig =
                     <li
                       mznNavigationOption
                       [active]="child.active"
+                      [anchorComponent]="child.anchorComponent"
                       [defaultOpen]="child.defaultOpen ?? false"
                       [hasChildren]="(child.children?.length ?? 0) > 0"
                       [href]="child.href"
@@ -176,6 +184,7 @@ export type NavigationItemConfig =
                         <li
                           mznNavigationOption
                           [active]="grandchild.active"
+                          [anchorComponent]="grandchild.anchorComponent"
                           [defaultOpen]="grandchild.defaultOpen ?? false"
                           [hasChildren]="(grandchild.children?.length ?? 0) > 0"
                           [href]="grandchild.href"
@@ -191,6 +200,7 @@ export type NavigationItemConfig =
                 <li
                   mznNavigationOption
                   [active]="item.active"
+                  [anchorComponent]="item.anchorComponent"
                   [defaultOpen]="item.defaultOpen ?? false"
                   [hasChildren]="(item.children?.length ?? 0) > 0"
                   [href]="item.href"
@@ -202,6 +212,7 @@ export type NavigationItemConfig =
                     <li
                       mznNavigationOption
                       [active]="child.active"
+                      [anchorComponent]="child.anchorComponent"
                       [defaultOpen]="child.defaultOpen ?? false"
                       [hasChildren]="(child.children?.length ?? 0) > 0"
                       [href]="child.href"
@@ -216,6 +227,7 @@ export type NavigationItemConfig =
                         <li
                           mznNavigationOption
                           [active]="grandchild.active"
+                          [anchorComponent]="grandchild.anchorComponent"
                           [defaultOpen]="grandchild.defaultOpen ?? false"
                           [hasChildren]="(grandchild.children?.length ?? 0) > 0"
                           [href]="grandchild.href"
@@ -302,6 +314,25 @@ export class MznNavigation {
    * ```
    */
   readonly items = input<readonly NavigationItemConfig[]>();
+
+  /**
+   * Component that renders the options with an `href` instead of a plain
+   * `<a>`, for example one that navigates with the Angular Router.
+   *
+   * It needs an `a[...]` selector, an `href` input and an `<ng-content />`.
+   *
+   * With the Angular Router, add `RouterLink` to that component as a host
+   * directive and set its `routerLink` to `router.parseUrl(href)`: it escapes
+   * the `?` and `#` of a plain string.
+   *
+   * @example
+   * ```html
+   * <nav mznNavigation [optionsAnchorComponent]="RouterAnchorComponent">
+   *   <li mznNavigationOption title="Orders" href="/orders?page=2"></li>
+   * </nav>
+   * ```
+   */
+  readonly optionsAnchorComponent = input<Type<unknown>>();
 
   /** 收合狀態變更事件。 */
   readonly collapseChange = output<boolean>();
