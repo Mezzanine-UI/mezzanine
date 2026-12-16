@@ -430,3 +430,28 @@ class TestGroupLevelComponent {
   readonly chipLevel = { active: true, label: 'All', mode: 'chip' as const };
   readonly plainLevel = { active: true, disabled: false, label: 'All' };
 }
+
+@Component({
+  imports: [MznCheckbox],
+  template: `
+    <div class="bare" mznCheckbox></div>
+    <div class="text" mznCheckbox>Projected</div>
+  `,
+})
+class LabelHostComponent {}
+
+describe('MznCheckbox label', () => {
+  it('carries no label classes without text, as React renders no label', () => {
+    const fixture = TestBed.createComponent(LabelHostComponent);
+
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('.bare .mzn-checkbox__label')).toBeNull();
+    expect(el.querySelector('.bare [class*="mzn-typography"]')).toBeNull();
+    expect(
+      el.querySelector('.text .mzn-checkbox__label')?.textContent?.trim(),
+    ).toBe('Projected');
+  });
+});

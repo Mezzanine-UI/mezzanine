@@ -27,6 +27,10 @@ import { CheckedIcon, type IconDefinition } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTextField } from '@mezzanine-ui/ng/text-field';
+import {
+  toTypographyCssVars,
+  typographyClasses,
+} from '@mezzanine-ui/core/typography';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import {
   MZN_CHECKBOX_GROUP,
@@ -178,13 +182,11 @@ export interface CheckboxEditableInput {
         [class]="hasTextContent() ? textContainerClass : ''"
         [style.display]="hasTextContent() ? null : 'contents'"
       >
-        <span
-          mznTypography
-          variant="label-primary"
-          [color]="labelColor()"
-          [class]="labelClass"
-          [style.display]="hasTextContent() ? null : 'none'"
-        >
+        <!--
+          Always rendered, to find out whether anything is projected; it stays
+          bare without text, where React renders no label.
+        -->
+        <span [class]="labelClasses()" [style]="labelStyles()">
           @if (label()) {
             {{ label() }}
           }
@@ -573,7 +575,22 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   protected readonly inputContainerClass = classes.inputContainer;
   protected readonly inputContentClass = classes.inputContent;
   protected readonly textContainerClass = classes.textContainer;
-  protected readonly labelClass = classes.label;
+  protected readonly labelClasses = computed((): string =>
+    this.hasTextContent()
+      ? clsx(classes.label, typographyClasses.type('label-primary'), {
+          [typographyClasses.color]: this.labelColor(),
+        })
+      : '',
+  );
+  protected readonly labelStyles = computed(
+    (): Record<string, string> =>
+      this.hasTextContent()
+        ? (toTypographyCssVars({ color: this.labelColor() }) as Record<
+            string,
+            string
+          >)
+        : { display: 'none' },
+  );
   protected readonly descriptionClass = classes.description;
   protected readonly hintClass = inputCheckClasses.hint;
   protected readonly inputClass = classes.input;
