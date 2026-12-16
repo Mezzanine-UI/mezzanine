@@ -24,6 +24,7 @@ import {
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { type Placement } from '@floating-ui/dom';
 import { IconDefinition } from '@mezzanine-ui/icons';
+import type { PartialOptions } from 'overlayscrollbars';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
 import type {
@@ -128,6 +129,10 @@ let dropdownListboxSeq = 0;
     '[attr.sameWidth]': 'null',
     '[attr.showActionShowTopBar]': 'null',
     '[attr.showDropdownActions]': 'null',
+    '[attr.scrollbarDefer]': 'null',
+    '[attr.scrollbarDisabled]': 'null',
+    '[attr.scrollbarMaxWidth]': 'null',
+    '[attr.scrollbarOptions]': 'null',
     '[attr.status]': 'null',
     '[attr.toggleCheckedOnClick]': 'null',
     '[attr.type]': 'null',
@@ -175,6 +180,10 @@ let dropdownListboxSeq = 0;
             [minWidth]="minWidth()"
             [mode]="mode()"
             [options]="options()"
+            [scrollbarDefer]="scrollbarDefer()"
+            [scrollbarDisabled]="scrollbarDisabled()"
+            [scrollbarMaxWidth]="scrollbarMaxWidth()"
+            [scrollbarOptions]="scrollbarOptions()"
             [showCheckIcon]="true"
             [status]="status()"
             [type]="type()"
@@ -236,6 +245,10 @@ let dropdownListboxSeq = 0;
               [minWidth]="minWidth()"
               [mode]="mode()"
               [options]="options()"
+              [scrollbarDefer]="scrollbarDefer()"
+              [scrollbarDisabled]="scrollbarDisabled()"
+              [scrollbarMaxWidth]="scrollbarMaxWidth()"
+              [scrollbarOptions]="scrollbarOptions()"
               [showCheckIcon]="true"
               [status]="status()"
               [type]="type()"
@@ -446,6 +459,29 @@ export class MznDropdown {
    * @default false
    */
   readonly showDropdownActions = input(false);
+
+  /**
+   * Whether to defer the custom scrollbar's initialization, which can improve
+   * the first render.
+   * @default true
+   */
+  readonly scrollbarDefer = input<boolean | { timeout?: number }>(true);
+
+  /**
+   * Whether to scroll the list natively instead of with the custom scrollbar,
+   * which is used when `maxHeight` is set.
+   * @default false
+   */
+  readonly scrollbarDisabled = input(false);
+
+  /** Maximum width of the scrollable list; a number is in pixels. */
+  readonly scrollbarMaxWidth = input<number | string>();
+
+  /**
+   * Extra options for the custom scrollbar.
+   * @see {@link https://kingsora.github.io/OverlayScrollbars/#!documentation/options OverlayScrollbars Options}
+   */
+  readonly scrollbarOptions = input<PartialOptions>();
 
   /**
    * 非同步狀態。

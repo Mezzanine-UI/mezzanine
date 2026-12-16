@@ -3,10 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   input,
   output,
   signal,
   TemplateRef,
+  viewChild,
+  WritableSignal,
 } from '@angular/core';
 import {
   dropdownClasses as classes,
@@ -22,8 +26,10 @@ import {
   CaretRightIcon,
   IconDefinition,
 } from '@mezzanine-ui/icons';
+import type { EventListeners, PartialOptions } from 'overlayscrollbars';
 import type { DropdownActionProps } from './dropdown-action.component';
 import { MznDropdownAction } from './dropdown-action.component';
+import { MznScrollbar } from '@mezzanine-ui/ng/scrollbar';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznDropdownItemCard } from './dropdown-item-card.component';
 import { MznDropdownStatus } from './dropdown-status.component';
@@ -166,6 +172,10 @@ export interface DropdownFlatTreeNode {
     '[attr.mode]': 'null',
     '[attr.options]': 'null',
     '[attr.showCheckIcon]': 'null',
+    '[attr.scrollbarDefer]': 'null',
+    '[attr.scrollbarDisabled]': 'null',
+    '[attr.scrollbarMaxWidth]': 'null',
+    '[attr.scrollbarOptions]': 'null',
     '[attr.status]': 'null',
     '[attr.toggleCheckedOnClick]': 'null',
     '[attr.type]': 'null',
@@ -176,6 +186,7 @@ export interface DropdownFlatTreeNode {
     MznDropdownAction,
     MznDropdownItemCard,
     MznDropdownStatus,
+    MznScrollbar,
     MznTypography,
     NgTemplateOutlet,
   ],
@@ -307,18 +318,30 @@ export interface DropdownFlatTreeNode {
       [tabIndex]="-1"
     >
       @if (resolvedHeaderContent(); as tpl) {
-        <li [class]="listHeaderClass" role="presentation">
+        <li #header [class]="listHeaderClass" role="presentation">
           <div [class]="listHeaderInnerClass">
             <ng-container *ngTemplateOutlet="tpl" />
           </div>
         </li>
       }
-      @if (resolvedMaxHeight()) {
+      @if (resolvedMaxHeight() && !scrollbarDisabled()) {
         <div
-          #listWrapper
+          mznScrollbar
           [class]="listWrapperClass"
-          [style.max-height]="resolvedMaxHeight()"
-          (scroll)="onListWrapperScroll($event)"
+          [defer]="scrollbarDefer()"
+          [events]="scrollbarEvents"
+          [maxHeight]="listWrapperMaxHeight()"
+          [maxWidth]="resolvedScrollbarMaxWidth()"
+          [options]="scrollbarOptions()"
+          (viewportReady)="onViewportReady($event.viewport)"
+        >
+          <ng-container *ngTemplateOutlet="bodyTpl" />
+        </div>
+      } @else if (resolvedMaxHeight()) {
+        <div
+          [class]="listWrapperClass"
+          [style.max-height]="listWrapperMaxHeight()"
+          (scroll)="onListScroll($any($event.target))"
         >
           <ng-container *ngTemplateOutlet="bodyTpl" />
         </div>
@@ -327,7 +350,7 @@ export interface DropdownFlatTreeNode {
       }
       @if (actionConfig(); as ac) {
         @if (ac.showActions) {
-          <div style="position: relative; z-index: 0">
+          <div #action style="position: relative; z-index: 0">
             <div
               mznDropdownAction
               [showActions]="ac.showActions"
@@ -455,6 +478,29 @@ export class MznDropdownItem {
   readonly showCheckIcon = input(true);
 
   /**
+   * Whether to defer the custom scrollbar's initialization, which can improve
+   * the first render.
+   * @default true
+   */
+  readonly scrollbarDefer = input<boolean | { timeout?: number }>(true);
+
+  /**
+   * Whether to scroll the list natively instead of with the custom scrollbar,
+   * which is used when `maxHeight` is set.
+   * @default false
+   */
+  readonly scrollbarDisabled = input(false);
+
+  /** Maximum width of the scrollable list; a number is in pixels. */
+  readonly scrollbarMaxWidth = input<number | string>();
+
+  /**
+   * Extra options for the custom scrollbar.
+   * @see {@link https://kingsora.github.io/OverlayScrollbars/#!documentation/options OverlayScrollbars Options}
+   */
+  readonly scrollbarOptions = input<PartialOptions>();
+
+  /**
    * 非同步狀態。
    * - `'loading'` — 顯示載入中指示器
    * - `'empty'` — 顯示空狀態
@@ -537,6 +583,11 @@ export class MznDropdownItem {
   protected readonly groupLabelClass = classes.groupLabel;
   protected readonly loadingMoreClass = classes.loadingMore;
 
+  private readonly headerRef = viewChild<ElementRef<HTMLElement>>('header');
+  private readonly actionRef = viewChild<ElementRef<HTMLElement>>('action');
+  private readonly headerHeight = signal(0);
+  private readonly actionHeight = signal(0);
+
   /** 內部樹節點展開狀態。 */
   private readonly internalExpandedNodes = signal<ReadonlySet<string>>(
     new Set<string>(),
@@ -613,6 +664,28 @@ export class MznDropdownItem {
 
     return typeof v === 'number' ? `${v}px` : v;
   });
+
+  /** Space left for the options once the header and the actions are shown. */
+  protected readonly listWrapperMaxHeight = computed((): string | undefined => {
+    const maxHeight = this.resolvedMaxHeight();
+    const reserved = this.headerHeight() + this.actionHeight();
+
+    if (!maxHeight) return undefined;
+
+    return reserved ? `max(0px, ${maxHeight} - ${reserved}px)` : maxHeight;
+  });
+
+  protected readonly resolvedScrollbarMaxWidth = computed(
+    (): string | undefined => {
+      const v = this.scrollbarMaxWidth();
+
+      return typeof v === 'number' ? `${v}px` : v;
+    },
+  );
+
+  protected readonly scrollbarEvents: EventListeners = {
+    scroll: (instance) => this.onListScroll(instance.elements().viewport),
+  };
 
   protected readonly resolvedMinWidth = computed((): string | null => {
     const v = this.minWidth();
@@ -874,13 +947,34 @@ export class MznDropdownItem {
     this.selected.emit(option);
   }
 
-  protected onListWrapperScroll(event: Event): void {
-    const target = event.target as HTMLDivElement;
+  constructor() {
+    const parts = [
+      [this.headerRef, this.headerHeight],
+      [this.actionRef, this.actionHeight],
+    ] as const;
+
+    for (const [ref, height] of parts) {
+      effect((onCleanup) => {
+        const element = this.resolvedMaxHeight()
+          ? ref()?.nativeElement
+          : undefined;
+        const stop = this.trackHeight(element, height);
+
+        if (stop) onCleanup(stop);
+      });
+    }
+  }
+
+  protected onViewportReady(viewport: HTMLElement): void {
+    this.wasAtBottom = this.isAtBottom(viewport);
+  }
+
+  protected onListScroll(target: HTMLElement): void {
     const { scrollTop, scrollHeight, clientHeight } = target;
 
     this.scroll.emit({ scrollTop, maxScrollTop: scrollHeight - clientHeight });
 
-    const isAtBottom = scrollHeight - scrollTop - clientHeight < 5;
+    const isAtBottom = this.isAtBottom(target);
 
     if (isAtBottom && !this.wasAtBottom) {
       this.reachBottom.emit();
@@ -891,6 +985,31 @@ export class MznDropdownItem {
     }
 
     this.wasAtBottom = isAtBottom;
+  }
+
+  /** Within 1px of the end, as in React, to absorb fractional positions. */
+  private isAtBottom(target: HTMLElement): boolean {
+    return target.scrollTop + target.clientHeight >= target.scrollHeight - 1;
+  }
+
+  /** Tracks the content height of an optional part of the list. */
+  private trackHeight(
+    element: HTMLElement | undefined,
+    height: WritableSignal<number>,
+  ): (() => void) | undefined {
+    if (!element || typeof ResizeObserver === 'undefined') {
+      height.set(0);
+
+      return undefined;
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) height.set(entry.contentRect.height);
+    });
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
   }
 
   protected onItemHover(index: number): void {
