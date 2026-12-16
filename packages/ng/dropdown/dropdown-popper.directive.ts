@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {
   ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
   Overlay,
   OverlayConfig,
   OverlayRef,
@@ -220,6 +221,7 @@ export class MznDropdownPopper {
   private readonly destroyRef = inject(DestroyRef);
 
   private overlayRef: OverlayRef | null = null;
+  private positionStrategy: FlexibleConnectedPositionStrategy | null = null;
   private portal: TemplatePortal<unknown> | null = null;
   private stopListeners: (() => void) | null = null;
 
@@ -283,18 +285,26 @@ export class MznDropdownPopper {
     });
   }
 
+  private resolvePositions(): ConnectedPosition[] {
+    const placement = this.placement();
+    const primary = placementToConnectedPosition(placement, 4);
+
+    return this.flip()
+      ? [primary, placementToConnectedPosition(invertPlacement(placement), 4)]
+      : [primary];
+  }
+
   private ensureOverlay(anchorEl: HTMLElement): OverlayRef {
-    if (this.overlayRef) {
+    const positions = this.resolvePositions();
+
+    // The overlay outlives a close, so later placements have to reach it too.
+    if (this.overlayRef && this.positionStrategy) {
+      this.positionStrategy.withPositions(positions).withPush(this.shift());
+
+      if (this.overlayRef.hasAttached()) this.overlayRef.updatePosition();
+
       return this.overlayRef;
     }
-
-    const primary = placementToConnectedPosition(this.placement(), 4);
-    const positions: ConnectedPosition[] = this.flip()
-      ? [
-          primary,
-          placementToConnectedPosition(invertPlacement(this.placement()), 4),
-        ]
-      : [primary];
 
     const positionStrategy = this.overlay
       .position()
@@ -302,6 +312,8 @@ export class MznDropdownPopper {
       .withPositions(positions)
       .withFlexibleDimensions(false)
       .withPush(this.shift());
+
+    this.positionStrategy = positionStrategy;
 
     positionStrategy.positionChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
