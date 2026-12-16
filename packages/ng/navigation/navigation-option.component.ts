@@ -10,6 +10,7 @@ import {
   inject,
   input,
   linkedSignal,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -153,7 +154,7 @@ const TOOLTIP_OFFSET = 8 + 6;
     }
   `,
 })
-export class MznNavigationOption implements NavigationOptionLevel {
+export class MznNavigationOption implements NavigationOptionLevel, OnInit {
   private readonly navState = inject<NavigationActivatedState>(
     MZN_NAVIGATION_ACTIVATED,
     { optional: true },
@@ -331,10 +332,6 @@ export class MznNavigationOption implements NavigationOptionLevel {
   );
 
   constructor() {
-    if (this.defaultOpen()) {
-      this.open.set(true);
-    }
-
     // Auto-open when the activated path matches or is a descendant of
     // this option's current path (prefix match). Mirrors React's
     // `useEffect` in `NavigationOption.tsx` that listens to
@@ -377,6 +374,11 @@ export class MznNavigationOption implements NavigationOptionLevel {
       observer.observe(el);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  ngOnInit(): void {
+    // Inputs are not set yet in the constructor.
+    if (this.defaultOpen()) this.open.set(true);
   }
 
   protected onTriggerClick(): void {

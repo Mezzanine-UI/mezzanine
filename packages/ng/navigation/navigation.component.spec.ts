@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MznNavigation, NavigationItemConfig } from './navigation.component';
 import { MznNavigationOption } from './navigation-option.component';
@@ -531,5 +531,95 @@ describe('MznNavigationOption sub-option transition (as React)', () => {
     fixture.detectChanges();
 
     expect(wrapperOf(getEl())).toBeNull();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznNavigation, MznNavigationOption],
+  template: `
+    <nav mznNavigation>
+      <li
+        mznNavigationOption
+        title="A"
+        [defaultOpen]="defaultOpen()"
+        [hasChildren]="true"
+      >
+        <ng-container>
+          <li mznNavigationOption title="A1"></li>
+        </ng-container>
+      </li>
+      <li mznNavigationOption title="B" [hasChildren]="true">
+        <ng-container>
+          <li mznNavigationOption title="B1"></li>
+        </ng-container>
+      </li>
+    </nav>
+    <nav mznNavigation [items]="items"></nav>
+  `,
+})
+class DefaultOpenComponent {
+  readonly defaultOpen = signal(true);
+  readonly items: readonly NavigationItemConfig[] = [
+    { title: 'C', defaultOpen: true, children: [{ title: 'C1' }] },
+  ];
+}
+
+describe('MznNavigationOption defaultOpen (as React)', () => {
+  const setup = (): {
+    fixture: ComponentFixture<DefaultOpenComponent>;
+    option: (key: string) => HTMLElement | null;
+  } => {
+    TestBed.configureTestingModule({ imports: [DefaultOpenComponent] });
+    const fixture = TestBed.createComponent(DefaultOpenComponent);
+
+    fixture.detectChanges();
+
+    return {
+      fixture,
+      option: (key) =>
+        fixture.nativeElement.querySelector(`li[data-id="${key}"]`),
+    };
+  };
+
+  const isOpen = (option: HTMLElement | null): string | null | undefined =>
+    option
+      ?.querySelector('.mzn-navigation-option__content')
+      ?.getAttribute('aria-expanded');
+
+  it('should start open, whether projected or given through items', () => {
+    const { option } = setup();
+
+    expect(isOpen(option('A'))).toBe('true');
+    expect(option('A1')).not.toBeNull();
+    expect(isOpen(option('C'))).toBe('true');
+    expect(option('C1')).not.toBeNull();
+  });
+
+  it('should start closed without it', () => {
+    const { option } = setup();
+
+    expect(isOpen(option('B'))).toBe('false');
+    expect(option('B1')).toBeNull();
+  });
+
+  it('should only set the initial state', () => {
+    const { fixture, option } = setup();
+
+    (
+      option('A')?.querySelector(
+        '.mzn-navigation-option__content',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(isOpen(option('A'))).toBe('false');
+
+    fixture.componentInstance.defaultOpen.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.defaultOpen.set(true);
+    fixture.detectChanges();
+
+    expect(isOpen(option('A'))).toBe('false');
   });
 });
