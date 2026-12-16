@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { getAutoSizeDuration } from '@mezzanine-ui/ng/transition';
 import { MznAccordion } from './accordion.component';
 import { MznAccordionTitle } from './accordion-title.component';
 import { MznAccordionContent } from './accordion-content.component';
@@ -198,5 +199,88 @@ describe('MznAccordionActions ARIA (as React)', () => {
       expect(host.getAttribute('role')).toBe('group');
       expect(host.hasAttribute('aria-orientation')).toBe(false);
     });
+  });
+});
+
+// React wraps the content in Fade and Collapse; both are the shared ones here.
+describe('MznAccordion content transition (as React)', () => {
+  const contentOf = (el: HTMLElement): HTMLElement | null =>
+    el.querySelector('[mznAccordionContent]');
+  const collapseOf = (el: HTMLElement): HTMLElement | null =>
+    el.querySelector('[mznCollapse]');
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockReturnValue(400);
+    TestBed.configureTestingModule({ imports: [TestHostComponent] });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  const toggle = (
+    fixture: ComponentFixture<TestHostComponent>,
+    el: HTMLElement,
+  ): void => {
+    el.querySelector('button')!.click();
+    fixture.detectChanges();
+  };
+
+  const wait = (
+    fixture: ComponentFixture<TestHostComponent>,
+    ms: number,
+  ): void => {
+    jest.advanceTimersByTime(ms);
+    fixture.detectChanges();
+  };
+
+  it('should take its height duration from the content height', () => {
+    const { fixture, getEl } = createFixture();
+
+    toggle(fixture, getEl());
+
+    expect(collapseOf(getEl())?.style.transition).toContain(
+      `height ${getAutoSizeDuration(400)}ms`,
+    );
+  });
+
+  it('should settle open, then unmount the content after closing', () => {
+    const { fixture, getEl } = createFixture();
+
+    toggle(fixture, getEl());
+    wait(fixture, 1000);
+
+    expect(collapseOf(getEl())?.style.height).toBe('auto');
+    expect(collapseOf(getEl())?.parentElement?.style.opacity).toBe('1');
+
+    toggle(fixture, getEl());
+
+    expect(contentOf(getEl())).not.toBeNull();
+
+    wait(fixture, 1000);
+
+    expect(contentOf(getEl())).toBeNull();
+  });
+
+  it('should keep the content when reopened while closing', () => {
+    const { fixture, getEl } = createFixture();
+
+    toggle(fixture, getEl());
+    wait(fixture, 1000);
+
+    const content = contentOf(getEl());
+
+    toggle(fixture, getEl());
+    wait(fixture, 100);
+    toggle(fixture, getEl());
+    wait(fixture, 1000);
+
+    expect(contentOf(getEl())).toBe(content);
+    expect(collapseOf(getEl())?.style.height).toBe('auto');
+    expect(collapseOf(getEl())?.parentElement?.style.opacity).toBe('1');
   });
 });
