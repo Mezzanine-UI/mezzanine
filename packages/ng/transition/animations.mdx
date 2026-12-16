@@ -30,8 +30,10 @@ Angular 動畫元件與 trigger 集合，對應 React 版的 `Collapse`、`Fade`
 
 ## Collapse
 
-高度摺疊動畫。使用 `<mzn-collapse [in]="boolean">` 控制展開與收合，
-自動測量內容高度並平滑動畫。支援 `collapsedHeight` 保持部分內容可見。
+高度摺疊動畫。使用 `<div mznCollapse [in]="boolean">` 控制展開與收合，
+自動測量內容高度並平滑動畫，動畫直接套用在該元素上。支援 `collapsedHeight` 保持部分內容可見。
+
+內容預設會一直保留在 DOM。若要在收合後移除，請以 `@if` 包住，並在 `(onExited)` 時才設為 `false`。
 
 <ArgTypes of={AnimationsStories.CollapseStory} />
 

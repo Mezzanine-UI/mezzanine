@@ -355,7 +355,7 @@ describe('MznCollapse', () => {
 
     fixture.detectChanges();
     const root = fixture.nativeElement.querySelector(
-      '[mznCollapse] > div',
+      '[mznCollapse]',
     ) as HTMLElement;
 
     expect(root.style.visibility).toBe('hidden');
