@@ -173,37 +173,36 @@ function getStartOfDay(date: Date): number {
     </div>
 
     @if (type() === 'drawer') {
-      <button
-        #dotTrigger
-        mznButton
-        variant="base-ghost"
-        [class]="dotIconButtonClass"
-        (click)="onDotButtonClick()"
+      <div
+        mznDropdown
+        [anchor]="dotTrigger"
+        [open]="openDropdown()"
+        [options]="options()"
+        placement="bottom-end"
+        zIndex="var(--mzn-z-index-popover)"
+        (select)="onBadgeSelect($event)"
+        (close)="openDropdown.set(false)"
       >
-        @if (showBadge()) {
-          <div mznBadge variant="dot-error"></div>
-        }
-        <i
-          mznIcon
-          [class]="closeIconClass"
-          [clickable]="true"
-          [icon]="dotHorizontalIcon"
-          [size]="16"
-          (click)="onBadgeClick($event)"
-        ></i>
-      </button>
-      @if (options().length > 0) {
-        <div
-          mznDropdown
-          [anchor]="dotTrigger"
-          [open]="openDropdown()"
-          [options]="options()"
-          placement="bottom-end"
-          zIndex="var(--mzn-z-index-popover)"
-          (select)="onBadgeSelect($event)"
-          (close)="openDropdown.set(false)"
-        ></div>
-      }
+        <button
+          #dotTrigger
+          mznButton
+          variant="base-ghost"
+          [class]="dotIconButtonClass"
+          (click)="onDotButtonClick()"
+        >
+          @if (showBadge()) {
+            <div mznBadge variant="dot-error"></div>
+          }
+          <i
+            mznIcon
+            [class]="closeIconClass"
+            [clickable]="true"
+            [icon]="dotHorizontalIcon"
+            [size]="16"
+            (click)="onBadgeClick($event)"
+          ></i>
+        </button>
+      </div>
     } @else {
       <i
         mznIcon

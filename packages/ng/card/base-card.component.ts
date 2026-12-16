@@ -105,7 +105,15 @@ export type BaseCardType = 'default' | 'action' | 'overflow' | 'toggle';
           </div>
         } @else if (type() === 'overflow') {
           <div [class]="headerActionClass">
-            <div class="mzn-dropdown mzn-dropdown--outside">
+            <div
+              mznDropdown
+              [anchor]="overflowTrigger"
+              [open]="overflowOpen()"
+              [options]="options()"
+              mode="single"
+              (select)="onOverflowOptionSelect($event)"
+              (close)="overflowOpen.set(false)"
+            >
               <button
                 #overflowTrigger
                 mznButton
@@ -118,15 +126,6 @@ export type BaseCardType = 'default' | 'action' | 'overflow' | 'toggle';
               >
                 <i mznIcon [icon]="dotHorizontalIcon" [size]="16"></i>
               </button>
-              <div
-                mznDropdown
-                [anchor]="overflowTrigger"
-                [open]="overflowOpen()"
-                [options]="options()"
-                mode="single"
-                (select)="onOverflowOptionSelect($event)"
-                (close)="overflowOpen.set(false)"
-              ></div>
             </div>
           </div>
         } @else if (type() === 'toggle') {

@@ -188,14 +188,16 @@ import {
             }
             @if (hasFilterButton()) {
               @if ((filterAreaOptions()?.length ?? 0) > 0) {
-                <!--
-                  wrapper 對齊 React Dropdown 的外層 div.mzn-dropdown，
-                  讓 button 與兄弟 mznDropdown popper div 合併成單一 flex item。
-                  否則 .mzn-drawer__filter-area 的 justify-content: space-between 在
-                  三個子元素下會把按鈕推到中間、mznDropdown 空 div 推到最右，整排
-                  layout 壞掉。
-                -->
-                <div>
+                <div
+                  mznDropdown
+                  [anchor]="filterDropdownAnchor"
+                  [open]="filterDropdownOpen()"
+                  [options]="filterAreaOptions()!"
+                  placement="bottom-end"
+                  zIndex="var(--mzn-z-index-popover)"
+                  (select)="onFilterOptionSelected($event)"
+                  (close)="filterDropdownOpen.set(false)"
+                >
                   <button
                     #filterDropdownAnchor
                     mznButton
@@ -207,16 +209,6 @@ import {
                   >
                     <i mznIcon [icon]="dotHorizontalIcon"></i>
                   </button>
-                  <div
-                    mznDropdown
-                    [anchor]="filterDropdownAnchor"
-                    [open]="filterDropdownOpen()"
-                    [options]="filterAreaOptions()!"
-                    placement="bottom-end"
-                    zIndex="var(--mzn-z-index-popover)"
-                    (select)="onFilterOptionSelected($event)"
-                    (close)="filterDropdownOpen.set(false)"
-                  ></div>
                 </div>
               } @else {
                 <button
