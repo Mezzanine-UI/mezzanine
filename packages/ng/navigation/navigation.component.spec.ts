@@ -438,3 +438,98 @@ describe('MznNavigationOption tooltip and name (as React)', () => {
     expect(shownTooltip()?.textContent).toContain('首頁');
   });
 });
+
+describe('MznNavigationOption sub-option transition (as React)', () => {
+  const wrapperOf = (el: HTMLElement): HTMLElement | null =>
+    el.querySelector('.mzn-navigation-option__children-wrapper');
+
+  const clickSettings = (
+    fixture: ComponentFixture<TestHostComponent>,
+    el: HTMLElement,
+  ): void => {
+    (
+      el.querySelector(
+        'li[data-id="設定"] > .mzn-navigation-option__content',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockReturnValue(100);
+    TestBed.configureTestingModule({ imports: [TestHostComponent] });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('should unfold the sub-options and unmount them after folding', () => {
+    const { fixture, getEl } = createFixture();
+
+    expect(wrapperOf(getEl())).toBeNull();
+
+    clickSettings(fixture, getEl());
+
+    expect(wrapperOf(getEl())?.style.transition).toContain('height');
+
+    jest.advanceTimersByTime(1000);
+    fixture.detectChanges();
+
+    expect(wrapperOf(getEl())?.style.height).toBe('auto');
+
+    clickSettings(fixture, getEl());
+
+    expect(wrapperOf(getEl())?.style.height).toBe('0px');
+
+    jest.advanceTimersByTime(1000);
+    fixture.detectChanges();
+
+    expect(wrapperOf(getEl())).toBeNull();
+  });
+
+  it('should keep the same element when reopened while folding', () => {
+    const { fixture, getEl } = createFixture();
+
+    clickSettings(fixture, getEl());
+    jest.advanceTimersByTime(1000);
+    fixture.detectChanges();
+
+    const wrapper = wrapperOf(getEl());
+
+    clickSettings(fixture, getEl());
+    jest.advanceTimersByTime(50);
+    clickSettings(fixture, getEl());
+    jest.advanceTimersByTime(1000);
+    fixture.detectChanges();
+
+    expect(wrapperOf(getEl())).toBe(wrapper);
+    expect(wrapper?.style.height).toBe('auto');
+  });
+
+  it('should not render the sub-options while the navigation is collapsed', () => {
+    const { fixture, getEl, host } = createFixture();
+
+    clickSettings(fixture, getEl());
+
+    expect(wrapperOf(getEl())).not.toBeNull();
+
+    host.collapsed = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(wrapperOf(getEl())).toBeNull();
+
+    // Closed while the navigation is collapsed: nothing is left to fold.
+    clickSettings(fixture, getEl());
+    host.collapsed = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(wrapperOf(getEl())).toBeNull();
+  });
+});
