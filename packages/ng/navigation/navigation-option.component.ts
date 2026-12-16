@@ -1,14 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   forwardRef,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { navigationOptionClasses as classes } from '@mezzanine-ui/core/navigation';
 import {
@@ -18,6 +21,7 @@ import {
 } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
 import {
   MZN_NAVIGATION_ACTIVATED,
   MZN_NAVIGATION_OPTION_LEVEL,
@@ -25,30 +29,41 @@ import {
   NavigationOptionLevel,
 } from './navigation-context';
 
+/** Same distance as React: the default gap (8) plus the item's padding (6). */
+const TOOLTIP_OFFSET = 8 + 6;
+
 /**
- * 導覽選項元件，支援多層巢狀子選項。
+ * An option of the side navigation: a link, or a toggle for nested options.
  *
- * 從 `MZN_NAVIGATION_ACTIVATED` 與 `MZN_NAVIGATION_OPTION_LEVEL` 取得啟用與層級資訊。
- * 具有子選項時可展開/收合。
+ * Reads the activated path and its own level from `MZN_NAVIGATION_ACTIVATED`
+ * and `MZN_NAVIGATION_OPTION_LEVEL`. While the navigation is collapsed, or
+ * when the title is cut off, the full title shows in a tooltip.
  *
- * 使用 element selector 以避免 HTML5 `<li>` 巢狀時 auto-close 破壞
- * Angular template parse。Host 套 `display: contents` 讓自訂元素在
- * layout 上透明，內層 `<li>` 依然是 `<ul>` 的直接子項。
+ * Angular closes an `<li>` as soon as another `<li>` opens directly inside it,
+ * so wrap hand-written nested options in an `<ng-container>`. Options rendered
+ * by `@for` or `@if` need no wrapper. A `navBadge` stays outside the wrapper.
  *
  * @example
  * ```html
- * <mzn-navigation-option title="首頁" href="/" [icon]="homeIcon" />
- * <mzn-navigation-option title="設定" [icon]="settingsIcon" [hasChildren]="true">
- *   <mzn-navigation-option title="一般" href="/settings/general" />
- *   <mzn-navigation-option title="安全性" href="/settings/security" />
- * </mzn-navigation-option>
+ * import { MznNavigationOption } from '@mezzanine-ui/ng/navigation';
+ *
+ * <li mznNavigationOption title="Home" href="/" [icon]="homeIcon"></li>
+ * <li mznNavigationOption title="Settings" [icon]="settingsIcon" [hasChildren]="true">
+ *   <ng-container>
+ *     <li mznNavigationOption title="General" href="/settings/general"></li>
+ *     <li mznNavigationOption title="Security" href="/settings/security"></li>
+ *   </ng-container>
+ * </li>
  * ```
+ *
+ * @see MznNavigation
+ * @see MznNavigationOptionCategory
  */
 @Component({
-  selector: 'mzn-navigation-option',
+  selector: 'li[mznNavigationOption]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, NgTemplateOutlet],
+  imports: [MznIcon, MznTooltip, NgTemplateOutlet],
   providers: [
     {
       provide: MZN_NAVIGATION_OPTION_LEVEL,
@@ -56,69 +71,79 @@ import {
     },
   ],
   host: {
-    '[style.display]': "'contents'",
+    '[class]': 'hostClasses()',
+    '[attr.data-id]': 'currentKey()',
+    '[attr.href]': 'null',
+    '[attr.optionId]': 'null',
+    '[attr.title]': 'null',
   },
   template: `
-    <li [class]="hostClasses()" [attr.data-id]="currentKey()">
+    <!--
+      Declared once and stamped into whichever branch renders: the badge slot
+      is a selected <ng-content>, and Angular would only bind it to one of two
+      duplicated declarations.
+    -->
+    <ng-template #optionContent>
+      @if (icon()) {
+        <i mznIcon [class]="iconClass" [icon]="icon()!"></i>
+      }
+      <span [class]="titleWrapperClass">
+        <span #titleEl [class]="titleClass">{{ displayTitle() }}</span>
+      </span>
+      <ng-content select="[navBadge]" />
+      @if (hasChildren()) {
+        <i mznIcon [class]="toggleIconClass" [icon]="toggleIcon()"></i>
+      }
+    </ng-template>
+    @if (isAnchor()) {
       <!--
-        Declared once and stamped into whichever branch renders: the badge slot
-        is a selected <ng-content>, and Angular would only bind it to one of two
-        duplicated declarations.
+        A leaf option with an href is a link, so render a real anchor and let
+        it carry the native link role. Mirrors React NavigationOption, which
+        renders its Component as 'a' when href is set and there are no sub-options.
       -->
-      <ng-template #optionContent>
-        @if (icon()) {
-          <i mznIcon [class]="iconClass" [icon]="icon()!"></i>
-        }
-        <span [class]="titleWrapperClass">
-          <span [class]="titleClass">{{ displayTitle() }}</span>
-        </span>
-        <ng-content select="[navBadge]" />
-        @if (hasChildren()) {
-          <i mznIcon [class]="toggleIconClass" [icon]="toggleIcon()"></i>
-        }
-      </ng-template>
-      @if (isAnchor()) {
-        <!--
-          A leaf option with an href is a link, so render a real anchor and let
-          it carry the native link role. Mirrors React NavigationOption, which
-          renders its Component as 'a' when href is set and there are no sub-options.
-        -->
-        <a
-          [class]="contentClasses()"
-          [href]="href()"
-          tabindex="0"
-          (click)="onTriggerClick()"
-        >
-          <ng-container [ngTemplateOutlet]="optionContent" />
-        </a>
-      } @else {
-        <!--
-          A side navigation is a set of links, not a menu widget, so this must
-          not claim the menuitem role (which also requires a menu/menubar/group
-          ancestor that Navigation does not render). This element is activated
-          by click and by Enter/Space below, which is exactly the button
-          contract.
-        -->
-        <div
-          [class]="contentClasses()"
-          role="button"
-          [attr.aria-expanded]="hasChildren() ? open() : null"
-          tabindex="0"
-          (click)="onTriggerClick()"
-          (keydown.enter)="onTriggerClick()"
-          (keydown.space)="onTriggerClick(); $event.preventDefault()"
-        >
-          <ng-container [ngTemplateOutlet]="optionContent" />
-        </div>
-      }
-      @if (hasChildren() && open()) {
-        <div [class]="childrenWrapperClass">
-          <ul [class]="groupClass">
-            <ng-content />
-          </ul>
-        </div>
-      }
-    </li>
+      <a
+        [attr.aria-label]="contentLabel()"
+        [class]="contentClasses()"
+        [mznTooltip]="tooltipTitle()"
+        [tooltipOffset]="tooltipOffset"
+        [tooltipPlacement]="tooltipPlacement()"
+        [href]="href()"
+        tabindex="0"
+        (click)="onTriggerClick()"
+      >
+        <ng-container [ngTemplateOutlet]="optionContent" />
+      </a>
+    } @else {
+      <!--
+        A side navigation is a set of links, not a menu widget, so this must
+        not claim the menuitem role (which also requires a menu/menubar/group
+        ancestor that Navigation does not render). This element is activated
+        by click and by Enter/Space below, which is exactly the button
+        contract.
+      -->
+      <div
+        [attr.aria-label]="contentLabel()"
+        [class]="contentClasses()"
+        [mznTooltip]="tooltipTitle()"
+        [tooltipOffset]="tooltipOffset"
+        [tooltipPlacement]="tooltipPlacement()"
+        role="button"
+        [attr.aria-expanded]="hasChildren() ? open() : null"
+        tabindex="0"
+        (click)="onTriggerClick()"
+        (keydown.enter)="onTriggerClick()"
+        (keydown.space)="onTriggerClick(); $event.preventDefault()"
+      >
+        <ng-container [ngTemplateOutlet]="optionContent" />
+      </div>
+    }
+    @if (hasChildren() && open()) {
+      <div [class]="childrenWrapperClass">
+        <ul [class]="groupClass">
+          <ng-content />
+        </ul>
+      </div>
+    }
   `,
 })
 export class MznNavigationOption implements NavigationOptionLevel {
@@ -137,8 +162,14 @@ export class MznNavigationOption implements NavigationOptionLevel {
   protected readonly titleClass = classes.title;
   protected readonly titleWrapperClass = classes.titleWrapper;
   protected readonly toggleIconClass = classes.toggleIcon;
+  protected readonly tooltipOffset = TOOLTIP_OFFSET;
+
+  private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   protected readonly open = signal(false);
+
+  /** Whether the title is cut off by its container. */
+  private readonly titleOverflow = signal(false);
 
   /**
    * 是否為啟用狀態（手動覆蓋）。
@@ -221,6 +252,26 @@ export class MznNavigationOption implements NavigationOptionLevel {
     return title;
   });
 
+  private readonly collapsed = computed(
+    (): boolean => this.navState?.collapsed ?? false,
+  );
+
+  /**
+   * While collapsed the title is hidden or cut to two characters, so the
+   * control is named by its full title.
+   */
+  protected readonly contentLabel = computed((): string | null =>
+    this.collapsed() ? this.title() : null,
+  );
+
+  protected readonly tooltipPlacement = computed((): 'right' | 'top' =>
+    this.collapsed() ? 'right' : 'top',
+  );
+
+  protected readonly tooltipTitle = computed((): string | undefined =>
+    this.collapsed() || this.titleOverflow() ? this.title() : undefined,
+  );
+
   /**
    * 是否符合目前的搜尋關鍵字；空關鍵字時恆為 true。
    * 對應 React NavigationOption 內部的 `filter` useState（title/href includes 比對）。
@@ -281,6 +332,27 @@ export class MznNavigationOption implements NavigationOptionLevel {
       }
 
       this.open.set(true);
+    });
+
+    // Runs after render, so a new title is measured with its own width.
+    afterRenderEffect((onCleanup) => {
+      this.displayTitle();
+
+      const el = this.titleEl()?.nativeElement;
+
+      if (!el) return;
+
+      const checkOverflow = (): void =>
+        this.titleOverflow.set(el.scrollWidth > el.clientWidth);
+
+      checkOverflow();
+
+      if (typeof ResizeObserver === 'undefined') return;
+
+      const observer = new ResizeObserver(checkOverflow);
+
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
     });
   }
 

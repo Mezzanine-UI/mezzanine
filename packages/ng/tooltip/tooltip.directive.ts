@@ -9,6 +9,7 @@ import {
   OnInit,
   signal,
   Renderer2,
+  untracked,
 } from '@angular/core';
 import { tooltipClasses as classes } from '@mezzanine-ui/core/tooltip';
 
@@ -155,6 +156,9 @@ export class MznTooltip implements OnInit {
 
       if (this.tooltipEl && this.tooltipEl.style.display !== 'none') {
         this.updateTooltipText(title ?? '');
+
+        // Without text there is nothing to show, even while still hovered.
+        if (!title) untracked(() => this.hideTooltip());
       }
     });
   }

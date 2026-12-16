@@ -34,18 +34,19 @@ import { MznFloatingButton } from '../floating-button/floating-button.component'
         <header mznNavigationHeader>
           <span title>Mezzanine</span>
         </header>
-        <mzn-navigation-option
-          [icon]="HomeIcon"
-          title="首頁"
-        ></mzn-navigation-option>
-        <mzn-navigation-option [icon]="FileIcon" title="數據分析">
-          <mzn-navigation-option title="流量報表"></mzn-navigation-option>
-          <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
-        </mzn-navigation-option>
-        <mzn-navigation-option
-          [icon]="UserIcon"
-          title="會員管理"
-        ></mzn-navigation-option>
+        <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
+        <li
+          mznNavigationOption
+          [hasChildren]="true"
+          [icon]="FileIcon"
+          title="數據分析"
+        >
+          <ng-container>
+            <li mznNavigationOption title="流量報表"></li>
+            <li mznNavigationOption title="轉換率分析"></li>
+          </ng-container>
+        </li>
+        <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
       </nav>
       <div mznLayoutMain>
@@ -126,18 +127,19 @@ class LayoutPlaygroundComponent {
         <header mznNavigationHeader>
           <span title>Mezzanine</span>
         </header>
-        <mzn-navigation-option
-          [icon]="HomeIcon"
-          title="首頁"
-        ></mzn-navigation-option>
-        <mzn-navigation-option [icon]="FileIcon" title="數據分析">
-          <mzn-navigation-option title="流量報表"></mzn-navigation-option>
-          <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
-        </mzn-navigation-option>
-        <mzn-navigation-option
-          [icon]="UserIcon"
-          title="會員管理"
-        ></mzn-navigation-option>
+        <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
+        <li
+          mznNavigationOption
+          [hasChildren]="true"
+          [icon]="FileIcon"
+          title="數據分析"
+        >
+          <ng-container>
+            <li mznNavigationOption title="流量報表"></li>
+            <li mznNavigationOption title="轉換率分析"></li>
+          </ng-container>
+        </li>
+        <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
       </nav>
       <aside mznLayoutLeftPanel [defaultWidth]="240" [open]="leftOpen()">
@@ -223,18 +225,19 @@ class LayoutDualPanelsComponent {
         <header mznNavigationHeader>
           <span title>Mezzanine</span>
         </header>
-        <mzn-navigation-option
-          [icon]="HomeIcon"
-          title="首頁"
-        ></mzn-navigation-option>
-        <mzn-navigation-option [icon]="FileIcon" title="數據分析">
-          <mzn-navigation-option title="流量報表"></mzn-navigation-option>
-          <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
-        </mzn-navigation-option>
-        <mzn-navigation-option
-          [icon]="UserIcon"
-          title="會員管理"
-        ></mzn-navigation-option>
+        <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
+        <li
+          mznNavigationOption
+          [hasChildren]="true"
+          [icon]="FileIcon"
+          title="數據分析"
+        >
+          <ng-container>
+            <li mznNavigationOption title="流量報表"></li>
+            <li mznNavigationOption title="轉換率分析"></li>
+          </ng-container>
+        </li>
+        <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
       </nav>
       <div
@@ -308,14 +311,8 @@ class LayoutNarrowViewportComponent {
         <header mznNavigationHeader>
           <span title>Mezzanine</span>
         </header>
-        <mzn-navigation-option
-          [icon]="HomeIcon"
-          title="首頁"
-        ></mzn-navigation-option>
-        <mzn-navigation-option
-          [icon]="UserIcon"
-          title="會員管理"
-        ></mzn-navigation-option>
+        <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
+        <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
       </nav>
       <aside

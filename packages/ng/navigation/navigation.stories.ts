@@ -128,27 +128,33 @@ export const Basic: Story = {
           <header mznNavigationHeader title="Mezzanine">
             <span aria-label="logo" style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"></span>
           </header>
-          <mzn-navigation-option title="首頁" [icon]="HomeIcon"></mzn-navigation-option>
-          <mzn-navigation-option title="數據分析" [icon]="FileIcon" [hasChildren]="true">
-            <mzn-navigation-option title="流量報表"></mzn-navigation-option>
-            <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="訂單管理" [icon]="ListIcon" [hasChildren]="true">
+          <li mznNavigationOption title="首頁" [icon]="HomeIcon"></li>
+          <li mznNavigationOption title="數據分析" [icon]="FileIcon" [hasChildren]="true">
+            <ng-container>
+              <li mznNavigationOption title="流量報表"></li>
+              <li mznNavigationOption title="轉換率分析"></li>
+            </ng-container>
+          </li>
+          <li mznNavigationOption title="訂單管理" [icon]="ListIcon" [hasChildren]="true">
             <div navBadge mznBadge variant="count-brand" [count]="5"></div>
-            <mzn-navigation-option title="待處理訂單"></mzn-navigation-option>
-            <mzn-navigation-option title="已完成訂單"></mzn-navigation-option>
-          </mzn-navigation-option>
+            <ng-container>
+              <li mznNavigationOption title="待處理訂單"></li>
+              <li mznNavigationOption title="已完成訂單"></li>
+            </ng-container>
+          </li>
           <!-- Leaf item with only a badge: renders an anchor leaf with a
                right-aligned badge and no chevron (no expandable group). -->
-          <mzn-navigation-option title="通知中心" href="/notifications" [icon]="NotificationIcon">
+          <li mznNavigationOption title="通知中心" href="/notifications" [icon]="NotificationIcon">
             <div navBadge mznBadge variant="count-alert" [count]="8"></div>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="會員管理" [icon]="UserIcon"></mzn-navigation-option>
+          </li>
+          <li mznNavigationOption title="會員管理" [icon]="UserIcon"></li>
           @for (i of items; track i) {
-            <mzn-navigation-option [title]="'專案 ' + i" [icon]="FolderIcon" [hasChildren]="true">
-              <mzn-navigation-option [title]="'專案設定 ' + i"></mzn-navigation-option>
-              <mzn-navigation-option [title]="'成員管理 ' + i"></mzn-navigation-option>
-            </mzn-navigation-option>
+            <li mznNavigationOption [title]="'專案 ' + i" [icon]="FolderIcon" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption [title]="'專案設定 ' + i"></li>
+                <li mznNavigationOption [title]="'成員管理 ' + i"></li>
+              </ng-container>
+            </li>
           }
           <footer mznNavigationFooter>
             <div mznNavigationUserMenu
@@ -186,18 +192,20 @@ export const LeafWithBadge: Story = {
             <span aria-label="logo" style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"></span>
           </header>
           <!-- Leaf with a badge → anchor row, right-aligned badge, no chevron. -->
-          <mzn-navigation-option title="通知中心" href="/notifications" [icon]="NotificationIcon">
+          <li mznNavigationOption title="通知中心" href="/notifications" [icon]="NotificationIcon">
             <div navBadge mznBadge variant="count-alert" [count]="8"></div>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="訂單管理" href="/orders" [icon]="ListIcon">
+          </li>
+          <li mznNavigationOption title="訂單管理" href="/orders" [icon]="ListIcon">
             <div navBadge mznBadge variant="count-brand" [count]="5"></div>
-          </mzn-navigation-option>
+          </li>
           <!-- Group with a badge → keeps chevron + collapsible sub-options. -->
-          <mzn-navigation-option title="數據分析" [icon]="FileIcon" [hasChildren]="true">
+          <li mznNavigationOption title="數據分析" [icon]="FileIcon" [hasChildren]="true">
             <div navBadge mznBadge variant="count-brand" [count]="2"></div>
-            <mzn-navigation-option title="流量報表"></mzn-navigation-option>
-            <mzn-navigation-option title="轉換率分析"></mzn-navigation-option>
-          </mzn-navigation-option>
+            <ng-container>
+              <li mznNavigationOption title="流量報表"></li>
+              <li mznNavigationOption title="轉換率分析"></li>
+            </ng-container>
+          </li>
         </nav>
       </div>
     `,
@@ -229,52 +237,57 @@ export const LeafWithBadge: Story = {
             style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"
           ></span>
         </header>
-        <mzn-navigation-option
+        <li
+          mznNavigationOption
           title="首頁"
           [icon]="HomeIcon"
           href="http://localhost:6006/?path=/story/navigation-navigation--basic"
-        ></mzn-navigation-option>
-        <mzn-navigation-option
+        ></li>
+        <li
+          mznNavigationOption
           title="數據分析"
           [icon]="FileIcon"
           [hasChildren]="true"
           [defaultOpen]="true"
         >
-          <mzn-navigation-option
-            title="流量報表"
-            href="http://localhost:6006/?path=/story/navigation-navigation--custom-anchor-component#report1"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="轉換率分析"
-            href="http://localhost:6006/?path=/story/navigation-navigation--custom-anchor-component#report2"
-          ></mzn-navigation-option>
-        </mzn-navigation-option>
-        <mzn-navigation-option
+          <ng-container>
+            <li
+              mznNavigationOption
+              title="流量報表"
+              href="http://localhost:6006/?path=/story/navigation-navigation--custom-anchor-component#report1"
+            ></li>
+            <li
+              mznNavigationOption
+              title="轉換率分析"
+              href="http://localhost:6006/?path=/story/navigation-navigation--custom-anchor-component#report2"
+            ></li>
+          </ng-container>
+        </li>
+        <li
+          mznNavigationOption
           title="訂單管理"
           [icon]="ListIcon"
           [hasChildren]="true"
         >
           <div navBadge mznBadge variant="count-brand" [count]="5"></div>
-          <mzn-navigation-option title="待處理訂單"></mzn-navigation-option>
-          <mzn-navigation-option title="已完成訂單"></mzn-navigation-option>
-        </mzn-navigation-option>
-        <mzn-navigation-option
-          title="會員管理"
-          [icon]="UserIcon"
-        ></mzn-navigation-option>
+          <ng-container>
+            <li mznNavigationOption title="待處理訂單"></li>
+            <li mznNavigationOption title="已完成訂單"></li>
+          </ng-container>
+        </li>
+        <li mznNavigationOption title="會員管理" [icon]="UserIcon"></li>
         @for (i of items; track i) {
-          <mzn-navigation-option
+          <li
+            mznNavigationOption
             [title]="'專案 ' + i"
             [icon]="FolderIcon"
             [hasChildren]="true"
           >
-            <mzn-navigation-option
-              [title]="'專案設定 ' + i"
-            ></mzn-navigation-option>
-            <mzn-navigation-option
-              [title]="'成員管理 ' + i"
-            ></mzn-navigation-option>
-          </mzn-navigation-option>
+            <ng-container>
+              <li mznNavigationOption [title]="'專案設定 ' + i"></li>
+              <li mznNavigationOption [title]="'成員管理 ' + i"></li>
+            </ng-container>
+          </li>
         }
         <footer mznNavigationFooter>
           <div
@@ -334,16 +347,20 @@ export const Overflow: Story = {
           <header mznNavigationHeader title="Mezzanine">
             <span aria-label="logo" style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"></span>
           </header>
-          <mzn-navigation-option title="首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁" [icon]="HomeIcon"></mzn-navigation-option>
-          <mzn-navigation-option title="數據分析" [icon]="FileIcon" [hasChildren]="true">
-            <mzn-navigation-option title="流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表"></mzn-navigation-option>
-            <mzn-navigation-option title="轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析"></mzn-navigation-option>
-          </mzn-navigation-option>
+          <li mznNavigationOption title="首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁首頁" [icon]="HomeIcon"></li>
+          <li mznNavigationOption title="數據分析" [icon]="FileIcon" [hasChildren]="true">
+            <ng-container>
+              <li mznNavigationOption title="流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表流量報表"></li>
+              <li mznNavigationOption title="轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析轉換率分析"></li>
+            </ng-container>
+          </li>
           @for (i of items; track i) {
-            <mzn-navigation-option [title]="'專案 ' + i" [icon]="FolderIcon" [hasChildren]="true">
-              <mzn-navigation-option [title]="'專案設定 ' + i"></mzn-navigation-option>
-              <mzn-navigation-option [title]="'成員管理 ' + i"></mzn-navigation-option>
-            </mzn-navigation-option>
+            <li mznNavigationOption [title]="'專案 ' + i" [icon]="FolderIcon" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption [title]="'專案設定 ' + i"></li>
+                <li mznNavigationOption [title]="'成員管理 ' + i"></li>
+              </ng-container>
+            </li>
           }
           <footer mznNavigationFooter>
             <div mznNavigationUserMenu
@@ -402,100 +419,135 @@ export const Overflow: Story = {
             style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"
           ></span>
         </header>
-        <mzn-navigation-option-category title="主要功能">
-          <mzn-navigation-option
-            title="儀表板"
-            [icon]="HomeIcon"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="數據分析"
-            [icon]="FileIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option
-              title="銷售報表"
-              href="/iframe.html"
-            ></mzn-navigation-option>
-            <mzn-navigation-option title="流量分析"></mzn-navigation-option>
-            <mzn-navigation-option title="用戶行為"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="訂單管理"
-            [icon]="ListIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="全部訂單"></mzn-navigation-option>
-            <mzn-navigation-option title="待出貨"></mzn-navigation-option>
-            <mzn-navigation-option title="退換貨處理"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="內容管理">
-          <mzn-navigation-option
-            title="文章管理"
-            [icon]="FileIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="文章列表" [hasChildren]="true">
-              <mzn-navigation-option title="已發布"></mzn-navigation-option>
-              <mzn-navigation-option title="草稿"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="分類設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="媒體庫"
-            [icon]="FolderIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="圖片"></mzn-navigation-option>
-            <mzn-navigation-option title="影片"></mzn-navigation-option>
-            <mzn-navigation-option title="文件"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="系統設定">
-          <mzn-navigation-option
-            title="用戶管理"
-            [icon]="UserIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="用戶列表" [hasChildren]="true">
-              <mzn-navigation-option title="活躍用戶"></mzn-navigation-option>
-              <mzn-navigation-option title="停用帳號"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="角色權限"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="排程任務"
-            [icon]="CalendarIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="定時任務" [hasChildren]="true">
-              <mzn-navigation-option title="資料備份"></mzn-navigation-option>
-              <mzn-navigation-option title="報表寄送"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="執行紀錄"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="系統設定"
-            [icon]="SystemIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="基本設定" [hasChildren]="true">
-              <mzn-navigation-option title="網站資訊"></mzn-navigation-option>
-              <mzn-navigation-option title="SEO 設定"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="安全性設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="下載中心"
-            href="#download-center"
-            [icon]="DownloadIcon"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="匯入資料"
-            [icon]="UploadIcon"
-            (triggerClick)="onImportClick($event)"
-          ></mzn-navigation-option>
-        </mzn-navigation-option-category>
+        <li mznNavigationOptionCategory title="主要功能">
+          <ng-container>
+            <li mznNavigationOption title="儀表板" [icon]="HomeIcon"></li>
+            <li
+              mznNavigationOption
+              title="數據分析"
+              [icon]="FileIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li
+                  mznNavigationOption
+                  title="銷售報表"
+                  href="/iframe.html"
+                ></li>
+                <li mznNavigationOption title="流量分析"></li>
+                <li mznNavigationOption title="用戶行為"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="訂單管理"
+              [icon]="ListIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="全部訂單"></li>
+                <li mznNavigationOption title="待出貨"></li>
+                <li mznNavigationOption title="退換貨處理"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="內容管理">
+          <ng-container>
+            <li
+              mznNavigationOption
+              title="文章管理"
+              [icon]="FileIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="文章列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="已發布"></li>
+                    <li mznNavigationOption title="草稿"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="分類設定"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="媒體庫"
+              [icon]="FolderIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="圖片"></li>
+                <li mznNavigationOption title="影片"></li>
+                <li mznNavigationOption title="文件"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="系統設定">
+          <ng-container>
+            <li
+              mznNavigationOption
+              title="用戶管理"
+              [icon]="UserIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="用戶列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="活躍用戶"></li>
+                    <li mznNavigationOption title="停用帳號"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="角色權限"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="排程任務"
+              [icon]="CalendarIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="定時任務" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="資料備份"></li>
+                    <li mznNavigationOption title="報表寄送"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="執行紀錄"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="系統設定"
+              [icon]="SystemIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="基本設定" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="網站資訊"></li>
+                    <li mznNavigationOption title="SEO 設定"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="安全性設定"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="下載中心"
+              href="#download-center"
+              [icon]="DownloadIcon"
+            ></li>
+            <li
+              mznNavigationOption
+              title="匯入資料"
+              [icon]="UploadIcon"
+              (triggerClick)="onImportClick($event)"
+            ></li>
+          </ng-container>
+        </li>
         <footer mznNavigationFooter>
           <div
             mznNavigationUserMenu
@@ -532,100 +584,135 @@ export const Overflow: Story = {
           title="企業管理平台"
           (brandClick)="onBrandClick()"
         ></header>
-        <mzn-navigation-option-category title="主要功能">
-          <mzn-navigation-option
-            title="儀表板"
-            [icon]="HomeIcon"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="數據分析"
-            [icon]="FileIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option
-              title="銷售報表"
-              href="/iframe.html"
-            ></mzn-navigation-option>
-            <mzn-navigation-option title="流量分析"></mzn-navigation-option>
-            <mzn-navigation-option title="用戶行為"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="訂單管理"
-            [icon]="ListIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="全部訂單"></mzn-navigation-option>
-            <mzn-navigation-option title="待出貨"></mzn-navigation-option>
-            <mzn-navigation-option title="退換貨處理"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="內容管理">
-          <mzn-navigation-option
-            title="文章管理"
-            [icon]="FileIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="文章列表" [hasChildren]="true">
-              <mzn-navigation-option title="已發布"></mzn-navigation-option>
-              <mzn-navigation-option title="草稿"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="分類設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="媒體庫"
-            [icon]="FolderIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="圖片"></mzn-navigation-option>
-            <mzn-navigation-option title="影片"></mzn-navigation-option>
-            <mzn-navigation-option title="文件"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="系統設定">
-          <mzn-navigation-option
-            title="用戶管理"
-            [icon]="UserIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="用戶列表" [hasChildren]="true">
-              <mzn-navigation-option title="活躍用戶"></mzn-navigation-option>
-              <mzn-navigation-option title="停用帳號"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="角色權限"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="排程任務"
-            [icon]="CalendarIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="定時任務" [hasChildren]="true">
-              <mzn-navigation-option title="資料備份"></mzn-navigation-option>
-              <mzn-navigation-option title="報表寄送"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="執行紀錄"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="系統設定"
-            [icon]="SystemIcon"
-            [hasChildren]="true"
-          >
-            <mzn-navigation-option title="基本設定" [hasChildren]="true">
-              <mzn-navigation-option title="網站資訊"></mzn-navigation-option>
-              <mzn-navigation-option title="SEO 設定"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="安全性設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="下載中心"
-            href="#download-center"
-            [icon]="DownloadIcon"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="匯入資料"
-            [icon]="UploadIcon"
-            (triggerClick)="onImportClick($event)"
-          ></mzn-navigation-option>
-        </mzn-navigation-option-category>
+        <li mznNavigationOptionCategory title="主要功能">
+          <ng-container>
+            <li mznNavigationOption title="儀表板" [icon]="HomeIcon"></li>
+            <li
+              mznNavigationOption
+              title="數據分析"
+              [icon]="FileIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li
+                  mznNavigationOption
+                  title="銷售報表"
+                  href="/iframe.html"
+                ></li>
+                <li mznNavigationOption title="流量分析"></li>
+                <li mznNavigationOption title="用戶行為"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="訂單管理"
+              [icon]="ListIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="全部訂單"></li>
+                <li mznNavigationOption title="待出貨"></li>
+                <li mznNavigationOption title="退換貨處理"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="內容管理">
+          <ng-container>
+            <li
+              mznNavigationOption
+              title="文章管理"
+              [icon]="FileIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="文章列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="已發布"></li>
+                    <li mznNavigationOption title="草稿"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="分類設定"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="媒體庫"
+              [icon]="FolderIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="圖片"></li>
+                <li mznNavigationOption title="影片"></li>
+                <li mznNavigationOption title="文件"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="系統設定">
+          <ng-container>
+            <li
+              mznNavigationOption
+              title="用戶管理"
+              [icon]="UserIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="用戶列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="活躍用戶"></li>
+                    <li mznNavigationOption title="停用帳號"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="角色權限"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="排程任務"
+              [icon]="CalendarIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="定時任務" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="資料備份"></li>
+                    <li mznNavigationOption title="報表寄送"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="執行紀錄"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="系統設定"
+              [icon]="SystemIcon"
+              [hasChildren]="true"
+            >
+              <ng-container>
+                <li mznNavigationOption title="基本設定" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="網站資訊"></li>
+                    <li mznNavigationOption title="SEO 設定"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="安全性設定"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="下載中心"
+              href="#download-center"
+              [icon]="DownloadIcon"
+            ></li>
+            <li
+              mznNavigationOption
+              title="匯入資料"
+              [icon]="UploadIcon"
+              (triggerClick)="onImportClick($event)"
+            ></li>
+          </ng-container>
+        </li>
         <footer mznNavigationFooter>
           <div
             mznNavigationUserMenu
@@ -668,67 +755,98 @@ export const Overflow: Story = {
             style="background-color: #5D74E9; border-radius: 4px; height: 28px; width: 28px; display: block;"
           ></span>
         </header>
-        <mzn-navigation-option-category title="主要功能">
-          <mzn-navigation-option title="儀表板"></mzn-navigation-option>
-          <mzn-navigation-option title="數據分析" [hasChildren]="true">
-            <mzn-navigation-option
-              title="銷售報表"
-              href="/iframe.html"
-            ></mzn-navigation-option>
-            <mzn-navigation-option title="流量分析"></mzn-navigation-option>
-            <mzn-navigation-option title="用戶行為"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="訂單管理" [hasChildren]="true">
-            <mzn-navigation-option title="全部訂單"></mzn-navigation-option>
-            <mzn-navigation-option title="待出貨"></mzn-navigation-option>
-            <mzn-navigation-option title="退換貨處理"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="內容管理">
-          <mzn-navigation-option title="文章管理" [hasChildren]="true">
-            <mzn-navigation-option title="文章列表" [hasChildren]="true">
-              <mzn-navigation-option title="已發布"></mzn-navigation-option>
-              <mzn-navigation-option title="草稿"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="分類設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="媒體庫" [hasChildren]="true">
-            <mzn-navigation-option title="圖片"></mzn-navigation-option>
-            <mzn-navigation-option title="影片"></mzn-navigation-option>
-            <mzn-navigation-option title="文件"></mzn-navigation-option>
-          </mzn-navigation-option>
-        </mzn-navigation-option-category>
-        <mzn-navigation-option-category title="系統設定">
-          <mzn-navigation-option title="用戶管理" [hasChildren]="true">
-            <mzn-navigation-option title="用戶列表" [hasChildren]="true">
-              <mzn-navigation-option title="活躍用戶"></mzn-navigation-option>
-              <mzn-navigation-option title="停用帳號"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="角色權限"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="排程任務" [hasChildren]="true">
-            <mzn-navigation-option title="定時任務" [hasChildren]="true">
-              <mzn-navigation-option title="資料備份"></mzn-navigation-option>
-              <mzn-navigation-option title="報表寄送"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="執行紀錄"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option title="系統設定" [hasChildren]="true">
-            <mzn-navigation-option title="基本設定" [hasChildren]="true">
-              <mzn-navigation-option title="網站資訊"></mzn-navigation-option>
-              <mzn-navigation-option title="SEO 設定"></mzn-navigation-option>
-            </mzn-navigation-option>
-            <mzn-navigation-option title="安全性設定"></mzn-navigation-option>
-          </mzn-navigation-option>
-          <mzn-navigation-option
-            title="下載中心"
-            href="#download-center"
-          ></mzn-navigation-option>
-          <mzn-navigation-option
-            title="匯入資料"
-            (triggerClick)="onImportClick($event)"
-          ></mzn-navigation-option>
-        </mzn-navigation-option-category>
+        <li mznNavigationOptionCategory title="主要功能">
+          <ng-container>
+            <li mznNavigationOption title="儀表板"></li>
+            <li mznNavigationOption title="數據分析" [hasChildren]="true">
+              <ng-container>
+                <li
+                  mznNavigationOption
+                  title="銷售報表"
+                  href="/iframe.html"
+                ></li>
+                <li mznNavigationOption title="流量分析"></li>
+                <li mznNavigationOption title="用戶行為"></li>
+              </ng-container>
+            </li>
+            <li mznNavigationOption title="訂單管理" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="全部訂單"></li>
+                <li mznNavigationOption title="待出貨"></li>
+                <li mznNavigationOption title="退換貨處理"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="內容管理">
+          <ng-container>
+            <li mznNavigationOption title="文章管理" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="文章列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="已發布"></li>
+                    <li mznNavigationOption title="草稿"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="分類設定"></li>
+              </ng-container>
+            </li>
+            <li mznNavigationOption title="媒體庫" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="圖片"></li>
+                <li mznNavigationOption title="影片"></li>
+                <li mznNavigationOption title="文件"></li>
+              </ng-container>
+            </li>
+          </ng-container>
+        </li>
+        <li mznNavigationOptionCategory title="系統設定">
+          <ng-container>
+            <li mznNavigationOption title="用戶管理" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="用戶列表" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="活躍用戶"></li>
+                    <li mznNavigationOption title="停用帳號"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="角色權限"></li>
+              </ng-container>
+            </li>
+            <li mznNavigationOption title="排程任務" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="定時任務" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="資料備份"></li>
+                    <li mznNavigationOption title="報表寄送"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="執行紀錄"></li>
+              </ng-container>
+            </li>
+            <li mznNavigationOption title="系統設定" [hasChildren]="true">
+              <ng-container>
+                <li mznNavigationOption title="基本設定" [hasChildren]="true">
+                  <ng-container>
+                    <li mznNavigationOption title="網站資訊"></li>
+                    <li mznNavigationOption title="SEO 設定"></li>
+                  </ng-container>
+                </li>
+                <li mznNavigationOption title="安全性設定"></li>
+              </ng-container>
+            </li>
+            <li
+              mznNavigationOption
+              title="下載中心"
+              href="#download-center"
+            ></li>
+            <li
+              mznNavigationOption
+              title="匯入資料"
+              (triggerClick)="onImportClick($event)"
+            ></li>
+          </ng-container>
+        </li>
         <footer mznNavigationFooter>
           <div
             mznNavigationUserMenu

@@ -214,5 +214,18 @@ describe('MznTooltip', () => {
 
       expect(isShown()).toBe(true);
     });
+
+    it('should close when its text is removed while it is open', () => {
+      const { fixture, host, getTrigger } = createFixture();
+
+      getTrigger().dispatchEvent(new MouseEvent('mouseenter'));
+
+      expect(isShown()).toBe(true);
+
+      host.title = '';
+      fixture.detectChanges();
+
+      expect(isShown()).toBe(false);
+    });
   });
 });

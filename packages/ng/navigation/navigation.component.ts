@@ -75,10 +75,12 @@ export type NavigationItemConfig =
  *   <header mznNavigationHeader>
  *     <span title>My App</span>
  *   </header>
- *   <mzn-navigation-option title="首頁" href="/" [icon]="homeIcon" />
- *   <mzn-navigation-option title="設定" [icon]="settingsIcon" [hasChildren]="true">
- *     <mzn-navigation-option title="一般" href="/settings/general" />
- *   </mzn-navigation-option>
+ *   <li mznNavigationOption title="首頁" href="/" [icon]="homeIcon"></li>
+ *   <li mznNavigationOption title="設定" [icon]="settingsIcon" [hasChildren]="true">
+ *     <ng-container>
+ *       <li mznNavigationOption title="一般" href="/settings/general"></li>
+ *     </ng-container>
+ *   </li>
  *   <footer mznNavigationFooter>
  *     <button>登出</button>
  *   </footer>
@@ -155,9 +157,10 @@ export type NavigationItemConfig =
           @if (items(); as itemList) {
             @for (item of itemList; track item.title) {
               @if (isCategoryConfig(item)) {
-                <mzn-navigation-option-category [title]="item.title">
+                <li mznNavigationOptionCategory [title]="item.title">
                   @for (child of item.children ?? []; track child.title) {
-                    <mzn-navigation-option
+                    <li
+                      mznNavigationOption
                       [active]="child.active"
                       [defaultOpen]="child.defaultOpen ?? false"
                       [hasChildren]="(child.children?.length ?? 0) > 0"
@@ -170,7 +173,8 @@ export type NavigationItemConfig =
                         grandchild of child.children ?? [];
                         track grandchild.title
                       ) {
-                        <mzn-navigation-option
+                        <li
+                          mznNavigationOption
                           [active]="grandchild.active"
                           [defaultOpen]="grandchild.defaultOpen ?? false"
                           [hasChildren]="(grandchild.children?.length ?? 0) > 0"
@@ -178,13 +182,14 @@ export type NavigationItemConfig =
                           [icon]="grandchild.icon"
                           [optionId]="grandchild.id"
                           [title]="grandchild.title"
-                        />
+                        ></li>
                       }
-                    </mzn-navigation-option>
+                    </li>
                   }
-                </mzn-navigation-option-category>
+                </li>
               } @else {
-                <mzn-navigation-option
+                <li
+                  mznNavigationOption
                   [active]="item.active"
                   [defaultOpen]="item.defaultOpen ?? false"
                   [hasChildren]="(item.children?.length ?? 0) > 0"
@@ -194,7 +199,8 @@ export type NavigationItemConfig =
                   [title]="item.title"
                 >
                   @for (child of item.children ?? []; track child.title) {
-                    <mzn-navigation-option
+                    <li
+                      mznNavigationOption
                       [active]="child.active"
                       [defaultOpen]="child.defaultOpen ?? false"
                       [hasChildren]="(child.children?.length ?? 0) > 0"
@@ -207,7 +213,8 @@ export type NavigationItemConfig =
                         grandchild of child.children ?? [];
                         track grandchild.title
                       ) {
-                        <mzn-navigation-option
+                        <li
+                          mznNavigationOption
                           [active]="grandchild.active"
                           [defaultOpen]="grandchild.defaultOpen ?? false"
                           [hasChildren]="(grandchild.children?.length ?? 0) > 0"
@@ -215,11 +222,11 @@ export type NavigationItemConfig =
                           [icon]="grandchild.icon"
                           [optionId]="grandchild.id"
                           [title]="grandchild.title"
-                        />
+                        ></li>
                       }
-                    </mzn-navigation-option>
+                    </li>
                   }
-                </mzn-navigation-option>
+                </li>
               }
             }
           } @else {

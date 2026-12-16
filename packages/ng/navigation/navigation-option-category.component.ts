@@ -5,33 +5,40 @@ import { navigationOptionCategoryClasses as classes } from '@mezzanine-ui/core/n
 let nextCategoryTitleId = 0;
 
 /**
- * 導覽選項分類元件，用於將多個 NavigationOption 分組並顯示分類標題。
+ * A titled group of `MznNavigationOption` inside the side navigation.
  *
- * 使用 element selector 以避免 HTML5 `<li>` auto-close 問題，host 套
- * `display: contents` 讓自訂元素在 layout 上透明。
+ * Renders the title and a nested list labelled by it. Wrap hand-written
+ * options in an `<ng-container>`: Angular closes an `<li>` as soon as another
+ * `<li>` opens directly inside it. Options rendered by `@for` need no wrapper.
  *
  * @example
  * ```html
- * <mzn-navigation-option-category title="管理">
- *   <mzn-navigation-option title="使用者" />
- *   <mzn-navigation-option title="角色" />
- * </mzn-navigation-option-category>
+ * import { MznNavigationOptionCategory, MznNavigationOption } from '@mezzanine-ui/ng/navigation';
+ *
+ * <li mznNavigationOptionCategory title="Admin">
+ *   <ng-container>
+ *     <li mznNavigationOption title="Users"></li>
+ *     <li mznNavigationOption title="Roles"></li>
+ *   </ng-container>
+ * </li>
  * ```
+ *
+ * @see MznNavigation
+ * @see MznNavigationOption
  */
 @Component({
-  selector: 'mzn-navigation-option-category',
+  selector: 'li[mznNavigationOptionCategory]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.display]': "'contents'",
+    '[class]': 'hostClass',
+    '[attr.title]': 'null',
   },
   template: `
-    <li [class]="hostClass">
-      <span [class]="titleClass" [id]="titleId">{{ title() }}</span>
-      <ul [attr.aria-labelledby]="titleId">
-        <ng-content />
-      </ul>
-    </li>
+    <span [class]="titleClass" [id]="titleId">{{ title() }}</span>
+    <ul [attr.aria-labelledby]="titleId">
+      <ng-content />
+    </ul>
   `,
 })
 export class MznNavigationOptionCategory {
