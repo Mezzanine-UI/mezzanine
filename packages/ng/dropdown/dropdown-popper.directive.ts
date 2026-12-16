@@ -256,7 +256,7 @@ export class MznDropdownPopper {
         });
       } else if (this.sameWidth()) {
         overlayRef.updateSize({
-          minWidth: anchorEl.getBoundingClientRect().width,
+          width: anchorEl.getBoundingClientRect().width,
         });
       }
 

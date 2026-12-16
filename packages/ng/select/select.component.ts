@@ -141,7 +141,7 @@ interface FlatOption {
         [error]="error()"
         [hasValue]="hasValue()"
         [mode]="mode()"
-        [placeholder]="placeholder()"
+        [placeholder]="resolvedPlaceholder()"
         [prefix]="prefix()"
         [readOnly]="readOnly()"
         [size]="size()"
@@ -437,6 +437,13 @@ export class MznSelect implements ControlValueAccessor {
     }
     return this.type();
   });
+
+  /** The selected name doubles as the placeholder in single mode, as in React. */
+  protected readonly resolvedPlaceholder = computed((): string =>
+    this.mode() !== 'multiple' && this.hasValue()
+      ? this.displayText()
+      : this.placeholder(),
+  );
 
   protected readonly displayText = computed((): string => {
     const ids = this.internalValue();

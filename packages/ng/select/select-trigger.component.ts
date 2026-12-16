@@ -85,9 +85,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
       [attr.value]="
         mode() === 'multiple' ? null : hasValue() ? displayText() : ''
       "
-      [attr.placeholder]="
-        hasValue() && mode() !== 'multiple' ? displayText() : placeholder()
-      "
+      [attr.placeholder]="placeholder() ?? null"
     />
     <ng-content />
 
@@ -142,7 +140,7 @@ export class MznSelectTrigger {
   readonly disabled = input(false);
 
   /**
-   * 觸發器顯示的文字。空字串時顯示 `placeholder`。
+   * 觸發器顯示的文字，作為輸入框的值。
    * @default ''
    */
   readonly displayText = input('');
@@ -166,10 +164,9 @@ export class MznSelectTrigger {
   readonly mode = input<SelectMode>('single');
 
   /**
-   * 佔位文字，當 `displayText` 為空時顯示。
-   * @default ''
+   * 輸入框的佔位文字。
    */
-  readonly placeholder = input('');
+  readonly placeholder = input<string>();
 
   /**
    * 前綴文字。

@@ -137,6 +137,7 @@ describe('MznCascader', () => {
     expect(getTriggerInput().value).toBe(
       'Option 1 / Option 1-1 / Option 1-1-1',
     );
+    expect(getTriggerInput().getAttribute('placeholder')).toBe('');
   });
 
   it('should open dropdown on click', () => {

@@ -418,3 +418,74 @@ describe('MznDropdown inline trigger ARIA', () => {
     expect(trigger.hasAttribute('aria-autocomplete')).toBe(false);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznDropdown],
+  template: `
+    <div
+      mznDropdown
+      [anchor]="anchor"
+      [customWidth]="customWidth"
+      [open]="true"
+      [options]="options"
+      [sameWidth]="true"
+    >
+      <button #anchor type="button">trigger</button>
+    </div>
+  `,
+})
+class SameWidthHostComponent {
+  customWidth: number | undefined = undefined;
+  readonly options: DropdownOption[] = [{ id: '1', name: 'One' }];
+}
+
+describe('MznDropdown sameWidth', () => {
+  const ANCHOR_WIDTH = 240;
+  let rectSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    rectSpy = jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function mockRect(this: Element) {
+        return new DOMRect(0, 0, this.tagName === 'BUTTON' ? ANCHOR_WIDTH : 0);
+      });
+  });
+
+  afterEach(() => {
+    rectSpy.mockRestore();
+  });
+
+  function open(customWidth?: number): {
+    pane: HTMLElement;
+    popper: HTMLElement;
+  } {
+    const fixture = TestBed.createComponent(SameWidthHostComponent);
+
+    fixture.componentInstance.customWidth = customWidth;
+    fixture.detectChanges();
+
+    const popper = document.querySelector<HTMLElement>(
+      '[data-mzn-dropdown-popper="true"]',
+    )!;
+
+    return {
+      pane: popper.closest<HTMLElement>('.cdk-overlay-pane')!,
+      popper,
+    };
+  }
+
+  it('sizes the list to the trigger', () => {
+    const { pane, popper } = open();
+
+    expect(pane.style.width).toBe(`${ANCHOR_WIDTH}px`);
+    expect(popper.style.width).toBe('100%');
+  });
+
+  it('lets customWidth win over sameWidth', () => {
+    const { pane, popper } = open(300);
+
+    expect(pane.style.width).toBe('300px');
+    expect(popper.style.width).toBe('');
+  });
+});

@@ -90,6 +90,19 @@ describe('MznSelect', () => {
     expect(input.getAttribute('placeholder')).toBe('Choose');
   });
 
+  it('should use the selected name as the placeholder in single mode', async () => {
+    const { fixture } = createFixture(TestHostComponent, { selected: 'apple' });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector(
+      '.mzn-select-trigger__input',
+    ) as HTMLInputElement;
+
+    expect(input.getAttribute('placeholder')).toBe('Apple');
+  });
+
   it('should open dropdown on click', () => {
     const { fixture } = createFixture(TestHostComponent);
     const trigger = fixture.nativeElement.querySelector('.mzn-select-trigger');
