@@ -9,6 +9,8 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -22,6 +24,7 @@ import {
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
+import { MznCollapse } from '@mezzanine-ui/ng/transition';
 import {
   MZN_NAVIGATION_ACTIVATED,
   MZN_NAVIGATION_OPTION_LEVEL,
@@ -63,7 +66,7 @@ const TOOLTIP_OFFSET = 8 + 6;
   selector: 'li[mznNavigationOption]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, MznTooltip, NgTemplateOutlet],
+  imports: [MznCollapse, MznIcon, MznTooltip, NgTemplateOutlet],
   providers: [
     {
       provide: MZN_NAVIGATION_OPTION_LEVEL,
@@ -137,8 +140,13 @@ const TOOLTIP_OFFSET = 8 + 6;
         <ng-container [ngTemplateOutlet]="optionContent" />
       </div>
     }
-    @if (hasChildren() && open()) {
-      <div [class]="childrenWrapperClass">
+    @if (childrenMounted() && hasChildren() && !collapsed()) {
+      <div
+        mznCollapse
+        [class]="childrenWrapperClass"
+        [in]="open()"
+        (onExited)="childrenMounted.set(false)"
+      >
         <ul [class]="groupClass">
           <ng-content />
         </ul>
@@ -146,7 +154,7 @@ const TOOLTIP_OFFSET = 8 + 6;
     }
   `,
 })
-export class MznNavigationOption implements NavigationOptionLevel {
+export class MznNavigationOption implements NavigationOptionLevel, OnInit {
   private readonly navState = inject<NavigationActivatedState>(
     MZN_NAVIGATION_ACTIVATED,
     { optional: true },
@@ -167,6 +175,26 @@ export class MznNavigationOption implements NavigationOptionLevel {
   private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   protected readonly open = signal(false);
+
+  protected readonly collapsed = computed(
+    (): boolean => this.navState?.collapsed ?? false,
+  );
+
+  /**
+   * Keeps the sub-options mounted until they have folded. A collapsed
+   * navigation does not render them, so there is nothing left to fold then.
+   *
+   * Read it first in a condition: it is lazy, and has to see every change.
+   */
+  protected readonly childrenMounted = linkedSignal<
+    { collapsed: boolean; open: boolean },
+    boolean
+  >({
+    source: () => ({ collapsed: this.collapsed(), open: this.open() }),
+    computation: ({ collapsed, open }, previous) =>
+      open ||
+      (!collapsed && !previous?.source.collapsed && (previous?.value ?? false)),
+  });
 
   /** Whether the title is cut off by its container. */
   private readonly titleOverflow = signal(false);
@@ -252,10 +280,6 @@ export class MznNavigationOption implements NavigationOptionLevel {
     return title;
   });
 
-  private readonly collapsed = computed(
-    (): boolean => this.navState?.collapsed ?? false,
-  );
-
   /**
    * While collapsed the title is hidden or cut to two characters, so the
    * control is named by its full title.
@@ -308,10 +332,6 @@ export class MznNavigationOption implements NavigationOptionLevel {
   );
 
   constructor() {
-    if (this.defaultOpen()) {
-      this.open.set(true);
-    }
-
     // Auto-open when the activated path matches or is a descendant of
     // this option's current path (prefix match). Mirrors React's
     // `useEffect` in `NavigationOption.tsx` that listens to
@@ -354,6 +374,11 @@ export class MznNavigationOption implements NavigationOptionLevel {
       observer.observe(el);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  ngOnInit(): void {
+    // Inputs are not set yet in the constructor.
+    if (this.defaultOpen()) this.open.set(true);
   }
 
   protected onTriggerClick(): void {

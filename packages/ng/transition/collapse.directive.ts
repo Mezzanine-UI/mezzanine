@@ -1,14 +1,15 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MOTION_EASING } from '@mezzanine-ui/system/motion/easing';
@@ -16,10 +17,12 @@ import {
   type TransitionDelay,
   type TransitionDuration,
   type TransitionEasing,
+  type TransitionMode,
+  type TransitionState,
 } from './transition-types';
 import {
-  buildTransitionString,
   getAutoSizeDuration,
+  getTransitionStyleProps,
   reflow,
 } from './transition-utils';
 
@@ -29,33 +32,49 @@ const defaultEasing: TransitionEasing = {
 };
 
 /**
- * Collapse transition component that animates height.
+ * Collapse transition that animates the height of its host element.
  *
- * Wraps content in a measured container and animates between
- * `collapsedHeight` and the measured content height.
- * Mirrors the React `Collapse` component's DOM structure:
- * outer div (overflow/height) > flex wrapper > content wrapper.
+ * The host is the animated root, as in React, so a class or style on it
+ * reaches that element. A run that is interrupted continues from the height
+ * it had reached.
  *
- * @example
- * ```html
- * <div mznCollapse [in]="isExpanded">
- *   <div>Collapsible content here</div>
- * </div>
- * ```
+ * To mount the content only while it is needed, as React does by default, wrap
+ * the element in an `@if` that stays true until `onExited`.
  *
  * @example
  * ```html
+ * import { MznCollapse } from '@mezzanine-ui/ng/transition';
+ *
  * <div mznCollapse [in]="isOpen" collapsedHeight="48px">
  *   <div>Partially visible when collapsed</div>
  * </div>
  * ```
+ *
+ * @example
+ * ```ts
+ * readonly open = signal(false);
+ * readonly mounted = linkedSignal<boolean, boolean>({
+ *   source: this.open,
+ *   computation: (open, previous) => open || (previous?.value ?? false),
+ * });
+ * ```
+ * ```html
+ * @if (mounted()) {
+ *   <div mznCollapse [in]="open()" (onExited)="mounted.set(false)">...</div>
+ * }
+ * ```
+ *
+ * @see MznFade
  */
 @Component({
   selector: '[mznCollapse]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.display]': '"contents"',
+    '[style.min-height]': 'normalizedCollapsedHeight()',
+    '[style.overflow]': 'overflowStyle()',
+    '[style.visibility]': 'visibilityStyle()',
+    '[attr.appear]': 'null',
     '[attr.collapsedHeight]': 'null',
     '[attr.delay]': 'null',
     '[attr.duration]': 'null',
@@ -64,21 +83,20 @@ const defaultEasing: TransitionEasing = {
     '[attr.keepMount]': 'null',
   },
   template: `
-    <div
-      #collapseRoot
-      [style.min-height]="normalizedCollapsedHeight()"
-      [style.overflow]="overflowStyle()"
-      [style.visibility]="visibilityStyle()"
-    >
-      <div #wrapper style="display: flex; width: 100%;">
-        <div style="width: 100%;">
-          <ng-content />
-        </div>
+    <div #wrapper style="display: flex; width: 100%;">
+      <div style="width: 100%;">
+        <ng-content />
       </div>
     </div>
   `,
 })
 export class MznCollapse {
+  /**
+   * Whether to run the enter transition when the element starts with `in` set.
+   * @default true
+   */
+  readonly appear = input(true);
+
   /**
    * The height of the container while collapsed.
    * @default 0
@@ -110,8 +128,8 @@ export class MznCollapse {
   readonly in = input(false);
 
   /**
-   * Whether to keep mounting the child if exited.
-   * When collapsedHeight is not '0px', this is forced to true.
+   * The content stays mounted whatever this is set to: an Angular element
+   * cannot remove itself, so unmounting is up to an `@if` around it.
    * @default false
    */
   readonly keepMount = input(false);
@@ -149,172 +167,137 @@ export class MznCollapse {
    */
   readonly onExiting = output<{ element: HTMLElement }>();
 
-  private readonly collapseRoot =
-    viewChild.required<ElementRef<HTMLElement>>('collapseRoot');
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly wrapper =
     viewChild.required<ElementRef<HTMLElement>>('wrapper');
 
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly state =
+    signal<Exclude<TransitionState, 'unmounted'>>('exited');
 
-  /** Internal state tracking. */
-  private readonly state = signal<
-    'entered' | 'entering' | 'exiting' | 'exited'
-  >('exited');
+  private endTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private autoTransitionDuration = 0;
-  private endListenerTimer = NaN;
-  private isFirstRun = true;
+  /** `in` of the last run; undefined before the first one. */
+  private lastIn: boolean | undefined;
 
   /** Normalize collapsedHeight to a CSS string. */
-  protected readonly normalizedCollapsedHeight = computed(() => {
-    const val = this.collapsedHeight();
+  protected readonly normalizedCollapsedHeight = computed((): string => {
+    const height = this.collapsedHeight();
 
-    return typeof val === 'number' ? `${val}px` : val;
+    return typeof height === 'number' ? `${height}px` : height;
   });
 
-  protected readonly overflowStyle = computed(() => {
-    const s = this.state();
+  protected readonly overflowStyle = computed((): string =>
+    this.state() === 'entered' ? 'visible' : 'hidden',
+  );
 
-    return s === 'entered' ? 'visible' : 'hidden';
-  });
-
-  protected readonly visibilityStyle = computed(() => {
-    const s = this.state();
-    const inProp = this.in();
-    const ch = this.normalizedCollapsedHeight();
-
-    return s === 'exited' && !inProp && ch === '0px' ? 'hidden' : undefined;
-  });
+  protected readonly visibilityStyle = computed((): string | null =>
+    this.state() === 'exited' &&
+    !this.in() &&
+    this.normalizedCollapsedHeight() === '0px'
+      ? 'hidden'
+      : null,
+  );
 
   constructor() {
-    effect(() => {
+    // After render, so the content is measured with its bindings applied.
+    afterRenderEffect(() => {
       const inProp = this.in();
+      const collapsedHeight = this.normalizedCollapsedHeight();
 
-      if (this.isFirstRun) {
-        this.isFirstRun = false;
-
-        if (inProp) {
-          this.state.set('entered');
-        }
-
-        return;
-      }
-
-      if (inProp) {
-        this.handleEnter();
-      } else {
-        this.handleExit();
-      }
+      untracked(() => this.sync(inProp, collapsedHeight));
     });
 
-    this.destroyRef.onDestroy(() => {
-      window.clearTimeout(this.endListenerTimer);
-    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.endTimer));
   }
 
-  private getWrapperHeight(): number {
-    return this.wrapper()?.nativeElement.clientHeight ?? 0;
-  }
+  private sync(inProp: boolean, collapsedHeight: string): void {
+    const isFirst = this.lastIn === undefined;
+    const changed = this.lastIn !== inProp;
 
-  private getRootElement(): HTMLElement {
-    return this.collapseRoot().nativeElement;
-  }
+    this.lastIn = inProp;
 
-  private getResolveAutoDuration(): () => number {
-    return () => {
-      const duration = getAutoSizeDuration(this.getWrapperHeight());
-
-      this.autoTransitionDuration = duration;
-
-      return duration;
-    };
-  }
-
-  private setTransition(node: HTMLElement, mode: 'enter' | 'exit'): void {
-    const transitionStr = buildTransitionString(mode, ['height'], {
-      delay: this.delay(),
-      duration: this.duration(),
-      easing: this.easing(),
-      resolveAutoDuration: this.getResolveAutoDuration(),
-    });
-
-    node.style.transition = transitionStr;
-  }
-
-  private resetTransition(node: HTMLElement): void {
-    node.style.transition = '';
-  }
-
-  private scheduleEnd(callback: () => void): void {
-    window.clearTimeout(this.endListenerTimer);
-
-    const duration = this.duration();
-
-    if (duration === 'auto') {
-      this.endListenerTimer = window.setTimeout(
-        callback,
-        this.autoTransitionDuration || 0,
-      );
-    } else {
-      const node = this.getRootElement();
-
-      const handler = (): void => {
-        node.removeEventListener('transitionend', handler);
-        callback();
-      };
-
-      node.addEventListener('transitionend', handler);
+    if (isFirst && inProp && !this.appear()) {
+      this.state.set('entered');
+    } else if (isFirst && !inProp) {
+      this.host.style.height = collapsedHeight;
+    } else if (changed) {
+      if (inProp) this.enter(collapsedHeight, isFirst);
+      else this.exit(collapsedHeight);
+    } else if (this.state() === 'exited') {
+      this.host.style.height = collapsedHeight;
     }
   }
 
-  private handleEnter(): void {
-    const node = this.getRootElement();
-    const collapsedHeight = this.normalizedCollapsedHeight();
+  private enter(collapsedHeight: string, isAppearing: boolean): void {
+    const element = this.host;
 
-    // onEnter: set to collapsed height
-    node.style.height = collapsedHeight;
-    reflow(node);
-    this.onEnter.emit({ element: node, isAppearing: false });
+    // A run interrupted on its way out goes on from where it is.
+    this.hold(
+      this.state() === 'exiting' ? this.currentHeight() : collapsedHeight,
+    );
+    this.onEnter.emit({ element, isAppearing });
 
-    // onEntering: set transition and animate to wrapper height
     this.state.set('entering');
-    this.setTransition(node, 'enter');
-    node.style.height = `${this.getWrapperHeight()}px`;
-    this.onEntering.emit({ element: node, isAppearing: false });
-
-    // Schedule enter done
-    this.scheduleEnd(() => {
+    this.animateTo(`${this.wrapperHeight()}px`, 'enter', () => {
       this.state.set('entered');
-      node.style.height = 'auto';
-      this.resetTransition(node);
-      this.onEntered.emit({ element: node, isAppearing: false });
+      element.style.height = 'auto';
+      this.onEntered.emit({ element, isAppearing });
     });
+    this.onEntering.emit({ element, isAppearing });
   }
 
-  private handleExit(): void {
-    const node = this.getRootElement();
+  private exit(collapsedHeight: string): void {
+    const element = this.host;
 
-    // onExit: set to current wrapper height
-    node.style.height = `${this.getWrapperHeight()}px`;
-    reflow(node);
-    this.onExit.emit({ element: node });
+    this.hold(this.currentHeight());
+    this.onExit.emit({ element });
 
-    // onExiting: set transition and animate to collapsed height
     this.state.set('exiting');
-    this.setTransition(node, 'exit');
-
-    // Need rAF so the browser registers the start height before animating
-    requestAnimationFrame(() => {
-      node.style.height = this.normalizedCollapsedHeight();
-      this.onExiting.emit({ element: node });
-    });
-
-    // Schedule exit done
-    this.scheduleEnd(() => {
+    this.animateTo(collapsedHeight, 'exit', () => {
       this.state.set('exited');
-      this.resetTransition(node);
-      this.onExited.emit({ element: node });
+      this.onExited.emit({ element });
     });
+    this.onExiting.emit({ element });
+  }
+
+  /** Stop the running transition at `height` and commit it as a start value. */
+  private hold(height: string): void {
+    clearTimeout(this.endTimer);
+    this.host.style.transition = '';
+    this.host.style.height = height;
+    reflow(this.host);
+  }
+
+  private animateTo(
+    height: string,
+    mode: TransitionMode,
+    onEnd: () => void,
+  ): void {
+    const { delay, duration, timingFunction } = getTransitionStyleProps(mode, {
+      delay: this.delay(),
+      duration: this.duration(),
+      easing: this.easing(),
+      resolveAutoDuration: getAutoSizeDuration(this.wrapperHeight()),
+    });
+
+    this.host.style.transition = `height ${duration}ms ${timingFunction} ${delay}ms`;
+    this.host.style.height = height;
+
+    // `transitionend` does not fire when the height does not change.
+    this.endTimer = setTimeout(() => {
+      this.host.style.transition = '';
+      onEnd();
+    }, duration + delay);
+  }
+
+  /** The used height, which follows the host's own `box-sizing`. */
+  private currentHeight(): string {
+    return getComputedStyle(this.host).height;
+  }
+
+  private wrapperHeight(): number {
+    return this.wrapper().nativeElement.clientHeight;
   }
 }
