@@ -83,3 +83,106 @@ describe('MznDateTimePicker frame', () => {
     expect(suffix().classList).not.toContain('mzn-text-field__suffix--overlay');
   });
 });
+
+@Component({
+  imports: [MznDateTimePicker],
+  template: `
+    <div
+      mznDateTimePicker
+      [defaultValue]="defaultValue()"
+      [referenceDate]="referenceDate()"
+      [value]="value()"
+      (valueChange)="changes.push($event)"
+    ></div>
+  `,
+})
+class DefaultValueHostComponent {
+  readonly changes: unknown[] = [];
+  readonly defaultValue = signal<string | undefined>('2021-10-20T12:34:56');
+  readonly referenceDate = signal<string | undefined>(undefined);
+  readonly value = signal<string | undefined>(undefined);
+}
+
+describe('MznDateTimePicker defaultValue (as React)', () => {
+  const setup = (
+    overrides: { referenceDate?: string; value?: string } = {},
+  ): {
+    calendarText: () => string;
+    fixture: ComponentFixture<DefaultValueHostComponent>;
+    host: DefaultValueHostComponent;
+    values: () => string[];
+  } => {
+    const fixture = TestBed.createComponent(DefaultValueHostComponent);
+    const host = fixture.componentInstance;
+
+    host.referenceDate.set(overrides.referenceDate);
+    host.value.set(overrides.value);
+    fixture.detectChanges();
+
+    const inputs = (): HTMLInputElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('input'));
+
+    return {
+      calendarText: (): string => {
+        inputs()[0].dispatchEvent(new Event('focus'));
+        fixture.detectChanges();
+
+        return document.querySelector('.mzn-calendar')?.textContent ?? '';
+      },
+      fixture,
+      host,
+      values: (): string[] => inputs().map((input) => input.value),
+    };
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [DefaultValueHostComponent],
+      providers: [
+        {
+          provide: MZN_CALENDAR_CONFIG,
+          useValue: createCalendarConfig(CalendarMethodsMoment),
+        },
+      ],
+    });
+  });
+
+  it('should fill both inputs without reporting a change', () => {
+    const { host, values } = setup();
+
+    expect(values()).toEqual(['2021-10-20', '12:34:56']);
+    expect(host.changes).toEqual([]);
+  });
+
+  it('should open the calendar at its month', () => {
+    const { calendarText } = setup();
+    const text = calendarText();
+
+    expect(text).toContain('Oct');
+    expect(text).toContain('2021');
+  });
+
+  it('should let referenceDate decide the month', () => {
+    const { calendarText, values } = setup({ referenceDate: '2019-03-01' });
+    const text = calendarText();
+
+    expect(values()[0]).toBe('2021-10-20');
+    expect(text).toContain('Mar');
+    expect(text).toContain('2019');
+  });
+
+  it('should give way to value', () => {
+    const { values } = setup({ value: '2022-01-02T03:04:05' });
+
+    expect(values()).toEqual(['2022-01-02', '03:04:05']);
+  });
+
+  it('should only set the initial value', () => {
+    const { fixture, host, values } = setup();
+
+    host.defaultValue.set('2023-05-06T07:08:09');
+    fixture.detectChanges();
+
+    expect(values()).toEqual(['2021-10-20', '12:34:56']);
+  });
+});
