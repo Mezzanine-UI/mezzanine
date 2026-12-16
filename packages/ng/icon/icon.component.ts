@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
 } from '@angular/core';
 import { IconDefinition } from '@mezzanine-ui/icons';
@@ -62,6 +64,9 @@ import clsx from 'clsx';
   </svg>`,
 })
 export class MznIcon {
+  /** The host element, for use as an overlay anchor. */
+  readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
   /** 來自 `@mezzanine-ui/icons` 的圖示定義物件。 */
   readonly icon = input.required<IconDefinition>();
 

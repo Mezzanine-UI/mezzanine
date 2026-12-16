@@ -1,5 +1,5 @@
 import {
-  AfterViewInit,
+  afterNextRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -9,13 +9,15 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
-  OnDestroy,
   output,
   Renderer2,
   signal,
+  untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { selectClasses as classes } from '@mezzanine-ui/core/select';
@@ -25,6 +27,7 @@ import {
   AutoCompleteMode,
   AutoCompleteInputSize,
 } from '@mezzanine-ui/core/autocomplete';
+import { inputClasses } from '@mezzanine-ui/core/input';
 import { textFieldClasses } from '@mezzanine-ui/core/text-field';
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ChevronDownIcon } from '@mezzanine-ui/icons';
@@ -92,7 +95,8 @@ function toValueIds(
 }
 
 /**
- * 標記 AutoComplete 的 prefix 內容投影插槽。
+ * Marks the prefix of the AutoComplete trigger. Like React's `prefix`, it only
+ * shows with `inputPosition="outside"`.
  *
  * @example
  * ```html
@@ -231,185 +235,6 @@ let autocompleteListboxSeq = 0;
     '[attr.value]': 'null',
   },
   template: `
-    @if (inputPosition() === 'outside') {
-      <div
-        #triggerEl
-        role="presentation"
-        [class]="triggerClasses()"
-        (click)="onTriggerClick()"
-      >
-        @if (hasPrefix()) {
-          <div [class]="prefixClass">
-            <ng-content select="[mznAutocompletePrefix]" />
-          </div>
-        }
-        @if (mode() === 'multiple') {
-          <div [class]="tagsInputWrapperClasses()">
-            @if (overflowStrategy() === 'counter') {
-              <!-- Counter mode: tags container + fake measurement tags -->
-              <div
-                #counterTagsContainer
-                [class]="counterTagsContainerClasses"
-                style="min-width: 0; position: relative; overflow: hidden;"
-              >
-                @for (item of visibleTagValues(); track item.id) {
-                  @if (readOnly()) {
-                    <span
-                      mznTag
-                      type="static"
-                      [size]="size()"
-                      [label]="item.name"
-                      [readOnly]="true"
-                    ></span>
-                  } @else {
-                    <span
-                      mznTag
-                      type="dismissable"
-                      [disabled]="disabled()"
-                      [label]="item.name"
-                      [size]="size()"
-                      (close)="onTagClose(item); $event.stopPropagation()"
-                    ></span>
-                  }
-                }
-                @if (counterOverflowCount() > 0) {
-                  <button
-                    mznTag
-                    type="overflow-counter"
-                    [count]="counterOverflowCount()"
-                    [disabled]="disabled()"
-                    [size]="size()"
-                  ></button>
-                }
-                <!-- Fake tags for measurement (hidden, uses triggerTags WITHOUT --ellipsis so tags don't shrink) -->
-                <div
-                  [class]="fakeTagsContainerClass"
-                  aria-hidden="true"
-                  style="position: absolute; pointer-events: none; visibility: hidden; opacity: 0; inset: 0;"
-                >
-                  @for (item of selectedTagValues(); track item.id) {
-                    <span class="mzn-select-trigger__fake-tag">
-                      <span
-                        mznTag
-                        type="dismissable"
-                        [disabled]="true"
-                        [size]="size()"
-                        [label]="item.name"
-                      ></span>
-                    </span>
-                  }
-                  <span class="mzn-select-trigger__fake-ellipsis">
-                    <button
-                      mznTag
-                      type="overflow-counter"
-                      [count]="99"
-                      [size]="size()"
-                    ></button>
-                  </span>
-                </div>
-              </div>
-            } @else {
-              <!-- Wrap mode: inline tags in flex-wrap flow -->
-              @for (item of selectedTagValues(); track item.id) {
-                <span>
-                  @if (readOnly()) {
-                    <span
-                      mznTag
-                      type="static"
-                      [size]="size()"
-                      [label]="item.name"
-                      [readOnly]="true"
-                    ></span>
-                  } @else {
-                    <span
-                      mznTag
-                      type="dismissable"
-                      [disabled]="disabled()"
-                      [label]="item.name"
-                      [size]="size()"
-                      (close)="onTagClose(item); $event.stopPropagation()"
-                    ></span>
-                  }
-                </span>
-              }
-            }
-            <!-- Search input: always the last flex child inside wrapper -->
-            <div [class]="tagsInputClass">
-              <input
-                #inputEl
-                [attr.aria-controls]="listboxId"
-                [attr.aria-expanded]="isOpen()"
-                [attr.aria-owns]="listboxId"
-                aria-autocomplete="list"
-                aria-haspopup="listbox"
-                role="combobox"
-                type="search"
-                [attr.id]="resolvedInputId()"
-                [placeholder]="hasValue() ? '' : placeholder()"
-                [disabled]="disabled()"
-                [attr.name]="resolvedInputName()"
-                [readOnly]="readOnly()"
-                [required]="required()"
-                [value]="searchText()"
-                (input)="onSearchInput($event)"
-                (focus)="onInputFocus()"
-                (keydown)="onInputKeydown($event)"
-                (paste)="onPaste($event)"
-              />
-            </div>
-          </div>
-        } @else {
-          <!-- Single mode: simple input -->
-          <input
-            #inputEl
-            [attr.aria-controls]="listboxId"
-            [attr.aria-expanded]="isOpen()"
-            [attr.aria-owns]="listboxId"
-            aria-autocomplete="list"
-            aria-haspopup="listbox"
-            role="combobox"
-            type="text"
-            [class]="triggerInputClass"
-            [attr.id]="resolvedInputId()"
-            [placeholder]="inputPlaceholder()"
-            [disabled]="disabled()"
-            [readOnly]="readOnly()"
-            [attr.name]="resolvedInputName()"
-            [required]="required()"
-            [value]="displayValue()"
-            (blur)="onInputBlur()"
-            (compositionstart)="onInputCompositionStart()"
-            (input)="onSearchInput($event)"
-            (focus)="onInputFocus()"
-            (keydown)="onInputKeydown($event)"
-            (paste)="onPaste($event)"
-          />
-        }
-        @if (shouldShowClearable()) {
-          <button
-            mznClearActions
-            type="clearable"
-            [class]="clearIconClass"
-            tabindex="-1"
-            (mousedown)="$event.preventDefault()"
-            (clicked)="onClear($event); $event.stopPropagation()"
-          ></button>
-        }
-        <div [class]="suffixClass">
-          <!-- Clickable as React's SelectTrigger chevron (pointer cursor). -->
-          <i
-            mznIcon
-            [class]="suffixIconClasses()"
-            [clickable]="true"
-            [icon]="chevronDownIcon"
-          ></i>
-        </div>
-      </div>
-    } @else {
-      <div #triggerEl [class]="insideTriggerClasses()">
-        <ng-content select="[mznAutocompletePrefix]" />
-      </div>
-    }
     <!--
       Inside mode: delegate list/popper/keyboard to MznDropdown. 輸入框經
       [mznDropdownHeader] 投影進 <ul class="mzn-dropdown-list"> 的第一個
@@ -422,6 +247,7 @@ let autocompleteListboxSeq = 0;
         mznDropdown
         inputPosition="inside"
         [actionText]="createActionDisplayText()"
+        [listboxId]="listboxId"
         [emptyText]="emptyText()"
         [followText]="searchText()"
         [loadingPosition]="loadingPosition()"
@@ -441,38 +267,52 @@ let autocompleteListboxSeq = 0;
         (select)="onOptionClick($event)"
         (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
       >
-        <div mznDropdownHeader>
-          <div
-            mznTextField
-            [active]="!isEffectiveLoading()"
-            [fullWidth]="true"
-            [disabled]="disabled() || isEffectiveLoading()"
-            [size]="insideInputTextFieldSize()"
-          >
-            <input
-              #inputEl
-              type="text"
-              [attr.id]="resolvedInputId()"
-              [attr.name]="resolvedInputName()"
-              [placeholder]="placeholder()"
-              [disabled]="disabled() || isEffectiveLoading()"
-              [value]="displayValue()"
-              (compositionstart)="onInputCompositionStart()"
-              (input)="onSearchInput($event)"
-              (keydown)="onInputKeydown($event)"
-              (paste)="onPaste($event)"
-            />
+        <!-- Same DOM as React's Input: container > .mzn-input > field. -->
+        <div mznDropdownHeader [class]="insideInputContainerClass">
+          <div [class]="insideInputHostClass">
+            <div
+              mznTextField
+              role="presentation"
+              [active]="!readOnly() && isOpen()"
+              [class]="insideInputFieldClasses()"
+              [clearable]="shouldShowClearable()"
+              [disabled]="isInsideInputDisabled()"
+              [error]="error()"
+              [forceShowClearable]="shouldShowClearable()"
+              [fullWidth]="true"
+              [readonly]="readOnly()"
+              [size]="insideInputTextFieldSize()"
+              (clear)="onClear($event)"
+            >
+              <input
+                #inputEl
+                [attr.aria-controls]="listboxId"
+                [attr.aria-disabled]="isInsideInputDisabled()"
+                [attr.aria-expanded]="isOpen()"
+                [attr.aria-owns]="listboxId"
+                [attr.aria-readonly]="readOnly() || null"
+                aria-multiline="false"
+                role="combobox"
+                type="text"
+                [attr.id]="resolvedInputId()"
+                [attr.name]="resolvedInputName()"
+                [placeholder]="placeholder()"
+                [disabled]="isInsideInputDisabled()"
+                [readOnly]="readOnly()"
+                [value]="displayValue()"
+                (compositionstart)="onInputCompositionStart()"
+                (input)="onSearchInput($event)"
+                (keydown)="onInputKeydown($event)"
+                (paste)="onPaste($event)"
+              />
+            </div>
           </div>
         </div>
       </div>
     } @else {
       <!--
-        Outside mode: same delegation pattern as inside mode, but the
-        trigger lives in the component's own template (SelectTrigger)
-        and is passed via [anchor] so MznDropdown can position the
-        floating popper + sameWidth middleware takes the anchor width.
-        globalPortal mirrors the legacy default (render through
-        MznPortal for stacking-context isolation).
+        Outside mode: MznDropdown wraps the trigger, as React's Dropdown does,
+        and positions the list against it through [anchor].
       -->
       <div
         mznDropdown
@@ -502,19 +342,200 @@ let autocompleteListboxSeq = 0;
         (reachBottom)="reachBottom.emit()"
         (select)="onOptionClick($event)"
         (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
-      ></div>
+      >
+        <div
+          #triggerEl
+          role="presentation"
+          [class]="triggerClasses()"
+          (click)="onTriggerClick()"
+        >
+          @if (hasPrefix()) {
+            <div [class]="prefixClass">
+              <ng-content select="[mznAutocompletePrefix]" />
+            </div>
+          }
+          <!--
+            As React's SelectTrigger: this input is always rendered. Once tags
+            are shown, core hides it behind them and the search input after
+            the tags takes over.
+          -->
+          <input
+            #inputEl
+            [attr.aria-controls]="listboxId"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-owns]="listboxId"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            role="combobox"
+            type="text"
+            [class]="triggerInputClass"
+            [attr.id]="hasTags() ? null : resolvedInputId()"
+            [placeholder]="inputPlaceholder()"
+            [disabled]="disabled()"
+            [readOnly]="readOnly()"
+            [attr.name]="hasTags() ? null : resolvedInputName()"
+            [required]="required()"
+            [value]="hasTags() ? '' : displayValue()"
+            (blur)="onInputBlur()"
+            (compositionstart)="onInputCompositionStart()"
+            (input)="onSearchInput($event)"
+            (focus)="onInputFocus()"
+            (keydown)="onInputKeydown($event)"
+            (paste)="onPaste($event)"
+          />
+          @if (hasTags()) {
+            <div [class]="tagsInputWrapperClasses()">
+              @if (overflowStrategy() === 'counter') {
+                <!-- Counter mode: tags container + fake measurement tags -->
+                <div
+                  #counterTagsContainer
+                  [class]="counterTagsContainerClasses"
+                  style="min-width: 0; position: relative; overflow: hidden;"
+                >
+                  @for (item of visibleTagValues(); track item.id) {
+                    @if (readOnly()) {
+                      <span
+                        mznTag
+                        type="static"
+                        [size]="size()"
+                        [label]="item.name"
+                        [readOnly]="true"
+                      ></span>
+                    } @else {
+                      <span
+                        mznTag
+                        type="dismissable"
+                        [disabled]="disabled()"
+                        [label]="item.name"
+                        [size]="size()"
+                        (close)="onTagClose(item); $event.stopPropagation()"
+                      ></span>
+                    }
+                  }
+                  @if (counterOverflowCount() > 0) {
+                    <button
+                      mznTag
+                      type="overflow-counter"
+                      [count]="counterOverflowCount()"
+                      [disabled]="disabled()"
+                      [size]="size()"
+                    ></button>
+                  }
+                  <!-- Fake tags for measurement (hidden, uses triggerTags WITHOUT --ellipsis so tags don't shrink) -->
+                  <div
+                    [class]="fakeTagsContainerClass"
+                    aria-hidden="true"
+                    style="position: absolute; pointer-events: none; visibility: hidden; opacity: 0; inset: 0;"
+                  >
+                    @for (item of selectedTagValues(); track item.id) {
+                      <span class="mzn-select-trigger__fake-tag">
+                        <span
+                          mznTag
+                          type="dismissable"
+                          [disabled]="true"
+                          [size]="size()"
+                          [label]="item.name"
+                        ></span>
+                      </span>
+                    }
+                    <span class="mzn-select-trigger__fake-ellipsis">
+                      <button
+                        mznTag
+                        type="overflow-counter"
+                        [count]="99"
+                        [size]="size()"
+                      ></button>
+                    </span>
+                  </div>
+                </div>
+              } @else {
+                <!-- Wrap mode: inline tags in flex-wrap flow -->
+                @for (item of selectedTagValues(); track item.id) {
+                  <span>
+                    @if (readOnly()) {
+                      <span
+                        mznTag
+                        type="static"
+                        [size]="size()"
+                        [label]="item.name"
+                        [readOnly]="true"
+                      ></span>
+                    } @else {
+                      <span
+                        mznTag
+                        type="dismissable"
+                        [disabled]="disabled()"
+                        [label]="item.name"
+                        [size]="size()"
+                        (close)="onTagClose(item); $event.stopPropagation()"
+                      ></span>
+                    }
+                  </span>
+                }
+              }
+              <!-- Search input: always the last flex child inside wrapper -->
+              <div [class]="tagsInputClass">
+                <input
+                  #inputEl
+                  [attr.aria-controls]="listboxId"
+                  [attr.aria-disabled]="disabled()"
+                  [attr.aria-readonly]="readOnly() || null"
+                  [attr.aria-required]="required()"
+                  [attr.aria-expanded]="isOpen()"
+                  [attr.aria-owns]="listboxId"
+                  aria-autocomplete="list"
+                  aria-haspopup="listbox"
+                  role="combobox"
+                  type="search"
+                  [attr.id]="resolvedInputId()"
+                  [disabled]="disabled()"
+                  [attr.name]="resolvedInputName()"
+                  [readOnly]="readOnly()"
+                  [required]="required()"
+                  [value]="searchText()"
+                  (input)="onSearchInput($event)"
+                  (focus)="onInputFocus()"
+                  (keydown)="onInputKeydown($event)"
+                  (paste)="onPaste($event)"
+                />
+              </div>
+            </div>
+          }
+          @if (shouldShowClearable()) {
+            <button
+              mznClearActions
+              type="clearable"
+              [class]="clearIconClass"
+              tabindex="-1"
+              (mousedown)="$event.preventDefault()"
+              (clicked)="onClear($event); $event.stopPropagation()"
+            ></button>
+          }
+          <div [class]="suffixClass">
+            <!-- Clickable as React's SelectTrigger chevron (pointer cursor). -->
+            <i
+              mznIcon
+              [class]="suffixIconClasses()"
+              [clickable]="true"
+              [icon]="chevronDownIcon"
+            ></i>
+          </div>
+        </div>
+      </div>
     }
   `,
 })
-export class MznAutocomplete
-  implements ControlValueAccessor, AfterViewInit, OnDestroy
-{
+export class MznAutocomplete implements ControlValueAccessor {
   private readonly cdr = inject(ChangeDetectorRef);
 
   protected readonly triggerElRef =
     viewChild<ElementRef<HTMLElement>>('triggerEl');
-  private readonly inputElRef =
-    viewChild<ElementRef<HTMLInputElement>>('inputEl');
+  private readonly inputElRefs =
+    viewChildren<ElementRef<HTMLInputElement>>('inputEl');
+  /** The input in use: the one after the tags when there are tags. */
+  private readonly inputElRef = computed(
+    (): ElementRef<HTMLInputElement> | undefined => this.inputElRefs().at(-1),
+  );
   private readonly counterTagsContainerRef = viewChild<ElementRef<HTMLElement>>(
     'counterTagsContainer',
   );
@@ -528,7 +549,6 @@ export class MznAutocomplete
   private readonly creationTracker = new AutocompleteCreationTracker();
 
   // ── Counter overflow state ──
-  private counterResizeObserver: ResizeObserver | null = null;
   private readonly counterVisibleCount = signal<number>(Infinity);
 
   // ── Async data state (A5) ──
@@ -936,6 +956,11 @@ export class MznAutocomplete
     (): boolean => this.internalValue().length > 0,
   );
 
+  /** Multiple mode with a selection: the trigger shows tags. */
+  protected readonly hasTags = computed(
+    (): boolean => this.mode() === 'multiple' && this.hasValue(),
+  );
+
   protected readonly hasPrefix = computed(
     (): boolean => this.prefixRef() !== undefined,
   );
@@ -972,8 +997,6 @@ export class MznAutocomplete
   );
 
   protected readonly inputPlaceholder = computed((): string => {
-    if (this.mode() === 'multiple' && this.hasValue()) return '';
-
     // Single mode while searching with a value: show the selected name as placeholder
     if (this.mode() === 'single' && this.isSearching() && this.hasValue()) {
       return this.selectedName() || this.placeholder();
@@ -1178,12 +1201,6 @@ export class MznAutocomplete
     ),
   );
 
-  protected readonly insideTriggerClasses = computed((): string =>
-    clsx(autocompleteClasses.host, {
-      [autocompleteClasses.hostInsideClosed]: !this.isOpen(),
-    }),
-  );
-
   protected readonly suffixIconClasses = computed((): string =>
     clsx(classes.triggerSuffixActionIcon, {
       [classes.triggerSuffixActionIconActive]: this.isOpen(),
@@ -1203,6 +1220,20 @@ export class MznAutocomplete
 
   protected readonly insideInputTextFieldSize = computed((): 'main' | 'sub' =>
     this.size() === 'sub' ? 'sub' : 'main',
+  );
+
+  protected readonly insideInputContainerClass = inputClasses.container;
+  protected readonly insideInputHostClass = inputClasses.host;
+  protected readonly insideInputFieldClasses = computed((): string =>
+    clsx(
+      inputClasses.field,
+      inputClasses.size(this.insideInputTextFieldSize()),
+    ),
+  );
+
+  /** An async search keeps the input usable while it loads, as in React. */
+  protected readonly isInsideInputDisabled = computed(
+    (): boolean => this.disabled() || (!this.asyncData() && this.loading()),
   );
 
   // ────────────────────────────────────────────
@@ -1257,46 +1288,67 @@ export class MznAutocomplete
   //  Constructor & Effects
   // ────────────────────────────────────────────
 
+  private readonly injector = inject(Injector);
   private readonly renderer = inject(Renderer2);
 
+  /** Set while the focus moves between the trigger's own inputs. */
+  private isMovingFocus = false;
+
   constructor() {
-    // Apply `inputProps` to the rendered native input, removing dropped keys.
-    let applied: { el: HTMLInputElement; keys: string[] } | null = null;
+    // Apply `inputProps` to the rendered native inputs, removing dropped keys.
+    const applied = new WeakMap<HTMLInputElement, ReadonlyArray<string>>();
 
     effect(() => {
-      const el = this.inputElRef()?.nativeElement;
       const props = this.inputProps() ?? {};
 
-      if (applied && applied.el === el) {
-        for (const key of applied.keys) {
+      for (const { nativeElement: el } of this.inputElRefs()) {
+        for (const key of applied.get(el) ?? []) {
           if (!(key in props)) this.renderer.removeAttribute(el, key);
         }
-      }
 
-      if (!el) {
-        applied = null;
+        const keys: string[] = [];
 
-        return;
-      }
+        for (const [key, value] of Object.entries(props)) {
+          if (MANAGED_INPUT_ATTRS.has(key)) continue;
 
-      const keys: string[] = [];
-
-      for (const [key, value] of Object.entries(props)) {
-        if (MANAGED_INPUT_ATTRS.has(key)) continue;
-
-        if (value === false || value == null) {
-          this.renderer.removeAttribute(el, key);
-        } else {
-          this.renderer.setAttribute(
-            el,
-            key,
-            value === true ? '' : String(value),
-          );
-          keys.push(key);
+          if (value === false || value == null) {
+            this.renderer.removeAttribute(el, key);
+          } else {
+            this.renderer.setAttribute(
+              el,
+              key,
+              value === true ? '' : String(value),
+            );
+            keys.push(key);
+          }
         }
-      }
 
-      applied = { el, keys };
+        applied.set(el, keys);
+      }
+    });
+
+    // The first tag hides the focused input and the last one removes it. This
+    // runs before the template updates, so the focus can follow to the other.
+    effect(() => {
+      this.hasTags();
+
+      const inputs = untracked(this.inputElRefs);
+
+      if (!inputs.some((ref) => ref.nativeElement === document.activeElement))
+        return;
+
+      afterNextRender(
+        () => {
+          const next = this.inputElRef()?.nativeElement;
+
+          if (!next || next === document.activeElement) return;
+
+          this.isMovingFocus = true;
+          next.focus();
+          this.isMovingFocus = false;
+        },
+        { injector: this.injector },
+      );
     });
 
     // Click-away is owned by the nested MznDropdown — its listener already
@@ -1317,6 +1369,21 @@ export class MznAutocomplete
       }
     });
 
+    // The wrapper's width decides how many tags fit; it only exists with tags.
+    effect((onCleanup) => {
+      const wrapperEl =
+        this.counterTagsContainerRef()?.nativeElement.parentElement;
+
+      if (!wrapperEl) return;
+
+      const observer = new ResizeObserver(() => {
+        this.recalculateCounterOverflow();
+      });
+
+      observer.observe(wrapperEl);
+      onCleanup(() => observer.disconnect());
+    });
+
     // Re-measure counter overflow when selected values change
     effect(() => {
       this.selectedTagValues(); // track dependency
@@ -1326,34 +1393,6 @@ export class MznAutocomplete
         setTimeout(() => this.recalculateCounterOverflow(), 0);
       }
     });
-  }
-
-  ngAfterViewInit(): void {
-    if (this.overflowStrategy() === 'counter' && this.mode() === 'multiple') {
-      this.setupCounterResizeObserver();
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.counterResizeObserver?.disconnect();
-    this.counterResizeObserver = null;
-  }
-
-  private setupCounterResizeObserver(): void {
-    const containerEl = this.counterTagsContainerRef()?.nativeElement;
-
-    if (!containerEl) return;
-
-    // 觀察 wrapper（父元素），因為外部寬度決定可用空間
-    const wrapperEl = containerEl.parentElement;
-
-    if (!wrapperEl) return;
-
-    this.counterResizeObserver = new ResizeObserver(() => {
-      this.recalculateCounterOverflow();
-    });
-
-    this.counterResizeObserver.observe(wrapperEl);
   }
 
   private recalculateCounterOverflow(): void {
@@ -1436,6 +1475,8 @@ export class MznAutocomplete
   }
 
   protected onInputFocus(): void {
+    if (this.isMovingFocus) return;
+
     this.onTouched();
 
     if (!this.disabled() && !this.readOnly()) {

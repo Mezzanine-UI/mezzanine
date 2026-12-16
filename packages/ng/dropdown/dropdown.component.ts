@@ -24,6 +24,7 @@ import {
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { type Placement } from '@floating-ui/dom';
 import { IconDefinition } from '@mezzanine-ui/icons';
+import type { PartialOptions } from 'overlayscrollbars';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
 import type {
@@ -128,6 +129,10 @@ let dropdownListboxSeq = 0;
     '[attr.sameWidth]': 'null',
     '[attr.showActionShowTopBar]': 'null',
     '[attr.showDropdownActions]': 'null',
+    '[attr.scrollbarDefer]': 'null',
+    '[attr.scrollbarDisabled]': 'null',
+    '[attr.scrollbarMaxWidth]': 'null',
+    '[attr.scrollbarOptions]': 'null',
     '[attr.status]': 'null',
     '[attr.toggleCheckedOnClick]': 'null',
     '[attr.type]': 'null',
@@ -167,7 +172,7 @@ let dropdownListboxSeq = 0;
             [emptyText]="emptyText()"
             [followText]="resolvedFollowText()"
             [headerContentTemplate]="headerTplRef() ?? undefined"
-            [listboxId]="listboxId()"
+            [listboxId]="resolvedListboxId()"
             [listboxLabel]="listboxLabel()"
             [loadingPosition]="loadingPosition()"
             [loadingText]="loadingText()"
@@ -175,6 +180,10 @@ let dropdownListboxSeq = 0;
             [minWidth]="minWidth()"
             [mode]="mode()"
             [options]="options()"
+            [scrollbarDefer]="scrollbarDefer()"
+            [scrollbarDisabled]="scrollbarDisabled()"
+            [scrollbarMaxWidth]="scrollbarMaxWidth()"
+            [scrollbarOptions]="scrollbarOptions()"
             [showCheckIcon]="true"
             [status]="status()"
             [type]="type()"
@@ -191,7 +200,10 @@ let dropdownListboxSeq = 0;
           ></div>
         </div>
       } @else {
-        <ng-container *ngTemplateOutlet="headerTplRef() ?? null" />
+        <!-- React's closed trigger sits in a settled Translate. -->
+        <div style="transform: translate3d(0, 0, 0)">
+          <ng-container *ngTemplateOutlet="headerTplRef() ?? null" />
+        </div>
       }
     } @else {
       <ng-template
@@ -233,7 +245,7 @@ let dropdownListboxSeq = 0;
               [emptyText]="emptyText()"
               [followText]="resolvedFollowText()"
               [headerContentTemplate]="undefined"
-              [listboxId]="listboxId()"
+              [listboxId]="resolvedListboxId()"
               [listboxLabel]="listboxLabel()"
               [loadingPosition]="loadingPosition()"
               [loadingText]="loadingText()"
@@ -241,6 +253,10 @@ let dropdownListboxSeq = 0;
               [minWidth]="minWidth()"
               [mode]="mode()"
               [options]="options()"
+              [scrollbarDefer]="scrollbarDefer()"
+              [scrollbarDisabled]="scrollbarDisabled()"
+              [scrollbarMaxWidth]="scrollbarMaxWidth()"
+              [scrollbarOptions]="scrollbarOptions()"
               [showCheckIcon]="true"
               [status]="status()"
               [type]="type()"
@@ -451,6 +467,29 @@ export class MznDropdown {
    * @default false
    */
   readonly showDropdownActions = input(false);
+
+  /**
+   * Whether to defer the custom scrollbar's initialization, which can improve
+   * the first render.
+   * @default true
+   */
+  readonly scrollbarDefer = input<boolean | { timeout?: number }>(true);
+
+  /**
+   * Whether to scroll the list natively instead of with the custom scrollbar,
+   * which is used when `maxHeight` is set.
+   * @default false
+   */
+  readonly scrollbarDisabled = input(false);
+
+  /** Maximum width of the scrollable list; a number is in pixels. */
+  readonly scrollbarMaxWidth = input<number | string>();
+
+  /**
+   * Extra options for the custom scrollbar.
+   * @see {@link https://kingsora.github.io/OverlayScrollbars/#!documentation/options OverlayScrollbars Options}
+   */
+  readonly scrollbarOptions = input<PartialOptions>();
 
   /**
    * 非同步狀態。
@@ -720,12 +759,17 @@ export class MznDropdown {
   private lastOpen = this.open();
 
   constructor() {
-    // Inline 模式 focus 續接:@if (open()) 會讓 header template 在 closed
-    // branch 的 standalone outlet 與 open branch 的 DropdownItem 內部 outlet
-    // 各建一份 embedded view,切換時 DOM 會重建。open 轉為 true 時於 host 內
-    // querySelector 第一個 input/textarea 並 focus。
+    // Opening an inline dropdown renders its header anew inside the list, so
+    // the focus moves to the new input. One that starts open takes no focus.
+    let wasOpen: boolean | null = null;
+
     effect(() => {
-      if (this.isInline() && this.open()) {
+      const isOpen = this.open();
+      const hasOpened = wasOpen === false && isOpen;
+
+      wasOpen = isOpen;
+
+      if (this.isInline() && hasOpened) {
         queueMicrotask(() => {
           const hostEl = this.hostElRef.nativeElement;
           const focusable = hostEl.querySelector(
@@ -760,12 +804,18 @@ export class MznDropdown {
         return;
       }
 
+      // As in React, a trigger that is not a button becomes a combobox.
+      if (anchorEl.tagName !== 'BUTTON') {
+        anchorEl.setAttribute('role', 'combobox');
+
+        if (this.isMatchInputValue()) {
+          anchorEl.setAttribute('aria-autocomplete', 'list');
+        }
+      }
+
       anchorEl.setAttribute('aria-haspopup', 'listbox');
       anchorEl.setAttribute('aria-expanded', String(this.open()));
-      anchorEl.setAttribute(
-        'aria-controls',
-        this.listboxId() ?? this.defaultListboxId,
-      );
+      anchorEl.setAttribute('aria-controls', this.resolvedListboxId());
     });
 
     // Inline 模式 trigger ARIA 注入:inline 模式無 anchor,trigger 是
@@ -778,19 +828,11 @@ export class MznDropdown {
 
       const isOpen = this.open();
       const isMatch = this.isMatchInputValue();
-      const controls = this.listboxId() ?? this.defaultListboxId;
+      const controls = this.resolvedListboxId();
 
       queueMicrotask(() => {
         const host = this.hostElRef.nativeElement;
         const header = host.querySelector('[mznDropdownHeader]');
-
-        // 對齊 React inline closed:trigger 被 <Translate in> 包住,settled-in
-        // 狀態套 identity transform(matrix(1,0,0,1,0,0))。Angular closed 分支
-        // 以 ngTemplateOutlet 直接投影 header(無 mznTranslate wrapper,避免多一層
-        // 破壞 ARIA 路徑對齊),故在此對 header 元素補上等效 identity transform。
-        if (header instanceof HTMLElement) {
-          header.style.transform = 'translate3d(0, 0, 0)';
-        }
 
         const trigger =
           header?.querySelector('.mzn-text-field') ??
@@ -798,6 +840,9 @@ export class MznDropdown {
           null;
 
         if (!(trigger instanceof HTMLElement)) return;
+
+        // A consumer whose input is the combobox owns the ARIA, as above.
+        if (trigger.querySelector('[role="combobox"]')) return;
 
         // A native <button> trigger keeps button semantics (mirrors React);
         // only text-field triggers become a combobox.
@@ -896,6 +941,11 @@ export class MznDropdown {
    * 僅需穩定存在。
    */
   private readonly defaultListboxId = `mzn-dropdown-listbox-${(dropdownListboxSeq += 1)}`;
+
+  /** Id shared by the listbox and the trigger's `aria-controls`. */
+  protected readonly resolvedListboxId = computed(
+    (): string => this.listboxId() ?? this.defaultListboxId,
+  );
 
   protected onTranslateExited(): void {
     if (!this.open()) {

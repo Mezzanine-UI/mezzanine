@@ -116,7 +116,15 @@ export type ThumbnailCardInfoType = 'default' | 'action' | 'overflow';
     }
     @if (type() === 'overflow') {
       <div [class]="infoActionClass">
-        <div class="mzn-dropdown mzn-dropdown--outside">
+        <div
+          mznDropdown
+          [anchor]="overflowTrigger"
+          [open]="overflowOpen()"
+          [options]="resolvedOptions()"
+          mode="single"
+          (select)="onOptionSelect($event)"
+          (close)="closeOverflow()"
+        >
           <button
             #overflowTrigger
             mznButton
@@ -129,15 +137,6 @@ export type ThumbnailCardInfoType = 'default' | 'action' | 'overflow';
           >
             <i mznIcon [icon]="dotHorizontalIcon" [size]="16"></i>
           </button>
-          <div
-            mznDropdown
-            [anchor]="overflowTrigger"
-            [open]="overflowOpen()"
-            [options]="resolvedOptions()"
-            mode="single"
-            (select)="onOptionSelect($event)"
-            (close)="closeOverflow()"
-          ></div>
         </div>
       </div>
     }

@@ -559,14 +559,6 @@ function reachesThroughTransparent(
   return sameNode(first, other) || reachesThroughTransparent(first, other);
 }
 
-/** A React Dropdown root: `div.mzn-dropdown` wrapping its trigger. */
-function isDropdownWrapper(node: NormalizedNode): boolean {
-  return (
-    node.tag === 'div' &&
-    (node.attrs.class ?? '').split(' ').includes('mzn-dropdown')
-  );
-}
-
 type Alignment = {
   /** Label for the report, e.g. `MznDatePicker`, `react:<div>`. */
   label: string;
@@ -576,22 +568,15 @@ type Alignment = {
 
 /**
  * How to re-pair `react` and `target` when they are not the same node, or
- * `null` to compare them as they are. Every rule only applies when the result
- * is exactly what the other side has at this position, so it can only ever
- * improve the pairing:
- *
- * - a transparent wrapper (see `isTransparentHost` in normalize.ts) — an
- *   Angular component host or a plain `<div>` / `<span>` on either side —
- *   whose first child is what the other side has here is compared through;
- * - React's Dropdown root `div.mzn-dropdown{trigger, …}` against Angular's
- *   `trigger` followed by a `div.mzn-dropdown` sibling (Angular's Dropdown
- *   host sits beside the trigger instead of around it) is split into the
- *   trigger and a `synthetic` shell, so each part meets its counterpart.
+ * `null` to compare them as they are. A transparent wrapper (see
+ * `isTransparentHost` in normalize.ts) — an Angular component host or a plain
+ * `<div>` / `<span>` on either side — is compared through when its first child
+ * is exactly what the other side has at this position, so this can only ever
+ * improve the pairing.
  */
 function realign(
   react: NormalizedNode,
   target: NormalizedNode,
-  targetNext: NormalizedNode | null,
 ): Alignment | null {
   if (sameNode(react, target)) return null;
 
@@ -603,32 +588,10 @@ function realign(
     };
   }
 
-  const reactFirst = react.children[0];
-
   if (react.transparent && reachesThroughTransparent(react, target)) {
     return {
       label: `react:${react.transparent}`,
       react: react.children,
-      target: [target],
-    };
-  }
-
-  if (
-    isDropdownWrapper(react) &&
-    reactFirst &&
-    sameNode(reactFirst, target) &&
-    targetNext &&
-    sameNode(react, targetNext)
-  ) {
-    const shell: NormalizedNode = {
-      ...react,
-      children: react.children.slice(1),
-      synthetic: true,
-    };
-
-    return {
-      label: 'Dropdown wrapper',
-      react: [reactFirst, shell],
       target: [target],
     };
   }
@@ -654,7 +617,7 @@ function alignChildren(
   while (reactQueue.length > 0 || targetQueue.length > 0) {
     const r = reactQueue[0];
     const t = targetQueue[0];
-    const alignment = r && t ? realign(r, t, targetQueue[1] ?? null) : null;
+    const alignment = r && t ? realign(r, t) : null;
 
     if (alignment) {
       flattened.push(alignment.label);
@@ -699,9 +662,9 @@ function diffTree(
   // At the snapshot root there is no sibling list to re-pair in, so a
   // transparent wrapper with a single child simply stands aside for it.
   for (
-    let alignment = a && b ? realign(a, b, null) : null;
+    let alignment = a && b ? realign(a, b) : null;
     a && b && alignment;
-    alignment = realign(a, b, null)
+    alignment = realign(a, b)
   ) {
     if (alignment.react.length !== 1 || alignment.target.length !== 1) break;
     flattened.push(alignment.label);
@@ -762,9 +725,9 @@ function diffTree(
       });
     }
   }
-  // styles — not for a split Dropdown shell, whose box wrapped the trigger
+  // styles
   const styleKeys = new Set([...Object.keys(a.style), ...Object.keys(b.style)]);
-  for (const k of a.synthetic ? [] : [...styleKeys].sort()) {
+  for (const k of [...styleKeys].sort()) {
     if (a.style[k] !== b.style[k]) {
       out.push({
         story,

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DropdownMode, DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { OverlayScrollbars } from 'overlayscrollbars';
 import { MznDropdownAction } from './dropdown-action.component';
 import { MznDropdownItem } from './dropdown-item.component';
 import { MznDropdownItemCard } from './dropdown-item-card.component';
@@ -339,4 +340,101 @@ describe('MznDropdownStatus text (as React)', () => {
       'No matching options.',
     ]);
   });
+});
+
+@Component({
+  imports: [MznDropdownItem],
+  template: `
+    <div
+      mznDropdownItem
+      [maxHeight]="maxHeight()"
+      [options]="options"
+      [scrollbarDefer]="false"
+      [scrollbarDisabled]="scrollbarDisabled()"
+      [scrollbarMaxWidth]="300"
+      (leaveBottom)="events.push('leaveBottom')"
+      (reachBottom)="events.push('reachBottom')"
+      (scroll)="events.push('scroll:' + $event.scrollTop)"
+    ></div>
+  `,
+})
+class ScrollHost {
+  readonly events: string[] = [];
+  readonly maxHeight = signal<number | string | undefined>(120);
+  readonly options: DropdownOption[] = [{ id: 'a', name: 'A' }];
+  readonly scrollbarDisabled = signal(false);
+}
+
+describe('MznDropdownItem scrolling', () => {
+  const wrapper = (root: HTMLElement): HTMLElement =>
+    root.querySelector('.mzn-dropdown-list-wrapper') as HTMLElement;
+
+  /** Gives an element a scroll geometry, which jsdom does not compute. */
+  function scrollTo(el: HTMLElement, scrollTop: number): void {
+    for (const [key, value] of Object.entries({
+      clientHeight: 100,
+      scrollHeight: 300,
+      scrollTop,
+    })) {
+      Object.defineProperty(el, key, { configurable: true, value });
+    }
+
+    el.dispatchEvent(new Event('scroll'));
+  }
+
+  it('uses the custom scrollbar with maxHeight', () => {
+    const fixture = TestBed.createComponent(ScrollHost);
+
+    fixture.detectChanges();
+
+    const el = wrapper(fixture.nativeElement);
+
+    expect(el.classList).toContain('mzn-scrollbar');
+    expect(el.style.maxHeight).toBe('120px');
+    expect(el.style.maxWidth).toBe('300px');
+  });
+
+  it('scrolls natively with scrollbarDisabled, and not at all without maxHeight', () => {
+    const fixture = TestBed.createComponent(ScrollHost);
+
+    fixture.componentInstance.scrollbarDisabled.set(true);
+    fixture.detectChanges();
+
+    expect(wrapper(fixture.nativeElement).classList).not.toContain(
+      'mzn-scrollbar',
+    );
+
+    fixture.componentInstance.maxHeight.set(undefined);
+    fixture.detectChanges();
+
+    expect(wrapper(fixture.nativeElement)).toBeNull();
+  });
+
+  it.each([false, true])(
+    'reports scrolling and both edges (scrollbarDisabled: %s)',
+    (disabled) => {
+      const fixture = TestBed.createComponent(ScrollHost);
+
+      fixture.componentInstance.scrollbarDisabled.set(disabled);
+      fixture.detectChanges();
+
+      const el = wrapper(fixture.nativeElement);
+      const viewport = disabled
+        ? el
+        : (OverlayScrollbars(el)?.elements().viewport as HTMLElement);
+      const { events } = fixture.componentInstance;
+
+      scrollTo(viewport, 50);
+      events.length = 0;
+      scrollTo(viewport, 200);
+      scrollTo(viewport, 120);
+
+      expect(events).toEqual([
+        'scroll:200',
+        'reachBottom',
+        'scroll:120',
+        'leaveBottom',
+      ]);
+    },
+  );
 });
