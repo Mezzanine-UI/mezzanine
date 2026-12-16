@@ -69,6 +69,18 @@ describe('MznDropdown', () => {
     expect(list).toBeFalsy();
   });
 
+  it('should point aria-controls at the listbox without an explicit id', () => {
+    const { fixture, host } = createFixture(TestHostComponent);
+
+    host.open = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    const id = host.anchorRef().nativeElement.getAttribute('aria-controls');
+
+    expect(document.querySelector('[role="listbox"]')?.id).toBe(id);
+  });
+
   it('should render options when open', () => {
     const { fixture, host } = createFixture(TestHostComponent);
 
@@ -394,6 +406,42 @@ describe('MznDropdown shift', () => {
 class InlineButtonTriggerHost {
   readonly options = MOCK_OPTIONS;
 }
+
+@Component({
+  standalone: true,
+  imports: [MznDropdown],
+  template: `
+    <div mznDropdown inputPosition="inside" [open]="open()" [options]="options">
+      <div mznDropdownHeader><input /></div>
+    </div>
+  `,
+})
+class InlineFocusHostComponent {
+  readonly open = signal(true);
+  readonly options = MOCK_OPTIONS;
+}
+
+describe('MznDropdown inline focus', () => {
+  it('takes no focus when it starts open, and moves it in when opened', async () => {
+    const fixture = TestBed.createComponent(InlineFocusHostComponent);
+
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(document.body);
+
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.tagName).toBe('INPUT');
+
+    fixture.nativeElement.remove();
+  });
+});
 
 describe('MznDropdown inline trigger ARIA', () => {
   beforeEach(() => {

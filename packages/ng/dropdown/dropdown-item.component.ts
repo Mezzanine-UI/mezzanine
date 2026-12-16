@@ -24,6 +24,7 @@ import {
 } from '@mezzanine-ui/icons';
 import type { DropdownActionProps } from './dropdown-action.component';
 import { MznDropdownAction } from './dropdown-action.component';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznDropdownItemCard } from './dropdown-item-card.component';
 import { MznDropdownStatus } from './dropdown-status.component';
 import { shortcutTextHandler } from './shortcut-text-handler';
@@ -142,12 +143,10 @@ export interface DropdownFlatTreeNode {
 @Component({
   selector: '[mznDropdownItem]',
   host: {
-    // tabindex=-1 讓整個 host 可透過滑鼠點擊獲得焦點(不進 Tab key 序),
-    // 對齊 React <ul tabIndex={-1}>。host 作為 keydown 接收者:任何 child
-    // 元素獲得焦點後按鍵 bubble 到這裡,shortcut 判斷得以觸發,即使
-    // 使用者點擊的是 `.list-wrapper` / 選項 `<li>` 都沒關係。
-    tabindex: '-1',
+    // Receives the keydown bubbling from the focusable <ul> and its options.
     '(keydown)': 'onHostKeyDown($event)',
+    // No box of its own: the <ul> is laid out by the parent, as in React.
+    style: 'display: contents',
     '[attr.actionConfig]': 'null',
     '[attr.activeIndex]': 'null',
     '[attr.customWidth]': 'null',
@@ -177,6 +176,7 @@ export interface DropdownFlatTreeNode {
     MznDropdownAction,
     MznDropdownItemCard,
     MznDropdownStatus,
+    MznTypography,
     NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -193,7 +193,7 @@ export interface DropdownFlatTreeNode {
       } @else {
         @if (type() === 'grouped') {
           @for (group of options(); track group.id) {
-            <span [class]="groupLabelClass">{{ group.name }}</span>
+            <p mznTypography [class]="groupLabelClass">{{ group.name }}</p>
             @for (
               option of group.children ?? [];
               track option.id;
@@ -297,7 +297,7 @@ export interface DropdownFlatTreeNode {
       鏈路失效。
     -->
     <ul
-      [id]="listboxId() ?? null"
+      [attr.id]="listboxId() ?? null"
       [attr.aria-label]="resolvedListboxLabel()"
       [class]="listClass"
       [style.max-height]="resolvedMaxHeight()"
