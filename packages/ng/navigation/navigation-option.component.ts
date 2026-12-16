@@ -13,6 +13,7 @@ import {
   OnInit,
   output,
   signal,
+  Type,
   viewChild,
 } from '@angular/core';
 import { navigationOptionClasses as classes } from '@mezzanine-ui/core/navigation';
@@ -25,6 +26,7 @@ import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
 import { MznCollapse } from '@mezzanine-ui/ng/transition';
+import { MznNavigationAnchorOutlet } from './navigation-anchor-outlet.directive';
 import {
   MZN_NAVIGATION_ACTIVATED,
   MZN_NAVIGATION_OPTION_LEVEL,
@@ -66,7 +68,13 @@ const TOOLTIP_OFFSET = 8 + 6;
   selector: 'li[mznNavigationOption]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznCollapse, MznIcon, MznTooltip, NgTemplateOutlet],
+  imports: [
+    MznCollapse,
+    MznIcon,
+    MznNavigationAnchorOutlet,
+    MznTooltip,
+    NgTemplateOutlet,
+  ],
   providers: [
     {
       provide: MZN_NAVIGATION_OPTION_LEVEL,
@@ -75,6 +83,7 @@ const TOOLTIP_OFFSET = 8 + 6;
   ],
   host: {
     '[class]': 'hostClasses()',
+    '[attr.anchorComponent]': 'null',
     '[attr.data-id]': 'currentKey()',
     '[attr.href]': 'null',
     '[attr.optionId]': 'null',
@@ -98,7 +107,19 @@ const TOOLTIP_OFFSET = 8 + 6;
         <i mznIcon [class]="toggleIconClass" [icon]="toggleIcon()"></i>
       }
     </ng-template>
-    @if (isAnchor()) {
+    @if (customAnchor(); as anchor) {
+      <ng-container
+        [mznNavigationAnchorOutlet]="anchor"
+        [content]="optionContent"
+        [contentClass]="contentClasses()"
+        [href]="href()"
+        [label]="contentLabel()"
+        [tooltip]="tooltipTitle()"
+        [tooltipOffset]="tooltipOffset"
+        [tooltipPlacement]="tooltipPlacement()"
+        (activate)="onTriggerClick()"
+      />
+    } @else if (isAnchor()) {
       <!--
         A leaf option with an href is a link, so render a real anchor and let
         it carry the native link role. Mirrors React NavigationOption, which
@@ -205,6 +226,15 @@ export class MznNavigationOption implements NavigationOptionLevel, OnInit {
   readonly active = input<boolean>();
 
   /**
+   * Component that renders this option's link instead of a plain `<a>`, for an
+   * option with an `href` and no sub-options. Wins over the navigation's
+   * `optionsAnchorComponent`.
+   *
+   * It needs an `a[...]` selector, an `href` input and an `<ng-content />`.
+   */
+  readonly anchorComponent = input<Type<unknown>>();
+
+  /**
    * 是否有子選項。
    * @default false
    */
@@ -216,6 +246,12 @@ export class MznNavigationOption implements NavigationOptionLevel, OnInit {
    */
   protected readonly isAnchor = computed(
     (): boolean => Boolean(this.href()) && !this.hasChildren(),
+  );
+
+  protected readonly customAnchor = computed((): Type<unknown> | undefined =>
+    this.isAnchor()
+      ? (this.anchorComponent() ?? this.navState?.optionsAnchorComponent)
+      : undefined,
   );
 
   /** 連結目標。 */

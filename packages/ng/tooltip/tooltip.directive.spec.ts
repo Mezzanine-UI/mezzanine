@@ -147,13 +147,27 @@ describe('MznTooltip', () => {
 
       expect(isShown()).toBe(false);
 
-      trigger.dispatchEvent(new FocusEvent('focus'));
+      trigger.focus();
 
       expect(isShown()).toBe(true);
       expect(getTooltip()!.textContent).toContain('Tooltip text');
 
-      trigger.dispatchEvent(new FocusEvent('blur'));
+      trigger.blur();
 
+      expect(isShown()).toBe(false);
+    });
+
+    it('should not open on the focus that a mouse click gives', () => {
+      const { getTrigger } = createFixture();
+      const trigger = getTrigger();
+
+      // jsdom treats every focus as visible, so answer as a browser would.
+      jest
+        .spyOn(trigger, 'matches')
+        .mockImplementation((selector) => selector !== ':focus-visible');
+      trigger.focus();
+
+      expect(document.activeElement).toBe(trigger);
       expect(isShown()).toBe(false);
     });
 
@@ -163,7 +177,7 @@ describe('MznTooltip', () => {
 
       expect(trigger.getAttribute('aria-describedby')).toBeNull();
 
-      trigger.dispatchEvent(new FocusEvent('focus'));
+      trigger.focus();
       fixture.detectChanges();
 
       const describedBy = trigger.getAttribute('aria-describedby');
@@ -209,8 +223,8 @@ describe('MznTooltip', () => {
       const trigger = getTrigger();
 
       trigger.dispatchEvent(new MouseEvent('mouseenter'));
-      trigger.dispatchEvent(new FocusEvent('focus'));
-      trigger.dispatchEvent(new FocusEvent('blur'));
+      trigger.focus();
+      trigger.blur();
 
       expect(isShown()).toBe(true);
     });

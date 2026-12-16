@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, Type } from '@angular/core';
 
 /** Navigation 全域啟用狀態上下文。 */
 export interface NavigationActivatedState {
@@ -9,6 +9,8 @@ export interface NavigationActivatedState {
    * 對應 React `NavigationActivatedContext.filterText`。
    */
   readonly filterText: string;
+  /** Component that renders the options with an `href`. */
+  readonly optionsAnchorComponent?: Type<unknown>;
   setActivatedPath(path: readonly string[]): void;
   handleCollapseChange(collapsed: boolean): void;
 }

@@ -43,6 +43,16 @@ const SIDE_TO_ROTATION: Record<string, number> = {
   left: -90,
 };
 
+/** Whether the browser would draw a focus ring, as it does for keyboard focus. */
+function isFocusVisible(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    // Without the pseudo-class, keyboard users must still get the tooltip.
+    return true;
+  }
+}
+
 /**
  * 提示工具 directive，滑鼠 hover 時顯示浮動提示文字。
  *
@@ -207,6 +217,10 @@ export class MznTooltip implements OnInit {
   }
 
   protected onFocus(): void {
+    // A mouse click focuses the trigger too; opening then would leave the
+    // tooltip up after the pointer has left, until the trigger loses focus.
+    if (!isFocusVisible(this.elRef.nativeElement)) return;
+
     if (this.leaveTimer) {
       clearTimeout(this.leaveTimer);
       this.leaveTimer = null;

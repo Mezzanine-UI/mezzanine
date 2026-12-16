@@ -6,3 +6,40 @@ import * as NavigationStories from './navigation.stories';
 # Navigation
 
 <ArgTypes of={NavigationStories.Basic} />
+
+## 自訂連結元件
+
+有 `href` 的選項預設渲染成一般的 `<a>`，點擊後由瀏覽器載入頁面，不需要額外設定。
+
+若要改用自己的連結元件，例如搭配 Angular Router，可在 `mznNavigation` 設定 `optionsAnchorComponent`，
+或用 `anchorComponent` 指定單一選項。該元件需要 `a[...]` 形式的 selector、`href` input，以及 `<ng-content />`。
+
+```ts
+import { Component, inject, Input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'a[appRouterAnchor]',
+  template: '<ng-content />',
+  hostDirectives: [RouterLink],
+})
+export class RouterAnchorComponent {
+  private readonly link = inject(RouterLink);
+  private readonly router = inject(Router);
+
+  // RouterLink 會將字串中的 `?` 與 `#` 編碼，所以先解析成 UrlTree。
+  @Input() set href(href: string) {
+    this.link.routerLink = this.router.parseUrl(href);
+  }
+}
+```
+
+```html
+<nav mznNavigation [optionsAnchorComponent]="RouterAnchorComponent">
+  <li mznNavigationOption title="訂單管理" href="/orders?page=2"></li>
+</nav>
+```
+
+`RouterLink` 只處理站內路徑。連到外部網站的選項，請用 `anchorComponent` 指定一個渲染一般 `<a>` 的元件。
+
+<ArgTypes of={NavigationStories.CustomAnchorComponent} />
