@@ -26,26 +26,33 @@ import {
 } from './navigation-context';
 
 /**
- * 導覽選項元件，支援多層巢狀子選項。
+ * An option of the side navigation: a link, or a toggle for nested options.
  *
- * 從 `MZN_NAVIGATION_ACTIVATED` 與 `MZN_NAVIGATION_OPTION_LEVEL` 取得啟用與層級資訊。
- * 具有子選項時可展開/收合。
+ * Reads the activated path and its own level from `MZN_NAVIGATION_ACTIVATED`
+ * and `MZN_NAVIGATION_OPTION_LEVEL`.
  *
- * 使用 element selector 以避免 HTML5 `<li>` 巢狀時 auto-close 破壞
- * Angular template parse。Host 套 `display: contents` 讓自訂元素在
- * layout 上透明，內層 `<li>` 依然是 `<ul>` 的直接子項。
+ * Angular closes an `<li>` as soon as another `<li>` opens directly inside it,
+ * so wrap hand-written nested options in an `<ng-container>`. Options rendered
+ * by `@for` or `@if` need no wrapper. A `navBadge` stays outside the wrapper.
  *
  * @example
  * ```html
- * <mzn-navigation-option title="首頁" href="/" [icon]="homeIcon" />
- * <mzn-navigation-option title="設定" [icon]="settingsIcon" [hasChildren]="true">
- *   <mzn-navigation-option title="一般" href="/settings/general" />
- *   <mzn-navigation-option title="安全性" href="/settings/security" />
- * </mzn-navigation-option>
+ * import { MznNavigationOption } from '@mezzanine-ui/ng/navigation';
+ *
+ * <li mznNavigationOption title="Home" href="/" [icon]="homeIcon"></li>
+ * <li mznNavigationOption title="Settings" [icon]="settingsIcon" [hasChildren]="true">
+ *   <ng-container>
+ *     <li mznNavigationOption title="General" href="/settings/general"></li>
+ *     <li mznNavigationOption title="Security" href="/settings/security"></li>
+ *   </ng-container>
+ * </li>
  * ```
+ *
+ * @see MznNavigation
+ * @see MznNavigationOptionCategory
  */
 @Component({
-  selector: 'mzn-navigation-option',
+  selector: 'li[mznNavigationOption]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MznIcon, NgTemplateOutlet],
@@ -56,69 +63,71 @@ import {
     },
   ],
   host: {
-    '[style.display]': "'contents'",
+    '[class]': 'hostClasses()',
+    '[attr.data-id]': 'currentKey()',
+    '[attr.href]': 'null',
+    '[attr.optionId]': 'null',
+    '[attr.title]': 'null',
   },
   template: `
-    <li [class]="hostClasses()" [attr.data-id]="currentKey()">
+    <!--
+      Declared once and stamped into whichever branch renders: the badge slot
+      is a selected <ng-content>, and Angular would only bind it to one of two
+      duplicated declarations.
+    -->
+    <ng-template #optionContent>
+      @if (icon()) {
+        <i mznIcon [class]="iconClass" [icon]="icon()!"></i>
+      }
+      <span [class]="titleWrapperClass">
+        <span [class]="titleClass">{{ displayTitle() }}</span>
+      </span>
+      <ng-content select="[navBadge]" />
+      @if (hasChildren()) {
+        <i mznIcon [class]="toggleIconClass" [icon]="toggleIcon()"></i>
+      }
+    </ng-template>
+    @if (isAnchor()) {
       <!--
-        Declared once and stamped into whichever branch renders: the badge slot
-        is a selected <ng-content>, and Angular would only bind it to one of two
-        duplicated declarations.
+        A leaf option with an href is a link, so render a real anchor and let
+        it carry the native link role. Mirrors React NavigationOption, which
+        renders its Component as 'a' when href is set and there are no sub-options.
       -->
-      <ng-template #optionContent>
-        @if (icon()) {
-          <i mznIcon [class]="iconClass" [icon]="icon()!"></i>
-        }
-        <span [class]="titleWrapperClass">
-          <span [class]="titleClass">{{ displayTitle() }}</span>
-        </span>
-        <ng-content select="[navBadge]" />
-        @if (hasChildren()) {
-          <i mznIcon [class]="toggleIconClass" [icon]="toggleIcon()"></i>
-        }
-      </ng-template>
-      @if (isAnchor()) {
-        <!--
-          A leaf option with an href is a link, so render a real anchor and let
-          it carry the native link role. Mirrors React NavigationOption, which
-          renders its Component as 'a' when href is set and there are no sub-options.
-        -->
-        <a
-          [class]="contentClasses()"
-          [href]="href()"
-          tabindex="0"
-          (click)="onTriggerClick()"
-        >
-          <ng-container [ngTemplateOutlet]="optionContent" />
-        </a>
-      } @else {
-        <!--
-          A side navigation is a set of links, not a menu widget, so this must
-          not claim the menuitem role (which also requires a menu/menubar/group
-          ancestor that Navigation does not render). This element is activated
-          by click and by Enter/Space below, which is exactly the button
-          contract.
-        -->
-        <div
-          [class]="contentClasses()"
-          role="button"
-          [attr.aria-expanded]="hasChildren() ? open() : null"
-          tabindex="0"
-          (click)="onTriggerClick()"
-          (keydown.enter)="onTriggerClick()"
-          (keydown.space)="onTriggerClick(); $event.preventDefault()"
-        >
-          <ng-container [ngTemplateOutlet]="optionContent" />
-        </div>
-      }
-      @if (hasChildren() && open()) {
-        <div [class]="childrenWrapperClass">
-          <ul [class]="groupClass">
-            <ng-content />
-          </ul>
-        </div>
-      }
-    </li>
+      <a
+        [class]="contentClasses()"
+        [href]="href()"
+        tabindex="0"
+        (click)="onTriggerClick()"
+      >
+        <ng-container [ngTemplateOutlet]="optionContent" />
+      </a>
+    } @else {
+      <!--
+        A side navigation is a set of links, not a menu widget, so this must
+        not claim the menuitem role (which also requires a menu/menubar/group
+        ancestor that Navigation does not render). This element is activated
+        by click and by Enter/Space below, which is exactly the button
+        contract.
+      -->
+      <div
+        [class]="contentClasses()"
+        role="button"
+        [attr.aria-expanded]="hasChildren() ? open() : null"
+        tabindex="0"
+        (click)="onTriggerClick()"
+        (keydown.enter)="onTriggerClick()"
+        (keydown.space)="onTriggerClick(); $event.preventDefault()"
+      >
+        <ng-container [ngTemplateOutlet]="optionContent" />
+      </div>
+    }
+    @if (hasChildren() && open()) {
+      <div [class]="childrenWrapperClass">
+        <ul [class]="groupClass">
+          <ng-content />
+        </ul>
+      </div>
+    }
   `,
 })
 export class MznNavigationOption implements NavigationOptionLevel {
