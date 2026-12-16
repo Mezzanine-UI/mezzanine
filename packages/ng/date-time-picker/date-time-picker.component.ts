@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -331,7 +332,9 @@ export interface MznDateTimePickerPopperProps {
     }
   `,
 })
-export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
+export class MznDateTimePicker
+  implements ControlValueAccessor, AfterViewInit, OnInit
+{
   private readonly config = inject(MZN_CALENDAR_CONFIG);
   private readonly clickAway = inject(ClickAwayService);
   private readonly destroyRef = inject(DestroyRef);
@@ -887,16 +890,6 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
       onClose: (): void => this.onTimeCancel(),
     });
 
-    // One-shot defaultValue initialization (React uncontrolled pattern).
-    const initial = this.defaultValue();
-    if (initial !== undefined) {
-      this.dateValueSig.set(initial);
-      this.timeValueSig.set(initial);
-      if (initial) {
-        this.internalReferenceDate.set(this.config.startOf(initial, 'day'));
-      }
-    }
-
     // Sync external `value` input (controlled mode) → internal date/time split.
     effect(() => {
       const v = this.value();
@@ -920,6 +913,17 @@ export class MznDateTimePicker implements ControlValueAccessor, AfterViewInit {
       const focus = this.focusedInput();
       this.panelToggle.emit({ open: focus !== null, focusedInput: focus });
     });
+  }
+
+  ngOnInit(): void {
+    // One-shot uncontrolled initial value, as React `defaultValue`.
+    const initial = this.defaultValue();
+
+    if (initial && this.value() === undefined) {
+      this.dateValueSig.set(initial);
+      this.timeValueSig.set(initial);
+      this.internalReferenceDate.set(this.config.startOf(initial, 'day'));
+    }
   }
 
   writeValue(value: DateType | undefined): void {
