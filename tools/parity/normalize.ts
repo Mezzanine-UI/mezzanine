@@ -20,12 +20,6 @@ export type NormalizedNode = {
    */
   transparent?: string;
   /**
-   * Set by `diffTree` on the shell left when a React Dropdown wrapper is split
-   * around its trigger: its box wrapped the trigger, which the Angular sibling
-   * never does, so only its attributes are compared.
-   */
-  synthetic?: boolean;
-  /**
    * Only on the snapshot's top node: what was left out as dormant — closed
    * portal roots and empty scaffolding (see `isEmptyScaffold`).
    */
