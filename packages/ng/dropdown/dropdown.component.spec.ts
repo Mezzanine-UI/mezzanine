@@ -282,6 +282,68 @@ describe('MznDropdown Escape (#533)', () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [MznDropdown],
+  template: `
+    <div
+      mznDropdown
+      [anchor]="anchor"
+      [open]="open()"
+      [options]="options"
+      [placement]="placement()"
+      [shift]="false"
+    >
+      <button #anchor type="button">trigger</button>
+    </div>
+  `,
+})
+class PlacementHostComponent {
+  readonly open = signal(true);
+  readonly options: DropdownOption[] = [{ id: '1', name: 'One' }];
+  readonly placement = signal<'bottom-start' | 'right-start'>('bottom-start');
+}
+
+describe('MznDropdown placement', () => {
+  let rectSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    rectSpy = jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function mockRect(this: Element) {
+        if (this.tagName === 'BUTTON') return new DOMRect(100, 100, 50, 20);
+        if (this.classList.contains('cdk-overlay-pane')) {
+          return new DOMRect(0, 0, 80, 60);
+        }
+
+        return new DOMRect();
+      });
+  });
+
+  afterEach(() => {
+    rectSpy.mockRestore();
+  });
+
+  it('uses a placement that changed after the first opening', () => {
+    const fixture = TestBed.createComponent(PlacementHostComponent);
+    const host = fixture.componentInstance;
+    const paneLeft = (): string =>
+      document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.left;
+
+    fixture.detectChanges();
+    expect(paneLeft()).toBe('100px');
+
+    host.open.set(false);
+    fixture.detectChanges();
+    host.placement.set('right-start');
+    host.open.set(true);
+    fixture.detectChanges();
+
+    // The anchor's right edge; the 4px gap sits in the pane's transform.
+    expect(paneLeft()).toBe('150px');
+  });
+});
+
 describe('MznDropdown shift', () => {
   const VIEWPORT_WIDTH = 1024;
   const MENU_WIDTH = 200;
@@ -416,67 +478,5 @@ describe('MznDropdown inline trigger ARIA', () => {
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
     expect(trigger.hasAttribute('role')).toBe(false);
     expect(trigger.hasAttribute('aria-autocomplete')).toBe(false);
-  });
-});
-
-@Component({
-  standalone: true,
-  imports: [MznDropdown],
-  template: `
-    <div
-      mznDropdown
-      [anchor]="anchor"
-      [open]="open()"
-      [options]="options"
-      [placement]="placement()"
-      [shift]="false"
-    >
-      <button #anchor type="button">trigger</button>
-    </div>
-  `,
-})
-class PlacementHostComponent {
-  readonly open = signal(true);
-  readonly options: DropdownOption[] = [{ id: '1', name: 'One' }];
-  readonly placement = signal<'bottom-start' | 'right-start'>('bottom-start');
-}
-
-describe('MznDropdown placement', () => {
-  let rectSpy: jest.SpyInstance;
-
-  beforeEach(() => {
-    rectSpy = jest
-      .spyOn(Element.prototype, 'getBoundingClientRect')
-      .mockImplementation(function mockRect(this: Element) {
-        if (this.tagName === 'BUTTON') return new DOMRect(100, 100, 50, 20);
-        if (this.classList.contains('cdk-overlay-pane')) {
-          return new DOMRect(0, 0, 80, 60);
-        }
-
-        return new DOMRect();
-      });
-  });
-
-  afterEach(() => {
-    rectSpy.mockRestore();
-  });
-
-  it('uses a placement that changed after the first opening', () => {
-    const fixture = TestBed.createComponent(PlacementHostComponent);
-    const host = fixture.componentInstance;
-    const paneLeft = (): string =>
-      document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.left;
-
-    fixture.detectChanges();
-    expect(paneLeft()).toBe('100px');
-
-    host.open.set(false);
-    fixture.detectChanges();
-    host.placement.set('right-start');
-    host.open.set(true);
-    fixture.detectChanges();
-
-    // The anchor's right edge; the 4px gap sits in the pane's transform.
-    expect(paneLeft()).toBe('150px');
   });
 });
