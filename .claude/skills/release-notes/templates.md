@@ -69,6 +69,19 @@ Copy these skeletons exactly. `{…}` are placeholders; delete any section that 
 
 ---
 
+### GitHub Release
+
+- `@mezzanine-ui/{pkg}@{version}`：已發布（{Latest | Pre-release | 省略}）{release url}
+- `@mezzanine-ui/{pkg}@{version}`：{已存在，未變更 {url} | 未建立：{原因}}
+
+---
+
+### Slack 草稿
+
+{繁中一行：已在發版頻道建立草稿，請到 Slack 確認後送出：{channel_link} — 或說明為何沒有建立草稿}
+
+---
+
 ### ⚠️ npm dist-tag（RC 版本）
 
 這次有 RC 版本：{`@mezzanine-ui/{pkg}@{rcVersion}` 清單}。請用 npm dist-tag 修正 npm 上的 rc 版號，讓 `rc` 指向這次的版本：
@@ -85,7 +98,8 @@ npm 發佈後常有延遲，`npm view` 一時看不到新版本或 tag 是正常
 Notes:
 
 - `### README 版號` is always present (SKILL §7).
-- `### ⚠️ npm dist-tag（RC 版本）` is the **last** section, only when the release lists an `-rc.` version (SKILL §8). One `bash` fence per command, always printed regardless of what `npm view` shows (npm lags after publishing); add a `… latest` restore command for packages that already have a stable git tag.
+- `### GitHub Release` (SKILL §8) and `### Slack 草稿` (SKILL §9) are always present, one line per listed package / one line for the draft, also when nothing was created — say why.
+- `### ⚠️ npm dist-tag（RC 版本）` is the **last** section, only when the release lists an `-rc.` version (SKILL §10). One `bash` fence per command, always printed regardless of what `npm view` shows (npm lags after publishing); add a `… latest` restore command for packages that already have a stable git tag.
 
 ---
 
