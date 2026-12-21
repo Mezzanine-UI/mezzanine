@@ -656,6 +656,19 @@ $z-index-config: (
       background-color: palette.semantic-variable("background", brand);
     }
   }
+
+  // The last header cell has no column to its right, so a handle centred on
+  // its edge would stick out of the table and make a table that fits its
+  // container scroll horizontally (`resizeStrategy="grow-table"`). Keep the
+  // whole hit area inside the cell and pin the bar to the table edge.
+  th:last-child > & {
+    transform: translate3d(0, -50%, 0);
+
+    &::after {
+      right: 0;
+      transform: translate3d(0, -50%, 0);
+    }
+  }
 }
 
 .#{$prefix}__empty {
