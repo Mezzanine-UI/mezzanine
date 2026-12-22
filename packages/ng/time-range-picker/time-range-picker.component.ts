@@ -69,14 +69,14 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
  *
  * <div mznTimeRangePicker
  *   [(ngModel)]="timeRange"
- *   placeholder="Select time range"
+ *   inputFromPlaceholder="Start time"
+ *   inputToPlaceholder="End time"
  * ></div>
  * ```
  */
 @Component({
   selector: '[mznTimeRangePicker]',
   host: {
-    '[attr.placeholder]': 'null',
     '[attr.disabled]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.clearable]': 'null',
@@ -113,8 +113,8 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
       [format]="resolvedFormat()"
       [inputFromValue]="displayFromValue()"
       [inputToValue]="displayToValue()"
-      [inputFromPlaceholder]="resolvedInputFromPlaceholder()"
-      [inputToPlaceholder]="resolvedInputToPlaceholder()"
+      [inputFromPlaceholder]="inputFromPlaceholder()"
+      [inputToPlaceholder]="inputToPlaceholder()"
       [inputFromProps]="inputFromProps()"
       [inputToProps]="inputToProps()"
       [errorMessagesFrom]="resolvedErrorMessagesFrom()"
@@ -176,7 +176,6 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
 
-  readonly placeholder = input('');
   readonly disabled = input(false);
   readonly readOnly = input(false);
   readonly clearable = input(true);
@@ -208,9 +207,8 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     undefined,
   );
   /**
-   * Placeholder of the "from" input, as React `inputFromPlaceholder`. Takes
-   * priority over `placeholder`.
-   * @default placeholder || 'HH:mm:ss'
+   * Placeholder of the "from" input, as React `inputFromPlaceholder`. Without
+   * one, the empty input shows the format mask.
    */
   readonly inputFromPlaceholder = input<string | undefined>(undefined);
   /**
@@ -221,9 +219,8 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     undefined,
   );
   /**
-   * Placeholder of the "to" input, as React `inputToPlaceholder`. Takes
-   * priority over `placeholder`.
-   * @default placeholder || 'HH:mm:ss'
+   * Placeholder of the "to" input, as React `inputToPlaceholder`. Without
+   * one, the empty input shows the format mask.
    */
   readonly inputToPlaceholder = input<string | undefined>(undefined);
   /**
@@ -299,16 +296,6 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   protected readonly resolvedErrorMessagesTo = computed(
     (): FormattedInputErrorMessages =>
       this.errorMessagesTo() ?? DEFAULT_ERROR_MESSAGES,
-  );
-
-  protected readonly resolvedInputFromPlaceholder = computed(
-    (): string =>
-      this.inputFromPlaceholder() ?? (this.placeholder() || 'HH:mm:ss'),
-  );
-
-  protected readonly resolvedInputToPlaceholder = computed(
-    (): string =>
-      this.inputToPlaceholder() ?? (this.placeholder() || 'HH:mm:ss'),
   );
 
   protected readonly resolvedPopperPlacement = computed(

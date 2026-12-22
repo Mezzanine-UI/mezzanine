@@ -49,8 +49,9 @@ type Story = StoryObj<MznTimeRangePicker>;
       [hideMinute]="hideMinute()"
       [hideSecond]="hideSecond()"
       [hourStep]="hourStep()"
+      [inputFromPlaceholder]="inputFromPlaceholder()"
+      [inputToPlaceholder]="inputToPlaceholder()"
       [minuteStep]="minuteStep()"
-      [placeholder]="placeholder()"
       [readOnly]="readOnly()"
       [secondStep]="secondStep()"
       [value]="value()"
@@ -68,8 +69,9 @@ class TimeRangePickerPlaygroundComponent {
   readonly hideMinute = input(false);
   readonly hideSecond = input(false);
   readonly hourStep = input(1);
+  readonly inputFromPlaceholder = input<string | undefined>('Start time');
+  readonly inputToPlaceholder = input<string | undefined>('End time');
   readonly minuteStep = input(1);
-  readonly placeholder = input('Select time range');
   readonly readOnly = input(false);
   readonly secondStep = input(1);
   readonly value = signal<RangePickerValue | undefined>(undefined);
@@ -162,20 +164,28 @@ export const Playground: Story = {
         defaultValue: { summary: '1' },
       },
     },
+    inputFromPlaceholder: {
+      control: { type: 'text' },
+      description:
+        'Placeholder of the "from" input. Without one, the empty input shows the format mask.',
+      table: {
+        type: { summary: 'string' },
+      },
+    },
+    inputToPlaceholder: {
+      control: { type: 'text' },
+      description:
+        'Placeholder of the "to" input. Without one, the empty input shows the format mask.',
+      table: {
+        type: { summary: 'string' },
+      },
+    },
     minuteStep: {
       control: { type: 'number' },
       description: 'Step interval for minutes.',
       table: {
         type: { summary: 'number' },
         defaultValue: { summary: '1' },
-      },
-    },
-    placeholder: {
-      control: { type: 'text' },
-      description: 'Placeholder text for the range input.',
-      table: {
-        type: { summary: 'string' },
-        defaultValue: { summary: "''" },
       },
     },
     readOnly: {
@@ -205,8 +215,9 @@ export const Playground: Story = {
     hideMinute: false,
     hideSecond: false,
     hourStep: 1,
+    inputFromPlaceholder: 'Start time',
+    inputToPlaceholder: 'End time',
     minuteStep: 1,
-    placeholder: 'Select time range',
     readOnly: false,
     secondStep: 1,
   },
@@ -226,8 +237,9 @@ export const Playground: Story = {
         [hideMinute]="hideMinute"
         [hideSecond]="hideSecond"
         [hourStep]="hourStep"
+        [inputFromPlaceholder]="inputFromPlaceholder"
+        [inputToPlaceholder]="inputToPlaceholder"
         [minuteStep]="minuteStep"
-        [placeholder]="placeholder"
         [readOnly]="readOnly"
         [secondStep]="secondStep"
       />
