@@ -79,6 +79,8 @@ function DateTimeRangePicker({
     disableOnPrev,
     displayMonthLocale,
     error,
+    errorMessagesLeft,
+    errorMessagesRight,
     fadeProps,
     formatDate,
     formatTime,
@@ -108,6 +110,9 @@ function DateTimeRangePicker({
     required,
     secondStep,
     size,
+    validateLeft,
+    validateRight,
+    warning,
   } = props;
 
   const fromValue = useMemo(() => valueProp?.[0], [valueProp]);
@@ -147,6 +152,8 @@ function DateTimeRangePicker({
       disableOnPrev,
       displayMonthLocale,
       error,
+      errorMessagesLeft,
+      errorMessagesRight,
       fadeProps,
       formatDate,
       formatTime,
@@ -176,6 +183,9 @@ function DateTimeRangePicker({
       required,
       secondStep,
       size,
+      validateLeft,
+      validateRight,
+      warning,
     }),
     [
       calendarProps,
@@ -190,6 +200,8 @@ function DateTimeRangePicker({
       disableOnPrev,
       displayMonthLocale,
       error,
+      errorMessagesLeft,
+      errorMessagesRight,
       fadeProps,
       formatDate,
       formatTime,
@@ -219,6 +231,9 @@ function DateTimeRangePicker({
       required,
       secondStep,
       size,
+      validateLeft,
+      validateRight,
+      warning,
     ],
   );
 
