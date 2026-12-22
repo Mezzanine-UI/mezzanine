@@ -15,6 +15,7 @@ type Story = StoryObj<typeof MznTooltip>;
 const topStart: PopperOptions = { placement: 'top-start' };
 const bottomStart: PopperOptions = { placement: 'bottom-start' };
 const top: PopperOptions = { placement: 'top' };
+const bottom: PopperOptions = { placement: 'bottom' };
 
 export const Basic: Story = {
   render: () => ({
@@ -181,6 +182,40 @@ export const OverflowFlip: Story = {
             </template>
           </MznTooltip>
         </div>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Triggers packed closer together than a tooltip is tall: each tooltip opens
+ * over the next button. With `disableInteractive` it lets the pointer through,
+ * so the covered button stays hoverable and clickable.
+ */
+export const DisableInteractive: Story = {
+  render: () => ({
+    components: { MznButton, MznTooltip },
+    setup: () => ({ bottom, labels: ['Row 1', 'Row 2', 'Row 3'] }),
+    template: `
+      <div style="padding: 24px; display: grid; justify-items: start; gap: 4px">
+        <MznTooltip
+          v-for="label in labels"
+          :key="label"
+          disable-interactive
+          :options="bottom"
+          :title="label + ' tooltip'"
+        >
+          <template #default="{ onMouseenter, onMouseleave, ref }">
+            <MznButton
+              :ref="ref"
+              variant="base-primary"
+              @mouseenter="onMouseenter"
+              @mouseleave="onMouseleave"
+            >
+              {{ label }}
+            </MznButton>
+          </template>
+        </MznTooltip>
       </div>
     `,
   }),

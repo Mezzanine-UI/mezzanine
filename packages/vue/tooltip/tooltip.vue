@@ -73,6 +73,7 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   anchor: undefined,
   arrow: true,
   container: undefined,
+  disableInteractive: false,
   disablePortal: true,
   mouseLeaveDelay: 0.1,
   offsetMainAxis: undefined,
@@ -254,8 +255,22 @@ const popperOptions = computed((): PopperOptions => {
 });
 
 const popperClasses = computed((): string =>
-  clsx(classes.host, attrs.class as string),
+  clsx(
+    classes.host,
+    { [classes.disableInteractive]: props.disableInteractive },
+    attrs.class as string,
+  ),
 );
+
+/**
+ * A non-interactive tooltip is not a place to rest the pointer: entering it
+ * must not cancel the pending close.
+ */
+function onPopperMouseEnter(): void {
+  if (props.disableInteractive) return;
+
+  onPopperEnter();
+}
 
 const forwardedAttrs = computed(() => {
   const { class: _class, id: _id, role: _role, ...rest } = attrs;
@@ -341,7 +356,7 @@ watch(
     :open="isTooltipVisible"
     :options="popperOptions"
     :role="role"
-    @mouseenter="onPopperEnter"
+    @mouseenter="onPopperMouseEnter"
     @mouseleave="onLeave"
     @placement-change="emit('placementChange', $event)"
   >
