@@ -196,6 +196,22 @@ describe('MznButton', () => {
       );
     });
 
+    // A row of icon-only buttons is packed tighter than a tooltip is tall, so
+    // the tooltip must not take the click meant for the next button (#569).
+    it('should render a non-interactive tooltip so it cannot cover a neighbouring control', async () => {
+      const wrapper = renderButton(
+        { icon: PlusIcon, iconType: 'icon-only' },
+        { text: 'add item' },
+      );
+
+      await wrapper.get('button').trigger('mouseenter');
+      await flushPromises();
+
+      expect(
+        document.body.querySelector(`.${tooltipClasses.host}`)?.classList,
+      ).toContain(tooltipClasses.disableInteractive);
+    });
+
     // In place, the tooltip lives in the button's own stacking context, so a
     // pinned Table cell of the next row paints over it (#527).
     it('should portal the tooltip out of the button position', async () => {
