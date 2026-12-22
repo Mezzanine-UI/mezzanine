@@ -151,16 +151,17 @@ Expected reply (everything below the line). Match this shape, language split, or
 
 ### Umbrella summary（Slack 用）
 
+````markdown
+**Mezzanine UI Release**
 ```
-Mezzanine UI Release
-• @mezzanine-ui/core@1.4.0
-• @mezzanine-ui/react@1.11.0
-• @mezzanine-ui/ng@1.0.0-rc.27
-• @mezzanine-ui/vue@1.0.0-rc.15
-
-版本紀錄：https://github.com/Mezzanine-UI/mezzanine/releases
-Demo：https://storybook.mezzanine-ui.org/
+@mezzanine-ui/core@1.4.0
+@mezzanine-ui/react@1.11.0
+@mezzanine-ui/ng@1.0.0-rc.27
+@mezzanine-ui/vue@1.0.0-rc.15
 ```
+版本紀錄：[github.com/Mezzanine-UI/mezzanine/releases](https://github.com/Mezzanine-UI/mezzanine/releases)
+Demo：[storybook.mezzanine-ui.org](https://storybook.mezzanine-ui.org/)
+````
 
 ---
 

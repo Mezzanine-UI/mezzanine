@@ -93,7 +93,7 @@ Chat prose is **Traditional Chinese (繁體中文)**. The release notes themselv
 2. A `★ Insight` block (2–3 bullets, 繁中) — non-obvious facts: opt-in vs default behaviour, root cause of a bug, what was verified vs unverified.
 3. `---`
 4. Per-package notes, each under a heading `### N. \`@mezzanine-ui/<pkg>@<version>\``and each wrapped in its **own four-backtick**` ```markdown ` fence (notes contain inner `` code blocks; three backticks would break copying). Separate notes with `---`.
-5. `### Umbrella summary（Slack 用）` followed by the summary in a **plain** ` ``` ` fence.
+5. `### Umbrella summary（Slack 用）` followed by the summary in a **four-backtick** ` ````markdown ` fence (it contains its own code block).
 6. `---` then a 繁中 `補充` section: parity gaps, semver mismatches, undeclared breaking changes, things worth telling users. Omit only if there is truly nothing to add.
 7. `---` then `### README 版號`: one 繁中 line with the commit hash and what was bumped, or why
    nothing was committed / pushed (§7).
@@ -109,7 +109,7 @@ Chat prose is **Traditional Chinese (繁體中文)**. The release notes themselv
 | Where                    | Order                                                |
 | ------------------------ | ---------------------------------------------------- |
 | Per-package notes        | `react` → `ng` → `vue` → `core` → `system` → `icons` |
-| Umbrella summary bullets | `core` → `react` → `ng` → `vue` → `system` → `icons` |
+| Umbrella summary lines   | `core` → `react` → `ng` → `vue` → `system` → `icons` |
 
 Skip packages not in this release; keep the relative order.
 
@@ -199,22 +199,29 @@ Every note ends with:
 
 ## 6. Umbrella summary (Slack)
 
-Plain text only — no mrkdwn, no markdown, no emoji, no descriptions:
+Standard markdown, which the Slack draft tool turns into Slack's own formatting — a bold
+title, the package list in a code block, and two clickable links. No emoji, no descriptions:
 
+````markdown
+**Mezzanine UI Release**
 ```
-Mezzanine UI Release
-• @mezzanine-ui/core@1.4.0
-• @mezzanine-ui/react@1.11.0
-• @mezzanine-ui/ng@1.0.0-rc.27
-• @mezzanine-ui/vue@1.0.0-rc.15
-
-版本紀錄：https://github.com/Mezzanine-UI/mezzanine/releases
-Demo：https://storybook.mezzanine-ui.org/
+@mezzanine-ui/core@1.4.0
+@mezzanine-ui/react@1.11.0
+@mezzanine-ui/ng@1.0.0-rc.27
+@mezzanine-ui/vue@1.0.0-rc.15
 ```
+版本紀錄：[github.com/Mezzanine-UI/mezzanine/releases](https://github.com/Mezzanine-UI/mezzanine/releases)
+Demo：[storybook.mezzanine-ui.org](https://storybook.mezzanine-ui.org/)
+````
 
-- Title is literally `Mezzanine UI Release`.
-- Bullet character is `•` (U+2022); one line per package, name and version only.
-- One blank line, then the two link lines exactly as above (full-width colon `：`, bare URLs).
+- Title is literally `**Mezzanine UI Release**` (bold).
+- The package list is one fenced code block: one line per package, name and version only, no
+  bullet character and no language tag on the fence.
+- No blank lines anywhere: the fence follows the title directly, and the link lines follow the
+  fence directly.
+- The two link lines are exactly as above: full-width colon `：`, then a markdown link whose
+  text is the URL without `https://` and without a trailing slash. A bare URL is **not** enough:
+  in a draft Slack leaves it as plain text instead of a link.
 - Nothing after the links. No dates, RC labels, ⚠️, "no breaking changes", upgrade notes, `---`.
 - Produce it whenever ≥ 2 packages ship; for a single package, still include it (same format).
 
@@ -352,7 +359,8 @@ and sends it.
    locally. Never write the channel's name or id into this repo.
 2. **Create the draft** with the Slack connector's draft tool (`slack_send_message_draft`),
    resolving the channel id with `slack_search_channels` when memory has only the name. The
-   message is template D exactly — same lines, same `•` bullets, nothing added.
+   message is template D exactly, passed as markdown — same lines, same code block, same
+   link syntax, nothing added.
 3. **Never send.** Do not call `slack_send_message` or schedule the message, even if the draft
    tool fails.
 
