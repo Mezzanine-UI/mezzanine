@@ -28,6 +28,15 @@ export interface TooltipProps
    */
   arrow?: boolean;
   /**
+   * Whether the tooltip ignores the pointer. When `true` it takes no pointer
+   * events: a click on the spot it covers reaches the control underneath, and
+   * hovering it no longer keeps it open, so it closes once the pointer leaves
+   * the trigger. Use it for short labels on densely packed triggers; leave it
+   * off for content users may need to reach, select or copy.
+   * @default false
+   */
+  disableInteractive?: boolean;
+  /**
    * Whether to disable portal. If true, it will be a normal component.
    * @default true
    */

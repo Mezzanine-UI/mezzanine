@@ -122,6 +122,19 @@ Vue-port-specific traps (P1–P19) live in
   (keep it for plain disclosure toggles). Keep the node so focus and anchor survive.
 - **PR:** #528.
 
+### F20 — Hoverable tooltip covers a neighbouring trigger and takes its click
+
+- **Symptom:** in a column of icon-only buttons (Table row actions), clicking the next
+  row's button does nothing; `elementFromPoint` there returns `.mzn-tooltip`.
+- **Cause:** F11 made the portaled tooltip take the pointer, and entering it cancels the
+  pending close. Triggers packed closer than a tooltip is tall end up under it.
+- **Fix:** `disableInteractive` on Tooltip (`mzn-tooltip--disable-interactive`,
+  `pointer-events: none`, and the tooltip's own `mouseenter` no longer keeps it open).
+  Icon-only Button always sets it. Not a timing problem: no delay fixes it.
+- **Why tests missed it:** hit-testing; jsdom has none. Replay the pointer path in a real
+  browser. Scroll the trigger into view first, or the pointer never reaches it.
+- **Issue:** #569.
+
 ### F14 — Dialog-like overlay without a focus model
 
 - **Symptom:** Tab escapes to the page behind a Drawer.

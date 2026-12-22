@@ -157,7 +157,10 @@ const hostClasses = computed((): string =>
 /**
  * The tooltip is rendered with `disable-portal` off: in place it would live in
  * the button's own stacking context, where a sibling of an ancestor (e.g. the
- * pinned Table cell of the next row) paints over it.
+ * pinned Table cell of the next row) paints over it. It is also rendered with
+ * `disable-interactive`: icon-only buttons sit closer together than a tooltip
+ * is tall, so an interactive one would cover the next button and take its
+ * click.
  */
 const tooltipOptions = computed(
   (): PopperOptions => ({ placement: props.tooltipPosition }),
@@ -261,6 +264,7 @@ const ButtonContent: FunctionalComponent = () => {
 <template>
   <MznTooltip
     v-if="showTooltip"
+    disable-interactive
     :disable-portal="false"
     :options="tooltipOptions"
   >

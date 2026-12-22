@@ -95,6 +95,15 @@ export class MznTooltip implements OnInit {
   readonly tooltipArrow = input(true);
 
   /**
+   * Whether the tooltip ignores the pointer. When `true` it takes no pointer
+   * events: a click on the spot it covers reaches the control underneath, and
+   * hovering it no longer keeps it open, so it closes once the pointer leaves
+   * the trigger. Mirrors React `Tooltip.disableInteractive`.
+   * @default false
+   */
+  readonly tooltipDisableInteractive = input(false);
+
+  /**
    * 是否禁用 Portal。若為 `true`，tooltip 將渲染在原位（不掛載至 `document.body`）。
    * 若為 `false`，tooltip 透過 portal 掛載至 `document.body`。
    * @default false
@@ -170,6 +179,18 @@ export class MznTooltip implements OnInit {
         // Without text there is nothing to show, even while still hovered.
         if (!title) untracked(() => this.hideTooltip());
       }
+    });
+
+    // Keep the modifier in step with the input while the element exists, so
+    // the styling never disagrees with the hover behaviour, which reads the
+    // input live.
+    effect(() => {
+      const disableInteractive = this.tooltipDisableInteractive();
+
+      this.tooltipEl?.classList.toggle(
+        classes.disableInteractive,
+        disableInteractive,
+      );
     });
   }
 
@@ -304,6 +325,10 @@ export class MznTooltip implements OnInit {
   private createTooltipElement(): void {
     this.tooltipEl = this.renderer.createElement('div') as HTMLDivElement;
     this.tooltipEl.className = classes.host;
+    this.tooltipEl.classList.toggle(
+      classes.disableInteractive,
+      this.tooltipDisableInteractive(),
+    );
     this.tooltipEl.setAttribute('role', 'tooltip');
     this.tooltipEl.id = this.tooltipId;
     this.tooltipEl.style.position = this.tooltipDisablePortal()
@@ -314,6 +339,10 @@ export class MznTooltip implements OnInit {
     this.tooltipEl.style.display = 'none';
 
     this.tooltipEl.addEventListener('mouseenter', () => {
+      // A non-interactive tooltip is not a place to rest the pointer:
+      // entering it must not cancel the pending close.
+      if (this.tooltipDisableInteractive()) return;
+
       if (this.leaveTimer) {
         clearTimeout(this.leaveTimer);
         this.leaveTimer = null;

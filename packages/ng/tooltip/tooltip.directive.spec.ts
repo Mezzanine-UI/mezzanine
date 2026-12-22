@@ -10,6 +10,7 @@ import { MznTooltip } from './tooltip.directive';
       [mznTooltip]="title"
       [tooltipPlacement]="placement"
       [tooltipArrow]="arrow"
+      [tooltipDisableInteractive]="disableInteractive"
       [tooltipOffset]="tooltipOffset"
       class="trigger"
     >
@@ -21,6 +22,7 @@ class TestHostComponent {
   title = 'Tooltip text';
   placement: 'top' | 'bottom' | 'left' | 'right' = 'top';
   arrow = true;
+  disableInteractive = false;
   tooltipOffset = 4;
 }
 
@@ -130,6 +132,77 @@ describe('MznTooltip', () => {
 
     expect(tooltip === null || tooltip.style.display === 'none').toBe(true);
   }));
+
+  describe('input: tooltipDisableInteractive', () => {
+    const MODIFIER = 'mzn-tooltip--disable-interactive';
+
+    function hover(disableInteractive: boolean): {
+      tooltip: HTMLElement;
+      trigger: HTMLElement;
+    } {
+      const { getTrigger } = createFixture({ disableInteractive });
+      const trigger = getTrigger();
+
+      trigger.dispatchEvent(new MouseEvent('mouseenter'));
+
+      return {
+        tooltip: document.querySelector('.mzn-tooltip') as HTMLElement,
+        trigger,
+      };
+    }
+
+    it('should not mark the tooltip as non-interactive by default', () => {
+      expect(hover(false).tooltip.classList.contains(MODIFIER)).toBe(false);
+    });
+
+    it('should stay open while the pointer rests on an interactive tooltip', fakeAsync(() => {
+      const { tooltip, trigger } = hover(false);
+
+      trigger.dispatchEvent(new MouseEvent('mouseleave'));
+      tooltip.dispatchEvent(new MouseEvent('mouseenter'));
+      tick(200);
+
+      expect(tooltip.style.display).not.toBe('none');
+
+      // Let the pending leave timer settle before the test ends.
+      tooltip.dispatchEvent(new MouseEvent('mouseleave'));
+      tick(200);
+    }));
+
+    it('should mark the tooltip so it lets the pointer through', () => {
+      expect(hover(true).tooltip.classList.contains(MODIFIER)).toBe(true);
+    });
+
+    it('should follow the input while the tooltip is open', () => {
+      const fixture = TestBed.createComponent(TestHostComponent);
+
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector('.trigger') as HTMLElement
+      ).dispatchEvent(new MouseEvent('mouseenter'));
+
+      const tooltip = document.querySelector('.mzn-tooltip') as HTMLElement;
+
+      expect(tooltip.classList.contains(MODIFIER)).toBe(false);
+
+      fixture.componentInstance.disableInteractive = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expect(tooltip.classList.contains(MODIFIER)).toBe(true);
+    });
+
+    it('should close after the leave delay even when the pointer lands on the tooltip', fakeAsync(() => {
+      const { tooltip, trigger } = hover(true);
+
+      trigger.dispatchEvent(new MouseEvent('mouseleave'));
+      tooltip.dispatchEvent(new MouseEvent('mouseenter'));
+      tick(200);
+
+      expect(tooltip.style.display).toBe('none');
+    }));
+  });
+
   describe('accessibility', () => {
     function getTooltip(): HTMLElement | null {
       return document.querySelector<HTMLElement>('.mzn-tooltip');

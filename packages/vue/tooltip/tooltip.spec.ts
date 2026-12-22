@@ -128,6 +128,46 @@ describe('MznTooltip', () => {
     });
   });
 
+  describe('prop: disableInteractive', () => {
+    it('should not mark the tooltip as non-interactive by default', async () => {
+      const wrapper = await renderTooltip();
+
+      await wrapper.get('button').trigger('mouseenter');
+      await flushPromises();
+
+      expect(tooltip()?.classList).not.toContain(
+        tooltipClasses.disableInteractive,
+      );
+    });
+
+    it('should mark the tooltip so it lets the pointer through', async () => {
+      const wrapper = await renderTooltip({ disableInteractive: true });
+
+      await wrapper.get('button').trigger('mouseenter');
+      await flushPromises();
+
+      expect(tooltip()?.classList).toContain(tooltipClasses.disableInteractive);
+    });
+
+    it('should close after the leave delay even when the pointer lands on the tooltip', async () => {
+      vi.useFakeTimers();
+
+      const wrapper = await renderTooltip({ disableInteractive: true });
+
+      await wrapper.get('button').trigger('mouseenter');
+      await flushPromises();
+      await wrapper.get('button').trigger('mouseleave');
+
+      tooltip()?.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(200);
+      await flushPromises();
+
+      expect(tooltip()).toBeNull();
+
+      vi.useRealTimers();
+    });
+  });
+
   describe('prop: open', () => {
     it('should be visible when open is true', async () => {
       await renderTooltip({ open: true });

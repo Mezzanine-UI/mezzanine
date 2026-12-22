@@ -31,6 +31,13 @@
   &__arrow {
     color: palette.semantic-variable("background", fixed-dark);
   }
+
+  // A non-interactive tooltip never takes the pointer: a click on the spot it
+  // covers reaches the control underneath (e.g. the next row's action button),
+  // and moving onto it counts as leaving the trigger.
+  &--disable-interactive {
+    pointer-events: none;
+  }
 }
 
 // In place, `popover` lifts the tooltip over its neighbours. Inside the portal

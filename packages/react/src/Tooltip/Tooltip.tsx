@@ -51,6 +51,15 @@ export interface TooltipProps
     ref: React.RefCallback<HTMLElement>;
   }): ReactElement<any>;
   /**
+   * Whether the tooltip ignores the pointer. When `true` it takes no pointer
+   * events: a click on the spot it covers reaches the control underneath, and
+   * hovering it no longer keeps it open, so it closes once the pointer leaves
+   * the trigger. Use it for short labels on densely packed triggers; leave it
+   * off for content users may need to reach, select or copy.
+   * @default false
+   */
+  disableInteractive?: boolean;
+  /**
    * Whether to disable portal. If true, it will be a normal component.
    * @default true
    */
@@ -141,6 +150,7 @@ function Tooltip({
     arrow: showArrow = true,
     children,
     className,
+    disableInteractive = false,
     disablePortal = true,
     id: idProp,
     mouseLeaveDelay = 0.1,
@@ -277,10 +287,16 @@ function Tooltip({
                 }
               : undefined
           }
-          className={cx(classes.host, className)}
+          className={cx(
+            classes.host,
+            { [classes.disableInteractive]: disableInteractive },
+            className,
+          )}
           disablePortal={disablePortal}
           id={tooltipId}
-          onMouseEnter={onPopperEnter}
+          // A non-interactive tooltip is not a place to rest the pointer:
+          // entering it must not cancel the pending close.
+          onMouseEnter={disableInteractive ? undefined : onPopperEnter}
           onMouseLeave={onLeave}
           open={isTooltipVisible}
           role={roleProp ?? 'tooltip'}

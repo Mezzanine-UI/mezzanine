@@ -1,6 +1,7 @@
 import { createRef } from 'react';
 import { PlusIcon, SearchIcon } from '@mezzanine-ui/icons';
 import { ButtonSize, ButtonVariant } from '@mezzanine-ui/core/button';
+import { tooltipClasses } from '@mezzanine-ui/core/tooltip';
 import { act, cleanup, fireEvent, render } from '../../__test-utils__';
 import {
   describeForwardRefToHTMLElement,
@@ -356,6 +357,26 @@ describe('<Button />', () => {
 
       expect(tooltip).not.toBeNull();
       expect(tooltip?.textContent).toBe('Add new item');
+    });
+
+    // A row of icon-only buttons is packed tighter than a tooltip is tall, so
+    // the tooltip must not take the click meant for the next button (#569).
+    it('should render a non-interactive tooltip so it cannot cover a neighbouring control', async () => {
+      const { getHostHTMLElement } = render(
+        <Button icon={PlusIcon} iconType="icon-only">
+          Add new item
+        </Button>,
+      );
+
+      await act(async () => {
+        fireEvent.mouseEnter(getHostHTMLElement());
+      });
+
+      const tooltip = document.querySelector('[data-popper-placement]');
+
+      expect(
+        tooltip?.classList.contains(tooltipClasses.disableInteractive),
+      ).toBe(true);
     });
 
     it('should portal the tooltip out of the button position so ancestor stacking contexts cannot cover it', async () => {
