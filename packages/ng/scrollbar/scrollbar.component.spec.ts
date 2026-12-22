@@ -74,6 +74,32 @@ describe('MznScrollbar', () => {
     expect(el.classList.contains('mzn-scrollbar')).toBe(false);
   });
 
+  // The library's stylesheet clips `[data-overlayscrollbars-initialize]` with
+  // `overflow: auto` until the instance exists. Without the attribute a
+  // deferred host shows its whole content past max-height for a few frames.
+  it('should carry the initialize attribute before a deferred init', () => {
+    const fixture = TestBed.createComponent(TestHostComponent);
+
+    fixture.componentInstance.defer = true;
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement.querySelector('[mznScrollbar]');
+
+    expect(el.hasAttribute('data-overlayscrollbars')).toBe(false);
+    expect(el.getAttribute('data-overlayscrollbars-initialize')).toBe('');
+  });
+
+  it('should not carry the initialize attribute when disabled', () => {
+    const fixture = TestBed.createComponent(TestHostComponent);
+
+    fixture.componentInstance.disabled = true;
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement.querySelector('[mznScrollbar]');
+
+    expect(el.hasAttribute('data-overlayscrollbars-initialize')).toBe(false);
+  });
+
   it('should apply maxHeight style', () => {
     const { fixture } = createFixture(TestHostComponent);
     const el = fixture.nativeElement.querySelector('[mznScrollbar]');

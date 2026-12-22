@@ -41,6 +41,11 @@ import clsx from 'clsx';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    // The library's stylesheet clips an element carrying this attribute
+    // (`overflow: auto`, native scrollbars hidden) until its instance exists,
+    // as overlayscrollbars-react does for React. Without it a deferred host is
+    // `overflow: visible` and paints its whole content past max-height first.
+    '[attr.data-overlayscrollbars-initialize]': 'disabled() ? null : ""',
     '[style.max-height]': 'maxHeight()',
     '[style.max-width]': 'maxWidth()',
     '[attr.defer]': 'null',
