@@ -82,6 +82,23 @@ describe('MznDateTimePicker frame', () => {
     expect(frame().classList).not.toContain('mzn-text-field--slim-gap');
     expect(suffix().classList).not.toContain('mzn-text-field__suffix--overlay');
   });
+
+  it('should wrap the suffix icon in suffix-content only while clearable', () => {
+    const icon = (): HTMLElement =>
+      suffix().querySelector('.mzn-icon') as HTMLElement;
+
+    expect(icon().parentElement?.classList).toContain(
+      'mzn-text-field__suffix-content',
+    );
+
+    fixture.componentInstance.clearable.set(false);
+    fixture.detectChanges();
+
+    expect(icon().parentElement).toBe(suffix());
+    expect(
+      suffix().querySelector('.mzn-text-field__suffix-content'),
+    ).toBeNull();
+  });
 });
 
 @Component({
