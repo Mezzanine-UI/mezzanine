@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -48,7 +49,7 @@ import {
 @Component({
   selector: '[mznPickerTrigger]',
   standalone: true,
-  imports: [MznClearActions, MznFormattedInput],
+  imports: [MznClearActions, MznFormattedInput, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
@@ -97,19 +98,30 @@ import {
       (valueChanged)="onValueChanged($event)"
       (valueCleared)="onValueCleared()"
     ></div>
+    <!--
+      A single projection slot, stamped into whichever branch is active: two
+      <ng-content select="[suffix]"> would project into the last one only.
+    -->
+    <ng-template #suffixSlot>
+      <ng-content select="[suffix]" />
+    </ng-template>
     <div [class]="suffixClasses()">
-      <div [class]="suffixContentClass">
-        <ng-content select="[suffix]" />
-      </div>
-      @if (clearable() && !readOnly()) {
-        <button
-          mznClearActions
-          type="clearable"
-          [class]="clearIconClass"
-          tabindex="-1"
-          (mousedown)="$event.preventDefault()"
-          (clicked)="cleared.emit(); $event.stopPropagation()"
-        ></button>
+      @if (clearable()) {
+        <div [class]="suffixContentClass">
+          <ng-container [ngTemplateOutlet]="suffixSlot" />
+        </div>
+        @if (!readOnly()) {
+          <button
+            mznClearActions
+            type="clearable"
+            [class]="clearIconClass"
+            tabindex="-1"
+            (mousedown)="$event.preventDefault()"
+            (clicked)="cleared.emit(); $event.stopPropagation()"
+          ></button>
+        }
+      } @else {
+        <ng-container [ngTemplateOutlet]="suffixSlot" />
       }
     </div>
   `,
@@ -238,9 +250,15 @@ export class MznPickerTrigger implements AfterViewInit {
   protected readonly clearIconClass = textFieldClasses.clearIcon;
   protected readonly suffixContentClass = textFieldClasses.suffixContent;
 
+  /**
+   * Suffix wrapper classes. React's pickers pass
+   * `hideSuffixWhenClearable={clearable}`, so the overlay modifier and the
+   * suffix-content wrapper follow `clearable` alone, read-only included; only
+   * the clear button also needs `!readOnly`.
+   */
   protected readonly suffixClasses = computed((): string =>
     clsx(textFieldClasses.suffix, {
-      [textFieldClasses.suffixOverlay]: !this.readOnly() && this.clearable(),
+      [textFieldClasses.suffixOverlay]: this.clearable(),
     }),
   );
 

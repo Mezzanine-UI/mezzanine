@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -55,7 +56,7 @@ export interface MznRangePickerInputProps {
 @Component({
   selector: '[mznRangePickerTrigger]',
   standalone: true,
-  imports: [MznClearActions, MznIcon, MznFormattedInput],
+  imports: [MznClearActions, MznIcon, MznFormattedInput, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
@@ -129,26 +130,37 @@ export interface MznRangePickerInputProps {
       (valueChanged)="onToChanged($event)"
       (valueCleared)="toValueCleared.emit()"
     ></div>
+    <!--
+      A single projection slot, stamped into whichever branch is active: two
+      <ng-content select="[suffix]"> would project into the last one only.
+    -->
+    <ng-template #suffixSlot>
+      <ng-content select="[suffix]">
+        <i
+          mznIcon
+          [clickable]="true"
+          [icon]="calendarIcon"
+          (click)="iconClick.emit($event)"
+        ></i>
+      </ng-content>
+    </ng-template>
     <div [class]="suffixClasses()">
-      <div [class]="suffixContentClass">
-        <ng-content select="[suffix]">
-          <i
-            mznIcon
-            [clickable]="true"
-            [icon]="calendarIcon"
-            (click)="iconClick.emit($event)"
-          ></i>
-        </ng-content>
-      </div>
-      @if (clearable() && !readOnly()) {
-        <button
-          mznClearActions
-          type="clearable"
-          [class]="clearIconClass"
-          tabindex="-1"
-          (mousedown)="$event.preventDefault()"
-          (clicked)="cleared.emit(); $event.stopPropagation()"
-        ></button>
+      @if (clearable()) {
+        <div [class]="suffixContentClass">
+          <ng-container [ngTemplateOutlet]="suffixSlot" />
+        </div>
+        @if (!readOnly()) {
+          <button
+            mznClearActions
+            type="clearable"
+            [class]="clearIconClass"
+            tabindex="-1"
+            (mousedown)="$event.preventDefault()"
+            (clicked)="cleared.emit(); $event.stopPropagation()"
+          ></button>
+        }
+      } @else {
+        <ng-container [ngTemplateOutlet]="suffixSlot" />
       }
     </div>
   `,
@@ -305,9 +317,15 @@ export class MznRangePickerTrigger implements AfterViewInit {
   protected readonly clearIconClass = textFieldClasses.clearIcon;
   protected readonly suffixContentClass = textFieldClasses.suffixContent;
 
+  /**
+   * Suffix wrapper classes. React's range pickers pass
+   * `hideSuffixWhenClearable={clearable}`, so the overlay modifier and the
+   * suffix-content wrapper follow `clearable` alone, read-only included; only
+   * the clear button also needs `!readOnly`.
+   */
   protected readonly suffixClasses = computed((): string =>
     clsx(textFieldClasses.suffix, {
-      [textFieldClasses.suffixOverlay]: !this.readOnly() && this.clearable(),
+      [textFieldClasses.suffixOverlay]: this.clearable(),
     }),
   );
 
