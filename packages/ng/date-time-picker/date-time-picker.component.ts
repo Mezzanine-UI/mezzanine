@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -155,6 +156,7 @@ export interface MznDateTimePickerPopperProps {
     MznFormattedInput,
     MznIcon,
     MznTimePickerPanel,
+    NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideValueAccessor(MznDateTimePicker)],
@@ -260,25 +262,32 @@ export interface MznDateTimePickerPopperProps {
         ></div>
       </div>
     </div>
+    <ng-template #suffixIcon>
+      <i
+        mznIcon
+        aria-label="Open calendar"
+        [clickable]="true"
+        [icon]="calendarIcon"
+        (click)="onCalendarIconClick($event)"
+      ></i>
+    </ng-template>
     <div [class]="suffixClasses()">
-      <div [class]="suffixContentClass">
-        <i
-          mznIcon
-          aria-label="Open calendar"
-          [clickable]="true"
-          [icon]="calendarIcon"
-          (click)="onCalendarIconClick($event)"
-        ></i>
-      </div>
-      @if (clearable() && !readOnly()) {
-        <button
-          mznClearActions
-          type="clearable"
-          [class]="clearIconClass"
-          tabindex="-1"
-          (mousedown)="$event.preventDefault()"
-          (clicked)="onClear($event)"
-        ></button>
+      @if (clearable()) {
+        <div [class]="suffixContentClass">
+          <ng-container [ngTemplateOutlet]="suffixIcon" />
+        </div>
+        @if (!readOnly()) {
+          <button
+            mznClearActions
+            type="clearable"
+            [class]="clearIconClass"
+            tabindex="-1"
+            (mousedown)="$event.preventDefault()"
+            (clicked)="onClear($event)"
+          ></button>
+        }
+      } @else {
+        <ng-container [ngTemplateOutlet]="suffixIcon" />
       }
     </div>
     @if (openCalendar()) {
@@ -845,8 +854,8 @@ export class MznDateTimePicker
 
   /**
    * Suffix wrapper classes. React's DateTimePicker passes
-   * `hideSuffixWhenClearable={clearable}`, so the overlay modifier follows
-   * `clearable` alone, read-only included.
+   * `hideSuffixWhenClearable={clearable}`, so the overlay modifier and the
+   * suffix-content wrapper follow `clearable` alone, read-only included.
    */
   protected readonly suffixClasses = computed((): string =>
     clsx(textFieldClasses.suffix, {

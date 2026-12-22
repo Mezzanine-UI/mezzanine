@@ -74,6 +74,13 @@ describe('<MznDateTimePicker />', () => {
     ).toBe('calendar-time');
   });
 
+  it('should show the warning state', () => {
+    expect(mountPicker().find('.mzn-text-field--warning').exists()).toBe(false);
+    expect(
+      mountPicker({ warning: true }).find('.mzn-text-field--warning').exists(),
+    ).toBe(true);
+  });
+
   it('should split the value across the two inputs', () => {
     const wrapper = mountPicker({ value });
 

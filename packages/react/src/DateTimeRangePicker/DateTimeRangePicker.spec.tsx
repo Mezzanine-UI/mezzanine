@@ -1,12 +1,32 @@
-/* global document */
+/* global document, requestAnimationFrame */
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
-import { cleanup, render, fireEvent, waitFor } from '../../__test-utils__';
+import { act, cleanup, render, fireEvent, waitFor } from '../../__test-utils__';
 import {
   describeForwardRefToHTMLElement,
   describeHostElementClassNameAppendable,
 } from '../../__test-utils__/common';
 import { CalendarConfigProvider } from '../Calendar';
+import Message from '../Message';
 import { DateTimeRangePicker, DateTimeRangePickerValue } from '.';
+
+/** Type digits into an empty masked input, one frame per key. */
+async function typeDigits(input: HTMLInputElement, digits: string) {
+  act(() => {
+    input.focus();
+  });
+  input.setSelectionRange(0, 0);
+
+  for (const key of digits) {
+    fireEvent.keyDown(input, { key });
+
+    await act(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve());
+        }),
+    );
+  }
+}
 
 describe('<DateTimeRangePicker />', () => {
   Element.prototype.scrollTo = () => {};
@@ -321,6 +341,87 @@ describe('<DateTimeRangePicker />', () => {
       const textFields = element.querySelectorAll('.mzn-text-field--sub');
 
       expect(textFields.length).toBe(2);
+    });
+  });
+
+  // The props below are part of `DateTimeRangePickerProps` through
+  // `DateTimePickerProps`, and work on a single `DateTimePicker`.
+  describe('props shared with both pickers', () => {
+    const renderPicker = (
+      props: Partial<Parameters<typeof DateTimeRangePicker>[0]>,
+    ) => {
+      const { getHostHTMLElement } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <DateTimeRangePicker {...props} />
+        </CalendarConfigProvider>,
+      );
+      const host = getHostHTMLElement();
+
+      // [from date, from time, to date, to time]
+      return {
+        host,
+        inputs: Array.from(host.getElementsByTagName('input')),
+      };
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should apply warning state to both pickers', () => {
+      const { host } = renderPicker({ warning: true });
+
+      expect(host.querySelectorAll('.mzn-text-field--warning').length).toBe(2);
+    });
+
+    it('should validate the date inputs of both pickers with validateLeft', async () => {
+      const validateLeft = jest.fn<boolean, [string]>(() => true);
+      const { inputs } = renderPicker({ validateLeft });
+      // Each picker is told apart by the day it validated: the first one's
+      // blur validates again, so "called" alone would not prove the second.
+      const validatedDays = () =>
+        validateLeft.mock.calls.map(([isoDate]) => new Date(isoDate).getDate());
+
+      await typeDigits(inputs[0], '20260115');
+      expect(validatedDays()).toContain(15);
+      expect(validatedDays()).not.toContain(20);
+
+      await typeDigits(inputs[2], '20260120');
+      expect(validatedDays()).toContain(20);
+    });
+
+    it('should validate the time inputs of both pickers with validateRight', async () => {
+      const validateRight = jest.fn<boolean, [string]>(() => true);
+      const { inputs } = renderPicker({ validateRight });
+      const validatedHours = () =>
+        validateRight.mock.calls.map(([isoDate]) =>
+          new Date(isoDate).getHours(),
+        );
+
+      await typeDigits(inputs[1], '101520');
+      expect(validatedHours()).toContain(10);
+      expect(validatedHours()).not.toContain(11);
+
+      await typeDigits(inputs[3], '111520');
+      expect(validatedHours()).toContain(11);
+    });
+
+    it('should report rejected input with errorMessagesLeft / errorMessagesRight', async () => {
+      const error = jest.spyOn(Message, 'error').mockImplementation(() => '');
+      const { inputs } = renderPicker({
+        errorMessagesLeft: { enabled: true, invalidInput: 'bad date' },
+        errorMessagesRight: { enabled: true, invalidInput: 'bad time' },
+        validateLeft: () => false,
+        validateRight: () => false,
+      });
+
+      await typeDigits(inputs[0], '20260115');
+      await typeDigits(inputs[3], '101520');
+
+      expect(error.mock.calls.map(([message]) => message)).toEqual([
+        'bad date',
+        'bad time',
+      ]);
     });
   });
 });

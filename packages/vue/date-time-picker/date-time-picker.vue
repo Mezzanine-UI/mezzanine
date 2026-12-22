@@ -502,6 +502,7 @@ const noop = (): void => {};
     :validate-right="validateRight"
     :value-left="displayDateValue"
     :value-right="displayTimeValue"
+    :warning="warning"
     @blur-left="noop"
     @blur-right="noop"
     @change-left="onChangeLeft"

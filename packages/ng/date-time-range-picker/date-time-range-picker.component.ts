@@ -19,6 +19,7 @@ import {
 } from '@mezzanine-ui/icons';
 import { MznDateTimePicker } from '@mezzanine-ui/ng/date-time-picker';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import type { FormattedInputErrorMessages } from '@mezzanine-ui/ng/picker';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
 
@@ -86,6 +87,8 @@ export type MznDateTimeRangePickerPanelToggleEvent =
     '[attr.disabledYearSwitch]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.error]': 'null',
+    '[attr.errorMessagesLeft]': 'null',
+    '[attr.errorMessagesRight]': 'null',
     '[attr.formatDate]': 'null',
     '[attr.formatTime]': 'null',
     '[attr.fullWidth]': 'null',
@@ -112,7 +115,10 @@ export type MznDateTimeRangePickerPanelToggleEvent =
     '[attr.required]': 'null',
     '[attr.secondStep]': 'null',
     '[attr.size]': 'null',
+    '[attr.validateLeft]': 'null',
+    '[attr.validateRight]': 'null',
     '[attr.value]': 'null',
+    '[attr.warning]': 'null',
   },
   standalone: true,
   imports: [MznDateTimePicker, MznIcon],
@@ -130,6 +136,8 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [disabledMonthSwitch]="disabledMonthSwitch()"
       [disabledYearSwitch]="disabledYearSwitch()"
       [displayMonthLocale]="displayMonthLocale()"
+      [errorMessagesLeft]="errorMessagesLeft()"
+      [errorMessagesRight]="errorMessagesRight()"
       [inputLeftProps]="inputLeftProps()"
       [inputRightProps]="inputRightProps()"
       [isHalfYearDisabled]="isHalfYearDisabled()"
@@ -158,7 +166,10 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [required]="required()"
       [secondStep]="secondStep()"
       [size]="size()"
+      [validateLeft]="validateLeft()"
+      [validateRight]="validateRight()"
       [value]="fromValue()"
+      [warning]="warning()"
       (change)="onFromChange($event)"
       (clear)="clear.emit($event)"
       (panelToggle)="onPanelToggle(0, $event)"
@@ -175,6 +186,8 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [disabledMonthSwitch]="disabledMonthSwitch()"
       [disabledYearSwitch]="disabledYearSwitch()"
       [displayMonthLocale]="displayMonthLocale()"
+      [errorMessagesLeft]="errorMessagesLeft()"
+      [errorMessagesRight]="errorMessagesRight()"
       [inputLeftProps]="inputLeftProps()"
       [inputRightProps]="inputRightProps()"
       [isHalfYearDisabled]="isHalfYearDisabled()"
@@ -203,7 +216,10 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [required]="required()"
       [secondStep]="secondStep()"
       [size]="size()"
+      [validateLeft]="validateLeft()"
+      [validateRight]="validateRight()"
       [value]="toValue()"
+      [warning]="warning()"
       (change)="onToChange($event)"
       (clear)="clear.emit($event)"
       (panelToggle)="onPanelToggle(1, $event)"
@@ -307,6 +323,24 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
   readonly displayMonthLocale = input<string | undefined>(undefined);
 
   /**
+   * Messages shown when the date input of either picker rejects what was
+   * typed or pasted, mirroring React `errorMessagesLeft`. Hoist it to a class
+   * field or signal.
+   */
+  readonly errorMessagesLeft = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+
+  /**
+   * Messages shown when the time input of either picker rejects what was
+   * typed or pasted, mirroring React `errorMessagesRight`. Hoist it to a class
+   * field or signal.
+   */
+  readonly errorMessagesRight = input<FormattedInputErrorMessages | undefined>(
+    undefined,
+  );
+
+  /**
    * Date input bundle of both pickers, mirroring React `inputLeftProps`. Avoid
    * values that must be unique. Hoist it to a class field or signal.
    */
@@ -371,6 +405,28 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
 
   /** Reference date of both pickers' calendars. */
   readonly referenceDate = input<DateType | undefined>(undefined);
+
+  /**
+   * Extra check for a date typed into either picker; returning `false`
+   * rejects it. Mirrors React `validateLeft`.
+   */
+  readonly validateLeft = input<((isoDate: string) => boolean) | undefined>(
+    undefined,
+  );
+
+  /**
+   * Extra check for a time typed into either picker; returning `false`
+   * rejects it. Mirrors React `validateRight`.
+   */
+  readonly validateRight = input<((isoDate: string) => boolean) | undefined>(
+    undefined,
+  );
+
+  /**
+   * Whether both pickers show the warning state.
+   * @default false
+   */
+  readonly warning = input(false);
 
   // ─── Outputs ──────────────────────────────────────────────────────────
 
