@@ -202,8 +202,11 @@ function Button({
   if (showTooltip) {
     return (
       // Portaled so an ancestor stacking context (e.g. a pinned Table cell)
-      // cannot paint its siblings over the tooltip.
+      // cannot paint its siblings over the tooltip. Non-interactive because
+      // icon-only buttons sit closer together than a tooltip is tall: an
+      // interactive one would cover the next button and take its click.
       <Tooltip
+        disableInteractive
         disablePortal={false}
         options={{ placement: tooltipPosition }}
         title={isPopupExpanded ? undefined : children}
