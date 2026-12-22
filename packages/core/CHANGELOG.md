@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.6.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.5.1...@mezzanine-ui/core@1.6.0) (2026-12-22)
+
+### Bug Fixes
+
+- **core/table:** keep the last column's resize handle inside the table ([#568](https://github.com/Mezzanine-UI/mezzanine/issues/568)) ([9e2cf2e](https://github.com/Mezzanine-UI/mezzanine/commit/9e2cf2e31dc08fc1e02a1f89c7b2ec64f48cdf00))
+
+### Features
+
+- **core/tooltip:** add the disable-interactive modifier ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([bdf058e](https://github.com/Mezzanine-UI/mezzanine/commit/bdf058e60838b1e02fb99bb18a432cd8831024b8))
+
 ## [1.5.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.5.0...@mezzanine-ui/core@1.5.1) (2026-12-08)
 
 **Note:** Version bump only for package @mezzanine-ui/core

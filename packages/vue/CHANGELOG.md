@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.21](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.20...@mezzanine-ui/vue@1.0.0-rc.21) (2026-12-22)
+
+### Bug Fixes
+
+- **vue/button:** stop the icon-only tooltip taking a neighbour's click ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([c7cc27f](https://github.com/Mezzanine-UI/mezzanine/commit/c7cc27fd0cb6339d4fb1260b4732eaba81b495ec))
+
+### Features
+
+- **vue/tooltip:** add disableInteractive ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([8253b8b](https://github.com/Mezzanine-UI/mezzanine/commit/8253b8b41af2210dad6d864448214c17364ee0c2))
+
 # [1.0.0-rc.20](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.19...@mezzanine-ui/vue@1.0.0-rc.20) (2026-12-14)
 
 ### Bug Fixes

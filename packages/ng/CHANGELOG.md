@@ -3,6 +3,60 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.32](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.31...@mezzanine-ui/ng@1.0.0-rc.32) (2026-12-22)
+
+### Bug Fixes
+
+- **ng/autocomplete:** render the trigger and inputs of React ([0e6fb53](https://github.com/Mezzanine-UI/mezzanine/commit/0e6fb530a989940a886deb5b0b255368e05a324d))
+- **ng/button:** stop the icon-only tooltip taking a neighbour's click ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([7f1a717](https://github.com/Mezzanine-UI/mezzanine/commit/7f1a7177032561155ac2d5114c7c95573dc8a24f))
+- **ng/checkbox:** leave the label bare without text ([0a7dc7b](https://github.com/Mezzanine-UI/mezzanine/commit/0a7dc7b9030afa59924bc334e02c429657133e86))
+- **ng/date-time-picker:** honour defaultValue ([890cf95](https://github.com/Mezzanine-UI/mezzanine/commit/890cf95c93d15f599966b81c47012d783b368c08))
+- **ng/dropdown:** follow a placement that changes after the first opening ([3465fed](https://github.com/Mezzanine-UI/mezzanine/commit/3465fedb97f26a2cb56c883d23b9f3688c682b11))
+- **ng/dropdown:** render the DOM and trigger ARIA of React ([2c8ac2c](https://github.com/Mezzanine-UI/mezzanine/commit/2c8ac2c43f382407631fb159a3487abd1170f393))
+- **ng/dropdown:** size the list to its trigger with sameWidth ([b56675d](https://github.com/Mezzanine-UI/mezzanine/commit/b56675ddddde99901fbe3c83ea657f8125366906))
+- **ng/navigation:** animate the sub-options when they open and close ([6de62f8](https://github.com/Mezzanine-UI/mezzanine/commit/6de62f8e1faea056bf3bce60d0b1cc85c656b603))
+- **ng/navigation:** honour defaultOpen on options ([fe568f7](https://github.com/Mezzanine-UI/mezzanine/commit/fe568f7e542fedb6d363fbed02ddb1c95c3e161e))
+- **ng/navigation:** reserve room for the footer icons beside a long user name ([06f59e9](https://github.com/Mezzanine-UI/mezzanine/commit/06f59e92d78a2c92f048154131d4b328e0ec535a))
+- **ng/navigation:** show and announce the full title of collapsed options ([4167d13](https://github.com/Mezzanine-UI/mezzanine/commit/4167d13f4e5590332f75370c3f7d4eb503d47828))
+- **ng/pagination:** build the page-size select on Dropdown, as React does ([456a3d0](https://github.com/Mezzanine-UI/mezzanine/commit/456a3d0c33796fafb975b62922cc67b4560f84e8))
+- **ng/select:** leave the trigger placeholder to the component that owns it ([005e79f](https://github.com/Mezzanine-UI/mezzanine/commit/005e79fec6c4c50f8ed40a5950afdc3d953248ce))
+- **ng/table:** wrap the menu triggers in the Dropdown ([e00e287](https://github.com/Mezzanine-UI/mezzanine/commit/e00e2878bee630a588153ae38a6eeb97e12ecc9f))
+- **ng/tooltip:** close when the text is removed while open ([5f73d3d](https://github.com/Mezzanine-UI/mezzanine/commit/5f73d3dc15a7328a4dbec43582e56ff157dccc9b))
+- **ng/tooltip:** open on keyboard focus only, as React does ([8c2d27e](https://github.com/Mezzanine-UI/mezzanine/commit/8c2d27e6366369f6639a50727ba1df67c7816704))
+- **ng/transition:** end each MznFade run exactly once ([cbb6e2f](https://github.com/Mezzanine-UI/mezzanine/commit/cbb6e2faa904c42136fbb74653dd3b1f1f9ac6b2))
+- **ng:** wrap the trigger in the Dropdown in the remaining components ([50b1b7f](https://github.com/Mezzanine-UI/mezzanine/commit/50b1b7f86ef74e5a32bc53618089375100b9b0b8))
+
+- feat(ng/navigation)!: wrap the user menu button in Dropdown and add the missing React props ([3647018](https://github.com/Mezzanine-UI/mezzanine/commit/3647018b3e0bb8ec559e48bffcefd11ce59debc9))
+- fix(ng/transition)!: animate the collapse host itself, as React does ([d999029](https://github.com/Mezzanine-UI/mezzanine/commit/d9990298471081bd46bc7e2655c628b19bfeec19))
+- fix(ng/navigation)!: host options and categories on the li itself ([fdf8cde](https://github.com/Mezzanine-UI/mezzanine/commit/fdf8cdeb623606f63db41ce5ea57952305eab8a4))
+
+### Features
+
+- **ng/dropdown:** scroll the list with the custom scrollbar ([76bbb1b](https://github.com/Mezzanine-UI/mezzanine/commit/76bbb1b1c4bae803dbeff2359fefd52dd117eb80))
+- **ng/icon:** expose elementRef ([2954dfb](https://github.com/Mezzanine-UI/mezzanine/commit/2954dfb20685914fcd3f6497bf6728e7cb4bce4b))
+- **ng/navigation:** support custom anchor components ([5956f02](https://github.com/Mezzanine-UI/mezzanine/commit/5956f02ab3cc2d286026bdc37621ffaae07583cb))
+- **ng/tooltip:** add tooltipDisableInteractive ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([5494d38](https://github.com/Mezzanine-UI/mezzanine/commit/5494d389bd49822c3524d0cdb16792de257543ed))
+
+### BREAKING CHANGES
+
+- the MznNavigationUserMenu host is now display: contents, so box
+  styles set on it no longer apply.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
+- the host of mznCollapse is now the animated root. It no
+  longer has display: contents or an extra div inside it.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
+- <mzn-navigation-option> is now <li mznNavigationOption>
+and <mzn-navigation-option-category> is now
+<li mznNavigationOptionCategory>. Both need an explicit </li>, and
+hand-written nested options need an <ng-container> around them. Options
+rendered by @for or by the items input need no wrapper.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
 # [1.0.0-rc.31](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.30...@mezzanine-ui/ng@1.0.0-rc.31) (2026-12-08)
 
 ### Bug Fixes

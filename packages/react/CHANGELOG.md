@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.14.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.2...@mezzanine-ui/react@1.14.0) (2026-12-22)
+
+### Bug Fixes
+
+- **react/button:** stop the icon-only tooltip taking a neighbour's click ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([badac7b](https://github.com/Mezzanine-UI/mezzanine/commit/badac7bd10ede5f9be12344cd4eef116f33b2c90))
+
+### Features
+
+- **react/tooltip:** add disableInteractive ([#569](https://github.com/Mezzanine-UI/mezzanine/issues/569)) ([a31dc50](https://github.com/Mezzanine-UI/mezzanine/commit/a31dc50d082af141bcc0797d1485a77ab24faac3))
+
 ## [1.13.2](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.1...@mezzanine-ui/react@1.13.2) (2026-12-14)
 
 ### Bug Fixes
