@@ -33,6 +33,8 @@ describe('DateTimeRangePicker', () => {
       [disableOnNext]="true"
       [disabledMonthSwitch]="true"
       [displayMonthLocale]="'zh-TW'"
+      [errorMessagesLeft]="errorMessagesLeft"
+      [errorMessagesRight]="errorMessagesRight"
       [inputLeftProps]="inputLeftProps"
       [inputRightProps]="inputRightProps"
       [isMonthDisabled]="isMonthDisabled"
@@ -40,7 +42,10 @@ describe('DateTimeRangePicker', () => {
       [popperProps]="popperProps"
       [popperPropsTime]="popperPropsTime"
       [referenceDate]="referenceDate"
+      [validateLeft]="validateLeft"
+      [validateRight]="validateRight"
       [value]="value"
+      [warning]="true"
       (change)="changes.push($event)"
       (clear)="clears = clears + 1"
       (panelToggle)="toggles.push($event)"
@@ -53,6 +58,8 @@ class ReactParityHost {
   };
   readonly changes: RangePickerValue[] = [];
   clears = 0;
+  readonly errorMessagesLeft = { enabled: true, invalidInput: 'bad date' };
+  readonly errorMessagesRight = { enabled: true, invalidInput: 'bad time' };
   readonly inputLeftProps = { ariaLabel: 'Day' };
   readonly inputRightProps = { ariaLabel: 'Time' };
   readonly isMonthDisabled = (): boolean => false;
@@ -64,6 +71,8 @@ class ReactParityHost {
   };
   readonly referenceDate = moment('2026-08-01').toISOString();
   readonly toggles: MznDateTimeRangePickerPanelToggleEvent[] = [];
+  readonly validateLeft = (): boolean => true;
+  readonly validateRight = (): boolean => true;
   readonly value: RangePickerValue = [
     moment('2026-08-01 09:00').toISOString(),
     moment('2026-08-02 18:00').toISOString(),
@@ -122,6 +131,29 @@ describe('MznDateTimeRangePicker React-parity inputs and outputs', () => {
       fixture.nativeElement.querySelectorAll('input'),
     ).map((i) => (i as HTMLInputElement).getAttribute('aria-label'));
     expect(labels).toEqual(['Day', 'Time', 'Day', 'Time']);
+  });
+
+  it('forwards the validators, error messages and warning to both pickers', () => {
+    const all = pickers();
+
+    expect(all.length).toBe(2);
+
+    for (const picker of all) {
+      expect(picker.errorMessagesLeft()).toBe(host.errorMessagesLeft);
+      expect(picker.errorMessagesRight()).toBe(host.errorMessagesRight);
+      expect(picker.validateLeft()).toBe(host.validateLeft);
+      expect(picker.validateRight()).toBe(host.validateRight);
+      expect(picker.warning()).toBe(true);
+    }
+
+    expect(
+      fixture.nativeElement.querySelectorAll('.mzn-text-field--warning').length,
+    ).toBe(2);
+    expect(
+      fixture.nativeElement
+        .querySelector('[mznDateTimeRangePicker]')
+        .hasAttribute('warning'),
+    ).toBe(false);
   });
 
   it('does not re-emit the inner closed state on init', () => {
