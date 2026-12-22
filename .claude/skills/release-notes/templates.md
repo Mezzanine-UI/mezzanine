@@ -51,9 +51,9 @@ Copy these skeletons exactly. `{…}` are placeholders; delete any section that 
 
 ### Umbrella summary（Slack 用）
 
-```
+````markdown
 {template D}
-```
+````
 
 ---
 
@@ -209,13 +209,18 @@ No Compatibility line for core / system / icons.
 
 ## D. Umbrella summary
 
+````markdown
+**Mezzanine UI Release**
 ```
-Mezzanine UI Release
-• @mezzanine-ui/core@{version}
-• @mezzanine-ui/react@{version}
-• @mezzanine-ui/ng@{version}
-• @mezzanine-ui/vue@{version}
+@mezzanine-ui/core@{version}
+@mezzanine-ui/react@{version}
+@mezzanine-ui/ng@{version}
+@mezzanine-ui/vue@{version}
+```
+版本紀錄：[github.com/Mezzanine-UI/mezzanine/releases](https://github.com/Mezzanine-UI/mezzanine/releases)
+Demo：[storybook.mezzanine-ui.org](https://storybook.mezzanine-ui.org/)
+````
 
-版本紀錄：https://github.com/Mezzanine-UI/mezzanine/releases
-Demo：https://storybook.mezzanine-ui.org/
-```
+Markdown, sent as is to the Slack draft tool: bold title, the packages in one code block (no
+bullets, no blank lines around it), and the links as markdown links so Slack makes them
+clickable (SKILL §6).
