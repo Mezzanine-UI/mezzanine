@@ -332,22 +332,15 @@ export class MznButton {
 
   private createTooltipElement(): void {
     this.tooltipEl = this.renderer.createElement('div') as HTMLDivElement;
-    this.tooltipEl.className = tooltipClasses.host;
+    // Non-interactive, as in React's icon-only Button: these buttons sit
+    // closer together than a tooltip is tall, so a tooltip that took the
+    // pointer would cover the next button and take its click. It therefore
+    // has no hover listeners of its own either.
+    this.tooltipEl.className = `${tooltipClasses.host} ${tooltipClasses.disableInteractive}`;
     this.tooltipEl.style.position = 'absolute';
     this.tooltipEl.style.top = '0';
     this.tooltipEl.style.left = '0';
     this.tooltipEl.style.display = 'none';
-
-    this.tooltipEl.addEventListener('mouseenter', () => {
-      if (this.leaveTimer) {
-        clearTimeout(this.leaveTimer);
-        this.leaveTimer = null;
-      }
-    });
-
-    this.tooltipEl.addEventListener('mouseleave', () => {
-      this.onMouseLeave();
-    });
 
     // Arrow element
     this.arrowEl = this.renderer.createElement('div') as HTMLDivElement;

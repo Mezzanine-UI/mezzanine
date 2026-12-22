@@ -351,6 +351,30 @@ describe('MznButton', () => {
       expect((tooltip as HTMLElement).style.display).toBe('none');
     }));
 
+    // A row of icon-only buttons is packed tighter than a tooltip is tall, so
+    // the tooltip must not take the click meant for the next button (#569).
+    it('should render a non-interactive tooltip that closes even when the pointer lands on it', fakeAsync(() => {
+      const { getButton } = createFixture({
+        icon: PlusIcon,
+        iconType: 'icon-only',
+        tooltipText: 'Add item',
+      });
+
+      getButton().dispatchEvent(new MouseEvent('mouseenter'));
+
+      const tooltip = document.querySelector('.mzn-tooltip') as HTMLElement;
+
+      expect(
+        tooltip.classList.contains('mzn-tooltip--disable-interactive'),
+      ).toBe(true);
+
+      getButton().dispatchEvent(new MouseEvent('mouseleave'));
+      tooltip.dispatchEvent(new MouseEvent('mouseenter'));
+      tick(150);
+
+      expect(tooltip.style.display).toBe('none');
+    }));
+
     it('should not show tooltip when disabledTooltip is true', () => {
       const { getButton } = createFixture({
         icon: PlusIcon,
