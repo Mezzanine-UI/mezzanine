@@ -6,6 +6,7 @@ import { dateTimeRangePickerClasses as classes } from '@mezzanine-ui/core/date-t
 import { pickerClasses } from '@mezzanine-ui/core/picker';
 import moment from 'moment';
 import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue';
+import MznDateTimePicker from '../date-time-picker/date-time-picker.vue';
 import { initializePortals, resetPortals } from '../portal/portal-registry';
 import MznDateTimeRangePicker from './date-time-range-picker.vue';
 
@@ -97,6 +98,40 @@ describe('<MznDateTimeRangePicker />', () => {
       moment(to).format('YYYY-MM-DD'),
       moment(to).format('HH:mm'),
     ]);
+  });
+
+  // Part of `DateTimeRangePickerProps` through `DateTimePickerProps`, and
+  // working on a single `MznDateTimePicker`.
+  it('should apply warning state to both pickers', () => {
+    const wrapper = mountPicker({ warning: true });
+
+    expect(wrapper.findAll('.mzn-text-field--warning')).toHaveLength(2);
+    expect(
+      wrapper.get(`.${classes.host}`).attributes('warning'),
+    ).toBeUndefined();
+  });
+
+  it('should share the validators and error messages with both pickers', () => {
+    const errorMessagesLeft = { enabled: true, invalidInput: 'bad date' };
+    const errorMessagesRight = { enabled: true, invalidInput: 'bad time' };
+    const validateLeft = (): boolean => true;
+    const validateRight = (): boolean => true;
+    const wrapper = mountPicker({
+      errorMessagesLeft,
+      errorMessagesRight,
+      validateLeft,
+      validateRight,
+    });
+    const pickers = wrapper.findAllComponents(MznDateTimePicker);
+
+    expect(pickers).toHaveLength(2);
+
+    for (const picker of pickers) {
+      expect(picker.props('errorMessagesLeft')).toEqual(errorMessagesLeft);
+      expect(picker.props('errorMessagesRight')).toEqual(errorMessagesRight);
+      expect(picker.props('validateLeft')).toBe(validateLeft);
+      expect(picker.props('validateRight')).toBe(validateRight);
+    }
   });
 
   it('should emit the whole pair when the start changes', async () => {

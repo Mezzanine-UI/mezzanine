@@ -83,6 +83,7 @@ const props = withDefaults(defineProps<DateTimeRangePickerProps>(), {
   validateLeft: undefined,
   validateRight: undefined,
   value: undefined,
+  warning: undefined,
 });
 
 const emit = defineEmits<{
@@ -123,6 +124,8 @@ const sharedProps = computed(() => ({
   disableOnPrev: props.disableOnPrev,
   displayMonthLocale: props.displayMonthLocale,
   error: props.error,
+  errorMessagesLeft: props.errorMessagesLeft,
+  errorMessagesRight: props.errorMessagesRight,
   fadeProps: props.fadeProps,
   formatDate: props.formatDate,
   formatTime: props.formatTime,
@@ -157,6 +160,9 @@ const sharedProps = computed(() => ({
   required: props.required,
   secondStep: props.secondStep,
   size: props.size,
+  validateLeft: props.validateLeft,
+  validateRight: props.validateRight,
+  warning: props.warning,
 }));
 
 const arrowIcon = computed(() =>
