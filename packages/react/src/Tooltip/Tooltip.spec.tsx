@@ -477,6 +477,74 @@ describe('<Tooltip />', () => {
       expect(tooltipInBody).not.toBeNull();
     });
   });
+  describe('prop: disableInteractive', () => {
+    const renderHovered = async (disableInteractive?: boolean) => {
+      const childRef = createRef<HTMLDivElement>();
+
+      render(
+        <Tooltip disableInteractive={disableInteractive} title="Test">
+          {({ onMouseEnter, onMouseLeave }) => (
+            <div
+              ref={childRef}
+              onMouseEnter={onMouseEnter}
+              onMouseLeave={onMouseLeave}
+            />
+          )}
+        </Tooltip>,
+      );
+
+      await act(async () => {
+        fireEvent.mouseEnter(childRef.current!);
+      });
+
+      return childRef.current!;
+    };
+
+    /** The pointer leaves the trigger and lands on the tooltip. */
+    const moveOntoTooltip = async (trigger: HTMLElement) => {
+      await act(async () => {
+        fireEvent.mouseLeave(trigger);
+        fireEvent.mouseEnter(getPopperContainer()!);
+      });
+
+      await act(async () => {
+        jest.advanceTimersByTime(200);
+      });
+    };
+
+    it('should not mark the tooltip as non-interactive by default', async () => {
+      await renderHovered();
+
+      expect(
+        getPopperContainer()?.classList.contains(classes.disableInteractive),
+      ).toBe(false);
+    });
+
+    it('should stay open while the pointer rests on an interactive tooltip', async () => {
+      const trigger = await renderHovered();
+
+      await moveOntoTooltip(trigger);
+
+      expect(getPopperContainer()).not.toBeNull();
+    });
+
+    it('should mark the tooltip so it lets the pointer through', async () => {
+      await renderHovered(true);
+
+      expect(
+        getPopperContainer()?.classList.contains(classes.disableInteractive),
+      ).toBe(true);
+    });
+
+    it('should close after the leave delay even when the pointer lands on the tooltip', async () => {
+      const trigger = await renderHovered(true);
+
+      await moveOntoTooltip(trigger);
+
+      expect(getPopperContainer()).toBeNull();
+    });
+  });
+
   describe('accessibility', () => {
     const TriggerButton = ({ title }: { title: string }) => (
       <Tooltip title={title}>

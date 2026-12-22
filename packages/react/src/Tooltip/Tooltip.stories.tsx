@@ -195,3 +195,43 @@ export const OverflowFlip: Story = {
     </div>
   ),
 };
+
+/**
+ * Triggers packed closer together than a tooltip is tall: each tooltip opens
+ * over the next button. With `disableInteractive` it lets the pointer through,
+ * so the covered button stays hoverable and clickable.
+ */
+export const DisableInteractive: Story = {
+  render: () => (
+    <div
+      style={{
+        padding: 24,
+        display: 'grid',
+        justifyItems: 'start',
+        gap: 4,
+      }}
+    >
+      {['Row 1', 'Row 2', 'Row 3'].map((label) => (
+        <Tooltip
+          key={label}
+          disableInteractive
+          options={{
+            placement: 'bottom',
+          }}
+          title={`${label} tooltip`}
+        >
+          {({ onMouseEnter, onMouseLeave, ref }) => (
+            <Button
+              ref={ref}
+              onMouseEnter={onMouseEnter}
+              onMouseLeave={onMouseLeave}
+              variant="base-primary"
+            >
+              {label}
+            </Button>
+          )}
+        </Tooltip>
+      ))}
+    </div>
+  ),
+};
