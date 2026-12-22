@@ -6,8 +6,9 @@ description: >-
   user sends "Release:" followed by a list of @mezzanine-ui/<pkg>@<version>
   entries, or says "release X.Y.Z" / "release ng rc.N" / "幫我產生 release note",
   or asks to compare versions or document changes between tags. Also bumps the
-  root README's "Current releases" versions, commits and pushes that to main, and
-  ends with an npm dist-tag reminder for RC packages.
+  root README's "Current releases" versions, commits and pushes that to main,
+  publishes one GitHub Release per package, drafts the Slack message, and ends
+  with an npm dist-tag reminder for RC packages.
 ---
 
 # Mezzanine UI Release Notes
@@ -75,7 +76,12 @@ questions — the list is complete. Do not add packages the user did not list
    - `ng` / `vue` notes start their summary with ``Mirrors React `x.y.z`: …`` when they mirror that release.
 5. **Bump the README, commit and push to `main`** — §7. Do this without asking: the
    user's release request is the go-ahead for this one commit and push.
-6. **Write the reply** using `templates.md` exactly, ending with the dist-tag reminder (§8).
+6. **Compose the notes** (§4–§6) before publishing anything: the GitHub Releases and the Slack
+   draft are built from exactly the text that goes into the reply.
+7. **Publish the GitHub Releases** — §8. Like the README push, the user's release request is the
+   go-ahead; do not ask first.
+8. **Draft the Slack message** — §9. A draft only: the user sends it.
+9. **Write the reply** using `templates.md` exactly, ending with the dist-tag reminder (§10).
 
 ---
 
@@ -91,8 +97,12 @@ Chat prose is **Traditional Chinese (繁體中文)**. The release notes themselv
 6. `---` then a 繁中 `補充` section: parity gaps, semver mismatches, undeclared breaking changes, things worth telling users. Omit only if there is truly nothing to add.
 7. `---` then `### README 版號`: one 繁中 line with the commit hash and what was bumped, or why
    nothing was committed / pushed (§7).
-8. `---` then `### ⚠️ npm dist-tag（RC 版本）` **as the very last thing in the reply**, whenever
-   at least one listed version contains `-rc.` (§8). Omit it only when no RC package is listed.
+8. `---` then `### GitHub Release`: one 繁中 line per listed package with the release URL, or why
+   it was skipped (§8).
+9. `---` then `### Slack 草稿`: one 繁中 line saying the draft is waiting in the channel, or why
+   none was created (§9).
+10. `---` then `### ⚠️ npm dist-tag（RC 版本）` **as the very last thing in the reply**, whenever
+    at least one listed version contains `-rc.` (§10). Omit it only when no RC package is listed.
 
 ### Package order
 
@@ -241,30 +251,125 @@ Steps:
    git checkout main && git pull --ff-only
    ```
    If the pull is not a fast-forward, stop and report — do not merge or rebase local `main`.
-4. **Edit** only the lines of the listed packages inside that JSON block. Keep the key order and
+4. **Push the release commit and its tags** when they are still local. `release:stable` versions
+   with `--no-push`, so right after a release the version commit and the
+   `@mezzanine-ui/<pkg>@<version>` tags may exist only on this machine. For each listed tag:
+   ```bash
+   git ls-remote --tags origin 'refs/tags/@mezzanine-ui/<pkg>@<version>'
+   ```
+   Any listed tag that exists locally but prints nothing here → push, with the command the user
+   runs by hand (no need to ask):
+   ```bash
+   git push --follow-tags origin main
+   ```
+   Do this **before** the README commit and never rebase while a listed tag is unpushed: a rebase
+   would rewrite the tagged version commit and leave the tags pointing at an orphan. Rejected →
+   stop §7 and report; **never** `--force`, and never push a tag whose commit is not on `main`
+   (`git merge-base --is-ancestor '<tag>^{commit}' main`). All listed tags already on the remote
+   → skip this step.
+5. **Edit** only the lines of the listed packages inside that JSON block. Keep the key order and
    formatting; leave unlisted packages (`system`, `icons`, …) as they are. If every listed line
-   already shows the new version, skip steps 5–6 and say "README 已是最新版號，未 commit".
-5. **Commit** only the README, following the repo's history for this commit:
+   already shows the new version, skip steps 6–7 and say "README 已是最新版號，未 commit".
+6. **Commit** only the README, following the repo's history for this commit:
    ```bash
    git add README.md
    git commit -m "docs: bump the README's releases" -m "<pkg> <version>, <pkg> <version>, … matching the packages' package.json, release tags and npm." -m "<Co-Authored-By line the harness asks for>"
    ```
    Body lists packages in umbrella order (`core` → `react` → `ng` → `vue` → `system` → `icons`),
    e.g. `core 1.4.1, react 1.11.1, ng 1.0.0-rc.28 and vue 1.0.0-rc.16, matching …`.
-6. **Push** straight to `main` (this commit is the one exception to "branch first"):
+7. **Push** straight to `main` (this commit is the one exception to "branch first"):
    ```bash
    git push origin main
    ```
    Rejected as non-fast-forward → `git pull --rebase origin main` once and push again. Conflicts
    or a second rejection → stop and report. **Never** `--force`.
-7. **Return** to the branch noted in step 1 (`git checkout <branch>`).
+8. **Return** to the branch noted in step 1 (`git checkout <branch>`).
 
 Report in the reply: `### README 版號` → e.g.
 `` 已更新 README 並推上 main：`abc1234` docs: bump the README's releases（core 1.4.1、react 1.11.1、ng rc.28、vue rc.16）。 ``
 
 ---
 
-## 8. npm dist-tag reminder (RC packages)
+## 8. GitHub Releases (one per package)
+
+Each listed package gets its own GitHub Release whose body is its per-package note. The user
+used to paste these by hand; keep the result identical to what they made:
+
+| Property | Value                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Tag      | `@mezzanine-ui/<pkg>@<version>` — the existing tag, pushed in §7 step 4; never create one     |
+| Title    | the tag, verbatim                                                                             |
+| Body     | the whole per-package note, from its `##` header line to **Full Changelog**                   |
+| Order    | `icons` → `system` → `core` → `vue` → `ng` → `react` (`react` last, so it lists first)         |
+| Flags    | version contains `-` (RC etc.) → `--prerelease`; stable `react` → `--latest`; any other stable → `--latest=false` |
+
+"Latest" stays on `react`: when `react` is not in the release, no release gets `--latest`.
+
+Steps, per package in the order above:
+
+1. **Write the note to a file** outside the repo (your scratchpad, or `mktemp -d`), one file per
+   package. Its content is byte-for-byte the note inside that package's four-backtick fence in
+   the reply — without the fence lines.
+2. **Skip if it already exists** — the user may have published it by hand:
+   ```bash
+   gh release view '@mezzanine-ui/<pkg>@<version>' --repo Mezzanine-UI/mezzanine --json url -q .url
+   ```
+   Prints a URL → leave that release untouched (never `gh release edit` or delete it) and report
+   "已存在，未變更" with the URL.
+3. **Create it**:
+   ```bash
+   gh release create '@mezzanine-ui/<pkg>@<version>' --repo Mezzanine-UI/mezzanine --verify-tag --title '@mezzanine-ui/<pkg>@<version>' --notes-file <file> <flag>
+   ```
+   `<flag>` is exactly one of `--prerelease`, `--latest`, `--latest=false` (table above).
+   `--verify-tag` is mandatory: without it `gh` would create a missing tag at the tip of the
+   default branch. §7 step 4 has normally pushed the tags by now; if it was skipped (dirty
+   working tree, rejected push) and the tag is still not on the remote, skip the package and
+   report why instead of pushing from here.
+
+Rules:
+
+- Publish directly; never `--draft`.
+- One failure does not stop the rest: report it under `### GitHub Release` and continue.
+- `gh` missing or not authenticated → skip §8 entirely and say so; the notes in the reply are
+  still there to paste by hand.
+- A package whose README line was left unchanged in §7 because its tag does not exist is skipped
+  here for the same reason.
+
+Report in the reply: `### GitHub Release` → one line per package in the reply's package order,
+e.g. `` - `@mezzanine-ui/react@1.11.0`：已發布（Latest）<url> `` / `（Pre-release）` /
+`` 已存在，未變更 <url> `` / `` 未建立：tag 尚未推上遠端 ``.
+
+---
+
+## 9. Slack draft (umbrella summary)
+
+The umbrella summary (§6) goes to the team's release channel as a **draft**; the user reviews
+and sends it.
+
+1. **Channel.** This repo is public, so the channel is deliberately not written here. Take it
+   from your local memory of this project (the release Slack channel). Unknown → create no
+   draft, and ask for the channel in the reply's `### Slack 草稿` line so it can be remembered
+   locally. Never write the channel's name or id into this repo.
+2. **Create the draft** with the Slack connector's draft tool (`slack_send_message_draft`),
+   resolving the channel id with `slack_search_channels` when memory has only the name. The
+   message is template D exactly — same lines, same `•` bullets, nothing added.
+3. **Never send.** Do not call `slack_send_message` or schedule the message, even if the draft
+   tool fails.
+
+Failures (report, do not retry or work around):
+
+| Result                          | What to say in `### Slack 草稿`                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| `attached_draft_exists`         | The channel already holds an unsent draft; ask the user to send or delete it      |
+| No Slack connector / not signed in | No draft was created; the umbrella summary above can be pasted by hand          |
+| `channel_not_found` / `not_in_channel` | Say which, and that the user must join the channel or correct the name     |
+
+Report in the reply: `### Slack 草稿` → e.g.
+`` 已在發版頻道建立草稿，請到 Slack 確認後送出：<channel_link> ``
+
+---
+
+## 10. npm dist-tag reminder (RC packages)
 
 `yarn release` / `release:stable` publish with the `latest` dist-tag. When an RC package ships
 in the same run, the `rc` tag does not move to the new RC, so the user fixes it by hand with
@@ -309,7 +414,7 @@ Rules:
 
 ---
 
-## 9. Tone
+## 11. Tone
 
 - Audience: app developers consuming the package, not maintainers.
 - Be specific (prop names, values, scenarios); never "improved behaviour".

@@ -177,6 +177,21 @@ Demo：https://storybook.mezzanine-ui.org/
 
 ---
 
+### GitHub Release
+
+- `@mezzanine-ui/react@1.11.0`：已發布（Latest）https://github.com/Mezzanine-UI/mezzanine/releases/tag/%40mezzanine-ui%2Freact%401.11.0
+- `@mezzanine-ui/ng@1.0.0-rc.27`：已發布（Pre-release）https://github.com/Mezzanine-UI/mezzanine/releases/tag/%40mezzanine-ui%2Fng%401.0.0-rc.27
+- `@mezzanine-ui/vue@1.0.0-rc.15`：已發布（Pre-release）https://github.com/Mezzanine-UI/mezzanine/releases/tag/%40mezzanine-ui%2Fvue%401.0.0-rc.15
+- `@mezzanine-ui/core@1.4.0`：已發布 https://github.com/Mezzanine-UI/mezzanine/releases/tag/%40mezzanine-ui%2Fcore%401.4.0
+
+---
+
+### Slack 草稿
+
+已在發版頻道建立草稿，請到 Slack 確認後送出：<channel_link>
+
+---
+
 ### ⚠️ npm dist-tag（RC 版本）
 
 這次有 RC 版本：`@mezzanine-ui/ng@1.0.0-rc.27`、`@mezzanine-ui/vue@1.0.0-rc.15`。請用 npm dist-tag 修正 npm 上的 rc 版號，讓 `rc` 指向這次的版本：
