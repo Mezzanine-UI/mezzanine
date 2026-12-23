@@ -19,7 +19,10 @@ import {
   getDefaultModeFormat,
 } from '@mezzanine-ui/core/calendar';
 import type { TextFieldSize } from '@mezzanine-ui/core/text-field';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  listenPickerEscapeClose,
+  MznCalendarViewState,
+} from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
   type CalendarDayAnnotation,
@@ -145,7 +148,10 @@ export interface MznMultipleDatePickerPopperProps {
     MznMultipleDatePickerTrigger,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideValueAccessor(MznMultipleDatePicker)],
+  providers: [
+    MznCalendarViewState,
+    provideValueAccessor(MznMultipleDatePicker),
+  ],
   template: `
     <div
       mznMultipleDatePickerTrigger
@@ -165,62 +171,64 @@ export interface MznMultipleDatePickerPopperProps {
       (suffixClicked)="toggleCalendar($event)"
       (tagClosed)="onTagClose($event)"
     ></div>
-    <div
-      mznPopper
-      [anchor]="triggerElement()"
-      [open]="isOpen()"
-      [placement]="resolvedPopperPlacement()"
-      [offsetOptions]="resolvedPopperOffsetOptions()"
-      style="z-index: var(--mzn-z-index-popover)"
-    >
-      <div [class]="calendarHostClass">
-        <div [class]="mainWithFooterClass">
-          <div
-            mznCalendar
-            [class]="calendarClass()"
-            [calendarDaysProps]="calendarProps()?.calendarDaysProps"
-            [calendarHalfYearsProps]="calendarProps()?.calendarHalfYearsProps"
-            [calendarMonthsProps]="calendarProps()?.calendarMonthsProps"
-            [calendarQuartersProps]="calendarProps()?.calendarQuartersProps"
-            [calendarWeeksProps]="calendarProps()?.calendarWeeksProps"
-            [calendarYearsProps]="calendarProps()?.calendarYearsProps"
-            [disabledFooterControl]="true"
-            [disabledMonthSwitch]="disabledMonthSwitch() ?? false"
-            [disabledYearSwitch]="disabledYearSwitch() ?? false"
-            [disableOnDoubleNext]="disableOnDoubleNext() ?? false"
-            [disableOnDoublePrev]="disableOnDoublePrev() ?? false"
-            [disableOnNext]="disableOnNext() ?? false"
-            [disableOnPrev]="disableOnPrev() ?? false"
-            [displayMonthLocale]="displayMonthLocale()"
-            [displayWeekDayLocale]="calendarProps()?.displayWeekDayLocale"
-            [renderAnnotations]="calendarProps()?.renderAnnotations"
-            [referenceDate]="internalReferenceDate()"
-            [value]="pendingValue()"
-            [mode]="mode()"
-            [isDateDisabled]="resolvedIsDateDisabled()"
-            (dateChanged)="onCalendarChange($event)"
-          ></div>
-          <div
-            mznCalendarFooterActions
-            [cancelDisabled]="
-              actions()?.secondaryButtonProps?.disabled ?? false
-            "
-            [cancelText]="
-              actions()?.secondaryButtonProps?.children ?? cancelText()
-            "
-            [confirmDisabled]="
-              actions()?.primaryButtonProps?.disabled ??
-              pendingValue().length === 0
-            "
-            [confirmText]="
-              actions()?.primaryButtonProps?.children ?? confirmText()
-            "
-            (confirmed)="onFooterConfirm()"
-            (cancelled)="onFooterCancel()"
-          ></div>
+    @if (isOpen()) {
+      <div
+        mznPopper
+        [anchor]="triggerElement()"
+        [open]="true"
+        [placement]="resolvedPopperPlacement()"
+        [offsetOptions]="resolvedPopperOffsetOptions()"
+        style="z-index: var(--mzn-z-index-popover)"
+      >
+        <div [class]="calendarHostClass">
+          <div [class]="mainWithFooterClass">
+            <div
+              mznCalendar
+              [class]="calendarClass()"
+              [calendarDaysProps]="calendarProps()?.calendarDaysProps"
+              [calendarHalfYearsProps]="calendarProps()?.calendarHalfYearsProps"
+              [calendarMonthsProps]="calendarProps()?.calendarMonthsProps"
+              [calendarQuartersProps]="calendarProps()?.calendarQuartersProps"
+              [calendarWeeksProps]="calendarProps()?.calendarWeeksProps"
+              [calendarYearsProps]="calendarProps()?.calendarYearsProps"
+              [disabledFooterControl]="true"
+              [disabledMonthSwitch]="disabledMonthSwitch() ?? false"
+              [disabledYearSwitch]="disabledYearSwitch() ?? false"
+              [disableOnDoubleNext]="disableOnDoubleNext() ?? false"
+              [disableOnDoublePrev]="disableOnDoublePrev() ?? false"
+              [disableOnNext]="disableOnNext() ?? false"
+              [disableOnPrev]="disableOnPrev() ?? false"
+              [displayMonthLocale]="displayMonthLocale()"
+              [displayWeekDayLocale]="calendarProps()?.displayWeekDayLocale"
+              [renderAnnotations]="calendarProps()?.renderAnnotations"
+              [referenceDate]="internalReferenceDate()"
+              [value]="pendingValue()"
+              [mode]="mode()"
+              [isDateDisabled]="resolvedIsDateDisabled()"
+              (dateChanged)="onCalendarChange($event)"
+            ></div>
+            <div
+              mznCalendarFooterActions
+              [cancelDisabled]="
+                actions()?.secondaryButtonProps?.disabled ?? false
+              "
+              [cancelText]="
+                actions()?.secondaryButtonProps?.children ?? cancelText()
+              "
+              [confirmDisabled]="
+                actions()?.primaryButtonProps?.disabled ??
+                pendingValue().length === 0
+              "
+              [confirmText]="
+                actions()?.primaryButtonProps?.children ?? confirmText()
+              "
+              (confirmed)="onFooterConfirm()"
+              (cancelled)="onFooterCancel()"
+            ></div>
+          </div>
         </div>
       </div>
-    </div>
+    }
   `,
 })
 export class MznMultipleDatePicker implements ControlValueAccessor {

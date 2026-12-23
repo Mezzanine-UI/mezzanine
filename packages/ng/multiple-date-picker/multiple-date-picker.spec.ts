@@ -102,7 +102,67 @@ describe('MznMultipleDatePicker React-parity inputs and outputs', () => {
     fixture.destroy();
   });
 
+  it('renders no calendar popper while closed, as React', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[mznPopper]')).toBeNull();
+    expect(el.querySelector('[mznCalendar]')).toBeNull();
+  });
+
+  describe('calendar view after closing and reopening, as React', () => {
+    const click = (label: string): void => {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLElement>(`[aria-label^="${label}"]`)
+        ?.click();
+      fixture.detectChanges();
+    };
+
+    const monthLabel = (): string | undefined =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-label^="Select month"]')
+        ?.textContent?.trim();
+
+    const cancel = (): void => {
+      footerButtons()[0].click();
+      fixture.detectChanges();
+    };
+
+    it('stays on the month the user turned to', () => {
+      open();
+
+      const initial = monthLabel();
+
+      click('Go to previous month');
+
+      const turned = monthLabel();
+
+      expect(turned).toBeTruthy();
+      expect(turned).not.toBe(initial);
+
+      cancel();
+      expect(monthLabel()).toBeUndefined();
+      open();
+
+      expect(monthLabel()).toBe(turned);
+    });
+
+    it('stays on the view the user drilled down to', () => {
+      const el: HTMLElement = fixture.nativeElement;
+
+      open();
+      click('Select month');
+      expect(el.querySelector('[mznCalendarMonths]')).toBeTruthy();
+
+      cancel();
+      open();
+
+      expect(el.querySelector('[mznCalendarMonths]')).toBeTruthy();
+    });
+  });
+
   it('forwards the flat calendar inputs and the bundles', () => {
+    open();
+
     const calendarDe = fixture.debugElement.query(By.directive(MznCalendar));
     const calendar = calendarDe.componentInstance as MznCalendar;
     expect(calendar.disableOnNext()).toBe(true);

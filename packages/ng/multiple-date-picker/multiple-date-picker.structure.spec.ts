@@ -82,6 +82,8 @@ describe('MznMultipleDatePicker structure', () => {
   });
 
   it('should anchor the calendar popper to the rendered field', () => {
+    root().querySelector<HTMLElement>('[class*="tags-wrapper"]')?.click();
+    fixture.detectChanges();
     // The anchor resolves from a view query after the first pass.
     fixture.detectChanges();
 
