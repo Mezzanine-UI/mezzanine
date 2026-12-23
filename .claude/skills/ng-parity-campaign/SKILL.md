@@ -31,6 +31,8 @@ description: >-
 
 附錄寫於決策之前。附錄裡的「選項」與「建議」和 `decisions.md` 不同時，以 `decisions.md` 為準。
 
+> 計劃檔還有幾項收尾工作沒做完，見 [`HANDOFF.md`](HANDOFF.md)。先做完那些再開始修 diff。
+
 ## 開工流程
 
 1. 讀 `decisions.md`。
