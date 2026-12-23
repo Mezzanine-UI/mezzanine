@@ -1,9 +1,11 @@
+@use 'sass:string';
 @use '@mezzanine-ui/system/palette';
 @use '@mezzanine-ui/system/transition';
 @use '@mezzanine-ui/system/typography';
 @use '@mezzanine-ui/system/spacing';
 @use '../icon';
 @use '../text-field';
+@use '../toggle';
 @use './form-field' as *;
 
 // FormFieldHintTextColor variants - keep this list in sync with TypeScript enum FormFieldHintTextColor
@@ -217,6 +219,27 @@ $form-field-counter-colors: (
 
   &--columns-4 {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+// A Toggle has no text, so its baseline would be its bottom edge. When it is the
+// slot's only control in a baseline-aligned row, the slot centres it and supplies
+// a zero-width line of label text for the row to align on.
+.#{$prefix}--horizontal,
+.#{$prefix}--stretch {
+  .#{$prefix}__control-field-slot--main,
+  .#{$prefix}__control-field-slot--sub {
+    &:has(> .#{toggle.$prefix}:only-child):not([class*='#{$prefix}__control-field-slot--columns-']) {
+      display: flex;
+      align-items: center;
+
+      &::before {
+        // Unquoted so the escape reaches the CSS as written, whatever its encoding.
+        content: string.unquote('"\\200b"');
+
+        @include typography.semantic-variable(label-primary);
+      }
+    }
   }
 }
 
