@@ -21,15 +21,23 @@ description: >-
 
 ## 檔案
 
-| 檔案                                           | 內容                                                             | 什麼時候讀                    |
-| ---------------------------------------------- | ---------------------------------------------------------------- | ----------------------------- |
-| [`decisions.md`](decisions.md)                 | 擁有者的決定（D-xx、P-xx）、動工前要問的事（O-xx）、要先量測的事 | 每次開工前                    |
-| [`work-packages.md`](work-packages.md)         | 路線圖、每個工作包的狀態、門檻、做法與驗證                       | 挑下一件事、回報進度          |
-| [`breaking-changes.md`](breaking-changes.md)   | 破壞性變更對照表，release note 的來源                            | 做破壞性變更、寫 release note |
-| [`beyond-the-report.md`](beyond-the-report.md) | 報告看不到的事：瀏覽器檢查表、行為缺口、後續提案、風險           | 宣告某元件完成前              |
-| [`families/`](families/)                       | 13 份根因附錄，每個 cluster 的證據、要改的檔案、驗證方式         | 動手修某個 cluster 前         |
+| 檔案                                                         | 內容                                                             | 什麼時候讀                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------- |
+| [`decisions.md`](decisions.md)                               | 擁有者的決定（D-xx、P-xx）、動工前要問的事（O-xx）、要先量測的事 | 每次開工前                    |
+| [`work-packages.md`](work-packages.md)                       | 路線圖、每個工作包的狀態、門檻、做法與驗證                       | 挑下一件事、回報進度          |
+| [`breaking-changes.md`](breaking-changes.md)                 | 破壞性變更對照表，release note 的來源                            | 做破壞性變更、寫 release note |
+| [`beyond-the-report.md`](beyond-the-report.md)               | 報告看不到的事：瀏覽器檢查表、行為缺口、後續提案、風險           | 宣告某元件完成前              |
+| [`families/`](families/)                                     | 13 份根因附錄，每個 cluster 的證據、要改的檔案、驗證方式         | 動手修某個 cluster 前         |
+| [`analysis/triage-result.json`](analysis/triage-result.json) | 分析的原始結果（見下方說明）                                     | 核對筆數、追查 cluster 的來源 |
 
 附錄寫於決策之前。附錄裡的「選項」與「建議」和 `decisions.md` 不同時，以 `decisions.md` 為準。
+
+`analysis/triage-result.json` 是產生附錄與工作包時的原始資料，同樣寫於決策之前，不回頭改寫：
+
+- `.families[].clusters`：191 個 cluster 的摘要，`n` 是筆數，加總 1,373。
+- `.work.packages`：原有的 78 個工作包（WP-01 到 WP-78）；`.work.sharedRoots`、`.work.phases` 是當時的共用根因與階段。
+- `.decisions`：當時交給擁有者的決策題；`.critic`：當時列出的缺口、風險與流程問題。
+- WP-00 與 WP-79 到 WP-85 不在這份 JSON 裡，它們由擁有者的決定衍生，定義寫在各自的卡片上。
 
 > 計劃檔還有幾項收尾工作沒做完，見 [`HANDOFF.md`](HANDOFF.md)。先做完那些再開始修 diff。
 
@@ -65,7 +73,7 @@ description: >-
 
 **Harness 規則與 deviation 列**
 
-- 每一條新的 `tools/parity` 規則、每一列 `DEVIATIONS.md` 都要有擁有者核可。已核可的清單在 `decisions.md`（D-04、D-06、D-07、D-08、D-09、D-18、D-23、D-26、P-06、P-07）；清單以外的一律先問。
+- 每一條新的 `tools/parity` 規則、每一列 `DEVIATIONS.md` 都要有擁有者核可。已核可的清單在 `decisions.md`（D-04、D-06、D-07、D-08、D-09、D-18、D-23、D-26、D-31、P-06、P-07）；清單以外的一律先問。
 - harness 規則要限定 target（多數只作用於 ng），在 `tools/parity/__tests__/` 補測試，合併前跑 `yarn parity:vue:all` 確認 Vue 仍是 0。
 - harness 變更各自成一個 PR，排在依賴它的元件修正之前。
 - API 類的 deviation 列必須指名成員（D-06）。在名稱比對完成之前，不新增任何 API 列。
@@ -101,7 +109,7 @@ description: >-
 - DEVIATIONS 改成比對成員名稱（約 +55）。
 - 補上 5 個元件的 API 比對。
 - harness 攔截 fetch 後，Upload 帶檔案的 DOM 第一次被比到。
-- 外層結構修好後，內層第一次被比到（全報告有 247 個這樣的截斷點）。
+- 外層結構修好後，內層第一次被比到（全報告最多有 247 個這樣的截斷點）。
 
 回報進度時把「這次修掉幾筆」和「這次浮出幾筆」分開講。
 
