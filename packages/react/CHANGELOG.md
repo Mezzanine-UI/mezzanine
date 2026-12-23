@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.14.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.14.0...@mezzanine-ui/react@1.14.1) (2026-12-23)
+
+### Bug Fixes
+
+- **react/date-time-range-picker:** forward warning, validators and error messages ([f865085](https://github.com/Mezzanine-UI/mezzanine/commit/f86508529a8b178e6379deed37a5b9a73177d9a5))
+
 # [1.14.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.13.2...@mezzanine-ui/react@1.14.0) (2026-12-22)
 
 ### Bug Fixes

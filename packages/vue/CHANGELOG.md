@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.22](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.21...@mezzanine-ui/vue@1.0.0-rc.22) (2026-12-23)
+
+### Bug Fixes
+
+- **vue/date-time-picker:** apply the warning state ([7551aca](https://github.com/Mezzanine-UI/mezzanine/commit/7551aca60bd4f58b1e3535dcb8bb5cb3293c5ec3))
+- **vue/date-time-range-picker:** forward warning, validators and error messages ([65fd5d2](https://github.com/Mezzanine-UI/mezzanine/commit/65fd5d28996bc9f40b49036ca117893d2164e5cd))
+
 # [1.0.0-rc.21](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.20...@mezzanine-ui/vue@1.0.0-rc.21) (2026-12-22)
 
 ### Bug Fixes

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.6.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.6.0...@mezzanine-ui/core@1.6.1) (2026-12-23)
+
+### Bug Fixes
+
+- **core/form:** align a lone Toggle with the form field label ([#576](https://github.com/Mezzanine-UI/mezzanine/issues/576)) ([cb68641](https://github.com/Mezzanine-UI/mezzanine/commit/cb68641a45aa743ba105bee3535a0efd3411d750))
+
 # [1.6.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.5.1...@mezzanine-ui/core@1.6.0) (2026-12-22)
 
 ### Bug Fixes

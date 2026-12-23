@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.33](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.32...@mezzanine-ui/ng@1.0.0-rc.33) (2026-12-23)
+
+### Bug Fixes
+
+- **ng/date-picker:** render the calendar only while open, as React ([967891c](https://github.com/Mezzanine-UI/mezzanine/commit/967891c5626e8d4df8908dcccb3e2a8383fce519))
+- **ng/date-range-picker:** render the calendar only while open, as React ([104c37c](https://github.com/Mezzanine-UI/mezzanine/commit/104c37c8148d38e7d85e22c85ffdd04d990c6c1d))
+- **ng/date-time-picker:** keep the calendar view across closing, as React ([670ce74](https://github.com/Mezzanine-UI/mezzanine/commit/670ce7448c07aca0a741f12219ff02ee47f7dd22))
+- **ng/date-time-picker:** wrap the suffix icon only while clearable ([e5e4b20](https://github.com/Mezzanine-UI/mezzanine/commit/e5e4b2090c98358849ac4781f09319e1079a1a2e))
+- **ng/date-time-range-picker:** add warning, validator and error message inputs ([aaee731](https://github.com/Mezzanine-UI/mezzanine/commit/aaee73184719cf4ab7d1dd10918bc68d61e4faf0))
+- **ng/multiple-date-picker:** render the calendar only while open, as React ([d3a0222](https://github.com/Mezzanine-UI/mezzanine/commit/d3a0222444a0d438bc20e07e74141b93d0950073))
+- **ng/picker:** follow clearable alone for the suffix overlay and wrapper ([3722fb8](https://github.com/Mezzanine-UI/mezzanine/commit/3722fb828ef811c2ef145fcb273db8a0f4f21e45))
+- **ng/scrollbar:** clip the content before a deferred init ([82c9a37](https://github.com/Mezzanine-UI/mezzanine/commit/82c9a37f0c7bc1178a002fda78728d65d7278dc3))
+- **ng/time-picker:** render the panel only while open, as React ([327d7d1](https://github.com/Mezzanine-UI/mezzanine/commit/327d7d1286a4bcea768c7d58826689b4242c82cc))
+
+- fix(ng/time-range-picker)!: show the format mask in empty inputs, as React does ([81fc29a](https://github.com/Mezzanine-UI/mezzanine/commit/81fc29a691fd874b4ce681bf53d6fb13be367a1b))
+
+### BREAKING CHANGES
+
+- the Angular-only placeholder input of MznTimeRangePicker
+  is removed; React has no such prop. Use inputFromPlaceholder and
+  inputToPlaceholder. A static placeholder="..." attribute still compiles
+  but no longer has any effect.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
 # [1.0.0-rc.32](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.31...@mezzanine-ui/ng@1.0.0-rc.32) (2026-12-22)
 
 ### Bug Fixes
