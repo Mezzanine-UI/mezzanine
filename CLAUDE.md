@@ -31,6 +31,7 @@ Detailed how-to guides are stored in `.claude/skills/` — read the relevant fil
 - **Adding a new icon** → `.claude/skills/add-icon.md`
 - **Adding a spacing token** → `.claude/skills/add-spacing-token.md`
 - **Writing release notes**（使用者傳 `Release:` + 套件版本清單時）→ `.claude/skills/release-notes/SKILL.md`
+- **修 Angular parity diff**（campaign 的決策、工作包順序與狀態、破壞性變更對照表）→ `.claude/skills/ng-parity-campaign/SKILL.md`（另含 `decisions.md`、`work-packages.md`、`breaking-changes.md`、`beyond-the-report.md`、`families/`）
 - **Angular 元件架構（強制規範）** → `.claude/skills/architecting-angular-components/SKILL.md`
 - **Vue 3 元件架構（強制規範）** → `.claude/skills/architecting-vue-components/SKILL.md`（另含 `PORTING-PLAYBOOK.md`、`PARITY-TOOLING.md`）
 
