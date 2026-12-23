@@ -203,3 +203,71 @@ describe('MznDateTimePicker defaultValue (as React)', () => {
     expect(values()).toEqual(['2021-10-20', '12:34:56']);
   });
 });
+
+describe('MznDateTimePicker calendar view after closing and reopening (as React)', () => {
+  let fixture: ComponentFixture<DefaultValueHostComponent>;
+
+  const focus = (index: 0 | 1): void => {
+    const inputs = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'input',
+    );
+
+    inputs[index].dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+  };
+
+  const click = (label: string): void => {
+    document
+      .querySelector<HTMLElement>(`.mzn-calendar [aria-label^="${label}"]`)
+      ?.click();
+    fixture.detectChanges();
+  };
+
+  const monthLabel = (): string | undefined =>
+    document
+      .querySelector('.mzn-calendar [aria-label^="Select month"]')
+      ?.textContent?.trim();
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [DefaultValueHostComponent],
+      providers: [
+        {
+          provide: MZN_CALENDAR_CONFIG,
+          useValue: createCalendarConfig(CalendarMethodsMoment),
+        },
+      ],
+    });
+
+    fixture = TestBed.createComponent(DefaultValueHostComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('should stay on the month the user turned to', () => {
+    focus(0);
+    expect(monthLabel()).toBe('Oct');
+    click('Go to next month');
+    expect(monthLabel()).toBe('Nov');
+
+    focus(1);
+    expect(monthLabel()).toBeUndefined();
+    focus(0);
+
+    expect(monthLabel()).toBe('Nov');
+  });
+
+  it('should stay on the view the user drilled down to', () => {
+    focus(0);
+    click('Select year');
+    expect(document.querySelector('[mznCalendarYears]')).toBeTruthy();
+
+    focus(1);
+    focus(0);
+
+    expect(document.querySelector('[mznCalendarYears]')).toBeTruthy();
+  });
+});

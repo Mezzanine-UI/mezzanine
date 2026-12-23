@@ -23,7 +23,10 @@ import { pickerClasses } from '@mezzanine-ui/core/picker';
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import { CalendarIcon } from '@mezzanine-ui/icons';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  listenPickerEscapeClose,
+  MznCalendarViewState,
+} from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
   type CalendarDayAnnotation,
@@ -166,7 +169,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
   standalone: true,
   imports: [MznDatePickerCalendar, MznIcon, MznPickerTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideValueAccessor(MznDatePicker)],
+  providers: [MznCalendarViewState, provideValueAccessor(MznDatePicker)],
   template: `
     <div
       mznPickerTrigger
@@ -201,36 +204,38 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
         (click)="toggleCalendar($event)"
       ></i>
     </div>
-    <div
-      mznDatePickerCalendar
-      [anchor]="triggerElement()"
-      [open]="isOpen()"
-      [mode]="mode()"
-      [referenceDate]="internalReferenceDate()"
-      [value]="internalValue()"
-      [calendarProps]="calendarProps()"
-      [disabledMonthSwitch]="disabledMonthSwitch()"
-      [disabledYearSwitch]="disabledYearSwitch()"
-      [disableOnNext]="disableOnNext()"
-      [disableOnPrev]="disableOnPrev()"
-      [disableOnDoubleNext]="disableOnDoubleNext()"
-      [disableOnDoublePrev]="disableOnDoublePrev()"
-      [displayMonthLocale]="displayMonthLocale()"
-      [displayWeekDayLocale]="displayWeekDayLocale()"
-      [isDateDisabled]="isDateDisabled()"
-      [isHalfYearDisabled]="isHalfYearDisabled()"
-      [isMonthDisabled]="isMonthDisabled()"
-      [isQuarterDisabled]="isQuarterDisabled()"
-      [isWeekDisabled]="isWeekDisabled()"
-      [isYearDisabled]="isYearDisabled()"
-      [quickSelect]="quickSelect()"
-      [renderAnnotations]="renderAnnotations()"
-      [popperPlacement]="resolvedPopperPlacement()"
-      [popperOffsetOptions]="resolvedPopperOffsetOptions()"
-      (dateChanged)="onCalendarChange($event)"
-      (hover)="hover.emit($event)"
-      (leave)="leave.emit()"
-    ></div>
+    @if (isOpen()) {
+      <div
+        mznDatePickerCalendar
+        [anchor]="triggerElement()"
+        [open]="true"
+        [mode]="mode()"
+        [referenceDate]="internalReferenceDate()"
+        [value]="internalValue()"
+        [calendarProps]="calendarProps()"
+        [disabledMonthSwitch]="disabledMonthSwitch()"
+        [disabledYearSwitch]="disabledYearSwitch()"
+        [disableOnNext]="disableOnNext()"
+        [disableOnPrev]="disableOnPrev()"
+        [disableOnDoubleNext]="disableOnDoubleNext()"
+        [disableOnDoublePrev]="disableOnDoublePrev()"
+        [displayMonthLocale]="displayMonthLocale()"
+        [displayWeekDayLocale]="displayWeekDayLocale()"
+        [isDateDisabled]="isDateDisabled()"
+        [isHalfYearDisabled]="isHalfYearDisabled()"
+        [isMonthDisabled]="isMonthDisabled()"
+        [isQuarterDisabled]="isQuarterDisabled()"
+        [isWeekDisabled]="isWeekDisabled()"
+        [isYearDisabled]="isYearDisabled()"
+        [quickSelect]="quickSelect()"
+        [renderAnnotations]="renderAnnotations()"
+        [popperPlacement]="resolvedPopperPlacement()"
+        [popperOffsetOptions]="resolvedPopperOffsetOptions()"
+        (dateChanged)="onCalendarChange($event)"
+        (hover)="hover.emit($event)"
+        (leave)="leave.emit()"
+      ></div>
+    }
   `,
 })
 export class MznDatePicker

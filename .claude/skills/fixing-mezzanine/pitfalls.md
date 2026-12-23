@@ -88,6 +88,24 @@ Vue-port-specific traps (P1–P19) live in
 - **Fix:** guard every interaction path; test each one.
 - **PR:** #517.
 
+### F22 — Unmounting a closed panel also discards the state that lived in it
+
+- **Symptom:** Angular parity reports an "extra div" for a closed picker: the popper and
+  its calendar stay in the DOM under `display: none`, where React renders nothing.
+- **Trap:** wrapping the panel in `@if (isOpen())` removes the diff and also resets the
+  calendar's month and drill-down view on every opening, because `MznCalendar` held them.
+- **Check first:** where React keeps the state. `useCalendarControls` sits in
+  `DatePickerCalendar` / `MultipleDatePicker`, which stay mounted, so DatePicker,
+  MultipleDatePicker and DateTimePicker keep their view. DateRangePicker keeps its controls
+  in `RangeCalendar`, inside the popper, so it resets. Measure both in Storybook; do not
+  infer one picker's behaviour from another's.
+- **Fix:** where React keeps the view, the picker provides `MznCalendarViewState`
+  (`@mezzanine-ui/ng/_internal`) and the calendar injects it; where React resets, a plain
+  `@if`. A component that drives calendars of its own (`MznRangeCalendar`) shields them
+  with `{ provide: MznCalendarViewState, useValue: null }`.
+- **Why tests missed it:** specs asserted that the popper exists while closed.
+- **PR:** #578.
+
 ---
 
 ## Overlay / Tooltip / Portal

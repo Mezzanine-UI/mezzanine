@@ -60,20 +60,22 @@ describe('MznTimePicker click-away', () => {
     const input = fixture.nativeElement.querySelector(
       'input',
     ) as HTMLInputElement;
-    // The panel stays in the DOM; the popper hides it with display: none
-    const popper = (): HTMLElement =>
-      fixture.nativeElement.querySelector('[mznPopper]') as HTMLElement;
+    // The panel is rendered only while open, as React.
+    const popper = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[mznPopper]');
+
+    expect(popper()).toBeNull();
 
     input.focus();
     fixture.detectChanges();
     await nextFrame();
 
-    expect(popper().style.display).not.toBe('none');
+    expect(popper()?.style.display).not.toBe('none');
 
     (fixture.nativeElement.querySelector('#outside') as HTMLElement).click();
     fixture.detectChanges();
 
-    expect(popper().style.display).toBe('none');
+    expect(popper()).toBeNull();
     expect(fixture.componentInstance.toggles).toEqual([true, false]);
     expect(fixture.componentInstance.changes).toEqual([]);
 

@@ -217,10 +217,76 @@ describe('MznDatePicker', () => {
     expect(input?.placeholder).toBe('Select date');
   });
 
-  it('should not show calendar initially', () => {
-    // Calendar should be in a closed popper
-    const popper = fixture.nativeElement.querySelector('[mznPopper]');
-    expect(popper).toBeTruthy();
+  it('should render no calendar panel while closed, as React', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[mznDatePickerCalendar]')).toBeNull();
+    expect(el.querySelector('[mznPopper]')).toBeNull();
+    expect(el.querySelector('[mznCalendar]')).toBeNull();
+  });
+
+  describe('calendar view after closing and reopening, as React', () => {
+    function toggle(): void {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLElement>('[aria-label="Open calendar"]')
+        ?.click();
+      fixture.detectChanges();
+    }
+
+    function click(label: string): void {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLElement>(`[aria-label^="${label}"]`)
+        ?.click();
+      fixture.detectChanges();
+    }
+
+    function monthLabel(): string | undefined {
+      return (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-label^="Select month"]')
+        ?.textContent?.trim();
+    }
+
+    it('should stay on the month the user turned to', () => {
+      toggle();
+      expect(monthLabel()).toBe('Jun');
+      click('Go to next month');
+      click('Go to next month');
+      expect(monthLabel()).toBe('Aug');
+
+      toggle();
+      expect(monthLabel()).toBeUndefined();
+      toggle();
+
+      expect(monthLabel()).toBe('Aug');
+    });
+
+    it('should stay on the view the user drilled down to', () => {
+      const el: HTMLElement = fixture.nativeElement;
+
+      toggle();
+      click('Select year');
+      expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
+
+      toggle();
+      toggle();
+
+      expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
+    });
+
+    it('should turn to the month of a value written while closed', () => {
+      toggle();
+      click('Go to next month');
+      toggle();
+
+      (
+        fixture.debugElement.query(By.directive(MznDatePicker))
+          .componentInstance as MznDatePicker
+      ).writeValue('2024-02-10T00:00:00.000Z');
+      fixture.detectChanges();
+      toggle();
+
+      expect(monthLabel()).toBe('Feb');
+    });
   });
 
   it('should open calendar on focus', () => {
@@ -350,6 +416,11 @@ describe('MznDatePicker React-parity inputs and outputs', () => {
   });
 
   it('forwards popperProps to the calendar popper', () => {
+    fixture.nativeElement
+      .querySelector('input')
+      ?.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+
     const calendar = fixture.debugElement.query(
       By.directive(MznDatePickerCalendar),
     ).componentInstance as MznDatePickerCalendar;
