@@ -168,37 +168,39 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
       (inputFromChanged)="onTriggerFromChange($event)"
       (inputToChanged)="onTriggerToChange($event)"
     ></div>
-    <div
-      mznDateRangePickerCalendar
-      [anchor]="triggerElement()"
-      [open]="isOpen()"
-      [referenceDate]="referenceRef()"
-      [value]="calendarDisplayValue()"
-      [mode]="mode()"
-      [calendarProps]="calendarProps()"
-      [placement]="resolvedPopperPlacement()"
-      [offsetOptions]="resolvedPopperOffsetOptions()"
-      [disabledMonthSwitch]="disabledMonthSwitch()"
-      [disabledYearSwitch]="disabledYearSwitch()"
-      [disableOnNext]="disableOnNext()"
-      [disableOnPrev]="disableOnPrev()"
-      [disableOnDoubleNext]="disableOnDoubleNext()"
-      [disableOnDoublePrev]="disableOnDoublePrev()"
-      [displayMonthLocale]="displayMonthLocale()"
-      [displayWeekDayLocale]="displayWeekDayLocale()"
-      [isDateDisabled]="isDateDisabled()"
-      [isHalfYearDisabled]="isHalfYearDisabled()"
-      [isMonthDisabled]="isMonthDisabled()"
-      [isQuarterDisabled]="isQuarterDisabled()"
-      [isWeekDisabled]="isWeekDisabled()"
-      [isYearDisabled]="isYearDisabled()"
-      [quickSelect]="quickSelect()"
-      [renderAnnotations]="renderAnnotations()"
-      [actions]="resolvedActions()"
-      [showFooterActions]="confirmMode() === 'manual'"
-      (rangeChanged)="onRangeChanged($event)"
-      (mouseLeave)="onMouseLeave()"
-    ></div>
+    @if (isOpen()) {
+      <div
+        mznDateRangePickerCalendar
+        [anchor]="triggerElement()"
+        [open]="true"
+        [referenceDate]="referenceRef()"
+        [value]="calendarDisplayValue()"
+        [mode]="mode()"
+        [calendarProps]="calendarProps()"
+        [placement]="resolvedPopperPlacement()"
+        [offsetOptions]="resolvedPopperOffsetOptions()"
+        [disabledMonthSwitch]="disabledMonthSwitch()"
+        [disabledYearSwitch]="disabledYearSwitch()"
+        [disableOnNext]="disableOnNext()"
+        [disableOnPrev]="disableOnPrev()"
+        [disableOnDoubleNext]="disableOnDoubleNext()"
+        [disableOnDoublePrev]="disableOnDoublePrev()"
+        [displayMonthLocale]="displayMonthLocale()"
+        [displayWeekDayLocale]="displayWeekDayLocale()"
+        [isDateDisabled]="isDateDisabled()"
+        [isHalfYearDisabled]="isHalfYearDisabled()"
+        [isMonthDisabled]="isMonthDisabled()"
+        [isQuarterDisabled]="isQuarterDisabled()"
+        [isWeekDisabled]="isWeekDisabled()"
+        [isYearDisabled]="isYearDisabled()"
+        [quickSelect]="quickSelect()"
+        [renderAnnotations]="renderAnnotations()"
+        [actions]="resolvedActions()"
+        [showFooterActions]="confirmMode() === 'manual'"
+        (rangeChanged)="onRangeChanged($event)"
+        (mouseLeave)="onMouseLeave()"
+      ></div>
+    }
   `,
 })
 export class MznDateRangePicker
@@ -446,8 +448,6 @@ export class MznDateRangePicker
    * "to" input after the first calendar click (matches React parity).
    */
   private readonly triggerComponent = viewChild(MznRangePickerTrigger);
-
-  private readonly rangeCalendarRef = viewChild(MznDateRangePickerCalendar);
 
   readonly isOpen = signal(false);
 
@@ -752,7 +752,6 @@ export class MznDateRangePicker
 
   protected onCancel(): void {
     this.stagedValue.set(undefined);
-    this.rangeCalendarRef()?.resetPickingState();
     this.setOpen(false);
   }
 

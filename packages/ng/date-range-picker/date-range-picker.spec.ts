@@ -123,15 +123,74 @@ describe('MznDateRangePicker React-parity inputs and outputs', () => {
   });
 
   it('forwards popperProps and calendarProps to the calendar', async () => {
+    host.picker().isOpen.set(true);
+    await settle();
+
     const calendar = fixture.debugElement.query(
       By.directive(MznDateRangePickerCalendar),
     ).componentInstance as MznDateRangePickerCalendar;
     expect(calendar.placement()).toBe('top-start');
     expect(calendar.offsetOptions()).toEqual({ mainAxis: 4 });
-
-    host.picker().isOpen.set(true);
-    await settle();
     expect(document.querySelectorAll('.custom-days').length).toBe(2);
+  });
+
+  it('renders no calendar panel while closed, as React', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[mznDateRangePickerCalendar]')).toBeNull();
+    expect(el.querySelector('[mznPopper]')).toBeNull();
+    expect(el.querySelector('[mznRangeCalendar]')).toBeNull();
+  });
+
+  describe('calendar view after closing and reopening, as React', () => {
+    const setOpen = async (open: boolean): Promise<void> => {
+      host.picker().isOpen.set(open);
+      await settle();
+    };
+
+    const click = async (label: string): Promise<void> => {
+      document
+        .querySelector<HTMLElement>(
+          `[mznRangeCalendar] [aria-label^="${label}"]`,
+        )
+        ?.click();
+      await settle();
+    };
+
+    const monthLabels = (): (string | undefined)[] =>
+      Array.from(
+        document.querySelectorAll(
+          '[mznRangeCalendar] [aria-label^="Select month"]',
+        ),
+      ).map((button) => button.textContent?.trim());
+
+    it('goes back to the reference month', async () => {
+      await setOpen(true);
+
+      const initial = monthLabels();
+
+      expect(initial.length).toBe(2);
+
+      await click('Go to next month');
+      expect(monthLabels()).not.toEqual(initial);
+
+      await setOpen(false);
+      await setOpen(true);
+
+      expect(monthLabels()).toEqual(initial);
+    });
+
+    it('goes back to the base view', async () => {
+      await setOpen(true);
+      await click('Select year');
+      expect(document.querySelector('[mznCalendarYears]')).toBeTruthy();
+
+      await setOpen(false);
+      await setOpen(true);
+
+      expect(document.querySelector('[mznCalendarYears]')).toBeNull();
+      expect(document.querySelector('[mznCalendarDays]')).toBeTruthy();
+    });
   });
 
   it('emits calendarToggle and change like React', async () => {
