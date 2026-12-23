@@ -19,7 +19,10 @@ import { CalendarMode, DateType } from '@mezzanine-ui/core/calendar';
 import { pickerClasses } from '@mezzanine-ui/core/picker';
 import { TextFieldSize, textFieldClasses } from '@mezzanine-ui/core/text-field';
 import { CalendarTimeIcon } from '@mezzanine-ui/icons';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  listenPickerEscapeClose,
+  MznCalendarViewState,
+} from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
 import {
@@ -159,7 +162,7 @@ export interface MznDateTimePickerPopperProps {
     NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideValueAccessor(MznDateTimePicker)],
+  providers: [MznCalendarViewState, provideValueAccessor(MznDateTimePicker)],
   host: {
     '[class]': 'hostClasses()',
     // The frame is presentational, as React's PickerTriggerWithSeparator
