@@ -20,6 +20,7 @@ import {
   getYearRange,
   isCalendarFooterControlDisabled,
 } from '@mezzanine-ui/core/calendar';
+import { MznCalendarViewState } from '@mezzanine-ui/ng/_internal';
 import clsx from 'clsx';
 import { MZN_CALENDAR_CONFIG } from './calendar-config';
 import { MznCalendarControls } from './calendar-controls.component';
@@ -486,10 +487,14 @@ export class MznCalendar {
    */
   readonly yearControlClicked = output<void>();
 
+  /** An ancestor's view state when it provides one, otherwise this calendar's own. */
+  private readonly viewState =
+    inject(MznCalendarViewState, { optional: true }) ??
+    new MznCalendarViewState();
   /** Mode stack for drill-down navigation. */
-  private readonly modeStack = signal<ReadonlyArray<CalendarMode>>([]);
+  private readonly modeStack = this.viewState.modeStack;
   /** Internal reference date for navigation. */
-  readonly internalReferenceDate = signal<DateType>('');
+  readonly internalReferenceDate = this.viewState.referenceDate;
 
   readonly currentMode = computed((): CalendarMode => {
     const stack = this.modeStack();
@@ -514,13 +519,10 @@ export class MznCalendar {
   }
 
   constructor() {
-    // Sync referenceDate input → internal state on first non-empty value;
-    // subsequent navigation is driven by internal state.
+    // Sync a new non-empty referenceDate input → view state; navigation in
+    // between is driven by the view state.
     effect(() => {
-      const ref = this.referenceDate();
-      if (ref) {
-        this.internalReferenceDate.set(ref);
-      }
+      this.viewState.syncReferenceDate(this.referenceDate());
     });
   }
 

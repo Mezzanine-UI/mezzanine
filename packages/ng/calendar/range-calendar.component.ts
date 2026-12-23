@@ -25,6 +25,7 @@ import {
 } from './calendar.component';
 import {
   MznCalendarFooterActions,
+  MznCalendarViewState,
   type MznCalendarFooterActionButtonProps,
   type MznCalendarFooterActionsProps,
 } from '@mezzanine-ui/ng/_internal';
@@ -86,6 +87,9 @@ export interface MznRangeCalendarCalendarProps {
   selector: '[mznRangeCalendar]',
   standalone: true,
   imports: [MznCalendar, MznCalendarFooterActions, MznCalendarQuickSelect],
+  // The two calendars are driven by this component, so each keeps a view
+  // state of its own instead of sharing one an ancestor provides.
+  providers: [{ provide: MznCalendarViewState, useValue: null }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'application',

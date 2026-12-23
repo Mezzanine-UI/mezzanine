@@ -3,6 +3,7 @@ export {
   type MznCalendarFooterActionButtonProps,
   type MznCalendarFooterActionsProps,
 } from './calendar-footer-actions';
+export { MznCalendarViewState } from './calendar-view-state';
 export { MznInputCheck } from './input-check';
 export { MznInputTriggerPopper } from './input-trigger-popper';
 export {

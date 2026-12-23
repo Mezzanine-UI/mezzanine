@@ -11,6 +11,7 @@ import {
   type MznCalendarFooterControlProps,
 } from './calendar.component';
 import { MZN_CALENDAR_CONFIG, createCalendarConfig } from './calendar-config';
+import { MznCalendarViewState } from '@mezzanine-ui/ng/_internal';
 
 /** Minimal mock CalendarMethods for testing. */
 const mockMethods: CalendarMethods = {
@@ -645,6 +646,135 @@ describe('MznCalendar', () => {
       ) as HTMLElement;
       btn.dispatchEvent(new MouseEvent('mouseenter'));
       expect(hovers.length).toBe(1);
+    });
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznCalendar],
+  providers: [MznCalendarViewState],
+  template: `
+    @if (open()) {
+      <div mznCalendar [referenceDate]="refDate()"></div>
+    }
+  `,
+})
+class ProvidedViewStateHost {
+  readonly open = signal(true);
+  readonly refDate = signal('2024-06-15T00:00:00.000Z');
+}
+
+@Component({
+  standalone: true,
+  imports: [MznCalendar],
+  template: `
+    @if (open()) {
+      <div mznCalendar [referenceDate]="refDate()"></div>
+    }
+  `,
+})
+class OwnViewStateHost {
+  readonly open = signal(true);
+  readonly refDate = signal('2024-06-15T00:00:00.000Z');
+}
+
+describe('MznCalendar view state', () => {
+  function setup<T extends ProvidedViewStateHost | OwnViewStateHost>(
+    hostType: new () => T,
+  ): {
+    readonly click: (label: string) => void;
+    readonly fixture: ComponentFixture<T>;
+    readonly monthLabel: () => string | undefined;
+    readonly reopen: () => void;
+  } {
+    TestBed.configureTestingModule({
+      imports: [hostType],
+      providers: [{ provide: MZN_CALENDAR_CONFIG, useValue: testConfig }],
+    });
+
+    const fixture = TestBed.createComponent(hostType);
+    const el: HTMLElement = fixture.nativeElement;
+
+    fixture.detectChanges();
+
+    return {
+      click: (label): void => {
+        el.querySelector<HTMLElement>(`[aria-label^="${label}"]`)?.click();
+        fixture.detectChanges();
+      },
+      fixture,
+      monthLabel: (): string | undefined =>
+        el.querySelector('[aria-label^="Select month"]')?.textContent?.trim(),
+      reopen: (): void => {
+        fixture.componentInstance.open.set(false);
+        fixture.detectChanges();
+        expect(el.querySelector('[mznCalendar]')).toBeNull();
+        fixture.componentInstance.open.set(true);
+        fixture.detectChanges();
+      },
+    };
+  }
+
+  describe('with a state provided by an ancestor', () => {
+    it('keeps the month the user turned to when it is created again', () => {
+      const { click, monthLabel, reopen } = setup(ProvidedViewStateHost);
+
+      click('Go to next month');
+      expect(monthLabel()).toBe('Jul');
+
+      reopen();
+
+      expect(monthLabel()).toBe('Jul');
+    });
+
+    it('keeps the drilled-down view when it is created again', () => {
+      const { click, fixture, reopen } = setup(ProvidedViewStateHost);
+      const el: HTMLElement = fixture.nativeElement;
+
+      click('Select year');
+      expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
+
+      reopen();
+
+      expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
+    });
+
+    it('turns to a reference date that changed while it was gone', () => {
+      const { click, fixture, monthLabel } = setup(ProvidedViewStateHost);
+      const host = fixture.componentInstance;
+
+      click('Go to next month');
+      host.open.set(false);
+      fixture.detectChanges();
+      host.refDate.set('2024-03-10T00:00:00.000Z');
+      host.open.set(true);
+      fixture.detectChanges();
+
+      expect(monthLabel()).toBe('Mar');
+    });
+
+    it('turns to a reference date that changes while it is shown', () => {
+      const { click, fixture, monthLabel } = setup(ProvidedViewStateHost);
+
+      click('Go to next month');
+      fixture.componentInstance.refDate.set('2024-03-10T00:00:00.000Z');
+      fixture.detectChanges();
+
+      expect(monthLabel()).toBe('Mar');
+    });
+  });
+
+  describe('without a provided state', () => {
+    it('starts from the reference date when it is created again', () => {
+      const { click, monthLabel, reopen } = setup(OwnViewStateHost);
+
+      click('Go to next month');
+      expect(monthLabel()).toBe('Jul');
+
+      reopen();
+
+      expect(monthLabel()).toBe('Jun');
     });
   });
 });
