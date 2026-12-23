@@ -182,3 +182,22 @@ Vue-port-specific traps (P1–P19) live in
 - **Symptom:** Angular's last resizable column differs from React's when `actions` exists.
 - **Note:** pre-existing difference; document it, do not fix it inside an unrelated PR.
 - **PR:** #532.
+
+---
+
+## Form
+
+### F21 — A control without text has no baseline to align on
+
+- **Symptom:** a Toggle in a `horizontal` / `stretch` FormField sits 5px above its label
+  (3px for the `sub` size), with an empty gap before the hint text.
+- **Cause:** the row is `align-items: baseline`. A Toggle holds no text, so the browser
+  takes its bottom edge as the baseline and lines that up with the label's text baseline.
+- **Fix:** keep baseline alignment and let the slot supply the baseline: when the Toggle is
+  the slot's only child, the slot is `display: flex; align-items: center` with a zero-width
+  `::before` (`\200b`) in the label's typography. Do not switch the row to `flex-start`:
+  that only lines up while `labelSpacing` and `controlFieldSlotLayout` match (measured −4px
+  and +5px when they differ).
+- **Why tests missed it:** layout; jsdom has none. Measure centres in a real browser across
+  `layout` × `labelSpacing` × `controlFieldSlotLayout`.
+- **Issue:** #576.
