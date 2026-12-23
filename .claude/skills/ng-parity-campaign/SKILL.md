@@ -39,8 +39,6 @@ description: >-
 - `.decisions`：當時交給擁有者的決策題；`.critic`：當時列出的缺口、風險與流程問題。
 - WP-00 與 WP-79 到 WP-85 不在這份 JSON 裡，它們由擁有者的決定衍生，定義寫在各自的卡片上。
 
-> 計劃檔還有幾項收尾工作沒做完，見 [`HANDOFF.md`](HANDOFF.md)。先做完那些再開始修 diff。
-
 ## 開工流程
 
 1. 讀 `decisions.md`。
