@@ -147,23 +147,25 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
         (click)="togglePanel($event)"
       ></i>
     </div>
-    <div
-      mznTimePickerPanel
-      [anchor]="triggerElement()"
-      [open]="isOpen()"
-      [value]="pendingValue()"
-      [hideHour]="hideHour()"
-      [hideMinute]="hideMinute()"
-      [hideSecond]="hideSecond()"
-      [hourStep]="hourStep()"
-      [minuteStep]="minuteStep()"
-      [secondStep]="secondStep()"
-      [popperPlacement]="resolvedPopperPlacement()"
-      [popperOffsetOptions]="resolvedPopperOffsetOptions()"
-      (timeChanged)="onPanelChange($event)"
-      (confirmed)="onConfirm()"
-      (cancelled)="onCancel()"
-    ></div>
+    @if (isOpen()) {
+      <div
+        mznTimePickerPanel
+        [anchor]="triggerElement()"
+        [open]="true"
+        [value]="pendingValue()"
+        [hideHour]="hideHour()"
+        [hideMinute]="hideMinute()"
+        [hideSecond]="hideSecond()"
+        [hourStep]="hourStep()"
+        [minuteStep]="minuteStep()"
+        [secondStep]="secondStep()"
+        [popperPlacement]="resolvedPopperPlacement()"
+        [popperOffsetOptions]="resolvedPopperOffsetOptions()"
+        (timeChanged)="onPanelChange($event)"
+        (confirmed)="onConfirm()"
+        (cancelled)="onCancel()"
+      ></div>
+    }
   `,
 })
 export class MznTimePicker

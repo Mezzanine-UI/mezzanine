@@ -190,7 +190,19 @@ describe('MznTimePicker React-parity inputs and outputs', () => {
     expect(formatted.errorMessages()).toBe(host.errorMessages);
   });
 
+  it('renders no panel while closed, as React', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[mznTimePickerPanel]')).toBeNull();
+    expect(el.querySelector('[mznPopper]')).toBeNull();
+  });
+
   it('forwards popperProps to the panel popper', () => {
+    fixture.nativeElement
+      .querySelector('input')
+      ?.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+
     const panel = fixture.debugElement.query(By.directive(MznTimePickerPanel))
       .componentInstance as MznTimePickerPanel;
     expect(panel.popperPlacement()).toBe('bottom-start');
