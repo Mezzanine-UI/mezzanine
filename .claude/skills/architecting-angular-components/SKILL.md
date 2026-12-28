@@ -176,6 +176,24 @@ readonly bottomPrimaryActionClick = output<void>();
 
 parity harness 對 Angular 目標內建這條對應（`tools/parity/api.ts` 的 `onCallbackOutputName`），所以不需要、也不可以為它寫 `DEVIATIONS.md` 列。Vue 不適用：Vue 把這些 callback 宣告成與 React 同名的 prop。
 
+### 5. 多型 `component` prop → host 的標籤由使用端直接寫（僅限白名單）
+
+React 的 `component` prop 用來換掉根節點的標籤。Angular 元件是屬性選擇器、而且 host 就是那個根節點時，標籤由使用端寫在樣板裡，input 改不了 host 的標籤，所以不宣告 `component` input：
+
+```html
+<!-- React: <Button component="a" href="/docs"> -->
+<a mznButton href="/docs">Docs</a>
+```
+
+**只適用白名單**：`Button`、`Typography`、`Cropper`。parity harness 對 Angular 目標只替這三個元件略過 `component`（`tools/parity/api.ts` 的 `HOST_POLYMORPHIC_ROOTS`），不需要、也不可以為它寫 `DEVIATIONS.md` 列。新增白名單成員要先取得擁有者核可。
+
+不在白名單的元件照一般規則處理：
+
+- 根節點由元件自己的樣板產生（例如 `FloatingButton`）：宣告真正的 `component` input。
+- host 不是 React 的多型節點（例如 `CropperElement`，`component` 套在外層 `div` 裡面的 `<canvas>`，型別只允許 `'canvas'`）：不適用這條。這種只有一個合法值的多型 prop 改由 React 與 Vue 收窄型別來消除，不在 Angular 補 input，也不加進白名單。
+
+Vue 不適用：Vue 鏡像了 `component` prop，harness 照比。
+
 ## 新元件 / 重構 checklist
 
 1. **打開 React `Xxx.tsx`**，讀 `export interface XxxProps`
@@ -186,7 +204,7 @@ parity harness 對 Angular 目標內建這條對應（`tools/parity/api.ts` 的 
    - 必要的 `[attr.xxx]: null` host 綁定（避免 input 名稱洩漏為 HTML 屬性）
 4. **內部 `computed`** 以 flat 覆寫 bundle 的語意合併
 5. **Output 去 `on` 前綴**對齊 React
-6. **例外處理**：`prefix`/`suffix` content projection、`xxxRef` ViewChild、無對應 lib 寫 deviation、函式型別的 `xxxOnYyy` 宣告成 output `xxxYyy`
+6. **例外處理**：`prefix`/`suffix` content projection、`xxxRef` ViewChild、無對應 lib 寫 deviation、函式型別的 `xxxOnYyy` 宣告成 output `xxxYyy`、白名單元件（Button／Typography／Cropper）不宣告 `component`
 7. **Stories 更新**：可用 flat 或 hoist 的 bundle 寫法，禁止 inline object literal
 8. **JSDoc `@example`** 示範使用方式
 9. **跑 `npm run parity -- <comp>`** 確認 diff 歸零（除了已寫 deviation 的）
