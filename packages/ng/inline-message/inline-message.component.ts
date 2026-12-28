@@ -44,6 +44,7 @@ import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
     '[attr.severity]': 'null',
     '[attr.content]': 'null',
     '[attr.icon]': 'null',
+    '[attr.multiline]': 'null',
   },
   template: `
     @if (visible()) {
@@ -71,6 +72,14 @@ export class MznInlineMessage {
 
   /** 自訂圖示（預設依 severity 自動選擇）。 */
   readonly icon = input<IconDefinition>();
+
+  /**
+   * Whether the content wraps onto several lines when it is longer than the
+   * space available. By default it stays on one line and is truncated with
+   * an ellipsis. Mirrors React `multiline`.
+   * @default false
+   */
+  readonly multiline = input(false);
 
   /**
    * 根元素的 ARIA role。
@@ -108,7 +117,9 @@ export class MznInlineMessage {
   );
 
   protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, classes.severity(this.severity())),
+    clsx(classes.host, classes.severity(this.severity()), {
+      [classes.multiline]: this.multiline(),
+    }),
   );
 
   protected readonly contentContainerClass = classes.contentContainer;

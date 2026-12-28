@@ -52,6 +52,24 @@ describe('MznInlineMessageGroup', () => {
     expect(el).toBeTruthy();
   });
 
+  it('should forward multiline to each item', () => {
+    const { fixture } = createFixture({
+      items: [
+        { key: 'a', severity: 'info', content: 'A', multiline: true },
+        { key: 'b', severity: 'warning', content: 'B' },
+      ],
+    });
+    const messages: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.mzn-inline-message'),
+    );
+
+    expect(
+      messages.map((el) =>
+        el.classList.contains('mzn-inline-message--multiline'),
+      ),
+    ).toEqual([true, false]);
+  });
+
   it('should have role="region" and aria-live="polite"', () => {
     const { fixture } = createFixture();
     const el = fixture.nativeElement.querySelector('[mznInlineMessageGroup]');

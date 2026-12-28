@@ -15,6 +15,7 @@ export interface InlineMessageGroupItem {
   content: string;
   icon?: IconDefinition;
   key: string | number;
+  multiline?: boolean;
   severity: InlineMessageSeverity;
 }
 
@@ -50,6 +51,7 @@ export interface InlineMessageGroupItem {
         mznInlineMessage
         [content]="item.content"
         [icon]="item.icon"
+        [multiline]="item.multiline ?? false"
         [severity]="item.severity"
         (closed)="handleItemClose(item.key)"
       ></div>
