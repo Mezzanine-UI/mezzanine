@@ -10,10 +10,10 @@
 
 每個工作包合併時加一列。「修掉」與「浮出」分開記；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
 
-| 日期       | 工作包 | PR   | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
-| ---------- | ------ | ---- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
-| 2026-12-28 | WP-00  | —    | 0    | 0                  | 0                | 0        | 0    | 1,373 |
-| 2026-12-28 | WP-29  | 待開 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
+| 日期       | 工作包 | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
+| ---------- | ------ | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
+| 2026-12-28 | WP-00  | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
+| 2026-12-28 | WP-29  | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -52,7 +52,7 @@
 | WP-00 | 前置：PR 578 合併後在 main 重錄 baseline，記錄 campaign 的正式起點                                                                                                                         | 階段 0 | 0    | S      | 動工前要問   | 向擁有者確認 PR 578 已合併到 main（外部前提，不是 O-xx）                                                                                                                                        | 無                                                                                         | 已完成（2026-12-28，無 PR） |
 | WP-27 | Harness：Angular 目標把函式型別的 xxxOnYyy prop 對應到 output xxxYyy，並刪除卡片的 4 列粗粒度 deviation                                                                                    | 階段 1 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-29 沒有硬性先後；卡片的 4 列 deviation 由本包刪除）                              | 未開始                      |
 | WP-28 | Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 component prop                                                                                                                | 階段 1 | 4    | S      | 部分可動工   | O-42（cropper-element 的 1 筆；規則與其餘 3 筆可直接動工）                                                                                                                                      | 無                                                                                         | 未開始                      |
-| WP-29 | Harness：DEVIATIONS.md 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias                                                                                              | 階段 1 | 1    | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 待開）           |
+| WP-29 | Harness：DEVIATIONS.md 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias                                                                                              | 階段 1 | 1    | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 582）            |
 | WP-42 | Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位                                                                                     | 階段 1 | 7    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-16（JSON 原列；與階段順序相反，僅同檔衝突）                                             | 未開始                      |
 | WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 未開始                      |
 | WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 未開始                      |
@@ -547,7 +547,7 @@
 
 ### WP-29　Harness：`DEVIATIONS.md` 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias
 
-- **狀態**：進行中（PR 待開）
+- **狀態**：進行中（PR 582）
 - **結果（2026-12-28，baseline `5d267da6`）**：整輪 `yarn parity:all --baseline` 為 +26 new、−3 resolved，總數 1,373 → 1,396；`yarn parity:vue:all` 仍為 0。
   - **歸零方式**：`modal-3` 的 `input.dialogStyle` 與 checkbox 的 `output.editableInputChange`（D-07 第 5、6 組）各由一列**核可的 deviation 列**歸零，共 2 筆。
   - **解開遮蔽（25 筆）**：input 14（`forceShowClearable`、`hideSuffixWhenClearable`、`id`、`inputProps`、`name`、`options`、`selectedValue`、`warning` 缺少；`inputId`、`inputName`、`prefixIcon`、`prefixText`、`selectOptions`、`suffixText` 多出）→ WP-54；checkbox 5（`defaultChecked`、`inputProps` 缺少；`detached`、`error`、`hint` 多出）、upload 3（`change` 缺少；`fileSelect`、`filesChange` 多出）、media-preview-modal 2（`backdropClassName`、`container` 缺少）、select 1（`renderValue` 缺少）→ WP-85。
