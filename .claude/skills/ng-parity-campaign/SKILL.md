@@ -71,9 +71,9 @@ description: >-
 
 **Harness 規則與 deviation 列**
 
-- 每一條新的 `tools/parity` 規則、每一列 `DEVIATIONS.md` 都要有擁有者核可。已核可的清單在 `decisions.md`（D-04、D-06、D-07、D-08、D-09、D-18、D-23、D-26、D-31、P-06、P-07）；清單以外的一律先問。
+- 每一條新的 `tools/parity` 規則、每一列 `DEVIATIONS.md` 都要有擁有者核可。已核可的清單在 `decisions.md`（D-04、D-06、D-07、D-08、D-09、D-18、D-23、D-26、D-31、D-33、D-34、P-06、P-07）；清單以外的一律先問。
 - harness 規則要限定 target（多數只作用於 ng），在 `tools/parity/__tests__/` 補測試，合併前跑 `yarn parity:vue:all` 確認 Vue 仍是 0。
-- harness 變更各自成一個 PR，排在依賴它的元件修正之前。
+- harness 變更排在依賴它的元件修正之前。同一批 harness 工作收在同一個 PR（P-11），PR 內文分工作包列出各自的結果。
 - API 類的 deviation 列必須指名成員（D-06）。在名稱比對完成之前，不新增任何 API 列。
 
 **不可以用來歸零的做法**
@@ -98,7 +98,7 @@ description: >-
 
 **併行（P-08）**
 
-一次只有一個 session 做會跑 Storybook 的工作。一個元件或一個共用根因一個 PR；政策類變更每條政策一個 PR。
+一次只有一個 session 做會跑 Storybook 的工作。一個元件或一個共用根因一個 PR；政策類變更每條政策一個 PR；harness 的工作例外，同一批收在同一個 PR（P-11）。
 
 ## 數字會先升後降
 

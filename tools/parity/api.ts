@@ -136,6 +136,100 @@ export function locateAngularFile(pascalName: string): string | null {
   return null;
 }
 
+/** One React component and the Angular file that mirrors it. */
+interface AngularApiPairSpec {
+  /** React component name; also labels the pair's diffs when there are several. */
+  reactName: string;
+  /** Path below `packages/react/src`. */
+  reactPath: string;
+  /** Path below `packages/ng`. */
+  angularPath: string;
+}
+
+export interface AngularApiPair {
+  label: string;
+  reactFile: string;
+  targetFile: string;
+}
+
+const TRANSITION_NAMES = [
+  'Collapse',
+  'Fade',
+  'Rotate',
+  'Scale',
+  'Slide',
+  'Translate',
+] as const;
+
+/**
+ * Angular target only. Story titles whose last segment names no file on one
+ * side or both, so the file-name lookup found nothing and the component's API
+ * was never compared:
+ *
+ *  - `Navigation/Anchor`: Angular's only component is `MznAnchorGroup`.
+ *  - `Data Entry/Form`: the component is `FormField` on both sides.
+ *  - `Data Entry/Checkbox/Group`: the component is `CheckboxGroup`.
+ *  - `Motion/Transition`: React has one component per effect and Angular one
+ *    directive per effect, so the report compares six pairs.
+ *
+ * Keyed by the title's last segment. Anything not listed keeps the file-name
+ * lookup.
+ */
+const ANGULAR_API_PAIRS: Readonly<
+  Record<string, readonly AngularApiPairSpec[]>
+> = {
+  Anchor: [
+    {
+      reactName: 'Anchor',
+      reactPath: 'Anchor/Anchor.tsx',
+      angularPath: 'anchor/anchor-group.component.ts',
+    },
+  ],
+  Form: [
+    {
+      reactName: 'FormField',
+      reactPath: 'Form/FormField.tsx',
+      angularPath: 'form/form-field.component.ts',
+    },
+  ],
+  Group: [
+    {
+      reactName: 'CheckboxGroup',
+      reactPath: 'Checkbox/CheckboxGroup.tsx',
+      angularPath: 'checkbox/checkbox-group.component.ts',
+    },
+  ],
+  Transition: TRANSITION_NAMES.map((name) => ({
+    reactName: name,
+    reactPath: `Transition/${name}.tsx`,
+    angularPath: `transition/${name.toLowerCase()}.directive.ts`,
+  })),
+};
+
+/**
+ * Story titles whose API is deliberately not compared for Angular, with the
+ * reason. They resolve to no pair, so the report has no `__api__` section.
+ */
+export const ANGULAR_API_NOT_COMPARED: Readonly<Record<string, string>> = {
+  Notifier:
+    'React exposes a component with props; Angular exposes only ' +
+    '`MznNotifierService`. Methods and props are not the same kind of API.',
+};
+
+export function locateAngularApiPairs(
+  pascalName: string,
+): AngularApiPair[] | null {
+  const specs = ANGULAR_API_PAIRS[pascalName];
+
+  if (!specs) return null;
+
+  return specs.map((spec) => ({
+    label: spec.reactName,
+    reactFile: join(REACT_ROOT, spec.reactPath),
+    targetFile: join(NG_ROOT, spec.angularPath),
+  }));
+}
+
 /**
  * Locate the Vue props contract for a component. The interface deliberately
  * lives in a plain `.ts` sibling of the SFC (see the
@@ -792,6 +886,43 @@ function withOnCallbacksAsOutputs(api: ApiSet): ApiSet {
   }
 
   return { inputs, outputs };
+}
+
+/**
+ * Angular components whose host element *is* React's polymorphic root. They
+ * are attribute selectors (`[mznButton]`, `[mznTypography]`, `[mznCropper]`):
+ * the consumer writes the tag, so no input could change it and React's
+ * `component` prop has nothing to map to.
+ *
+ * Deliberately a closed list. FloatingButton renders its own root and gets a
+ * real `component` input; CropperElement's host is the wrapper around the
+ * polymorphic node, not that node. Both keep reporting the prop.
+ */
+const HOST_POLYMORPHIC_ROOTS: ReadonlySet<string> = new Set([
+  'Button',
+  'Cropper',
+  'Typography',
+]);
+
+const POLYMORPHIC_PROP_NAME = 'component';
+
+export function isHostPolymorphicRoot(pascalName: string): boolean {
+  return HOST_POLYMORPHIC_ROOTS.has(pascalName);
+}
+
+/**
+ * Angular target only: drop React's `component` prop for the allowlisted
+ * components. Vue mirrors the prop, so the Vue comparison must not see this.
+ */
+function withoutHostPolymorphicProp(pascalName: string, api: ApiSet): ApiSet {
+  if (!isHostPolymorphicRoot(pascalName)) return api;
+
+  return {
+    inputs: new Set(
+      [...api.inputs].filter((name) => name !== POLYMORPHIC_PROP_NAME),
+    ),
+    outputs: api.outputs,
+  };
 }
 
 function extractBodyProps(body: string): ApiSet {
@@ -1588,6 +1719,18 @@ export function diffApi(
     return { diffs, reactFile, targetFile: located.typesFile };
   }
 
+  const pairs = locateAngularApiPairs(pascalName);
+
+  if (pairs) {
+    return {
+      diffs: pairs.flatMap((pair) =>
+        diffAngularPair(pair, pairs.length > 1 ? `${pair.label}.` : ''),
+      ),
+      reactFile: pairs[0].reactFile,
+      targetFile: pairs[0].targetFile,
+    };
+  }
+
   const targetFile = locateAngularFile(pascalName);
 
   if (!reactFile || !targetFile) {
@@ -1595,11 +1738,35 @@ export function diffApi(
   }
 
   return {
-    diffs: compareApiSets(
-      withOnCallbacksAsOutputs(extractReactApi(reactFile, pascalName)),
-      extractAngularApi(targetFile),
-    ),
+    diffs: diffAngularPair({ label: pascalName, reactFile, targetFile }, ''),
     reactFile,
     targetFile,
   };
+}
+
+/**
+ * Compare one React component with its Angular file. `namePrefix` tells the
+ * pairs of one report apart (`Fade.lazyMount`); it is empty for a report that
+ * compares a single pair.
+ */
+function diffAngularPair(pair: AngularApiPair, namePrefix: string): ApiDiff[] {
+  for (const file of [pair.reactFile, pair.targetFile]) {
+    if (!existsSync(file)) {
+      return [
+        {
+          kind: 'error',
+          side: 'extra',
+          name: `${file.split('/packages/')[1]} does not exist, so ${pair.label} was never compared`,
+        },
+      ];
+    }
+  }
+
+  return compareApiSets(
+    withoutHostPolymorphicProp(
+      pair.label,
+      withOnCallbacksAsOutputs(extractReactApi(pair.reactFile, pair.label)),
+    ),
+    extractAngularApi(pair.targetFile),
+  ).map((diff) => ({ ...diff, name: `${namePrefix}${diff.name}` }));
 }

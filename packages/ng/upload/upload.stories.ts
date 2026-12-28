@@ -41,6 +41,8 @@ async function createFileFromUrl(url: string, name: string): Promise<File> {
         [files]="files()"
         (filesChange)="onFilesChange($event)"
       ></div>
+    } @else {
+      <div>Loading...</div>
     }
   `,
 })

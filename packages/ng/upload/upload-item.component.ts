@@ -71,6 +71,9 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
     // `type` is an input on a `div` host; keep a static `type="icon"` from
     // leaking as an HTML attribute (React renders none).
     '[attr.type]': 'null',
+    // React spreads `id` onto the inner container, not onto the root. Keep a
+    // static `id="..."` from staying on the host as well.
+    '[attr.id]': 'null',
   },
   // React renders error-message as a sibling of the `.mzn-upload-item`
   // host (Fragment) so it takes full width with margin-top. Angular's
@@ -86,6 +89,7 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
       [class]="containerClass"
       role="group"
       [attr.aria-disabled]="disabled()"
+      [attr.id]="id() ?? null"
       [attr.tabindex]="disabled() ? -1 : 0"
     >
       <div [class]="contentWrapperClass">

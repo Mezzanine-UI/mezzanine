@@ -52,6 +52,26 @@ describe('upload utils', () => {
 });
 
 describe('<MznUploadItem />', () => {
+  it('should put the id on the container, where React spreads the rest', () => {
+    const wrapper = mount(MznUploadItem, {
+      props: { file: pdfFile(), id: 'file-1', status: 'done' },
+    });
+    const container = wrapper.find(`.${uploadItemClasses.container}`);
+
+    expect(container.attributes('id')).toBe('file-1');
+    expect(wrapper.attributes('id')).toBeUndefined();
+  });
+
+  it('should render no id attribute when none is given', () => {
+    const wrapper = mount(MznUploadItem, {
+      props: { file: pdfFile(), status: 'done' },
+    });
+
+    expect(
+      wrapper.find(`.${uploadItemClasses.container}`).attributes('id'),
+    ).toBeUndefined();
+  });
+
   it('should take its name from the file', () => {
     const wrapper = mount(MznUploadItem, {
       props: { file: pdfFile('report.pdf'), status: 'done' },
@@ -190,6 +210,22 @@ describe('<MznUploadItem />', () => {
 });
 
 describe('<MznUploadPictureCard />', () => {
+  it('should put the id on the root element, like React', () => {
+    const wrapper = mount(MznUploadPictureCard, {
+      props: { file: imageFile(), id: 'file-1', status: 'done' },
+    });
+
+    expect(wrapper.attributes('id')).toBe('file-1');
+  });
+
+  it('should render no id attribute when none is given', () => {
+    const wrapper = mount(MznUploadPictureCard, {
+      props: { file: imageFile(), status: 'done' },
+    });
+
+    expect(wrapper.attributes('id')).toBeUndefined();
+  });
+
   it('should render an image for an image file', () => {
     const wrapper = mount(MznUploadPictureCard, {
       props: { file: imageFile(), status: 'done' },

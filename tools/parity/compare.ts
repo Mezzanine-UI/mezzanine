@@ -39,6 +39,7 @@ import { loadDeviations, isSuppressed } from './deviations.ts';
 import { renderReport } from './report.ts';
 import { diffApi } from './api.ts';
 import { compareWithBaseline, saveBaseline } from './baseline.ts';
+import { classifyRemoteImageRequest } from './remote-image.ts';
 import {
   fetchComponentDocgen,
   mergeStoryArgs,
@@ -136,22 +137,98 @@ const PLACEHOLDER_PNG = Buffer.from(
  * said nothing about either port. Both sides now get the same placeholder,
  * instantly. Images served by the Storybooks themselves (localhost, `data:`
  * and `blob:` URLs) are untouched.
+ *
+ * A story may also `fetch()` the image and build a `File` from it, as the
+ * Upload stories do. Those requests get the same placeholder, and the page
+ * that made one is remembered in `scriptedImagePages`: what it renders from
+ * the response only appears after the request, so `snapshotStory` has to
+ * wait for it.
  */
 async function stubRemoteImage(route: Route): Promise<void> {
   const request = route.request();
-  const { hostname, protocol } = new URL(request.url());
-  const isRemote =
-    (protocol === 'http:' || protocol === 'https:') &&
-    hostname !== 'localhost' &&
-    hostname !== '127.0.0.1';
+  const kind = classifyRemoteImageRequest(
+    request.url(),
+    request.resourceType(),
+  );
 
-  if (isRemote && request.resourceType() === 'image') {
-    await route.fulfill({ body: PLACEHOLDER_PNG, contentType: 'image/png' });
+  if (!kind) {
+    await route.continue();
 
     return;
   }
 
-  await route.continue();
+  if (kind === 'script') {
+    const page = request.frame().page();
+
+    scriptedImagePages.add(page);
+  }
+
+  await route.fulfill({
+    body: PLACEHOLDER_PNG,
+    contentType: 'image/png',
+    // A scripted cross-origin request is refused without it.
+    headers: { 'access-control-allow-origin': '*' },
+  });
+}
+
+/** Pages whose current story fetched a remote image from script. */
+const scriptedImagePages = new WeakSet<Page>();
+
+/** The DOM counts as settled after this long without a mutation. */
+const SETTLE_QUIET_MS = 150;
+/** Upper bound, so a story that never stops mutating cannot stall the run. */
+const SETTLE_CAP_MS = 3000;
+
+/**
+ * Resolves once the DOM has gone `SETTLE_QUIET_MS` without a mutation.
+ *
+ * Passed to the page as source text, not as a function: the TypeScript loader
+ * wraps named functions in a `__name` helper that does not exist in the page.
+ */
+const SETTLE_SOURCE = `new Promise((resolve) => {
+  let quiet;
+  const finish = () => {
+    observer.disconnect();
+    clearTimeout(quiet);
+    clearTimeout(cap);
+    resolve();
+  };
+  const observer = new MutationObserver(() => {
+    clearTimeout(quiet);
+    quiet = setTimeout(finish, ${SETTLE_QUIET_MS});
+  });
+  const cap = setTimeout(finish, ${SETTLE_CAP_MS});
+
+  observer.observe(document.body, {
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  quiet = setTimeout(finish, ${SETTLE_QUIET_MS});
+})`;
+
+/**
+ * Wait until the story has rendered what it built from a fetched image.
+ *
+ * React's Upload Playground shows `Loading...` until its `fetch()` resolves
+ * and Angular's shows nothing, so the two were snapshotted in different
+ * states: React at the placeholder, Angular (whose empty root kept the
+ * harness waiting) at the loaded list. Only stories that made such a request
+ * pay for this wait; every other story is snapshotted exactly as before.
+ */
+async function settleAfterScriptedImage(page: Page): Promise<void> {
+  // A request made from an effect is issued just after the first paint.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
+
+  if (!scriptedImagePages.has(page)) return;
+
+  await page.evaluate(SETTLE_SOURCE);
 }
 
 async function snapshotStory(
@@ -159,6 +236,7 @@ async function snapshotStory(
   baseUrl: string,
   storyId: string,
 ): Promise<NormalizedNode | null> {
+  scriptedImagePages.delete(page);
   await page.goto(
     `${baseUrl}/iframe.html?id=${encodeURIComponent(storyId)}&viewMode=story`,
     {
@@ -194,6 +272,7 @@ async function snapshotStory(
     { timeout: 15000 },
   );
   await page.evaluate(() => document.fonts.ready);
+  await settleAfterScriptedImage(page);
   // An image that is still loading has no intrinsic size yet, so its box —
   // and every ancestor sized by it — depends on how far the request got.
   // Wait for each one to load or fail (capped, so a hung request cannot stall
