@@ -929,6 +929,61 @@ export const ReadOnly: Story = {
 };
 
 // ──────────────────────────────────────────────
+//  16. CaseSensitivity
+// ──────────────────────────────────────────────
+
+const caseSensitiveOptions: DropdownOption[] = [
+  { id: 'colorado', name: 'Colorado' },
+  { id: 'connecticut', name: 'Connecticut' },
+  { id: 'virginia', name: 'Virginia' },
+  { id: 'west-virginia', name: 'West Virginia' },
+];
+
+@Component({
+  selector: 'story-autocomplete-case-sensitivity',
+  standalone: true,
+  imports: [FormsModule, MznAutocomplete, MznTag],
+  template: `
+    <div
+      style="display: inline-grid; grid-template-columns: repeat(2, 320px); gap: 16px; align-items: start;"
+    >
+      <div style="display: grid; gap: 8px;">
+        <span mznTag type="static" [label]="'預設：不分大小寫'"></span>
+        <div
+          mznAutocomplete
+          [options]="options"
+          placeholder="輸入 vir 也找得到 Virginia"
+          [(ngModel)]="insensitiveSelection"
+        ></div>
+      </div>
+      <div style="display: grid; gap: 8px;">
+        <span mznTag type="static" [label]="'caseSensitive'"></span>
+        <div
+          mznAutocomplete
+          [caseSensitive]="true"
+          [options]="options"
+          placeholder="需輸入 Vir 才找得到"
+          [(ngModel)]="sensitiveSelection"
+        ></div>
+      </div>
+    </div>
+  `,
+})
+class CaseSensitivityStoryComponent {
+  readonly options = caseSensitiveOptions;
+  insensitiveSelection = '';
+  sensitiveSelection = '';
+}
+
+export const CaseSensitivity: Story = {
+  parameters: { controls: { disable: true } },
+  decorators: [moduleMetadata({ imports: [CaseSensitivityStoryComponent] })],
+  render: () => ({
+    template: `<story-autocomplete-case-sensitivity />`,
+  }),
+};
+
+// ──────────────────────────────────────────────
 //  6. OverflowStrategy
 // ──────────────────────────────────────────────
 
@@ -1847,60 +1902,5 @@ export const SearchTextControlRef: Story = {
   ],
   render: () => ({
     template: `<story-autocomplete-search-text-control />`,
-  }),
-};
-
-// ──────────────────────────────────────────────
-//  16. CaseSensitivity
-// ──────────────────────────────────────────────
-
-const caseSensitiveOptions: DropdownOption[] = [
-  { id: 'colorado', name: 'Colorado' },
-  { id: 'connecticut', name: 'Connecticut' },
-  { id: 'virginia', name: 'Virginia' },
-  { id: 'west-virginia', name: 'West Virginia' },
-];
-
-@Component({
-  selector: 'story-autocomplete-case-sensitivity',
-  standalone: true,
-  imports: [FormsModule, MznAutocomplete, MznTag],
-  template: `
-    <div
-      style="display: inline-grid; grid-template-columns: repeat(2, 320px); gap: 16px; align-items: start;"
-    >
-      <div style="display: grid; gap: 8px;">
-        <span mznTag type="static" [label]="'預設：不分大小寫'"></span>
-        <div
-          mznAutocomplete
-          [options]="options"
-          placeholder="輸入 vir 也找得到 Virginia"
-          [(ngModel)]="insensitiveSelection"
-        ></div>
-      </div>
-      <div style="display: grid; gap: 8px;">
-        <span mznTag type="static" [label]="'caseSensitive'"></span>
-        <div
-          mznAutocomplete
-          [caseSensitive]="true"
-          [options]="options"
-          placeholder="需輸入 Vir 才找得到"
-          [(ngModel)]="sensitiveSelection"
-        ></div>
-      </div>
-    </div>
-  `,
-})
-class CaseSensitivityStoryComponent {
-  readonly options = caseSensitiveOptions;
-  insensitiveSelection = '';
-  sensitiveSelection = '';
-}
-
-export const CaseSensitivity: Story = {
-  parameters: { controls: { disable: true } },
-  decorators: [moduleMetadata({ imports: [CaseSensitivityStoryComponent] })],
-  render: () => ({
-    template: `<story-autocomplete-case-sensitivity />`,
   }),
 };
