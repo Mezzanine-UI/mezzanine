@@ -163,6 +163,19 @@ Angular output 名稱必須跟 React 對齊（去掉 `on` 前綴、lowerCamelCas
 | date-time-picker | **api** | input | fadeProps | — | React 用 react-transition-group... Angular 用 CSS transition，無同等抽象 | 2026-04-11 |
 ```
 
+### 4. 函式型別的 `xxxOnYyy` callback → output `xxxYyy`
+
+React 有少數 callback 不叫 `onXxxYyy`，而是把 `On` 夾在中間：`bottomOnPrimaryActionClick`、`filterAreaOnSelect`、`supportingActionOnClick`、`personalActionOnClick`。Angular 一律宣告成去掉 `On` 的 output，和其他 callback 的慣例一致：
+
+```ts
+// React: bottomOnPrimaryActionClick?: VoidFunction
+readonly bottomPrimaryActionClick = output<void>();
+```
+
+**看型別，不看名稱。** 名稱形狀相同但型別是布林的 prop 仍然是同名 input，不適用這條：`toggleCheckedOnClick`、`disableOnNext`、`closeOnSelect`、`disableCloseOnEscapeKeyDown`、`disableCloseOnBackdropClick`。
+
+parity harness 對 Angular 目標內建這條對應（`tools/parity/api.ts` 的 `onCallbackOutputName`），所以不需要、也不可以為它寫 `DEVIATIONS.md` 列。Vue 不適用：Vue 把這些 callback 宣告成與 React 同名的 prop。
+
 ## 新元件 / 重構 checklist
 
 1. **打開 React `Xxx.tsx`**，讀 `export interface XxxProps`
@@ -173,7 +186,7 @@ Angular output 名稱必須跟 React 對齊（去掉 `on` 前綴、lowerCamelCas
    - 必要的 `[attr.xxx]: null` host 綁定（避免 input 名稱洩漏為 HTML 屬性）
 4. **內部 `computed`** 以 flat 覆寫 bundle 的語意合併
 5. **Output 去 `on` 前綴**對齊 React
-6. **例外處理**：`prefix`/`suffix` content projection、`xxxRef` ViewChild、無對應 lib 寫 deviation
+6. **例外處理**：`prefix`/`suffix` content projection、`xxxRef` ViewChild、無對應 lib 寫 deviation、函式型別的 `xxxOnYyy` 宣告成 output `xxxYyy`
 7. **Stories 更新**：可用 flat 或 hoist 的 bundle 寫法，禁止 inline object literal
 8. **JSDoc `@example`** 示範使用方式
 9. **跑 `npm run parity -- <comp>`** 確認 diff 歸零（除了已寫 deviation 的）
