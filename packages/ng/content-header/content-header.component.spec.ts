@@ -375,3 +375,149 @@ describe('MznContentHeader button types (as React)', () => {
     ).toBe('button');
   });
 });
+
+// ─── Empty wrappers (as React) ─────────────────────────────────────────────
+
+@Component({
+  standalone: true,
+  imports: [MznContentHeader],
+  template: `
+    <header
+      mznContentHeader
+      [showBackButton]="showBackButton"
+      [size]="size"
+      title="Title"
+    >
+      @if (withBackButton) {
+        <a contentHeaderBackButton class="back" href="/">Back</a>
+      }
+      @if (withUtilities) {
+        <div contentHeaderUtilities class="utility">Utility</div>
+      }
+    </header>
+  `,
+})
+class LateSlotsHostComponent {
+  showBackButton = false;
+  size: ContentHeaderSize = 'main';
+  withBackButton = false;
+  withUtilities = false;
+}
+
+@Component({
+  standalone: true,
+  imports: [MznContentHeader],
+  template: `
+    <header mznContentHeader [showBackButton]="showBackButton" title="Title">
+      <div contentHeaderActions>Actions</div>
+    </header>
+  `,
+})
+class NoSlotsHostComponent {
+  showBackButton = false;
+}
+
+describe('MznContentHeader empty wrappers (as React)', () => {
+  const backButton = '.mzn-content-header__back-button';
+  const utilities = '.mzn-content-header__utilities';
+
+  async function render<T>(
+    type: new () => T,
+    setup: (host: T) => void = () => undefined,
+  ): Promise<{
+    el: HTMLElement;
+    update: (change: (host: T) => void) => Promise<void>;
+  }> {
+    TestBed.configureTestingModule({ imports: [type] });
+
+    const fixture = TestBed.createComponent(type);
+
+    setup(fixture.componentInstance);
+    // The wrappers are dropped after render (afterRenderEffect), which runs
+    // on an application tick.
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    return {
+      el: fixture.nativeElement as HTMLElement,
+      update: async (change): Promise<void> => {
+        change(fixture.componentInstance);
+        fixture.changeDetectorRef.markForCheck();
+        await fixture.whenStable();
+      },
+    };
+  }
+
+  it('should render neither wrapper when nothing is projected', async () => {
+    const { el } = await render(NoSlotsHostComponent);
+
+    expect(el.querySelector(backButton)).toBeNull();
+    expect(el.querySelector(utilities)).toBeNull();
+  });
+
+  it('should make the text group the first child of the title area', async () => {
+    const { el } = await render(NoSlotsHostComponent);
+    const titleArea = el.querySelector('.mzn-content-header__title-area');
+
+    expect(titleArea?.firstElementChild?.className).toBe(
+      'mzn-content-header__text-group',
+    );
+  });
+
+  it('should render the back-button wrapper for showBackButton', async () => {
+    const { el } = await render(NoSlotsHostComponent, (host) => {
+      host.showBackButton = true;
+    });
+
+    expect(el.querySelector(`${backButton} button`)).not.toBeNull();
+    expect(el.querySelector(utilities)).toBeNull();
+  });
+
+  it('should render the back-button wrapper once showBackButton turns on', async () => {
+    const { el, update } = await render(NoSlotsHostComponent);
+
+    await update((host) => {
+      host.showBackButton = true;
+    });
+
+    expect(el.querySelector(`${backButton} button`)).not.toBeNull();
+  });
+
+  it('should render the back-button wrapper for a projected back button', async () => {
+    const { el } = await render(LateSlotsHostComponent, (host) => {
+      host.withBackButton = true;
+    });
+
+    expect(el.querySelector(`${backButton} .back`)).not.toBeNull();
+  });
+
+  it('should render the utilities wrapper for projected utilities', async () => {
+    const { el } = await render(LateSlotsHostComponent, (host) => {
+      host.withUtilities = true;
+    });
+
+    expect(el.querySelector(`${utilities} .utility`)).not.toBeNull();
+  });
+
+  // A consumer `@if` leaves an anchor behind, so content can still arrive.
+  it('should show slots that are projected later', async () => {
+    const { el, update } = await render(LateSlotsHostComponent);
+
+    await update((host) => {
+      host.withBackButton = true;
+      host.withUtilities = true;
+    });
+
+    expect(el.querySelector(`${backButton} .back`)).not.toBeNull();
+    expect(el.querySelector(`${utilities} .utility`)).not.toBeNull();
+  });
+
+  it('should render no back-button wrapper in sub size', async () => {
+    const { el } = await render(LateSlotsHostComponent, (host) => {
+      host.size = 'sub';
+      host.withBackButton = true;
+    });
+
+    expect(el.querySelector(backButton)).toBeNull();
+  });
+});
