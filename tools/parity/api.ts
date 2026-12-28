@@ -1193,23 +1193,83 @@ function findFcTypeAnnotation(file: string, pascalName: string): string | null {
   return null;
 }
 
+/**
+ * The text between the parentheses of the call that opens at or after `from`,
+ * skipping a leading generic argument list. `=>` inside the generics is not a
+ * closing bracket.
+ */
+function callArguments(text: string, from: number): string {
+  let i = from;
+
+  if (text[i] === '<') {
+    let depth = 0;
+
+    for (; i < text.length; i += 1) {
+      if (text[i] === '<') depth += 1;
+      else if (text[i] === '>' && text[i - 1] !== '=') depth -= 1;
+      if (depth === 0) break;
+    }
+    i += 1;
+  }
+  while (/\s/.test(text[i] ?? '')) i += 1;
+  if (text[i] !== '(') return '';
+
+  const open = i;
+  let depth = 0;
+
+  for (; i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') depth -= 1;
+    if (depth === 0) break;
+  }
+
+  return text.slice(open + 1, i);
+}
+
+/**
+ * The binding name a declaration is exposed under: its alias, if it has one.
+ * A lone string argument is an alias only for a decorator (`@Input('alias')`);
+ * for a signal input it is the default value.
+ */
+function exposedName(
+  fieldName: string,
+  args: string,
+  form: 'decorator' | 'signal',
+): string {
+  const alias =
+    args.match(/\balias\s*:\s*['"`]([^'"`]+)['"`]/) ??
+    (form === 'decorator' ? args.match(/^\s*['"`]([^'"`]+)['"`]\s*$/) : null);
+
+  return alias ? alias[1] : fieldName;
+}
+
 export function extractAngularApi(file: string): ApiSet {
   const text = readFileSync(file, 'utf-8');
   const inputs = new Set<string>();
   const outputs = new Set<string>();
 
-  const decoratorRe = /@(Input|Output)\s*\([^)]*\)\s*(?:readonly\s+)?(\w+)/g;
+  // Templates bind to the alias, not to the class field: `externalValue =
+  // input(…, { alias: 'value' })` is the `value` input. Reporting the field
+  // name made MznInput look like it lacked `value` and had an extra one.
+  const decoratorRe = /@(Input|Output)\s*\(([^)]*)\)\s*(?:readonly\s+)?(\w+)/g;
   for (const m of text.matchAll(decoratorRe)) {
-    const [, kind, name] = m;
-    (kind === 'Input' ? inputs : outputs).add(name);
+    const [, kind, args, name] = m;
+    (kind === 'Input' ? inputs : outputs).add(
+      exposedName(name, args, 'decorator'),
+    );
   }
 
   const signalRe =
-    /(?:readonly\s+)?(\w+)\s*=\s*(input(?:\.required)?|model(?:\.required)?|output)\s*[<(]/g;
+    /(?:readonly\s+)?(\w+)\s*=\s*(input(?:\.required)?|model(?:\.required)?|output)\s*(?=[<(])/g;
   for (const m of text.matchAll(signalRe)) {
-    const [, name, kind] = m;
-    if (kind.startsWith('output')) outputs.add(name);
-    else inputs.add(name);
+    const [whole, name, kind] = m;
+    const exposed = exposedName(
+      name,
+      callArguments(text, (m.index ?? 0) + whole.length),
+      'signal',
+    );
+    if (kind.startsWith('output')) outputs.add(exposed);
+    else inputs.add(exposed);
   }
   // Inputs and outputs re-exported from a host directive are part of the
   // component's public API too: `hostDirectives: [{ directive, inputs: ['a',
