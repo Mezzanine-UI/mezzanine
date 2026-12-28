@@ -125,7 +125,7 @@
 
 | 元件                     | 匯入名稱                   | 說明                                                                  |
 | ------------------------ | -------------------------- | --------------------------------------------------------------------- |
-| InlineMessage            | `InlineMessage`            | 行內訊息提示，支援 success / warning / error / info 嚴重程度          |
+| InlineMessage            | `InlineMessage`            | 行內訊息提示，支援 info / warning / error，`multiline` 可讓內容換行   |
 | InlineMessageGroup       | `InlineMessageGroup`       | 多則行內訊息的群組顯示                                                |
 | Message                  | `Message`                  | 全域訊息通知，從頁面頂部彈出，自動消失                                |
 | Modal                    | `Modal`                    | 對話框，使用 Portal 渲染在 DOM 外層，包含 Header、Body、Footer 子元件 |

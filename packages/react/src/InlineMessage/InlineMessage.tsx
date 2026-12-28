@@ -31,6 +31,13 @@ export interface InlineMessageProps
    */
   icon?: IconDefinition;
   /**
+   * Whether the content wraps onto several lines when it is longer than the
+   * space available. By default it stays on one line and is truncated with
+   * an ellipsis.
+   * @default false
+   */
+  multiline?: boolean;
+  /**
    * Called when user clicks the close button.
    */
   onClose?: () => void;
@@ -46,6 +53,9 @@ export interface InlineMessageProps
  * Use `InlineMessage` directly in your layout to display contextual feedback,
  * and provide `onClose` callback when you need to react to dismiss events.
  *
+ * Content stays on one line and is truncated with an ellipsis; pass
+ * `multiline` to let it wrap, e.g. for server messages of unknown length.
+ *
  * The root element defaults to `role="status"` with `aria-live="polite"` and
  * spreads any other DOM prop you pass. Both defaults are overridable — pass
  * `aria-live="assertive"` when a failure needs to interrupt rather than queue.
@@ -56,6 +66,9 @@ export interface InlineMessageProps
  *
  * // 一般提示（排隊播報）
  * <InlineMessage content="已儲存草稿" severity="info" />
+ *
+ * // 長度未知的訊息，允許換行
+ * <InlineMessage content={serverMessage} multiline severity="error" />
  *
  * // 破壞性操作失敗，需要插播
  * <InlineMessage
@@ -70,7 +83,15 @@ function InlineMessage({
   ref,
   ...props
 }: InlineMessageProps & RefAttributes<HTMLDivElement>) {
-  const { content, className, icon, onClose, severity, ...rest } = props;
+  const {
+    content,
+    className,
+    icon,
+    multiline = false,
+    onClose,
+    severity,
+    ...rest
+  } = props;
   const [visible, setVisible] = useState(true);
 
   const handleClose = useCallback(() => {
@@ -108,7 +129,12 @@ function InlineMessage({
         aria-live="polite"
         role="status"
         {...rest}
-        className={cx(classes.host, classes.severity(severity), className)}
+        className={cx(
+          classes.host,
+          classes.severity(severity),
+          { [classes.multiline]: multiline },
+          className,
+        )}
       >
         <div className={classes.contentContainer}>
           {iconNode}

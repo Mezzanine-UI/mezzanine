@@ -16,8 +16,9 @@ describe('<InlineMessageGroup />', () => {
     render(<InlineMessageGroup ref={ref} />),
   );
 
-  describeHostElementClassNameAppendable(inlineMessageGroupPrefix, (className) =>
-    render(<InlineMessageGroup className={className} />),
+  describeHostElementClassNameAppendable(
+    inlineMessageGroupPrefix,
+    (className) => render(<InlineMessageGroup className={className} />),
   );
 
   it('should render items via props', () => {
@@ -36,6 +37,26 @@ describe('<InlineMessageGroup />', () => {
     );
 
     expect(getByText(message)).toBeInstanceOf(HTMLElement);
+  });
+
+  it('should forward multiline to each item', () => {
+    const { getHostHTMLElement } = render(
+      <InlineMessageGroup
+        items={[
+          { key: 'a', severity: 'info', content: 'A', multiline: true },
+          { key: 'b', severity: 'warning', content: 'B' },
+        ]}
+      />,
+    );
+    const messages = Array.from(
+      getHostHTMLElement().querySelectorAll('.mzn-inline-message'),
+    );
+
+    expect(
+      messages.map((el) =>
+        el.classList.contains('mzn-inline-message--multiline'),
+      ),
+    ).toEqual([true, false]);
   });
 
   it('should trigger onItemClose when message closes', () => {
@@ -75,4 +96,3 @@ describe('<InlineMessageGroup />', () => {
     ).toBeTruthy();
   });
 });
-
