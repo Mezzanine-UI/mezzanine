@@ -44,6 +44,21 @@ class TestHostComponent {
 })
 class OverriddenLiveRegionHost {}
 
+/** Consumer opting into wrapping content. */
+@Component({
+  standalone: true,
+  imports: [MznInlineMessage],
+  template: `
+    <div
+      mznInlineMessage
+      content="Long message"
+      severity="error"
+      [multiline]="true"
+    ></div>
+  `,
+})
+class MultilineHost {}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ReturnType<typeof TestBed.createComponent<TestHostComponent>>;
   host: TestHostComponent;
@@ -105,6 +120,30 @@ describe('MznInlineMessage', () => {
     expect(el.getAttribute('role')).toBe('status');
     expect(el.getAttribute('aria-live')).toBe('polite');
   });
+  describe('input: multiline', () => {
+    it('should keep the single-line layout by default', () => {
+      const { fixture } = createFixture();
+      const el = fixture.nativeElement.querySelector('.mzn-inline-message');
+
+      expect(el.classList.contains('mzn-inline-message--multiline')).toBe(
+        false,
+      );
+    });
+
+    it('should add the multiline class when multiline is set', () => {
+      const fixture = TestBed.createComponent(MultilineHost);
+
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement.querySelector(
+        '[mznInlineMessage]',
+      ) as HTMLElement;
+
+      expect(el.classList.contains('mzn-inline-message--multiline')).toBe(true);
+      expect(el.hasAttribute('multiline')).toBe(false);
+    });
+  });
+
   describe('live region', () => {
     it('should default to a polite status region', () => {
       const { fixture } = createFixture();

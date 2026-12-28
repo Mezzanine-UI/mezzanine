@@ -118,6 +118,39 @@ describe('<InlineMessage />', () => {
     });
   });
 
+  describe('prop: multiline', () => {
+    it('should keep the single-line layout by default', () => {
+      const { getHostHTMLElement } = render(
+        <InlineMessage content="Message" severity="info" />,
+      );
+      const element = getHostHTMLElement();
+
+      expect(
+        element.classList.contains('mzn-inline-message--multiline'),
+      ).toBeFalsy();
+    });
+
+    it('should add the multiline class if multiline=true', () => {
+      const { getHostHTMLElement } = render(
+        <InlineMessage content="Message" multiline severity="info" />,
+      );
+      const element = getHostHTMLElement();
+
+      expect(
+        element.classList.contains('mzn-inline-message--multiline'),
+      ).toBeTruthy();
+    });
+
+    it('should not forward multiline to the DOM as an attribute', () => {
+      const { getHostHTMLElement } = render(
+        <InlineMessage content="Message" multiline severity="info" />,
+      );
+      const element = getHostHTMLElement();
+
+      expect(element.hasAttribute('multiline')).toBeFalsy();
+    });
+  });
+
   describe('prop: onClose', () => {
     it('should render close button when severity is info', () => {
       const { getByRole } = render(

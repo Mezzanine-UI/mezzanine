@@ -16,6 +16,9 @@ import type { InlineMessageProps } from './inline-message.types';
  *
  * 直接放進版面中呈現情境回饋，需要在關閉時反應請監聽 `close`。
  *
+ * 內容預設維持單行並以刪節號截斷；長度未知的訊息（例如伺服器錯誤）可傳
+ * `multiline` 讓內容換行。
+ *
  * 根元素預設帶 `role="status"` 與 `aria-live="polite"`，其餘屬性會原樣轉發；
  * 兩個預設值都可覆寫 — 失敗訊息需要插播時請傳 `aria-live="assertive"`。
  *
@@ -64,7 +67,9 @@ const fadeEasing = {
 const icon = computed(() => props.icon ?? inlineMessageIcons[props.severity]);
 
 const hostClasses = computed((): string =>
-  clsx(classes.host, classes.severity(props.severity)),
+  clsx(classes.host, classes.severity(props.severity), {
+    [classes.multiline]: props.multiline,
+  }),
 );
 
 function handleClose(): void {
