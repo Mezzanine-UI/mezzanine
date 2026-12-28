@@ -1,136 +1,146 @@
 #!/usr/bin/env node
 /**
- * Static check: React and Vue story files agree on `title` and on the set and
- * order of exported stories.
+ * Static check: React and a port's story files agree on `title` and on the
+ * set and order of exported stories.
  *
  * The browser harness already reports missing/extra stories, but only after
  * booting two Storybooks and driving Playwright. This runs in under a second
  * and is meant to gate that slow path — a missing story is a spec violation
- * (rule R6: the two Storybooks must present identical scenarios), not
- * something to discover five minutes into a parity run.
+ * (rule R6: the Storybooks must present identical scenarios), not something
+ * to discover five minutes into a parity run.
  *
- * React stories without a Vue counterpart are not errors: they are simply
+ * React stories without a counterpart file are not errors: they are simply
  * not ported yet.
  *
- * Usage:  node tools/parity/check-story-parity.mjs
+ * Usage:
+ *   node tools/parity/check-story-parity.mjs               Vue (runs in CI)
+ *   node tools/parity/check-story-parity.mjs --target ng   Angular (local
+ *     only until the stories it reports are ported; see WP-80)
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  compareStories,
+  parseStories,
+  unportedStories,
+} from './story-parity.mjs';
 import { repoRoot, report, walk } from './vue-fs.mjs';
 
-const TITLE = /title:\s*['"`]([^'"`]+)['"`]/;
-const COMPONENT = /^\s*component:\s*\S/m;
-const ARGS = /^\s*args:\s*\S/m;
-const EXPORT_CONST = /^export\s+const\s+([A-Za-z_$][\w$]*)/gm;
+/**
+ * Angular-only stories kept on purpose (decision D-18). Each demonstrates
+ * something only Angular has, so React has nothing to mirror.
+ */
+const ANGULAR_ONLY = {
+  /** Whole titles with no React counterpart. */
+  titles: new Set([
+    // `packages/ng/picker`: the shared picker internals, shown for Angular
+    // maintainers. The browser harness never sees it; this is its only record.
+    'Internal/Picker',
+  ]),
+  /** Extra stories under a title React also has. */
+  stories: {
+    // ControlValueAccessor with `ngModel` / `formControl`.
+    'Data Entry/Input': ['FormBinding'],
+  },
+};
 
-function readStories(file) {
-  const src = readFileSync(file, 'utf8');
-  const title = src.match(TITLE)?.[1] ?? null;
-  const names = [...src.matchAll(EXPORT_CONST)].map((m) => m[1]);
+const TARGETS = {
+  vue: {
+    checkComponent: true,
+    deviationsFile: 'DEVIATIONS-VUE.md',
+    label: 'Vue',
+    onlyStories: {},
+    onlyTitles: new Set(),
+    root: 'packages/vue',
+  },
+  ng: {
+    checkComponent: false,
+    deviationsFile: 'DEVIATIONS.md',
+    label: 'Angular',
+    onlyStories: ANGULAR_ONLY.stories,
+    onlyTitles: ANGULAR_ONLY.titles,
+    root: 'packages/ng',
+  },
+};
 
-  return {
-    args: ARGS.test(src),
-    component: COMPONENT.test(src),
-    file,
-    title,
-    names,
-  };
+function parseTarget(argv) {
+  const index = argv.indexOf('--target');
+  const inline = argv.find((a) => a.startsWith('--target='));
+
+  if (index === -1 && !inline) return 'vue';
+
+  const id = inline ? inline.slice('--target='.length) : argv[index + 1];
+
+  if (!Object.hasOwn(TARGETS, id)) {
+    console.error(`Unknown --target "${id}". Use one of: vue, ng.`);
+    process.exit(2);
+  }
+
+  return id;
 }
 
-const reactFiles = await walk(
-  resolve(repoRoot, 'packages/react/src'),
-  (n) => n.endsWith('.stories.tsx'),
+const target = TARGETS[parseTarget(process.argv.slice(2))];
+const read = (file) => ({ file, ...parseStories(readFileSync(file, 'utf8')) });
+
+const reactFiles = await walk(resolve(repoRoot, 'packages/react/src'), (n) =>
+  n.endsWith('.stories.tsx'),
 );
 // `_`-prefixed directories (`_internal`, `_smoke`) are not ported components
 // and have no React counterpart by design.
-const vueFiles = (
-  await walk(resolve(repoRoot, 'packages/vue'), (n) => n.endsWith('.stories.ts'))
+const portFiles = (
+  await walk(resolve(repoRoot, target.root), (n) => n.endsWith('.stories.ts'))
 ).filter((f) => !/\/_[^/]*\//.test(f));
+
+const deviationsPath = resolve(repoRoot, target.deviationsFile);
+const unported = existsSync(deviationsPath)
+  ? unportedStories(readFileSync(deviationsPath, 'utf8'))
+  : new Set();
 
 const reactByTitle = new Map();
 
 for (const file of reactFiles) {
-  const entry = readStories(file);
+  const entry = read(file);
 
   if (entry.title) reactByTitle.set(entry.title, entry);
 }
 
 const problems = [];
 
-for (const file of vueFiles) {
-  const vue = readStories(file);
+for (const file of portFiles) {
+  const port = read(file);
 
-  if (!vue.title) {
+  if (!port.title) {
     problems.push({ file, reason: 'no `title` found in the story meta' });
     continue;
   }
 
-  const react = reactByTitle.get(vue.title);
+  if (target.onlyTitles.has(port.title)) continue;
+
+  const react = reactByTitle.get(port.title);
 
   if (!react) {
     problems.push({
       file,
       reason:
-        `title "${vue.title}" has no React counterpart. Story ids are derived ` +
+        `title "${port.title}" has no React counterpart. Story ids are derived ` +
         'from title + export name, so a title that differs by even one ' +
         'character makes every story of this component unpairable.',
     });
     continue;
   }
 
-  // A story that declares no `argTypes` of its own gets them from the meta's
-  // `component`, via docgen. Without it Storybook infers the control from the
-  // arg's value instead — `status: 'loading'` becomes a free-text control
-  // where React offers the union's radio — and the harness reports an [ARGS]
-  // diff for a scenario that is otherwise identical.
-  //
-  // Only stories with `args` are affected: the harness skips the argTypes
-  // comparison when neither side has any, which is also the case where the
-  // React `component` may have no Vue counterpart to name (Message's is the
-  // imperative object, not a component).
-  if (react.component && !vue.component && vue.args) {
-    problems.push({
-      file,
-      reason:
-        'the React meta declares `component` and this one does not, so ' +
-        "Storybook cannot derive this component's argTypes and falls back to " +
-        "inferring controls from the args' values",
-    });
-  }
+  const reasons = compareStories(react, port, {
+    allowedExtra: target.onlyStories[port.title] ?? [],
+    checkComponent: target.checkComponent,
+    label: target.label,
+    unported,
+  });
 
-  const missing = react.names.filter((n) => !vue.names.includes(n));
-  const extra = vue.names.filter((n) => !react.names.includes(n));
-
-  if (missing.length) {
-    problems.push({
-      file,
-      reason: `missing story export(s) present in React: ${missing.join(', ')}`,
-    });
-  }
-
-  if (extra.length) {
-    problems.push({
-      file,
-      reason: `Vue-only story export(s) with no React counterpart: ${extra.join(', ')}`,
-    });
-  }
-
-  if (
-    !missing.length &&
-    !extra.length &&
-    react.names.join(',') !== vue.names.join(',')
-  ) {
-    problems.push({
-      file,
-      reason:
-        'story order differs from React, so the two Storybook sidebars will ' +
-        `not read the same.\n     react: ${react.names.join(', ')}\n     vue:   ${vue.names.join(', ')}`,
-    });
-  }
+  for (const reason of reasons) problems.push({ file, reason });
 }
 
 report(
-  `story parity check (${reactFiles.length} react / ${vueFiles.length} vue)`,
-  vueFiles.length,
+  `story parity check (${reactFiles.length} react / ${portFiles.length} ${target.label.toLowerCase()})`,
+  portFiles.length,
   problems,
 );
