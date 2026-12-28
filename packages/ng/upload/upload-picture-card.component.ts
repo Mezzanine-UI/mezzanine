@@ -81,6 +81,7 @@ export interface UploadPictureCardAriaLabels {
     '[class]': 'hostClasses()',
     '[attr.role]': '"group"',
     '[attr.aria-disabled]': 'disabled()',
+    '[attr.id]': 'id() ?? null',
     '[attr.tabindex]': 'hostTabIndex()',
     '(click)': 'onHostClick($event)',
     '(keydown)': 'onHostKeydown($event)',

@@ -52,6 +52,39 @@ function clickByLabel(card: HTMLElement, label: string): void {
   (card.querySelector(`[aria-label="${label}"]`) as HTMLElement).click();
 }
 
+@Component({
+  standalone: true,
+  imports: [MznUploadPictureCard],
+  template: `
+    <div mznUploadPictureCard [id]="id" status="done" [url]="url"></div>
+  `,
+})
+class IdHostComponent {
+  id: string | undefined = 'file-1';
+  url = 'https://example.com/photo.png';
+}
+
+function renderWithId(id: string | undefined): HTMLElement {
+  TestBed.configureTestingModule({ imports: [IdHostComponent] });
+
+  const fixture = TestBed.createComponent(IdHostComponent);
+
+  fixture.componentInstance.id = id;
+  fixture.detectChanges();
+
+  return fixture.nativeElement.querySelector('[mznUploadPictureCard]');
+}
+
+describe('MznUploadPictureCard id', () => {
+  it('should put the id on the root element, like React', () => {
+    expect(renderWithId('file-1').getAttribute('id')).toBe('file-1');
+  });
+
+  it('should render no id attribute when none is given', () => {
+    expect(renderWithId(undefined).hasAttribute('id')).toBe(false);
+  });
+});
+
 describe('MznUploadPictureCard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [TestHostComponent] });
