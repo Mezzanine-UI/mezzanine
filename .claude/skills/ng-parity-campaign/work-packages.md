@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,455（PR 584 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,417（WP-03 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -20,6 +20,7 @@
 | 2026-12-28 | WP-79                            | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
 | 2026-12-28 | WP-80                            | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
 | 2026-12-28 | upload 項目的 `id`（WP-42 浮出） | 584 | 6    | 0                  | 0                | 0        | 0    | 1,455 |
+| 2026-12-28 | WP-03                            | 585 | 39   | 0                  | 1                | 0        | 0    | 1,417 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -64,7 +65,7 @@
 | WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 進行中（PR 584；CI 那一步未做）  |
 | WP-01 | Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正                                                                                           | 階段 2 | 66   | S      | 可直接動工   | O-17（開工時提出，不擋本包）                                                                                                                                                                    | 無                                                                                         | 未開始                           |
 | WP-02 | Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修                                                                          | 階段 2 | 51   | M      | 部分可動工   | 無                                                                                                                                                                                              | WP-68（D-22：breadcrumb-1 的 35 筆由 MznPopper 元件層修正帶走，只影響這一部分）            | 未開始                           |
-| WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 585）                 |
 | WP-04 | MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走                                                                                       | 階段 2 | 40   | S      | 部分可動工   | 無                                                                                                                                                                                              | WP-41（D-25：群組內 MznTag 自己產生外層 span，multiple-date-picker-1 的 39 筆由它帶走）    | 未開始                           |
 | WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -189,7 +190,15 @@
 
 ### WP-03　ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 585，分支 `fix/ng-content-header-empty-wrappers`）
+- **結果（2026-12-28，baseline `c7578f55`，1,455 筆）**：整輪 1,455 → 1,417（+1 new、−39 resolved）。
+  - **歸零方式**：`section-1` 23 筆為**修正**（元件）；`page-header-2` 11 筆、`content-header-3` 1 筆、`description-2` 4 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
+  - **解開遮蔽（1 筆）**：page-header Default 的 `a[0]/span[0]@type`（React `button`、Angular 沒有）。React 把 `type="button"` 漏到返回鈕的 `span` 上，歸 WP-71（D-11：修 React）。Angular story 沒有手寫 `type`。
+  - **回歸**：0。**路徑位移**：0。
+  - **剩下的**：section 6、content-header 92、page-header 5、description 20，都是原本就在、屬於其他工作包的差異。
+  - **實作上與卡片不同的地方**：返回鈕的 wrapper 拆成兩個分支，`showBackButton` 的自動按鈕一個、投影內容一個。原因是 wrapper 內若留著元件自己的 `@if／@else`，Angular 會在裡面放一個註解錨點，`childNodes` 就永遠不是 0，偵測不到「沒有投影」。輸出的 DOM 不變。
+  - **已知限制（與 MznResultState 相同）**：偵測是單向的。使用端完全沒有寫 `[contentHeaderBackButton]`／`[contentHeaderUtilities]` 時 wrapper 被移除；寫在 `@if` 裡的，條件為假時 wrapper 仍會留著（空的），這一點與 React 不同，但內容之後出現時才有地方放。
+  - **驗證**：單元測試 29／29（新增 8 個；還原修正後 3 個失敗）；section、page-header 的 spec 一併通過。真實瀏覽器對照 React：Section Vertical 與 Content Vertical 兩個 story 的每個 ContentHeader，標題位移、動作區寬度（188.85／423.94／540.44px）、兩個 wrapper 是否存在都相同。`yarn check --templates` exit 0。沒有動到 core、react、vue，所以沒有跑 `yarn parity:vue:all`。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：39　**工作量**：M　**元件**：section, page-header, content-header, description
 - **Cluster**：`section-1`（23）、`page-header-2`（11）、`content-header-3`（1）、`description-2`（4）　**附錄**：`families/page-chrome.md`（`section-1`、`page-header-2`、`description-2`）、`families/content-header.md`（`content-header-3`）

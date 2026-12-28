@@ -3,7 +3,7 @@ import { QuestionOutlineIcon } from '@mezzanine-ui/icons';
 import { MznBadge } from '@mezzanine-ui/ng/badge';
 import { MznButton } from '@mezzanine-ui/ng/button';
 import { MznProgress } from '@mezzanine-ui/ng/progress';
-import { MznTag } from '@mezzanine-ui/ng/tag';
+import { MznTag, MznTagGroup } from '@mezzanine-ui/ng/tag';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznDescription } from './description.component';
 import { MznDescriptionContent } from './description-content.component';
@@ -21,6 +21,7 @@ export default {
         MznButton,
         MznProgress,
         MznTag,
+        MznTagGroup,
         MznTypography,
       ],
     }),
@@ -64,7 +65,7 @@ export const Playground: Story = {
         <div>
           <h3 mznTypography variant="h3" style="margin-bottom: 8px;">Tags</h3>
           <div mznDescription title="訂單標籤" widthType="narrow">
-            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+            <div mznTagGroup>
               <span mznTag label="快速" ></span>
               <span mznTag label="冷藏" ></span>
               <span mznTag label="特價" ></span>

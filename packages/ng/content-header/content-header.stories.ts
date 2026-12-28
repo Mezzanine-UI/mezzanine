@@ -56,10 +56,19 @@ export const MainSize: Story = {
         { id: '1', name: '重新整理' },
         { id: '2', name: '批次移除' },
       ] satisfies DropdownOption[],
+      mainOptions4: [
+        { id: '1', name: '匯出報表' },
+        { id: '2', name: '列印清單' },
+      ] satisfies DropdownOption[],
       onBackClick: (): void => {
         alert('返回商品列表');
       },
-      open: { mainMore1: false, mainMore2: false, mainMore3: false },
+      open: {
+        mainMore1: false,
+        mainMore2: false,
+        mainMore3: false,
+        mainMore4: false,
+      },
     },
     template: `
       <div style="display: grid; gap: 24px; max-width: 1280px;">
@@ -139,7 +148,9 @@ export const MainSize: Story = {
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="MenuIcon" [size]="16"></i></button>
-            <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
+            <div mznDropdown [anchor]="mainMore4" [open]="open.mainMore4" [options]="mainOptions4" placement="bottom-end" (close)="open.mainMore4 = false" (select)="open.mainMore4 = false">
+              <button #mainMore4 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore4 = !open.mainMore4"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
+            </div>
           </div>
         </header>
       </div>

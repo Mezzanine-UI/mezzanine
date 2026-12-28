@@ -1,5 +1,6 @@
 import {
   afterEveryRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,6 +8,8 @@ import {
   inject,
   input,
   output,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { contentHeaderClasses as classes } from '@mezzanine-ui/core/content-header';
 import { TypographySemanticType } from '@mezzanine-ui/system/typography';
@@ -82,8 +85,8 @@ export type ContentHeaderTitleComponent =
   template: `
     <span [class]="titleAreaClass">
       @if (size() === 'main') {
-        <span [class]="backButtonClass">
-          @if (showBackButton()) {
+        @if (showBackButton()) {
+          <span [class]="backButtonClass">
             <button
               mznButton
               type="button"
@@ -95,10 +98,12 @@ export type ContentHeaderTitleComponent =
             >
               <i mznIcon [icon]="chevronLeftIcon" [size]="16"></i>
             </button>
-          } @else {
+          </span>
+        } @else if (hasProjectedBackButton()) {
+          <span #backButtonWrapper [class]="backButtonClass">
             <ng-content select="[contentHeaderBackButton]" />
-          }
-        </span>
+          </span>
+        }
       }
       <span [class]="textGroupClass">
         @switch (resolvedTitleComponent()) {
@@ -181,9 +186,11 @@ export type ContentHeaderTitleComponent =
     <span [class]="actionAreaClass">
       <ng-content select="[contentHeaderFilter]" />
       <ng-content select="[contentHeaderActions]" />
-      <span [class]="utilitiesClass">
-        <ng-content select="[contentHeaderUtilities]" />
-      </span>
+      @if (hasProjectedUtilities()) {
+        <span #utilitiesWrapper [class]="utilitiesClass">
+          <ng-content select="[contentHeaderUtilities]" />
+        </span>
+      }
     </span>
   `,
 })
@@ -202,7 +209,37 @@ export class MznContentHeader {
         )
         .forEach((button) => button.setAttribute('type', 'button'));
     });
+
+    // React renders the back-button and utilities wrappers only when they
+    // have content. A wrapper with no child node at all had nothing projected
+    // into it: no element, and no control-flow anchor that could add one
+    // later. An empty wrapper is still a flex item, so it costs a gap.
+    afterRenderEffect(() => {
+      if (this.backButtonWrapperRef()?.nativeElement.childNodes.length === 0) {
+        this.hasProjectedBackButton.set(false);
+      }
+    });
+
+    afterRenderEffect(() => {
+      if (this.utilitiesWrapperRef()?.nativeElement.childNodes.length === 0) {
+        this.hasProjectedUtilities.set(false);
+      }
+    });
   }
+
+  private readonly backButtonWrapperRef = viewChild('backButtonWrapper', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  private readonly utilitiesWrapperRef = viewChild('utilitiesWrapper', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  /** Whether anything was projected into `[contentHeaderBackButton]`. */
+  protected readonly hasProjectedBackButton = signal(true);
+
+  /** Whether anything was projected into `[contentHeaderUtilities]`. */
+  protected readonly hasProjectedUtilities = signal(true);
 
   protected readonly actionAreaClass = classes.actionArea;
   protected readonly backButtonClass = classes.backButton;
