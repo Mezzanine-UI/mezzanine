@@ -252,6 +252,7 @@ function onZoomIn(event: MouseEvent): void {
 <template>
   <div
     v-if="!unsupported"
+    :id="id"
     :aria-disabled="disabled"
     :class="hostClasses"
     role="group"

@@ -217,6 +217,7 @@ const TOOLTIP_OPTIONS = { placement: 'bottom' as const };
   <div :class="hostClasses">
     <div
       v-bind="$attrs"
+      :id="id"
       :aria-disabled="disabled"
       :class="classes.container"
       role="group"
