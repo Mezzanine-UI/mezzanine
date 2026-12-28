@@ -99,11 +99,17 @@ $variant-hierarchy: (
     display: flex;
     align-items: center;
     gap: spacing.semantic-variable(gap, tight);
+
+    // A flex item defaults to `min-width: auto` and never gets narrower than
+    // its text, so the content's ellipsis could not apply and long content
+    // ran past the message box.
+    min-width: 0;
   }
 
   &__icon {
     color: var(--#{$prefix}-icon-color);
     font-size: spacing.semantic-variable(size, element, gentle);
+    flex-shrink: 0;
   }
 
   &__content {
@@ -111,6 +117,21 @@ $variant-hierarchy: (
     @include typography.overflow-ellipsis();
 
     color: var(--#{$prefix}-text-color);
+  }
+
+  &--multiline {
+    align-items: flex-start;
+
+    .#{$prefix}__content-container {
+      align-items: flex-start;
+    }
+
+    .#{$prefix}__content {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      white-space: normal;
+    }
   }
 
   @each $severity in $severities {

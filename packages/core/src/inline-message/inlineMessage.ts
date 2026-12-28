@@ -19,6 +19,7 @@ export const inlineMessageClasses = {
   icon: `${inlineMessagePrefix}__icon`,
   contentContainer: `${inlineMessagePrefix}__content-container`,
   content: `${inlineMessagePrefix}__content`,
+  multiline: `${inlineMessagePrefix}--multiline`,
   severity: (severity: InlineMessageSeverity) =>
     `${inlineMessagePrefix}--${severity}`,
 } as const;
