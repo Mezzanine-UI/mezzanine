@@ -4,21 +4,22 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,461（PR 584 的 WP-28、WP-42、WP-79 之後；見下方「進度紀錄」）。上升的 82 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,455（PR 584 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
 每個工作包合併時加一列。「修掉」與「浮出」分開記（WP-42 的 7 筆是修正 harness 的量測時機，不是修元件）；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
 
-| 日期       | 工作包 | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
-| ---------- | ------ | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
-| 2026-12-28 | WP-00  | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
-| 2026-12-28 | WP-29  | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
-| 2026-12-28 | WP-27  | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
-| 2026-12-28 | WP-28  | 584 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
-| 2026-12-28 | WP-42  | 584 | 7    | 0                  | 19               | 0        | 0    | 1,391 |
-| 2026-12-28 | WP-79  | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
-| 2026-12-28 | WP-80  | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
+| 日期       | 工作包                           | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
+| ---------- | -------------------------------- | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
+| 2026-12-28 | WP-00                            | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
+| 2026-12-28 | WP-29                            | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
+| 2026-12-28 | WP-27                            | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
+| 2026-12-28 | WP-28                            | 584 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
+| 2026-12-28 | WP-42                            | 584 | 7    | 0                  | 19               | 0        | 0    | 1,391 |
+| 2026-12-28 | WP-79                            | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
+| 2026-12-28 | WP-80                            | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
+| 2026-12-28 | upload 項目的 `id`（WP-42 浮出） | 584 | 6    | 0                  | 0                | 0        | 0    | 1,455 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -763,13 +764,14 @@
 - **結果（2026-12-28，baseline `4f1e8112`）**：upload 的報告 12 → 24（+19 new、−7 resolved），連跑三次結果相同。
   - **歸零方式**：`upload-2` 的 7 筆（Playground：React 被拍到 `Loading...`、Angular 被拍到清單）由 **harness 修正**歸零：兩邊現在都在清單渲染完之後才快照。這 7 筆是量測造成的，不是靠規則或 deviation 列蓋掉。
   - **解開遮蔽（19 筆，都是 Upload 清單的 DOM 第一次被比到）**：
-    - 檔案項目根節點的 `id` 屬性 6 筆（Basic 5、Playground 1）：React 把 `uploadFile.id` 傳給 `UploadItem`／`UploadPictureCard`，經 `...rest` 落到 DOM；Angular 沒有。**尚無工作包**，歸 Upload 家族（WP-48 或新增）。
+    - 檔案項目的 `id` 屬性 6 筆（Basic 5、Playground 1）：React 把 `uploadFile.id` 傳給 `UploadItem`／`UploadPictureCard`，經 `...rest` 落到 DOM；Angular 沒有。**已在同一個 PR 修掉**（見下方「同一個 PR 的元件修正」）。
     - 項目上圖示的 `--mzn-icon-cursor` 4 筆（React 是 `pointer`）：歸 WP-34（操作圖示依綁定決定是否可點）。
     - 按鈕的 `type` 7 筆（Angular 有 `type="button"`、React 沒有）：圖卡工具鈕 6 筆、Uploader 按鈕 1 筆，歸 WP-71（D-11：修 React 與 Vue）。
     - Uploader 按鈕內的標籤 1 筆（React `span`、Angular `p`）：**尚無工作包**，歸 Upload 家族。
     - Basic 提示清單的圖示 1 筆（React `dangerous-filled`、Angular `info-filled`）：story 對齊，可併入 WP-16。
   - **回歸**：0。**路徑位移**：0。
-  - **Vue 不再是 0**：`yarn parity:vue -- upload` 0 → 6，就是上面那 6 筆 `id` 屬性。Vue 把 `id` 宣告成 prop（`upload-item.types.ts:39`），所以它不會落到根節點（pitfall F16）。這是被同一個量測問題遮住的既有差異，不是這次改壞的；怎麼處理待擁有者決定（見 PR 584 的說明）。
+  - **Vue 一度不是 0**：`yarn parity:vue -- upload` 0 → 6，就是上面那 6 筆 `id` 屬性。Vue 把 `id` 宣告成 prop（`upload-item.types.ts:39`），所以它不會落到 DOM（pitfall F16）。這是被同一個量測問題遮住的既有差異。擁有者決定併進 PR 584 一起修，修完後 Vue 回到 0。
+  - **同一個 PR 的元件修正（2026-12-28，擁有者核可併入）**：Vue 與 Angular 的 UploadItem 把 `id` 輸出到內層的 `.container`（React 把 `...rest` 展在那裡），UploadPictureCard 輸出到根節點。Angular 的 MznUploadItem 另外清掉 host 上的 `id`，所以靜態寫的 `<div mznUploadItem id="x">` 現在 `id` 落在內層容器而不是 host。歸零方式：**修正**，6 筆；upload 的報告 24 → 18，Vue 的 upload、upload-item、upload-picture-card、uploader 都是 0。單元測試：Vue 4 個、Angular 5 個，修正前失敗。
   - **實作方式**：`tools/parity/remote-image.ts` 的 `classifyRemoteImageRequest` 判斷要不要回佔位圖：瀏覽器以圖片類型載入的遠端請求照舊；`fetch`／XHR 的遠端請求只有路徑副檔名是圖片時才攔，並補上 CORS 標頭。`compare.ts` 記下發過這種請求的頁面，只對這些頁面多等一步（DOM 連續 150ms 沒有變動，上限 3 秒），其他 story 的快照時機不變。Angular 的 Playground story 補上 `<div>Loading...</div>`（React 只有 Playground 有這個佔位，Basic 與 Preloaded 載入中是空的）。
   - **沒涵蓋到的**：Preloaded Image From Url 兩邊都用 `setTimeout(500)` 模擬載入，不是 fetch，harness 無從得知要等；它目前兩邊都在「載入中」被拍，清單的 DOM 仍然沒被比到。列為後續提案（O-19 的範圍）。
 - **階段**：階段 1 Harness 與規則
