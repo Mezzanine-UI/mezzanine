@@ -353,6 +353,15 @@
 - **必要測試**：`tools/parity/__tests__/`：寫明成員的列只抑制該成員；一列兩個名稱時兩筆都被抑制；沒有成員名稱的 API 列報錯；紀錄用的列不抑制任何 diff；Vue 目標的既有抑制不變。
 - **沒選**：沿用 React／Angular 欄並解析；改名拆成兩列；只有 Angular 用新格式；缺成員名稱時視為不抑制；刪除沒有對應 diff 的舊列。
 
+### D-32 CropperElement 的 `component`（2026-12-28，原 O-42）
+
+- **決定**：不列入 D-08 的白名單。改為收窄 React 與 Vue 的型別，拿掉 CropperElement 的 `component` prop，併入 WP-73；Angular 不動。
+- **背景**：React 的 `CropperElementComponent` 只有 `'canvas'` 一個合法值（`packages/react/src/Cropper/typings.ts:5`），`component` 套在外層 `div` 裡面的節點上（`CropperElement.tsx:1190`）；Vue 照樣鏡像（`packages/vue/cropper/cropper-element.vue:162`）；Angular 的 `[mznCropperElement]` host 對應外層 `div`，`<canvas>` 固定寫在樣板裡（`cropper-element.component.ts:92`）。這個 prop 在三套都換不了任何東西。
+- **理由**：採建議。根因在 React 的型別：只有一個合法值的多型 prop 沒有多型可言，性質與 D-11、D-12 相同；白名單可以維持「host 即根節點」這個客觀條件。
+- **後果**：動到已發行的 React 與 Vue 型別，寫了 `component="canvas"` 的使用端會出現 TypeScript 錯誤（這個寫法原本就等於沒寫）。cropper-element 的 `input.component` 留在報告上直到 WP-73；WP-28 的範圍縮為 3 筆，白名單定案為 Button、Typography、Cropper。
+- **注意**：外層 Cropper 的 `component`（`'div' | 'span'`）不在這題的範圍，它真的能換標籤，已由 D-08 的白名單處理。
+- **沒選**：仍列入白名單（白名單的定義要改成明列清單）；記一列精確 deviation。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -399,7 +408,6 @@
 | O-39 | React 有、Angular 已核可不移植的 story（`WithNextImageComponent`）要不要進 `yarn parity:stories` 的允許清單                                                                  | P-06           | 做 WP-80 的允許清單前               |
 | O-40 | 根目錄 `CLAUDE.md` 第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改（第 45 行已於 2026-12-28 決定，見 P-10）                                             | P-06           | WP-80 準備合併時                    |
 | O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                                        | D-21           | 做 WP-58 前                         |
-| O-42 | cropper-element 的 `component`（套在內層節點、型別只允許 `'canvas'`）要不要列進 D-08 的白名單                                                                                | D-08           | 做 WP-28 的 cropper-element 前      |
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                                 | D-25           | 做 WP-40 前，與 WP-41 的原型一起看  |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                                     | D-10           | 做 WP-56 前                         |
 | O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                              | D-12           | 做 WP-72 時提出（不擋該包）         |
@@ -408,7 +416,7 @@
 
 ### O-21 起各題的選項與後果
 
-O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42 於 2026-12-28 回答，移到 D-32）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -515,12 +523,6 @@ O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O
 - (B) 改成不能直接注入：編譯期就擋下，屬破壞性。
 - (C) 各自匯出專用的 token 或 service，並在文件寫明遷移方式：公開 API 變多。
 - 另一題：React 的 AlertBanner 也是自動掛載（`AlertBanner.tsx:371`），Angular 要使用端自己放 `<mzn-alert-banner-container />`。(A) 這次一併做；(B) 記到 `beyond-the-report.md` 的另表。
-
-**O-42 cropper-element 與 `component` 白名單**（React 的 `component` 套在外層 div 裡面的元素，型別只允許 `'canvas'`，`Cropper/typings.ts:5`）
-
-- (A) 仍列入白名單：1 筆歸零；白名單的定義要從「host 即根節點」改成明列清單。
-- (B) 不列入，收窄 React 與 Vue 的型別（只有一個合法值的多型 prop，性質接近 D-12）：動到已發行的 React 型別。
-- (C) 記一列精確 deviation：要等 WP-29。
 
 **O-43 counter 外層的 `<span>`**（React 的 TagGroup 會替 counter 包一層沒有 class 的 span）
 

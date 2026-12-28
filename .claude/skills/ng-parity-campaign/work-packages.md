@@ -4,17 +4,18 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,382（WP-29、WP-27 之後；見下方「進度紀錄」）。
+**目前總數**：1,379（WP-29、WP-27、WP-28 之後；見下方「進度紀錄」）。
 
 ## 進度紀錄
 
 每個工作包合併時加一列。「修掉」與「浮出」分開記；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
 
-| 日期       | 工作包 | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
-| ---------- | ------ | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
-| 2026-12-28 | WP-00  | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
-| 2026-12-28 | WP-29  | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
-| 2026-12-28 | WP-27  | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
+| 日期       | 工作包 | PR   | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
+| ---------- | ------ | ---- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
+| 2026-12-28 | WP-00  | —    | 0    | 0                  | 0                | 0        | 0    | 1,373 |
+| 2026-12-28 | WP-29  | 582  | 0    | 2                  | 25               | 1        | 0    | 1,396 |
+| 2026-12-28 | WP-27  | 583  | 0    | 14                 | 0                | 4        | 0    | 1,382 |
+| 2026-12-28 | WP-28  | 待開 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -25,14 +26,14 @@
 | 階段                                                           | 工作包數 | 筆數 | 可直接動工 |
 | -------------------------------------------------------------- | -------- | ---- | ---------- |
 | 階段 0 前置                                                    | 1        | 0    | 0          |
-| 階段 1 Harness 與規則                                          | 6        | 26   | 3          |
+| 階段 1 Harness 與規則                                          | 6        | 25   | 3          |
 | 階段 2 不必再問的 Angular 修正                                 | 28       | 724  | 15         |
 | 階段 3 共用根因                                                | 4        | 11   | 2          |
 | 階段 4 破壞性 API 批次（批 A 移除 deprecated 舊名）            | 5        | 66   | 1          |
 | 階段 4 破壞性 API 批次（批 B output 改名對齊 React）           | 5        | 41   | 1          |
 | 階段 4 破壞性 API 批次（批 C 移除自創 API、.observed、預設值） | 12       | 73   | 5          |
 | 階段 5 功能補齊                                                | 13       | 239  | 4          |
-| 階段 6 React／Vue 修正線                                       | 7        | 158  | 6          |
+| 階段 6 React／Vue 修正線                                       | 7        | 159  | 6          |
 | 階段 7 精確 deviation 列與收尾                                 | 5        | 35   | 2          |
 
 合計 86 個工作包、1373 筆。
@@ -51,9 +52,9 @@
 | 編號  | 標題                                                                                                                                                                                       | 階段   | 筆數 | 工作量 | 門檻         | 要問／要量測                                                                                                                                                                                    | 依賴                                                                                       | 狀態                             |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ---- | ------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
 | WP-00 | 前置：PR 578 合併後在 main 重錄 baseline，記錄 campaign 的正式起點                                                                                                                         | 階段 0 | 0    | S      | 動工前要問   | 向擁有者確認 PR 578 已合併到 main（外部前提，不是 O-xx）                                                                                                                                        | 無                                                                                         | 已完成（2026-12-28，無 PR）      |
-| WP-27 | Harness：Angular 目標把函式型別的 xxxOnYyy prop 對應到 output xxxYyy，並刪除卡片的 4 列粗粒度 deviation                                                                                    | 階段 1 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-29 沒有硬性先後；卡片的 4 列 deviation 由本包刪除）                              | 進行中（PR 583，疊在 PR 582 上） |
-| WP-28 | Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 component prop                                                                                                                | 階段 1 | 4    | S      | 部分可動工   | O-42（cropper-element 的 1 筆；規則與其餘 3 筆可直接動工）                                                                                                                                      | 無                                                                                         | 未開始                           |
-| WP-29 | Harness：DEVIATIONS.md 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias                                                                                              | 階段 1 | 1    | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 582）                 |
+| WP-27 | Harness：Angular 目標把函式型別的 xxxOnYyy prop 對應到 output xxxYyy，並刪除卡片的 4 列粗粒度 deviation                                                                                    | 階段 1 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-29 沒有硬性先後；卡片的 4 列 deviation 由本包刪除）                              | 已合併（PR 583）                 |
+| WP-28 | Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 component prop                                                                                                                | 階段 1 | 3    | S      | 可直接動工   | 無（O-42 已回答，見 D-32）                                                                                                                                                                      | 無                                                                                         | 進行中（全 3 筆完成，尚未開 PR） |
+| WP-29 | Harness：DEVIATIONS.md 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias                                                                                              | 階段 1 | 1    | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 582）                 |
 | WP-42 | Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位                                                                                     | 階段 1 | 7    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-16（JSON 原列；與階段順序相反，僅同檔衝突）                                             | 未開始                           |
 | WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 未開始                           |
 | WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 未開始                           |
@@ -127,7 +128,7 @@
 | WP-70 | React／Vue：Cascader 的輸入框補上 role="combobox" 與 aria-expanded                                                                                                                         | 階段 6 | 46   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-71 | React／Vue：非送出用途的 Button 補上 type="button"，並拿掉返回鈕 span 上的 type                                                                                                            | 階段 6 | 41   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-72 | React／Vue：收窄 AutoComplete、DatePicker、TimePicker、DateTimeRangePicker 型別上從未使用的 prop                                                                                           | 階段 6 | 25   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-73 | React／Vue：小型型別修正（Cropper、Radio segmentedStyle、DropdownItem sameWidth、AlertBanner），以及 Radio 的 name                                                                         | 階段 6 | 16   | M      | 部分可動工   | O-05（只擋 radio-2 的 1 筆，Radio 的 commit 動工前問；其餘 15 筆可直接動工）                                                                                                                    | 無                                                                                         | 未開始                           |
+| WP-73 | React／Vue：小型型別修正（Cropper、Radio segmentedStyle、DropdownItem sameWidth、AlertBanner），以及 Radio 的 name                                                                         | 階段 6 | 17   | M      | 部分可動工   | O-05（只擋 radio-2 的 1 筆，Radio 的 commit 動工前問；其餘 15 筆可直接動工）                                                                                                                    | 無                                                                                         | 未開始                           |
 | WP-74 | React：SelectTrigger 不再把 value 物件洩漏到 div；Vue 拿掉刻意重現的綁定，刪除 5 列 deviation                                                                                              | 階段 6 | 13   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-75 | React／Vue：DropdownItemCard 的 aria-disabled、Table 表頭欄位順序、TextField story 的 tabIndex、Transition 的 Collapse story                                                               | 階段 6 | 10   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-76 | React／Vue：單值 Slider 把手的 aria-label 不再帶「-1」                                                                                                                                     | 階段 6 | 7    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -520,7 +521,7 @@
 
 ### WP-27　Harness：Angular 目標把函式型別的 `xxxOnYyy` prop 對應到 output `xxxYyy`，並刪除卡片的 4 列粗粒度 deviation
 
-- **狀態**：進行中（PR 583，疊在 WP-29 的 PR 582 上）
+- **狀態**：已合併（PR 583，2026-12-28；合併前疊在 WP-29 的 PR 582 上）
 - **結果（2026-12-28，baseline `dc94a4a9`，即 WP-29 分支的 HEAD）**：整輪 `yarn parity:all --baseline` 為 +4 new、−18 resolved，總數 1,396 → 1,382；`yarn parity:vue:all` 仍為 0。
   - **歸零方式**：`drawer-2` 的 12 筆（6 個 `xxxOnYyy` input 與 6 個對應的 output）與 `page-footer-4` 的 2 筆（`supportingActionOnClick`／`supportingActionClick`）由**核可的 harness 規則**（D-08 第 1 條）歸零，共 14 筆。Angular 元件沒有改動。
   - **路徑位移（4 筆）**：modal 的 `input.auxiliaryContentOnChange`、`input.auxiliaryContentOnClick`、`input.passwordCheckedOnChange`、`input.passwordOnClick` 變成 `output.auxiliaryContentChange`、`output.auxiliaryContentClick`、`output.passwordCheckedChange`、`output.passwordClick`（+4／−4），由 WP-56 承接。
@@ -541,13 +542,20 @@
 
 ### WP-28　Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 `component` prop
 
-- **狀態**：未開始
+- **狀態**：進行中：規則與 button、typography、cropper 的 3 筆已完成（分支 `chore/parity-polymorphic-component`，PR 待開）。cropper-element 的 1 筆依 D-32 改由 WP-73 修 React 與 Vue 的型別，不再屬於本包。
+- **結果（2026-12-28，baseline `4f1e8112`，即 PR 582、583 合併後的 main）**：整輪 `yarn parity:all --baseline` 為 +0 new、−3 resolved，總數 1,382 → 1,379；`yarn parity:vue:all` 仍為 0。
+  - **歸零方式**：`button-2` 的 2 筆（button、typography 的 `input.component`）與 `cropper-2` 的 1 筆（cropper 的 `input.component`）由**核可的 harness 規則**（D-08 第 2 條）歸零，共 3 筆。Angular 元件沒有改動。typography 的報告因此變成 0 diff，這是靠規則而不是靠修正。
+  - **回歸**：0。**解開遮蔽**：0。**路徑位移**：0。
+  - **還留在報告上**：cropper-element 的 `input.component`（D-32：WP-73 收窄 React 與 Vue 的型別）、floating-button 的 `input.component`（WP-51 新增真正的 input）。
+  - **實作方式**：`tools/parity/api.ts` 的 `HOST_POLYMORPHIC_ROOTS`（Button、Cropper、Typography）與 `withoutHostPolymorphicProp`，只包在 `diffApi` 的 Angular 分支外層；Vue 分支不經過，`SKIP_PROP_NAMES` 沒有動。測試在 `tools/parity/__tests__/polymorphic-component.test.ts`。
+  - **SKILL**：規則已寫進 `architecting-angular-components/SKILL.md` 的例外第 5 項。
+  - **baseline 的備註**：baseline 檔記的 commit 是 `4f1e8112+dirty`，多出來的只有當時還沒 commit 的新測試檔，harness 與元件都是 main 的內容。重錄那一輪 accordion 量到 4 筆（Basic story 兩個面板的 `overflow-x`／`overflow-y` 為 hidden，是收合動畫中途的值），單獨重跑三次都是 0，判定為剛啟動的 Storybook 第一輪的量測時機問題，已單獨重錄 accordion 的 baseline；再出現時要當成 harness 的等待條件問題處理，不要寫 deviation。
 - **階段**：階段 1 Harness 與規則
-- **筆數**：4　**工作量**：S　**元件**：button, typography, cropper, cropper-element, tools/parity
-- **Cluster**：`button-2`（2）、`cropper-2`（2）　**附錄**：`families/cards-controls.md`、`families/upload-cropper.md`
-- **門檻**：可直接動工：規則本身與 button、typography、cropper（3 筆）；動工前要問：O-42（cropper-element 的 1 筆：它的 host 不是 React 的多型節點，要不要仍列入白名單，見「做法」）。
+- **筆數**：3（原 4；cropper-element 的 1 筆依 D-32 移到 WP-73）　**工作量**：S　**元件**：button, typography, cropper, tools/parity
+- **Cluster**：`button-2`（2）、`cropper-2`（1；另 1 筆在 WP-73）　**附錄**：`families/cards-controls.md`、`families/upload-cropper.md`
+- **門檻**：可直接動工。O-42 已於 2026-12-28 回答（D-32）：cropper-element 不進白名單。下面「做法」「驗證」裡關於 cropper-element 待確認的敘述是回答之前寫的，以 D-32 為準。
 - **依賴**：無
-- **適用決策**：D-08（第 2 條規則）
+- **適用決策**：D-08（第 2 條規則）、D-32
 - **做法**：在 `tools/parity/api.ts` 加一份白名單（button、typography、cropper；cropper-element 待確認），只在 Angular 目標比對白名單元件時略過 React 的 `component` prop。button、typography、cropper 的 Angular 版本是屬性選擇器（`[mznButton]`、`[mznTypography]`、`[mznCropper]`），host 就是 React 的多型根節點，標籤由使用端直接寫，input 改不了 host 的標籤。cropper-element 的情況不同：React 的 `component` 套在外層 `div` 裡面的那個元素上，型別只允許 `'canvas'`（`packages/react/src/Cropper/typings.ts:5`、`CropperElement.tsx:1189-1198`），Angular 的 `[mznCropperElement]` host 對應外層 `div`，`<canvas>` 固定寫在樣板裡；D-08 當時估的歸零筆數含 cluster `cropper-2`（cropper、cropper-element 各 1 筆），但 D-08 的白名單條件寫的是「host 即根節點」，cropper-element 不符合字面，所以它要不要進白名單等擁有者回答，回答前白名單只放前三個。現有的 `SKIP_PROP_NAMES`（第 184 行）不分目標，所以這是新的、以目標與元件為條件的程式路徑，不是把 `component` 加進 `SKIP_PROP_NAMES`。同一個 PR 把這條規則寫進 `.claude/skills/architecting-angular-components/SKILL.md` 的「例外：不對應為 Angular input 的 React props」一節，新增一項明列例外（該節現有三項：prefix／suffix、`xxxRef`、React 專屬 lib；WP-27 的規則也會在同一節加一項，編號依合併當時的現況）。
 - **使用端看得到的變化**：無。
 - **風險與注意**：`tools/parity/api.ts` 先前刻意改成讓多型 prop 的 `component` 看得見（type alias 掃描那一段），這次只能加白名單，不能回頭把它整個藏起來。floating-button 不進白名單，它的 `input.component` 要留在報告上，由 WP-51 新增真正的 `component` input 來消除。Vue 鏡像了 `component`，Vue 目標必須照比。目前報告上有 `input.component` 的元件正好是 button、typography、cropper、cropper-element、floating-button 這五個。cropper 與 cropper-element 的 API diff 要等 WP-73（React 型別收窄）之後才會歸零，本包只消掉 `component` 這一筆。
@@ -555,7 +563,7 @@
 
 ### WP-29　Harness：`DEVIATIONS.md` 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias
 
-- **狀態**：進行中（PR 582）
+- **狀態**：已合併（PR 582，2026-12-28）
 - **結果（2026-12-28，baseline `5d267da6`）**：整輪 `yarn parity:all --baseline` 為 +26 new、−3 resolved，總數 1,373 → 1,396；`yarn parity:vue:all` 仍為 0。
   - **歸零方式**：`modal-3` 的 `input.dialogStyle` 與 checkbox 的 `output.editableInputChange`（D-07 第 5、6 組）各由一列**核可的 deviation 列**歸零，共 2 筆。
   - **解開遮蔽（25 筆）**：input 14（`forceShowClearable`、`hideSuffixWhenClearable`、`id`、`inputProps`、`name`、`options`、`selectedValue`、`warning` 缺少；`inputId`、`inputName`、`prefixIcon`、`prefixText`、`selectOptions`、`suffixText` 多出）→ WP-54；checkbox 5（`defaultChecked`、`inputProps` 缺少；`detached`、`error`、`hint` 多出）、upload 3（`change` 缺少；`fileSelect`、`filesChange` 多出）、media-preview-modal 2（`backdropClassName`、`container` 缺少）、select 1（`renderValue` 缺少）→ WP-85。
@@ -1184,14 +1192,15 @@
 
 - **狀態**：未開始
 - **階段**：階段 6 React／Vue 修正線
-- **筆數**：16　**工作量**：M　**元件**：cropper、radio、dropdown-item、alert-banner
-- **Cluster**：`cropper-1`（11）、`radio-1`（1）、`radio-2`（1）、`dropdown-item-6`（1）、`alert-banner-3`（2）　**附錄**：`families/upload-cropper.md`、`families/cards-controls.md`、`families/dropdown.md`、`families/feedback.md`
-- **門檻**：可直接動工（`cropper-1`、`radio-1`、`dropdown-item-6`、`alert-banner-3`，共 15 筆）；動工前要問：O-05（Radio 的 `name`：移除 Angular 的 input，還是在 React 與 Vue 補上 flat `name`；`radio-2` 的 1 筆等這題。`decisions.md` 訂的提問時點是「做 Radio 前」，Radio 那個 commit 動工前就問）
+- **筆數**：17（原 16；加上 D-32 移來的 cropper-element `component` 1 筆）　**工作量**：M　**元件**：cropper、cropper-element、radio、dropdown-item、alert-banner
+- **Cluster**：`cropper-1`（11）、`cropper-2`（1，cropper-element 的 `component`）、`radio-1`（1）、`radio-2`（1）、`dropdown-item-6`（1）、`alert-banner-3`（2）　**附錄**：`families/upload-cropper.md`、`families/cards-controls.md`、`families/dropdown.md`、`families/feedback.md`
+- **門檻**：可直接動工（`cropper-1`、`cropper-2` 的 1 筆、`radio-1`、`dropdown-item-6`、`alert-banner-3`，共 16 筆）；動工前要問：O-05（Radio 的 `name`：移除 Angular 的 input，還是在 React 與 Vue 補上 flat `name`；`radio-2` 的 1 筆等這題。`decisions.md` 訂的提問時點是「做 Radio 前」，Radio 那個 commit 動工前就問）
 - **依賴**：無
-- **適用決策**：D-12、D-02（3）、P-04
+- **適用決策**：D-12、D-32、D-02（3）、P-04
+- **D-32 新增的項目（2026-12-28）**：拿掉 CropperElement 的 `component` prop。React：`CropperElementProps` 不再經由 `ComponentOverridableForwardRefComponentPropsFactory<CropperElementComponent, …>` 帶出 `component`，`CropperElement.tsx` 內層節點固定寫 `<canvas>`，`typings.ts` 的 `CropperElementComponent` 是否保留匯出待實作時確認（它是公開型別）。Vue：`cropper-element.types.ts` 移除 `component`，`cropper-element.vue` 的 `<component :is>` 改成 `<canvas>`。外層 Cropper 的 `component`（`'div' | 'span'`）不動。驗證：`yarn parity -- cropper-element --baseline` 少 1（`input.component`），`yarn parity:vue -- cropper-element` 維持 0；`tools/parity/__tests__/polymorphic-component.test.ts` 裡「CropperElement 仍回報 `component`」的斷言要改成不再回報。
 - **做法**：收窄 React 與 Vue 的型別，Angular 不動；走 `fixing-mezzanine` 的跨框架流程，每個元件一個 commit，順序 react → vue。Cropper：`packages/react/src/Cropper/typings.ts` 的 `CropperPropsBase` 只留 `size` 與 `children`，新增 `CropperElementPropsBase extends CropperPropsBase` 承接 11 個 element 成員，供 `CropperElementProps` 與 `cropperProps` 使用；只收窄 `CropperProps` 沒有用，因為 harness 會合併 `CropperPropsBase`。Vue 在 `packages/vue/cropper/` 做同樣的拆分，並從 `cropper.vue` 拿掉沒有作用的 props。Radio：`packages/react/src/Radio/Radio.tsx` 的 `RadioBaseProps` Omit 加入 `segmentedStyle`，Vue 從 `radio.types.ts` 與 `radio.vue` 移除（`packages/vue/radio/radio-group.vue` 也宣告了 `segmentedStyle` 的預設值，它是否同樣沒有作用待實作時確認）。DropdownItem：從 `packages/react/src/Dropdown/DropdownItem.tsx` 的型別與 `Dropdown.tsx` 的轉傳刪除 `sameWidth`，Vue 改 `dropdown-item.types.ts`、`dropdown-item.vue` 與 `dropdown.vue` 的轉傳。AlertBanner：`packages/react/src/AlertBanner/AlertBanner.tsx` 的 `AlertBannerData` 不再帶 `duration` 與 `maxCount`，Vue 的 `alert-banner.types.ts` 同步。Radio 的 `name` 等 O-05。
 - **使用端看得到的變化**：React 與 Vue：匯出的 `CropperPropsBase` 縮小，用它標註 element props 的程式要改用新型別；把 `imageSrc`、裁切 callback 傳給外層 `<Cropper>`、對 Radio 傳 `segmentedStyle`、對 DropdownItem 傳 `sameWidth`、對 AlertBanner 傳 `duration`／`maxCount` 都會變成型別錯誤（這些值原本就沒有作用）。`@mezzanine-ui/ng` 無變化；O-05 若選移除 Angular 的 `name`，獨立使用的 `mznRadio` 上的 `name="x"` 會無聲地不再到達原生 input。
-- **風險與注意**：`CropperPropsBase` 與 `DropdownItemProps` 是公開匯出的型別，release note 要寫明。Cropper 做完後，cropper 的 API diff 只剩 WP-28 處理的 `component`。MznAlertBannerService 缺 `config({ maxCount })` 是沒有 diff 的另一個缺口，記到 `beyond-the-report.md`。實作時若發現其中某個 prop 在 Angular 已經生效，依 D-12 停下來問。
+- **風險與注意**：`CropperPropsBase` 與 `DropdownItemProps` 是公開匯出的型別，release note 要寫明。Cropper 做完後，cropper 的 API diff 歸零（`component` 已由 WP-28 的規則處理）。MznAlertBannerService 缺 `config({ maxCount })` 是沒有 diff 的另一個缺口，記到 `beyond-the-report.md`。實作時若發現其中某個 prop 在 Angular 已經生效，依 D-12 停下來問。
 - **驗證**：`yarn parity -- cropper --baseline`（少 11）、radio（少 1，O-05 後再少 1）、dropdown-item（少 1）、alert-banner（少 2），並重跑 cropper-element；`yarn parity:vue` 對 cropper、cropper-element、radio、dropdown-item、dropdown、alert-banner 維持 0。`yarn check` 對 react 與 vue 通過。三套的相關單元測試都要跑。
 
 ### WP-74　React：SelectTrigger 不再把 value 物件洩漏到 div；Vue 拿掉刻意重現的綁定，刪除 5 列 deviation
