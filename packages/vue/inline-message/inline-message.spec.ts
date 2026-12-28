@@ -66,6 +66,25 @@ describe('MznInlineMessage', () => {
     );
   });
 
+  describe('prop: multiline', () => {
+    it('should keep the single-line layout by default', () => {
+      const message = mount(MznInlineMessage, {
+        props: { content, severity: 'info' },
+      }).find(`.${inlineMessageClasses.host}`);
+
+      expect(message.classes()).not.toContain(inlineMessageClasses.multiline);
+    });
+
+    it('should add the multiline class when multiline is set', () => {
+      const message = mount(MznInlineMessage, {
+        props: { content, multiline: true, severity: 'info' },
+      }).find(`.${inlineMessageClasses.host}`);
+
+      expect(message.classes()).toContain(inlineMessageClasses.multiline);
+      expect(message.attributes('multiline')).toBeUndefined();
+    });
+  });
+
   describe('close button', () => {
     it('should only be offered for the info severity', () => {
       const close = `.${'mzn-clear-actions'}`;
@@ -99,6 +118,21 @@ describe('MznInlineMessageGroup', () => {
     { key: 'a', severity: 'info', content: 'A' },
     { key: 'b', severity: 'warning', content: 'B' },
   ];
+
+  it('should forward multiline to each item', () => {
+    const wrapper = mount(MznInlineMessageGroup, {
+      props: {
+        items: [
+          { key: 'a', severity: 'info', content: 'A', multiline: true },
+          { key: 'b', severity: 'warning', content: 'B' },
+        ],
+      },
+    });
+    const messages = wrapper.findAll(`.${inlineMessageClasses.host}`);
+
+    expect(messages[0].classes()).toContain(inlineMessageClasses.multiline);
+    expect(messages[1].classes()).not.toContain(inlineMessageClasses.multiline);
+  });
 
   it('should render a labelled region containing the items', () => {
     const wrapper = mount(MznInlineMessageGroup, { props: { items } });

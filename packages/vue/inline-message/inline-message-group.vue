@@ -53,6 +53,7 @@ const hostClass = classes.host;
         :key="item.key"
         :content="item.content"
         :icon="item.icon"
+        :multiline="item.multiline"
         :severity="item.severity"
         @close="handleItemClose(item)"
       />
