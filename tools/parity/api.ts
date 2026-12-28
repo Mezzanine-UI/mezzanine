@@ -714,6 +714,86 @@ function parseExtends(clause: string): ParentRef[] {
   return out;
 }
 
+/**
+ * Whether a declared type is a function, judged from its text: an arrow type
+ * (or the opening `(` of one that continues on the next line), `VoidFunction`
+ * / `Function`, a `…EventHandler`, or an indexed access to an `onXxx` member
+ * such as `ButtonProps['onClick']`.
+ */
+function isFunctionTypeText(typeText: string): boolean {
+  const type = typeText
+    .replace(/;\s*$/, '')
+    .replace(/\|\s*undefined\s*$/, '')
+    .trim();
+
+  return (
+    type.startsWith('(') ||
+    /^(Void)?Function$/.test(type) ||
+    /^\w*EventHandler(<.*>)?$/.test(type) ||
+    /^\w+\[['"`]on[A-Z]\w*['"`]\]$/.test(type)
+  );
+}
+
+/**
+ * React names some callbacks `xxxOnYyy` (`bottomOnPrimaryActionClick`,
+ * `supportingActionOnClick`) instead of `onXxxYyy`. Angular declares them as
+ * the output `xxxYyy`, as it does for every other callback. Returns that
+ * output name, or `null` when the prop is not such a callback.
+ *
+ * The type decides, not the name: `toggleCheckedOnClick`, `closeOnSelect` and
+ * `disableCloseOnEscapeKeyDown` have the same shape and are booleans.
+ */
+export function onCallbackOutputName(
+  name: string,
+  typeText: string,
+): string | null {
+  const m = name.match(/^([a-z][A-Za-z0-9]*?)On([A-Z]\w*)$/);
+
+  if (!m || !isFunctionTypeText(typeText)) return null;
+
+  return `${m[1]}${m[2]}`;
+}
+
+/**
+ * `xxxOnYyy` props seen while extracting, by how they were declared. A name
+ * is rewritten only if every declaration of it was a function, so a boolean
+ * of the same name anywhere keeps it an input.
+ */
+const ON_CALLBACK_DECLARATIONS = {
+  functions: new Map<string, string>(),
+  others: new Set<string>(),
+};
+
+function recordOnCallback(name: string, typeText: string): void {
+  if (!/^[a-z][A-Za-z0-9]*?On[A-Z]/.test(name)) return;
+
+  const outputName = onCallbackOutputName(name, typeText);
+
+  if (outputName) ON_CALLBACK_DECLARATIONS.functions.set(name, outputName);
+  else ON_CALLBACK_DECLARATIONS.others.add(name);
+}
+
+/**
+ * Angular target only: move React's function-typed `xxxOnYyy` props from
+ * inputs to the output `xxxYyy`. Vue mirrors these props under the same name,
+ * so the Vue comparison must not see this rewrite.
+ */
+function withOnCallbacksAsOutputs(api: ApiSet): ApiSet {
+  const inputs = new Set<string>();
+  const outputs = new Set(api.outputs);
+
+  for (const name of api.inputs) {
+    const outputName = ON_CALLBACK_DECLARATIONS.others.has(name)
+      ? undefined
+      : ON_CALLBACK_DECLARATIONS.functions.get(name);
+
+    if (outputName) outputs.add(outputName);
+    else inputs.add(name);
+  }
+
+  return { inputs, outputs };
+}
+
 function extractBodyProps(body: string): ApiSet {
   const inputs = new Set<string>();
   const outputs = new Set<string>();
@@ -741,6 +821,11 @@ function extractBodyProps(body: string): ApiSet {
     const name = m[1];
     if (SKIP_PROP_NAMES.has(name)) continue;
     if (isRefProp(name)) continue;
+    // `name(…): T` is a method signature; otherwise the type follows the `:`.
+    recordOnCallback(
+      name,
+      m[0].endsWith('(') ? '(' : trimmed.slice(m[0].length),
+    );
     if (
       name.startsWith('on') &&
       name.length > 2 &&
@@ -1511,7 +1596,7 @@ export function diffApi(
 
   return {
     diffs: compareApiSets(
-      extractReactApi(reactFile, pascalName),
+      withOnCallbacksAsOutputs(extractReactApi(reactFile, pascalName)),
       extractAngularApi(targetFile),
     ),
     reactFile,
