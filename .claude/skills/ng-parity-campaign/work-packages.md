@@ -4,11 +4,11 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,379（WP-29、WP-27、WP-28 之後；見下方「進度紀錄」）。
+**目前總數**：1,461（PR 584 的 WP-28、WP-42、WP-79 之後；見下方「進度紀錄」）。上升的 82 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
-每個工作包合併時加一列。「修掉」與「浮出」分開記；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
+每個工作包合併時加一列。「修掉」與「浮出」分開記（WP-42 的 7 筆是修正 harness 的量測時機，不是修元件）；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
 
 | 日期       | 工作包 | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
 | ---------- | ------ | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
@@ -16,6 +16,9 @@
 | 2026-12-28 | WP-29  | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
 | 2026-12-28 | WP-27  | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
 | 2026-12-28 | WP-28  | 584 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
+| 2026-12-28 | WP-42  | 584 | 7    | 0                  | 19               | 0        | 0    | 1,391 |
+| 2026-12-28 | WP-79  | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
+| 2026-12-28 | WP-80  | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -55,9 +58,9 @@
 | WP-27 | Harness：Angular 目標把函式型別的 xxxOnYyy prop 對應到 output xxxYyy，並刪除卡片的 4 列粗粒度 deviation                                                                                    | 階段 1 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-29 沒有硬性先後；卡片的 4 列 deviation 由本包刪除）                              | 已合併（PR 583）                 |
 | WP-28 | Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 component prop                                                                                                                | 階段 1 | 3    | S      | 可直接動工   | 無（O-42 已回答，見 D-32）                                                                                                                                                                      | 無                                                                                         | 進行中（PR 584，3 筆已全部完成） |
 | WP-29 | Harness：DEVIATIONS.md 的 API 列改為比對成員名稱，改寫既有各列，extractor 改讀 input 的 alias                                                                                              | 階段 1 | 1    | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 582）                 |
-| WP-42 | Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位                                                                                     | 階段 1 | 7    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-16（JSON 原列；與階段順序相反，僅同檔衝突）                                             | 未開始                           |
-| WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 未開始                           |
-| WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 未開始                           |
+| WP-42 | Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位                                                                                     | 階段 1 | 7    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-16（JSON 原列；與階段順序相反，僅同檔衝突）                                             | 進行中（PR 584）                 |
+| WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 進行中（PR 584）                 |
+| WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 進行中（PR 584；CI 那一步未做）  |
 | WP-01 | Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正                                                                                           | 階段 2 | 66   | S      | 可直接動工   | O-17（開工時提出，不擋本包）                                                                                                                                                                    | 無                                                                                         | 未開始                           |
 | WP-02 | Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修                                                                          | 階段 2 | 51   | M      | 部分可動工   | 無                                                                                                                                                                                              | WP-68（D-22：breadcrumb-1 的 35 筆由 MznPopper 元件層修正帶走，只影響這一部分）            | 未開始                           |
 | WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -542,7 +545,7 @@
 
 ### WP-28　Harness：Angular 目標對「host 即根節點」的白名單元件略過多型 `component` prop
 
-- **狀態**：進行中：規則與 button、typography、cropper 的 3 筆已完成（PR 584，分支 `chore/parity-polymorphic-component`）。cropper-element 的 1 筆依 D-32 改由 WP-73 修 React 與 Vue 的型別，不再屬於本包。
+- **狀態**：進行中：規則與 button、typography、cropper 的 3 筆已完成（PR 584，分支 `chore/parity-polymorphic-component`；依 P-11，同一個 PR 另含 WP-42、WP-79、WP-80）。cropper-element 的 1 筆依 D-32 改由 WP-73 修 React 與 Vue 的型別，不再屬於本包。
 - **結果（2026-12-28，baseline `4f1e8112`，即 PR 582、583 合併後的 main）**：整輪 `yarn parity:all --baseline` 為 +0 new、−3 resolved，總數 1,382 → 1,379；`yarn parity:vue:all` 仍為 0。
   - **歸零方式**：`button-2` 的 2 筆（button、typography 的 `input.component`）與 `cropper-2` 的 1 筆（cropper 的 `input.component`）由**核可的 harness 規則**（D-08 第 2 條）歸零，共 3 筆。Angular 元件沒有改動。typography 的報告因此變成 0 diff，這是靠規則而不是靠修正。
   - **回歸**：0。**解開遮蔽**：0。**路徑位移**：0。
@@ -756,7 +759,19 @@
 
 ### WP-42　Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 584，依 P-11 與其他 harness 工作包同一個 PR）
+- **結果（2026-12-28，baseline `4f1e8112`）**：upload 的報告 12 → 24（+19 new、−7 resolved），連跑三次結果相同。
+  - **歸零方式**：`upload-2` 的 7 筆（Playground：React 被拍到 `Loading...`、Angular 被拍到清單）由 **harness 修正**歸零：兩邊現在都在清單渲染完之後才快照。這 7 筆是量測造成的，不是靠規則或 deviation 列蓋掉。
+  - **解開遮蔽（19 筆，都是 Upload 清單的 DOM 第一次被比到）**：
+    - 檔案項目根節點的 `id` 屬性 6 筆（Basic 5、Playground 1）：React 把 `uploadFile.id` 傳給 `UploadItem`／`UploadPictureCard`，經 `...rest` 落到 DOM；Angular 沒有。**尚無工作包**，歸 Upload 家族（WP-48 或新增）。
+    - 項目上圖示的 `--mzn-icon-cursor` 4 筆（React 是 `pointer`）：歸 WP-34（操作圖示依綁定決定是否可點）。
+    - 按鈕的 `type` 7 筆（Angular 有 `type="button"`、React 沒有）：圖卡工具鈕 6 筆、Uploader 按鈕 1 筆，歸 WP-71（D-11：修 React 與 Vue）。
+    - Uploader 按鈕內的標籤 1 筆（React `span`、Angular `p`）：**尚無工作包**，歸 Upload 家族。
+    - Basic 提示清單的圖示 1 筆（React `dangerous-filled`、Angular `info-filled`）：story 對齊，可併入 WP-16。
+  - **回歸**：0。**路徑位移**：0。
+  - **Vue 不再是 0**：`yarn parity:vue -- upload` 0 → 6，就是上面那 6 筆 `id` 屬性。Vue 把 `id` 宣告成 prop（`upload-item.types.ts:39`），所以它不會落到根節點（pitfall F16）。這是被同一個量測問題遮住的既有差異，不是這次改壞的；怎麼處理待擁有者決定（見 PR 584 的說明）。
+  - **實作方式**：`tools/parity/remote-image.ts` 的 `classifyRemoteImageRequest` 判斷要不要回佔位圖：瀏覽器以圖片類型載入的遠端請求照舊；`fetch`／XHR 的遠端請求只有路徑副檔名是圖片時才攔，並補上 CORS 標頭。`compare.ts` 記下發過這種請求的頁面，只對這些頁面多等一步（DOM 連續 150ms 沒有變動，上限 3 秒），其他 story 的快照時機不變。Angular 的 Playground story 補上 `<div>Loading...</div>`（React 只有 Playground 有這個佔位，Basic 與 Preloaded 載入中是空的）。
+  - **沒涵蓋到的**：Preloaded Image From Url 兩邊都用 `setTimeout(500)` 模擬載入，不是 fetch，harness 無從得知要等；它目前兩邊都在「載入中」被拍，清單的 DOM 仍然沒被比到。列為後續提案（O-19 的範圍）。
 - **階段**：階段 1 Harness 與規則
 - **筆數**：7　**工作量**：M　**元件**：upload, tools/parity
 - **Cluster**：`upload-2`（7）　**附錄**：`families/upload-cropper.md`
@@ -1275,7 +1290,15 @@
 
 ### WP-79　Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 584，依 P-11 與其他 harness 工作包同一個 PR）
+- **結果（2026-12-28，baseline `4f1e8112`）**：浮出 70 筆，都是第一次被比到的 API 差異（解開遮蔽），沒有回歸。O-34 已回答，見 D-33。
+  - **anchor（+5）**：`input.autoScrollTo`、`input.disabled`、`input.href`、`input.title`、`output.click`。React 放在每個 `<Anchor>` 上，Angular 放在 `AnchorItemData`。**尚無工作包**；補 Angular 元件還是記精確列，做到 anchor 時問。
+  - **form（+0）**：FormField 兩邊的成員完全相同。
+  - **group（+6）**：`input.defaultValue`、`input.options`、`input.value`（缺）、`input.size`（多）、`output.change`／`output.valueChange`。值變更改名歸 WP-31／WP-37 那一批（D-03）；其餘歸 WP-21 或 WP-85。
+  - **transition（+59）**：每個 directive 的 output 都帶 `on` 前綴（React 的 `enter`…`exited` 對 Angular 的 `onEnter`…`onExited`，Collapse 12 筆、其餘四個各 10 筆，共 52 筆）；缺 `lazyMount` 5 筆；Slide、Translate 缺 `appear` 2 筆。Rotate 完全相同。歸 WP-61（`lazyMount`、`appear`、`entering`／`exiting`）；output 去掉 `on` 前綴是破壞性改名，併入 WP-61 或另開，做到時依 D-01 處理。
+  - **notifier**：不比對（D-33），記在 `api.ts` 的 `ANGULAR_API_NOT_COMPARED`。
+  - **實作方式**：`tools/parity/api.ts` 的 `ANGULAR_API_PAIRS`，以 story title 最後一段為鍵，查不到才走檔名規則。一份報告有多對時（transition），成員名稱帶配對前綴（`input.Fade.lazyMount`）；單一配對維持原名。對應的檔案不存在時回報 `error`，不會無聲略過。只作用於 Angular 目標。
+  - **Vue 仍沒比到的**：form 與 group 在 Vue 目標同樣對不上檔名（React 端找不到 `Form.tsx`、`Group.tsx`），這次沒有動。要不要比照補上，屬 Vue 那一邊的待辦，另外提出。
 - **階段**：階段 1 Harness 與規則
 - **筆數**：0　**工作量**：M　**元件**：anchor、form、group、notifier、transition
 - **Cluster**：無 diff　**附錄**：無
@@ -1289,7 +1312,12 @@
 
 ### WP-80　`yarn parity:stories` 擴充到 Angular，story 都補齊後加進 CI
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 584）：本機可跑的腳本已完成；「加進 CI」那一步等下列 story 補齊。O-39 已回答，見 D-34。
+- **結果（2026-12-28）**：`yarn parity:stories:ng`（`check-story-parity.mjs --target ng`）回報 9 個問題；原本的 `yarn parity:stories`（Vue，CI 在跑的那一個）仍是 0。
+  - **缺少（React 有、Angular 沒有）**：calendar `RangeCalendarDisabledInRange`；date-picker `NearViewportEdge`；date-range-picker `DisabledInRangeBehavior`、`HoverRangeSelection`（以上 WP-64）；table `LoadingWithRecordCallbacks`（WP-12）、`VirtualScrolling`（WP-69）。
+  - **多出（Angular 才有）**：pagination `PaginationItemPlayground`、`PaginationJumperPlayground`、tab `TabAPI`、`TabItemAPI`（WP-38）；table `VirtualScrollingInDevelopment`（WP-69）、`LoadingWithRowState`（WP-12）；transition `CollapseStory`（WP-75）；**textarea `Types`**（2026-12-23 的靜態比對沒有列到，**尚無工作包**）。
+  - **已處理**：AutoComplete 的 `CaseSensitivity` 移到 `ReadOnly` 之後，順序與 React 相同。`WithNextImageComponent` 由 `DEVIATIONS.md` 2026-04-18 那一列涵蓋，不回報。
+  - **實作方式**：可測試的部分拆到 `tools/parity/story-parity.mjs`（`parseStories`、`compareStories`、`unportedStories`），`check-story-parity.mjs` 只剩 CLI。title 改成讀 default export 的 meta。允許清單只有 D-18 的兩項（`Internal/Picker` 整個 title、Input 的 `FormBinding`），寫在 CLI 的 `ANGULAR_ONLY`。Angular 目標不做 Vue 那一項「meta 要有 `component`」的檢查。
 - **階段**：階段 1 Harness 與規則
 - **筆數**：0　**工作量**：M　**元件**：全部 story 檔（`packages/ng`）
 - **Cluster**：無 diff　**附錄**：無

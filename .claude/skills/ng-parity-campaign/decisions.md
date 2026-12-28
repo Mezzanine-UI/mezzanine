@@ -82,6 +82,14 @@
 - **沒選**：先不動，留給 WP-84 一次整理。
 - **還沒決定**：O-40 的另一半（第 76 行，`yarn parity:stories` 是否檢查 Angular）與 WP-80 有關，仍留在待確認事項。
 
+### P-11 harness 的工作合併成一個 PR（2026-12-28）
+
+- **決定**：harness（`tools/parity`）的工作不再一個工作包一個 PR。還沒做的 harness 工作包（WP-42、WP-79、WP-80）接在 WP-28 的 PR 584 上一起完成；之後再有 harness 變更，同一批也收在同一個 PR。
+- **理由**：擁有者的說法是「harness 的問題可以在同一個 PR 解決，比較乾脆」。先修 harness 再修元件的順序不變。
+- **取代**：SKILL「harness 變更各自成一個 PR」那一條，以及 P-08「政策類變更每條政策一個 PR」對 harness 規則的適用。P-08 對元件修正（一個元件或一個共用根因一個 PR）不變。
+- **不變的要求**：每一條 harness 規則仍要有擁有者核可、限定 target、在 `tools/parity/__tests__/` 有測試；PR 內文依 P-04 逐筆標記 new，而且要分工作包列出，讓「靠規則歸零」「解開遮蔽」各自算得出來。
+- **做不到的部分**：WP-80「加進 CI」那一步要等 Angular 缺的 story 補齊（WP-12、WP-38、WP-64、WP-69、WP-75），不在這個 PR。
+
 ---
 
 ## 二、修正方向的決策
@@ -362,6 +370,24 @@
 - **注意**：外層 Cropper 的 `component`（`'div' | 'span'`）不在這題的範圍，它真的能換標籤，已由 D-08 的白名單處理。
 - **沒選**：仍列入白名單（白名單的定義要改成明列清單）；記一列精確 deviation。
 
+### D-33 P-07 的比對對象（2026-12-28，原 O-34）
+
+- **決定**：
+  1. **notifier**：不比對，明文記錄。P-07 的五個元件實際補上四個。
+  2. **transition**：React 的 Collapse、Fade、Rotate、Scale、Slide、Translate 各自對 Angular 同名的 directive，一份報告比六對，浮出的差異納入這次修。
+  3. **anchor**：比 React 的 `Anchor`（story 的主元件）對 MznAnchorGroup。
+- **理由**：三項都採建議。notifier 的 service 方法和 React 的 props 不是同一種 API，硬比只會產生沒有意義的 diff；transition 一對一才比得到真正對應的東西，取聯集會讓個別 directive 多出或缺少的成員互相抵消；`Anchor` 才是 story 的主元件，比 `AnchorGroup` 的話 `Anchor` 仍然沒人看。
+- **後果**：總數先上升。transition 的報告裡，成員名稱帶配對的前綴（`input.Fade.lazyMount`），之後要為它寫精確 deviation 列時 `Member` 欄也要寫這個帶前綴的名稱。anchor 浮出的成員（`autoScrollTo`、`disabled`、`href`、`title`、`click`）是補 Angular 元件還是記精確列，做到 anchor 時再問。
+- **範圍**：對應表只作用於 Angular 目標。form 與 group 在 Vue 目標同樣沒被比到（React 端的檔名也對不上），這次沒有動，記在 WP-79 的卡片上。
+- **沒選**：notifier 為 service 寫擷取規則；transition 只比基底對聯集、或不比對；anchor 比 `AnchorGroup`。
+
+### D-34 React 有、Angular 已核可不移植的 story（2026-12-28，原 O-39）
+
+- **決定**：`yarn parity:stories` 的 Angular 檢查直接讀 `DEVIATIONS.md`：kind 為 `missing`、story 欄是實際 story 名稱的列，視為「已核可不移植」，不回報為缺少。不另外維護允許清單。
+- **理由**：採建議。同一列本來就是瀏覽器 harness 用來抑制「整個 story 不存在」的依據，兩個檢查讀同一個來源，不會記在兩個地方。
+- **後果**：腳本多解析一個檔，跟著 D-31 的表格格式。`WithNextImageComponent` 由 2026-04-18 那一列涵蓋。P-06 的允許清單維持只放 D-18 保留的 Angular 專屬 story（`Internal/Picker` 整個 title、Input 的 `FormBinding`）。
+- **沒選**：另列允許清單；在 Angular 補這個 story；不處理。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -400,12 +426,10 @@
 | O-30 | SelectionCard 的 `--focused` class 與 `focused` 狀態（React 沒有、也沒有 diff）要不要一起移除                                                                                | D-15、P-02     | 做 WP-23 前                         |
 | O-31 | 對外匯出的 MznTextFieldHost directive 自己宣告的 `hoveredChange`／`focusedChange`／`hasValueChange` 要不要連同 MznTextField 的轉出一起刪除                                   | D-02 (2)       | 做 WP-24 的 `text-field-5` 前       |
 | O-33 | 父層 size 的 DI token 放在哪一個 entry、是否沿用或搬移既有且已對外匯出的 `MZN_DESCRIPTION_CONTEXT`                                                                           | D-17           | 做 WP-25 前（WP-81 沿用）           |
-| O-34 | P-07 的比對對象：notifier（Angular 只有 service）、transition（React 一個基底 `Transition`，Angular 六個 directive）、anchor（比 React 的 `Anchor` 還是 `AnchorGroup`）      | P-07           | 做 WP-79 的這三個元件前             |
 | O-35 | Tooltip 的 `tooltipDisablePortal` 預設（Angular false、React true）是否依 D-16 改成 true；牽涉 pitfall F10 的固定欄遮蓋                                                      | D-16           | 做 WP-82 前，與 O-14 一起問         |
 | O-36 | Checkbox 的 Angular 專屬 input：`hint`（會渲染提示文字）、`detached`（群組內部在用的公開 input）、`error`（宣告了但沒有作用）各自的去留                                      | D-02           | 做 WP-85 的 checkbox 前             |
 | O-37 | Textarea 與 MznInput 的 `readonly` 是否依 D-01 改名為 `readOnly`（Textarea 先前核可的 deviation 理由是避免破壞性改名）                                                       | D-01           | 做 WP-85 的 textarea 或 WP-54 前    |
 | O-38 | DescriptionTitle 的 `text` input（先前核可的便利 input，React 只收 children）是否依 D-02 移除                                                                                | D-02           | 做 WP-85 的 description-title 前    |
-| O-39 | React 有、Angular 已核可不移植的 story（`WithNextImageComponent`）要不要進 `yarn parity:stories` 的允許清單                                                                  | P-06           | 做 WP-80 的允許清單前               |
 | O-40 | 根目錄 `CLAUDE.md` 第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改（第 45 行已於 2026-12-28 決定，見 P-10）                                             | P-06           | WP-80 準備合併時                    |
 | O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                                        | D-21           | 做 WP-58 前                         |
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                                 | D-25           | 做 WP-40 前，與 WP-41 的原型一起看  |
@@ -416,7 +440,7 @@
 
 ### O-21 起各題的選項與後果
 
-O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42 於 2026-12-28 回答，移到 D-32）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -478,12 +502,6 @@ O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O
 - (B) 把既有的 `MZN_DESCRIPTION_CONTEXT` 搬到中立的 entry 並擴充欄位，由 description 重新匯出：只有一個 token；已匯出型別的形狀改變。
 - (C) 每個父層各一個 token，放在子元件那一側（比照 `MZN_BUTTON_GROUP` 放在 button）：Badge、Button 各要一個，WP-81 的三處再多幾個。
 
-**O-34 P-07 的比對對象**
-
-- notifier：(A) 為 service 寫擷取規則，拿方法與 React 的 props 比，兩者不是同一種東西；(B) 不比對並明文記錄，P-07 的五個元件實際補上四個。
-- transition：(A) React 的 Fade、Scale、Slide、Translate、Rotate、Collapse 各對 Angular 同名的 directive，harness 要支援一份報告比多對檔案；(B) 只拿基底 `Transition` 對六個 directive 的聯集；(C) 不比對並明文記錄（`DEVIATIONS-VUE.md` 對基底 `Transition` 已有同性質的 3 列）。
-- anchor：(A) 比 `Anchor`（story 的主元件），可能浮出 `autoScrollTo`、`href` 等放在每個 `<Anchor>` 上的成員，之後再決定補元件或記精確列；(B) 比 `AnchorGroup`，props 與 MznAnchorGroup 相同，預期沒有 diff，但 `Anchor` 仍沒被比到。
-
 **O-35 Tooltip 的 `tooltipDisablePortal` 預設**（`tooltip.directive.ts:111` 為 false；`Tooltip.tsx:154` 為 true）
 
 - (A) 依 D-16 改成 true（原地渲染）：預設與 React 一致，屬破壞性；固定欄或有 overflow 的容器裡的 tooltip 可能被蓋住（pitfall F10）。
@@ -504,13 +522,6 @@ O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O
 
 - (A) 移除，改用內容投影：符合 D-02 第 2 類；`[text]` 綁定編譯失敗。
 - (B) 保留並改寫成精確列：沿用 2026-04-16 的核可。
-
-**O-39 `WithNextImageComponent` 與 `parity:stories` 的允許清單**（`DEVIATIONS.md` 2026-04-18 已核可 Angular 不移植）
-
-- (A) 列進允許清單並註明那一列：CI 能過；允許清單多出「React 有、Angular 沒有」這一類，範圍比 P-06 寬。
-- (B) 腳本直接讀 `DEVIATIONS.md` 的 story 層級 `missing` 列：單一來源；腳本多解析一個檔，與 D-31 的格式連動。
-- (C) 在 Angular 補這個 story：推翻 2026-04-18 的核可，要先決定用什麼對應 `next/image`。
-- (D) 不處理：Angular 的檢查永遠有 1 個問題，進不了 CI，P-06 的最後一步做不完。
 
 **O-40 根目錄 `CLAUDE.md` 的兩行**
 
