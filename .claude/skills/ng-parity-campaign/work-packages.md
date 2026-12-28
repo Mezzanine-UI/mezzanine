@@ -557,6 +557,7 @@
   - **實作時定下的格式（D-31）**：`Member` 欄放在 `Kind` 之後；多個名稱用逗號分隔，改名的一對寫在同一列；紀錄用的 kind 取名 `note`（與 `default`、`ignored` 同為不抑制）；kind 拼錯也直接報錯；`*` story 不涵蓋 API 差異；Vue 的 `error` 列是檔案層級，不比對成員。
   - **各列的處置**：改成 `note` 的有 upload 的 `errorIcon`／`uploaderIcon`、`controllerRef`、`inputRef`，checkbox 的 6 列 `editableInput.*`，select 的 `change`（extractor 已能展開 union，現在沒有對應 diff），以及原 `checkbox-group` 那一列（元件名改為 `group`；`group` 的 API 要等 WP-79 才會被比對）。upload 的 `onUpload` 列改成 `input` + `uploadHandler`（實際多出的是這個 input）。checkbox 的 `editableInput.onChange` 列改成 `output` + `editableInputChange`。media-preview-modal 的預設值列改成 `default`。`upload | missing | style` 刪除。thumbnail card 的 4 列補上成員名稱後留給 WP-27 刪除。
   - **與卡片預估的出入**：預估浮出約 55 筆，實際 25 筆。差別在於預估把「改寫後仍由精確列蓋住」的名稱（textarea 6、accordion 3、dropdown 3、card-group 2、thumbnail card 4、clear-actions 1、description-title 1、select 的 `aria-label` 等）也算了進去；date-time-picker 的 10 個 output 本來就沒有被 `input` 列遮住。
+  - **`CLAUDE.md`**：第 45 行已依 P-10（原 O-40 的前半）在同一個 PR 改寫。
   - **順手發現、未處理**：`DEVIATIONS.md` 的 `table | \* | ignored` 列，story 欄被 prettier 跳脫成 `\*`；它是紀錄列所以沒有影響，但之後若有人寫 DOM 類的 `*` 列，跳脫後的 `\*` 不會被當成萬用字元。要不要讓 harness 反跳脫屬於新的 harness 規則，需要擁有者核可。
 - **階段**：階段 1 Harness 與規則
 - **筆數**：1　**工作量**：M　**元件**：modal, tools/parity, DEVIATIONS.md

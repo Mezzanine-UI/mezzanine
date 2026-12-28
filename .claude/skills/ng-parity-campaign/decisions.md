@@ -74,6 +74,14 @@
 - **注意**：WP-01、WP-03、WP-06、WP-11 各含少量元件修正，不是純 story；元件修正與 story 對齊分開 commit。
 - **沒選**：照 P-08 字面，每個元件一個 PR。
 
+### P-10 根目錄 `CLAUDE.md` 對 deviation 抑制方式的說明（2026-12-28，原 O-40 的第 45 行）
+
+- **決定**：隨 WP-29 的 PR 582 改寫第 45 行：DOM 類比對 `(component, story, kind)` 三元組，API 類另外比對 `Member` 欄的成員名稱，沒寫成員名稱會報錯。
+- **理由**：採建議。改動只有一句；這句話對 API 類已經不成立，規則檔和 harness 在同一個 PR 生效就沒有不一致的空窗。
+- **後果**：之後的 session 從 `CLAUDE.md` 就能讀到新格式，不必先撞到 harness 的錯誤。
+- **沒選**：先不動，留給 WP-84 一次整理。
+- **還沒決定**：O-40 的另一半（第 76 行，`yarn parity:stories` 是否檢查 Angular）與 WP-80 有關，仍留在待確認事項。
+
 ---
 
 ## 二、修正方向的決策
@@ -389,7 +397,7 @@
 | O-37 | Textarea 與 MznInput 的 `readonly` 是否依 D-01 改名為 `readOnly`（Textarea 先前核可的 deviation 理由是避免破壞性改名）                                                       | D-01           | 做 WP-85 的 textarea 或 WP-54 前    |
 | O-38 | DescriptionTitle 的 `text` input（先前核可的便利 input，React 只收 children）是否依 D-02 移除                                                                                | D-02           | 做 WP-85 的 description-title 前    |
 | O-39 | React 有、Angular 已核可不移植的 story（`WithNextImageComponent`）要不要進 `yarn parity:stories` 的允許清單                                                                  | P-06           | 做 WP-80 的允許清單前               |
-| O-40 | 根目錄 `CLAUDE.md` 第 45 行（三元組抑制的說明）與第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改                                                        | D-06、P-06     | WP-29 或 WP-80 準備合併時           |
+| O-40 | 根目錄 `CLAUDE.md` 第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改（第 45 行已於 2026-12-28 決定，見 P-10）                                             | P-06           | WP-80 準備合併時                    |
 | O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                                        | D-21           | 做 WP-58 前                         |
 | O-42 | cropper-element 的 `component`（套在內層節點、型別只允許 `'canvas'`）要不要列進 D-08 的白名單                                                                                | D-08           | 做 WP-28 的 cropper-element 前      |
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                                 | D-25           | 做 WP-40 前，與 WP-41 的原型一起看  |
@@ -498,7 +506,7 @@ O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O
 
 **O-40 根目錄 `CLAUDE.md` 的兩行**
 
-- 第 45 行（只抑制明列的三元組）：(A) 隨 WP-29 的 PR 改寫；(B) 不改，之後的 session 會照舊說明寫出粗粒度的列。
+- 第 45 行：已決定，見 P-10。
 - 第 76 行（`yarn parity:stories` 會檢查）：(A) 現在先改成只檢查 Vue，WP-80 進 CI 後改回，要改兩次；(B) 只在 WP-80 進 CI 時改一次，期間這句對 Angular 不成立。
 
 **O-41 notifier 分開後的 `MznNotifierService`**（`notifier.service.ts:56`，`providedIn: 'root'`，對外匯出）

@@ -42,7 +42,7 @@ Angular 元件移植以「同時跑兩邊 Storybook、用 `tools/parity/` 比對
 1. `npm run react:storybook`（:6006）+ `npm run ng:storybook`（:6007）
 2. `npm run parity -- <component>` → 讀 `tools/parity/.out/<component>/report.txt`
 3. 修 `packages/ng/<component>/*` → 重跑直到 exit 0
-4. 平台差異無法 parity 時：**停下來向使用者說明、取得核可後**寫入 repo 根 `DEVIATIONS.md`，harness 只抑制明列的 `(component, story, kind)` 三元組
+4. 平台差異無法 parity 時：**停下來向使用者說明、取得核可後**寫入 repo 根 `DEVIATIONS.md`，harness 只抑制明列的 diff：DOM 類比對 `(component, story, kind)` 三元組，API 類（story 為 `__api__`、kind 為 `input`／`output`）另外比對 `Member` 欄寫明的成員名稱，沒寫成員名稱會直接報錯
 
 ## Angular Component Input Architecture — **強制規範**
 
