@@ -45,6 +45,9 @@ import {
   type DocgenResult,
 } from './docgen.ts';
 
+/** The pseudo-story API diffs are reported under. */
+const API_STORY = '__api__';
+
 const REACT_URL = process.env.PARITY_REACT_URL ?? 'http://localhost:6006';
 
 export type TargetId = 'ng' | 'vue';
@@ -897,7 +900,7 @@ async function runComponent(
   if (apiResult.reactFile && apiResult.targetFile) {
     for (const d of apiResult.diffs) {
       allDiffs.push({
-        story: '__api__',
+        story: API_STORY,
         path: `${d.kind}.${d.name}`,
         kind: d.kind,
         react: d.side === 'missing' ? 'present' : 'missing',
@@ -908,7 +911,16 @@ async function runComponent(
 
   const suppressions = loadDeviations(cfg.deviationsFile);
   const filtered = allDiffs.filter(
-    (d) => !isSuppressed(suppressions, component, d.story, d.kind),
+    (d) =>
+      !isSuppressed(
+        suppressions,
+        component,
+        d.story,
+        d.kind,
+        // API diffs carry `<kind>.<member>` as their path; deviation rows for
+        // them match on the member name, not on the whole kind.
+        d.story === API_STORY ? d.path.slice(d.kind.length + 1) : undefined,
+      ),
   );
   writeFileSync(
     resolve(compDir, 'report.txt'),
