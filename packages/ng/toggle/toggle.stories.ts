@@ -65,9 +65,6 @@ export const Playground: Story = {
     disabled: {
       control: { type: 'boolean' },
     },
-    label: {
-      control: { type: 'text' },
-    },
     size: {
       options: ['main', 'sub'],
       control: { type: 'select' },
@@ -76,22 +73,16 @@ export const Playground: Story = {
   args: {
     checked: true,
     disabled: false,
-    label: 'Enable notifications',
     size: 'main',
   },
   render: (args) => ({
-    props: {
-      ...args,
-      enabled: args['checked'] ?? false,
-    },
+    props: args,
     template: `
       <div mznToggle
+        [checked]="checked"
         [disabled]="disabled"
-        [label]="label"
-        [(ngModel)]="enabled"
         [size]="size"
       ></div>
-      <p>enabled: {{ enabled }}</p>
     `,
   }),
 };
