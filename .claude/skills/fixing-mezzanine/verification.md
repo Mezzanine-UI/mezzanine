@@ -161,6 +161,11 @@ were resolved. Report both numbers in the PR. `--save-baseline` / `--baseline` w
 - **Run one parity process at a time.** Running Angular and Vue (or two components) in
   parallel loads the machine enough to change render timing; Vue went from 0 to 17 diffs
   that way. A baseline recorded under load is not comparable either.
+- **Check a new baseline's total before you use it.** Compare it with the last known total.
+  If a component changed without a code change, re-run that component. In a full run started
+  right after the Storybooks came up, `accordion` (the first component) was captured in the
+  middle of its expand animation and gave 4 false `overflow` diffs; three re-runs gave 0.
+  Re-record only that component with `yarn parity -- <component> --save-baseline`.
 - In the report, "Transparent Angular component hosts flattened" lists the attribute-selector
   hosts (`[mznDatePicker]`, …) the harness compared through their children. Only neutral
   `div`/`span`/custom-element hosts qualify; a `<label>` or `<button>` host is always
