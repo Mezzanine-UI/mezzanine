@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.15.0](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.14.1...@mezzanine-ui/react@1.15.0) (2026-12-29)
+
+### Features
+
+- **react/inline-message:** add multiline prop ([#580](https://github.com/Mezzanine-UI/mezzanine/issues/580)) ([8b4d1b8](https://github.com/Mezzanine-UI/mezzanine/commit/8b4d1b818b65547554f430c4c1e525422166da30))
+
 ## [1.14.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/react@1.14.0...@mezzanine-ui/react@1.14.1) (2026-12-23)
 
 ### Bug Fixes

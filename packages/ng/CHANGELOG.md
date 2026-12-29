@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.34](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.33...@mezzanine-ui/ng@1.0.0-rc.34) (2026-12-29)
+
+### Bug Fixes
+
+- **ng/checkbox:** keep the default mode level checkbox out of the group value ([9bb6ea9](https://github.com/Mezzanine-UI/mezzanine/commit/9bb6ea9bfd62f8543265018c636fa5697c0538da))
+- **ng/content-header:** render the back-button and utilities wrappers only with content ([5ec5976](https://github.com/Mezzanine-UI/mezzanine/commit/5ec5976c00d82236a46db0af5edf4042d690e376))
+- **ng/dropdown-action:** size the clear icon like React ([dec4563](https://github.com/Mezzanine-UI/mezzanine/commit/dec4563ee170c9a7c92f3766dd8c98f7ac9bb89d))
+- **ng/dropdown-item-card:** match React's description variant and append icon size ([eeadb7e](https://github.com/Mezzanine-UI/mezzanine/commit/eeadb7e2fb6225a1bfbc18746e905b3e57b7ddf1))
+- **ng/input:** drop the extra wrappers around the strength indicator and the spinners ([e38b526](https://github.com/Mezzanine-UI/mezzanine/commit/e38b526f76d1def78f9d2dc14de15453c600f034))
+- **ng/layout:** take closed side panels out of the layout ([76144d6](https://github.com/Mezzanine-UI/mezzanine/commit/76144d603983d58f46bd8578f06ae9484b250c39))
+- **ng/slider:** draw the ticks under the handles with caption labels ([173062c](https://github.com/Mezzanine-UI/mezzanine/commit/173062cda9dcd7a2855a19a19b9e1e294b9c8134))
+- **ng/upload:** keep a static id and name on the file input only ([33222a4](https://github.com/Mezzanine-UI/mezzanine/commit/33222a4aa052d83fb6b1eaadb4a1a242175243fd))
+- **ng/upload:** render the file id on upload items ([e5df06c](https://github.com/Mezzanine-UI/mezzanine/commit/e5df06c2bb0358f824538a32fc93fa63a76a8394))
+
+### Features
+
+- **ng/inline-message:** add multiline input ([#580](https://github.com/Mezzanine-UI/mezzanine/issues/580)) ([9b51a6a](https://github.com/Mezzanine-UI/mezzanine/commit/9b51a6a1f488114b9dfae9d04cdf5f1b855c56e6))
+
 # [1.0.0-rc.33](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/ng@1.0.0-rc.32...@mezzanine-ui/ng@1.0.0-rc.33) (2026-12-23)
 
 ### Bug Fixes

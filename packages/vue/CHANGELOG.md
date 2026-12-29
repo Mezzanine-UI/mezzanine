@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.23](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.22...@mezzanine-ui/vue@1.0.0-rc.23) (2026-12-29)
+
+### Bug Fixes
+
+- **vue/upload:** render the file id on upload items ([3eeff69](https://github.com/Mezzanine-UI/mezzanine/commit/3eeff697b034557783feab8139d3cef8dd4e8a82))
+
+### Features
+
+- **vue/inline-message:** add multiline prop ([#580](https://github.com/Mezzanine-UI/mezzanine/issues/580)) ([2ee37bb](https://github.com/Mezzanine-UI/mezzanine/commit/2ee37bb2f2a6f6b11843291dff085d3e44c0b0c8))
+
 # [1.0.0-rc.22](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/vue@1.0.0-rc.21...@mezzanine-ui/vue@1.0.0-rc.22) (2026-12-23)
 
 ### Bug Fixes

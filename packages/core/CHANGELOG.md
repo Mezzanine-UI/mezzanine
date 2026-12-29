@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.6.2](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.6.1...@mezzanine-ui/core@1.6.2) (2026-12-29)
+
+### Bug Fixes
+
+- **core/inline-message:** keep long content inside the box, add multiline modifier ([#580](https://github.com/Mezzanine-UI/mezzanine/issues/580)) ([41dfab7](https://github.com/Mezzanine-UI/mezzanine/commit/41dfab7061f6bab6b8333de58f5c833a12175606))
+
 ## [1.6.1](https://github.com/Mezzanine-UI/mezzanine/compare/@mezzanine-ui/core@1.6.0...@mezzanine-ui/core@1.6.1) (2026-12-23)
 
 ### Bug Fixes
