@@ -16,7 +16,7 @@ import { MznFade } from './fade.directive';
 import { MznRotate } from './rotate.directive';
 import { MznScale } from './scale.directive';
 import { MznSlide } from './slide.directive';
-import { MznTranslate } from './translate.directive';
+import { MznTranslate, type TranslateFrom } from './translate.directive';
 
 const durations: MotionDurationType[] = [
   'fast',
@@ -28,6 +28,8 @@ const durations: MotionDurationType[] = [
 ];
 
 const easings: MotionEasingType[] = ['entrance', 'exit', 'standard'];
+
+const translateFrom: TranslateFrom[] = ['top', 'bottom', 'left', 'right'];
 
 const defaultArgs = {
   durationEnter: 'moderate' as MotionDurationType,
@@ -180,57 +182,36 @@ class CollapseStoryComponent {
   standalone: true,
   imports: [FormsModule, MznToggle, MznTranslate],
   template: `
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div mznToggle [(ngModel)]="checked" size="main"></div>
-      <div
-        style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start;"
-      >
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >from = top</p
-          >
-          <div mznTranslate [in]="checked" from="top">
-            <div
-              style="width: 120px; height: 120px; background: var(--mzn-color-background-brand);"
-            ></div>
-          </div>
-        </div>
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >from = bottom</p
-          >
-          <div mznTranslate [in]="checked" from="bottom">
-            <div
-              style="width: 120px; height: 120px; background: var(--mzn-color-background-brand);"
-            ></div>
-          </div>
-        </div>
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >from = left</p
-          >
-          <div mznTranslate [in]="checked" from="left">
-            <div
-              style="width: 120px; height: 120px; background: var(--mzn-color-background-brand);"
-            ></div>
-          </div>
-        </div>
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >from = right</p
-          >
-          <div mznTranslate [in]="checked" from="right">
-            <div
-              style="width: 120px; height: 120px; background: var(--mzn-color-background-brand);"
-            ></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div mznToggle [(ngModel)]="checked" size="main"></div>
+    <div
+      mznTranslate
+      [in]="checked"
+      [from]="from"
+      [duration]="{ enter: enterDuration, exit: exitDuration }"
+      [easing]="{ enter: enterEasing, exit: exitEasing }"
+      style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
+    ></div>
   `,
 })
-class TranslateStoryComponent {
+class TranslateStoryComponent implements OnChanges {
+  @Input() durationEnter: MotionDurationType = 'moderate';
+  @Input() durationExit: MotionDurationType = 'moderate';
+  @Input() easingEnter: MotionEasingType = 'standard';
+  @Input() easingExit: MotionEasingType = 'standard';
+  @Input() from: TranslateFrom = 'top';
+
   checked = false;
+  enterDuration: number = MOTION_DURATION.moderate;
+  exitDuration: number = MOTION_DURATION.moderate;
+  enterEasing: string = MOTION_EASING.standard;
+  exitEasing: string = MOTION_EASING.standard;
+
+  ngOnChanges(): void {
+    this.enterDuration = MOTION_DURATION[this.durationEnter];
+    this.exitDuration = MOTION_DURATION[this.durationExit];
+    this.enterEasing = MOTION_EASING[this.easingEnter];
+    this.exitEasing = MOTION_EASING[this.easingExit];
+  }
 }
 
 // ─── Slide ────────────────────────────────────────
@@ -240,41 +221,35 @@ class TranslateStoryComponent {
   standalone: true,
   imports: [FormsModule, MznToggle, MznSlide],
   template: `
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div mznToggle [(ngModel)]="checked" size="main"></div>
-      <div
-        style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start;"
-      >
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >Slide Right</p
-          >
-          <div style="overflow: hidden;">
-            <div mznSlide [in]="checked" from="right" [keepMount]="true">
-              <div
-                style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
-              ></div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <p style="margin-bottom: 8px; font-size: 12px; color: #666;"
-            >Slide Top</p
-          >
-          <div style="overflow: hidden;">
-            <div mznSlide [in]="checked" from="top" [keepMount]="true">
-              <div
-                style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
-              ></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div mznToggle [(ngModel)]="checked" size="main"></div>
+    <div
+      mznSlide
+      [in]="checked"
+      [keepMount]="true"
+      [duration]="{ enter: enterDuration, exit: exitDuration }"
+      [easing]="{ enter: enterEasing, exit: exitEasing }"
+      style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
+    ></div>
   `,
 })
-class SlideStoryComponent {
+class SlideStoryComponent implements OnChanges {
+  @Input() durationEnter: MotionDurationType = 'moderate';
+  @Input() durationExit: MotionDurationType = 'moderate';
+  @Input() easingEnter: MotionEasingType = 'standard';
+  @Input() easingExit: MotionEasingType = 'standard';
+
   checked = false;
+  enterDuration: number = MOTION_DURATION.moderate;
+  exitDuration: number = MOTION_DURATION.moderate;
+  enterEasing: string = MOTION_EASING.standard;
+  exitEasing: string = MOTION_EASING.standard;
+
+  ngOnChanges(): void {
+    this.enterDuration = MOTION_DURATION[this.durationEnter];
+    this.exitDuration = MOTION_DURATION[this.durationExit];
+    this.enterEasing = MOTION_EASING[this.easingEnter];
+    this.exitEasing = MOTION_EASING[this.easingExit];
+  }
 }
 
 // ─── Rotate ───────────────────────────────────────
@@ -289,17 +264,34 @@ class SlideStoryComponent {
         <h3 style="margin-bottom: 16px;">Rotate Arrow Indicator</h3>
         <button mznButton variant="base-secondary" (click)="checked = !checked">
           <span>Select Options</span>
-          <span mznRotate [in]="checked" style="display: inline-flex;">
-            <i mznIcon [icon]="ChevronUpIcon"></i>
-          </span>
+          <i
+            mznIcon
+            mznRotate
+            [in]="checked"
+            [degrees]="degrees"
+            [duration]="duration"
+            [easing]="easing"
+            [icon]="ChevronUpIcon"
+          ></i>
         </button>
       </div>
     </div>
   `,
 })
-class RotateStoryComponent {
+class RotateStoryComponent implements OnChanges {
+  @Input() degrees = 180;
+  @Input() durationEnter: MotionDurationType = 'fast';
+  @Input() easingEnter: MotionEasingType = 'standard';
+
   readonly ChevronUpIcon = ChevronUpIcon;
   checked = false;
+  duration: number = MOTION_DURATION.fast;
+  easing: string = MOTION_EASING.standard;
+
+  ngOnChanges(): void {
+    this.duration = MOTION_DURATION[this.durationEnter];
+    this.easing = MOTION_EASING[this.easingEnter];
+  }
 }
 
 // ─── Stories ──────────────────────────────────────
@@ -439,14 +431,23 @@ export const TranslateStory: Story = {
   argTypes: {
     ...defaultArgTypes,
     from: {
-      options: ['top', 'bottom', 'left', 'right'],
+      options: translateFrom,
       control: { type: 'select' as const },
-      description:
-        'The position the element enters from. All four directions are shown simultaneously.',
+      description: 'The position the element enters from.',
+      table: { defaultValue: { summary: 'top' } },
     },
   },
-  render: () => ({
-    template: `<story-translate />`,
+  render: (args) => ({
+    props: args,
+    template: `
+      <story-translate
+        [durationEnter]="durationEnter"
+        [durationExit]="durationExit"
+        [easingEnter]="easingEnter"
+        [easingExit]="easingExit"
+        [from]="from"
+      />
+    `,
   }),
 };
 
@@ -455,8 +456,16 @@ export const SlideStory: Story = {
   decorators: [moduleMetadata({ imports: [SlideStoryComponent] })],
   args: defaultArgs,
   argTypes: defaultArgTypes,
-  render: () => ({
-    template: `<story-slide />`,
+  render: (args) => ({
+    props: args,
+    template: `
+      <story-slide
+        [durationEnter]="durationEnter"
+        [durationExit]="durationExit"
+        [easingEnter]="easingEnter"
+        [easingExit]="easingExit"
+      />
+    `,
   }),
 };
 
@@ -487,7 +496,14 @@ export const RotateStory: Story = {
       table: { defaultValue: { summary: '180' } },
     },
   },
-  render: () => ({
-    template: `<story-rotate />`,
+  render: (args) => ({
+    props: args,
+    template: `
+      <story-rotate
+        [degrees]="degrees"
+        [durationEnter]="durationEnter"
+        [easingEnter]="easingEnter"
+      />
+    `,
   }),
 };
