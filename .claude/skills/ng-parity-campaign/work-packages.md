@@ -23,9 +23,9 @@
 | 2026-12-28 | WP-03                            | 585 | 39   | 0                  | 1                | 0        | 0    | 1,417 |
 | 2026-12-29 | WP-01                            | 586 | 66   | 0                  | 0                | 0        | 0    | 1,351 |
 | 2026-12-29 | WP-05                            | 587 | 38   | 0                  | 2                | 0        | 0    | 1,315 |
-| 2026-12-29 | WP-06                            | —   | 31   | 0                  | 0                | 1        | 0    | 1,284 |
-| 2026-12-29 | WP-07                            | —   | 30   | 0                  | 2                | 0        | 0    | 1,256 |
-| 2026-12-29 | WP-08                            | —   | 29   | 0                  | 0                | 0        | 0    | 1,227 |
+| 2026-12-29 | WP-06                            | 588 | 31   | 0                  | 0                | 1        | 0    | 1,284 |
+| 2026-12-29 | WP-07                            | 588 | 30   | 0                  | 2                | 0        | 0    | 1,256 |
+| 2026-12-29 | WP-08                            | 588 | 29   | 0                  | 0                | 0        | 0    | 1,227 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -73,9 +73,9 @@
 | WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 585）                 |
 | WP-04 | MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走                                                                                       | 階段 2 | 40   | S      | 部分可動工   | 無                                                                                                                                                                                              | WP-41（D-25：群組內 MznTag 自己產生外層 span，multiple-date-picker-1 的 39 筆由它帶走）    | 未開始                           |
 | WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 587）                 |
-| WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
-| WP-07 | Slider：刻度移到把手之前並包上 Typography span；story 文案對齊                                                                                                                             | 階段 2 | 30   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
-| WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
+| WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
+| WP-07 | Slider：刻度移到把手之前並包上 Typography span；story 文案對齊                                                                                                                             | 階段 2 | 30   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
+| WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
 | WP-09 | 浮層 host 清理：Drawer 的 backdrop host 拿掉 class 與 role，Portal、Backdrop、Drawer、通知抽屜的 host 不佔版面                                                                             | 階段 2 | 20   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-11 | Cards 與 Controls 的七個 story 對齊；CheckboxGroup default 模式的 level checkbox 補上 detached 與自己的 name                                                                               | 階段 2 | 13   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-12 | Table：表頭 fixed class、全選 checkbox 的 aria-disabled、分頁外層 div、移植 LoadingWithRecordCallbacks story                                                                               | 階段 2 | 11   | M      | 部分可動工   | 量測：table-6 拿掉分頁外層後重跑 table 報告，確認浮出的 diff 數（附錄預測 8 筆，同一次 story 修正消掉 2 筆後剩 6 筆）                                                                           | 無                                                                                         | 未開始                           |
@@ -260,7 +260,7 @@
 
 ### WP-06　FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝
 
-- **狀態**：進行中（分支 `fix/ng-form-slider-feedback-parity`，與 WP-06、WP-07、WP-08 同一個 PR，尚未開）
+- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：form 6 → 0、filter-area 64 → 60、input 43 → 22。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：`input-1` 17 筆、`input-2` 4 筆為**修正**（元件）；`filter-area-2` 4 筆、`form-1` 6 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **路徑位移（1 筆）**：Vertical Label 的 `//div[0]/div[2]`。同一個多出來的節點，改成吃 args 之後 class 從 `align-end` 變成 `align-start`，所以被算成一筆新的、一筆消失的。仍歸 WP-19。
@@ -279,7 +279,7 @@
 
 ### WP-07　Slider：刻度移到把手之前並包上 Typography span；story 文案對齊
 
-- **狀態**：進行中（分支 `fix/ng-form-slider-feedback-parity`，與 WP-06、WP-07、WP-08 同一個 PR，尚未開）
+- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：slider 38 → 10（+2 new、−30 resolved）。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：`slider-1` 28 筆為**修正**（元件）；`slider-3` 2 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **解開遮蔽（2 筆）**：Single 的兩個有刻度的 Slider，把手 `aria-label`（React `Slider Handler -1`、Angular `Slider Handler`）。歸 WP-76（D-11：修 React）。
@@ -298,7 +298,7 @@
 
 ### WP-08　Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 `<p>`、Spin 的 `span`
 
-- **狀態**：進行中（分支 `fix/ng-form-slider-feedback-parity`，與 WP-06、WP-07、WP-08 同一個 PR，尚未開）
+- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：empty 8 → 0、progress 8 → 0、alert-banner 18 → 6、spin 4 → 3。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：29 筆全部是 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **回歸**、**解開遮蔽**、**路徑位移**：都是 0。
