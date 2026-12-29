@@ -220,7 +220,7 @@ export const IconOnlyWithTooltip: Story = {
       SearchIcon,
     },
     template: `
-      <div style="display: inline-grid; grid-template-columns: repeat(4, min-content); gap: 16px; align-items: center; padding: 60px;">
+      <div style="display: inline-grid; grid-template-columns: repeat(4, min-content); gap: var(--mzn-spacing-gap-base); align-items: center; padding: 60px;">
         <!-- Default tooltip (bottom) -->
         <button mznButton variant="base-primary" iconType="icon-only"
           tooltipText="Add new item"
