@@ -146,11 +146,11 @@ export const NestedScrollable: Story = {
             >
               <div mznScrollbar maxHeight="150px">
                 <div style="display: flex; flex-flow: column; padding: 12px;">
-                  <span
+                  <p
                     mznTypography
                     variant="body-highlight"
                     style="margin-bottom: 8px;"
-                    >Nested Scrollable Container</span
+                    >Nested Scrollable Container</p
                   >
                   @for (i of nestedItems; track i) {
                     <span
