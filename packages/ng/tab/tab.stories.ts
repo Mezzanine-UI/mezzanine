@@ -15,128 +15,6 @@ export default {
 
 type Story = StoryObj;
 
-/**
- * MznTabs 的 API 文件。
- */
-export const TabAPI: Story = {
-  tags: ['!dev'],
-  argTypes: {
-    activeKey: {
-      description: "Current TabItem's key (controlled mode).",
-      table: {
-        type: { summary: 'string | number' },
-        defaultValue: { summary: 'undefined' },
-      },
-    },
-    defaultActiveKey: {
-      description:
-        "Initial active TabItem's key (uncontrolled mode). Only used when `activeKey` is not set.",
-      table: {
-        type: { summary: 'string | number' },
-        defaultValue: { summary: '0' },
-      },
-    },
-    direction: {
-      options: ['horizontal', 'vertical'],
-      control: { type: 'select' },
-      description: 'The direction of tab.',
-      table: {
-        type: { summary: "'horizontal' | 'vertical'" },
-        defaultValue: { summary: "'horizontal'" },
-      },
-    },
-    size: {
-      options: ['main', 'sub'],
-      control: { type: 'select' },
-      description:
-        'The size of tab, controls padding around the tab group. `main`: padding-horizontal-spacious + padding-vertical-spacious (top only). `sub`: no padding.',
-      table: {
-        type: { summary: "'main' | 'sub'" },
-        defaultValue: { summary: "'main'" },
-      },
-    },
-    activeKeyChange: {
-      description: 'The change event handler of Tab.',
-      table: {
-        type: { summary: 'EventEmitter<string | number>' },
-      },
-    },
-  },
-  args: {
-    activeKey: '0',
-    direction: 'horizontal',
-    size: 'main',
-  },
-  render: (args) => ({
-    props: args,
-    template: `
-      <div mznTabs [activeKey]="activeKey" [direction]="direction" [size]="size">
-        <button mznTabItem key="0">Tab 1</button>
-        <button mznTabItem key="1">Tab 2</button>
-        <button mznTabItem key="2">Tab 3</button>
-      </div>
-    `,
-  }),
-};
-
-/**
- * MznTabItem 的 API 文件。
- */
-export const TabItemAPI: Story = {
-  tags: ['!dev'],
-  argTypes: {
-    key: {
-      description: 'The unique key of the tab item. **Required.**',
-      table: {
-        type: { summary: 'string | number' },
-      },
-    },
-    badgeCount: {
-      control: { type: 'number' },
-      description: 'The badge count to display on the tab item.',
-      table: {
-        type: { summary: 'number' },
-        defaultValue: { summary: 'undefined' },
-      },
-    },
-    disabled: {
-      control: { type: 'boolean' },
-      description: 'Whether the tab item is disabled.',
-      table: {
-        type: { summary: 'boolean' },
-        defaultValue: { summary: 'false' },
-      },
-    },
-    error: {
-      control: { type: 'boolean' },
-      description: 'Whether the tab item is in error state.',
-      table: {
-        type: { summary: 'boolean' },
-        defaultValue: { summary: 'false' },
-      },
-    },
-    icon: {
-      control: false,
-      description: 'The icon to display on the tab item.',
-      table: {
-        type: { summary: 'IconDefinition' },
-      },
-    },
-  },
-  args: {
-    disabled: false,
-    error: false,
-  },
-  render: (args) => ({
-    props: args,
-    template: `
-      <div mznTabs activeKey="0">
-        <button mznTabItem key="0" [disabled]="disabled" [error]="error">Tab 1</button>
-      </div>
-    `,
-  }),
-};
-
 @Component({
   selector: 'story-tab-all',
   standalone: true,
@@ -183,8 +61,9 @@ export const TabItemAPI: Story = {
           >Disabled</button
         >
       </div>
-      Uncontrolled (defaultActiveKey)
-      <div mznTabs [defaultActiveKey]="'1'" direction="vertical">
+      <!-- No tab is active here, as in React: the string keys never match the
+           default active key, the number 0. -->
+      <div mznTabs direction="vertical">
         <button mznTabItem [key]="'0'" [icon]="folderIcon">TabItem 1</button>
         <button mznTabItem [key]="'1'" [icon]="folderIcon">TabItem 2</button>
         <button mznTabItem [key]="'2'" [icon]="folderIcon">TabItem 3</button>

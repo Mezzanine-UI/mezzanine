@@ -86,10 +86,17 @@ export class MznTabs implements AfterViewInit {
    */
   readonly defaultActiveKey = input<string | number>(0);
 
-  /** 方向。 */
+  /**
+   * Direction the tabs run in.
+   * @default 'horizontal'
+   */
   readonly direction = input<'horizontal' | 'vertical'>('horizontal');
 
-  /** 尺寸。 */
+  /**
+   * Padding around the tab group. `main` pads the sides (`padding-horizontal-spacious`)
+   * and the top (`padding-vertical-spacious`); `sub` has no padding.
+   * @default 'main'
+   */
   readonly size = input<'main' | 'sub'>('main');
 
   /**
