@@ -127,6 +127,61 @@ describe('MznLayout', () => {
     expect(aside?.textContent?.trim()).toBe('Right Panel');
   });
 
+  describe.each([
+    ['left', '[mznLayoutLeftPanel]', 'Left panel'],
+    ['right', '[mznLayoutRightPanel]', 'Right panel'],
+  ] as const)('%s panel host (as React)', (side, selector, label) => {
+    const getPanel = (): {
+      panel: HTMLElement;
+      setOpen: (open: boolean) => void;
+    } => {
+      const { fixture, getLayoutElement, host } = createFixture();
+
+      return {
+        panel: getLayoutElement().querySelector(selector) as HTMLElement,
+        setOpen: (open): void => {
+          (side === 'left' ? host.leftOpen : host.rightOpen).set(open);
+          fixture.detectChanges();
+        },
+      };
+    };
+
+    const expectClosed = (panel: HTMLElement): void => {
+      expect(panel.classList.contains('mzn-layout__side-panel')).toBe(false);
+      expect(panel.hasAttribute('aria-label')).toBe(false);
+      expect(panel.style.display).toBe('none');
+      expect(panel.children.length).toBe(0);
+    };
+
+    it('should take no space and carry no landmark name while closed', () => {
+      expectClosed(getPanel().panel);
+    });
+
+    it('should be a named, visible panel while open, and hide again', () => {
+      const { panel, setOpen } = getPanel();
+
+      setOpen(true);
+
+      expect(panel.classList.contains('mzn-layout__side-panel')).toBe(true);
+      expect(panel.getAttribute('aria-label')).toBe(label);
+      expect(panel.style.display).toBe('');
+
+      setOpen(false);
+
+      expectClosed(panel);
+    });
+
+    it('should wrap the content in a div, not a nested aside', () => {
+      const { panel, setOpen } = getPanel();
+
+      setOpen(true);
+
+      expect(
+        panel.querySelector('.mzn-layout__side-panel-content')?.tagName,
+      ).toBe('DIV');
+    });
+  });
+
   it('should apply side panel classes', () => {
     const { fixture, host, getLayoutElement } = createFixture();
 
