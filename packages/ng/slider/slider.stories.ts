@@ -191,7 +191,7 @@ export const Range: Story = {
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Single - 自訂 onClick（每次 +/- 10）</h3>
         <p mznTypography variant="body"
-          >透過 prefixIconClick / suffixIconClick 自訂點擊行為。</p
+          >透過 onPrefixIconClick / onSuffixIconClick 自訂點擊行為。</p
         >
         <div
           mznSlider
@@ -208,7 +208,7 @@ export const Range: Story = {
       <div style="display: grid; gap: 0.5rem;">
         <h3 mznTypography variant="h3">Range - 自訂 onClick（整體位移 10）</h3>
         <p mznTypography variant="body"
-          >prefixIconClick 整體左移，suffixIconClick 整體右移。</p
+          >onPrefixIconClick 整體左移，onSuffixIconClick 整體右移。</p
         >
         <div
           mznSlider
