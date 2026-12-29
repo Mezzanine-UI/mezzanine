@@ -395,14 +395,12 @@ export const WithArrow: Story = {
 @Component({
   selector: 'story-popper-with-middleware',
   standalone: true,
-  imports: [MznPopper, MznButton, MznTypography, DemoPopperContentComponent],
+  imports: [MznPopper, MznButton, DemoPopperContentComponent],
   template: `
     <div
       style="display: flex; flex-direction: column; gap: 20px; height: 200vh; padding-top: 50vh;"
     >
-      <span mznTypography variant="body">
-        Scroll to test flip and shift middleware
-      </span>
+      <div>Scroll to test flip and shift middleware</div>
       <div
         mznPopper
         [disablePortal]="false"
