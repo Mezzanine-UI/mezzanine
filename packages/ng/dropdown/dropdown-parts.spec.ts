@@ -137,6 +137,19 @@ describe('MznDropdownAction React-named outputs', () => {
 
     expect(fixture.componentInstance.events).toEqual(['clear', 'cleared']);
   });
+
+  it('sizes the clear icon to 16px like the React Button icon', () => {
+    const fixture = TestBed.createComponent(ActionHost);
+
+    fixture.componentInstance.mode.set('clear');
+    fixture.detectChanges();
+
+    const icon: HTMLElement =
+      fixture.nativeElement.querySelector('button .mzn-icon');
+
+    expect(icon.classList).toContain('mzn-icon--size');
+    expect(icon.style.getPropertyValue('--mzn-icon-size')).toBe('16px');
+  });
 });
 
 describe('MznDropdownItemCard new API', () => {

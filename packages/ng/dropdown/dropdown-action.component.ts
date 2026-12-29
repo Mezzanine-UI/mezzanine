@@ -144,7 +144,7 @@ export interface DropdownActionProps {
             iconType="leading"
             (click)="onClear()"
           >
-            <i mznIcon [icon]="closeIcon"></i>
+            <i mznIcon [icon]="closeIcon" [size]="16"></i>
             {{ resolvedClearText() }}
           </button>
         }
