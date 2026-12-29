@@ -92,17 +92,17 @@ export const ActionProp: Story = {
           [actions]="twoButtons"
         ></div>
         <div mznEmpty
-          description="Using ng-content directly as actions"
+          description="Using ReactElement directly as children"
           size="main"
-          title="NgContent - Single Button"
+          title="ReactElement - Single Button"
           type="initial-data"
         >
           <button mznButton variant="base-secondary" actions>Button 1</button>
         </div>
         <div mznEmpty
-          description="Using ng-content for both primary and secondary buttons"
+          description="Using ReactElements for both primary and secondary buttons"
           size="main"
-          title="NgContent - Two Buttons"
+          title="ReactElement - Two Buttons"
           type="initial-data"
         >
           <button mznButton variant="base-secondary" actions>Button 1</button>
