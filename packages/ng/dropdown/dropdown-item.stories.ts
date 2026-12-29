@@ -282,14 +282,14 @@ export const Basic: Story = {
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 20px; position: relative;">
-        <div mznTag label="Icons Dropdown"></div>
+        <span mznTag label="Icons Dropdown"></span>
         <div mznDropdownItem
           [options]="iconsOptions"
           mode="multiple"
           type="default"
           listboxId="icons-listbox"
         ></div>
-        <div mznTag label="Actions Dropdown"></div>
+        <span mznTag label="Actions Dropdown"></span>
         <div mznDropdownItem
           [options]="actionsOptions"
           [actionConfig]="actionConfig"
@@ -313,7 +313,7 @@ export const Basic: Story = {
     <div
       style="display: flex; flex-direction: column; gap: 20px; position: relative;"
     >
-      <div mznTag label="Single-Select Dropdown"></div>
+      <span mznTag label="Single-Select Dropdown"></span>
       <div
         mznDropdownItem
         [options]="treeOptions"
@@ -323,7 +323,7 @@ export const Basic: Story = {
         [value]="singleValue()"
         (selected)="selectSingle($event)"
       ></div>
-      <div mznTag label="Multi-Select Dropdown"></div>
+      <span mznTag label="Multi-Select Dropdown"></span>
       <div
         mznDropdownItem
         [options]="treeCheckedOptions"
@@ -395,14 +395,14 @@ export const Grouped: Story = {
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 20px; position: relative;">
-        <div mznTag label="Grouped Dropdown"></div>
+        <span mznTag label="Grouped Dropdown"></span>
         <div mznDropdownItem
           [options]="groupedOptions"
           mode="single"
           type="grouped"
           listboxId="grouped-listbox"
         ></div>
-        <div mznTag label="Grouped Underline Dropdown"></div>
+        <span mznTag label="Grouped Underline Dropdown"></span>
         <div mznDropdownItem
           [options]="groupedUnderlineOptions"
           mode="single"
@@ -422,13 +422,13 @@ export const Grouped: Story = {
     <div
       style="display: flex; flex-direction: column; gap: 20px; position: relative;"
     >
-      <div mznTag label="Shortcut Keys Dropdown"></div>
+      <span mznTag label="Shortcut Keys Dropdown"></span>
       <div style="margin-bottom: 8px; font-size: 14px; color: #666;">
         請先點擊下拉選單使其獲得焦點，然後按下快捷鍵測試功能。<br />
         支援的快捷鍵：⌘N / Ctrl+N、⌘O / Ctrl+O、⌘S / Ctrl+S、Delete /
         Backspace、K、⌘R / Ctrl+R / F5
         <br />
-        注意:單一按鈕(如 K)需要不按任何修飾鍵才能觸發
+        注意：單一按鈕（如 K）需要不按任何修飾鍵才能觸發
       </div>
       <div
         mznDropdownItem

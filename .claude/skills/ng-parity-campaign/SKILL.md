@@ -37,7 +37,7 @@ description: >-
 - `.families[].clusters`：191 個 cluster 的摘要，`n` 是筆數，加總 1,373。
 - `.work.packages`：原有的 78 個工作包（WP-01 到 WP-78）；`.work.sharedRoots`、`.work.phases` 是當時的共用根因與階段。
 - `.decisions`：當時交給擁有者的決策題；`.critic`：當時列出的缺口、風險與流程問題。
-- WP-00 與 WP-79 到 WP-85 不在這份 JSON 裡，它們由擁有者的決定衍生，定義寫在各自的卡片上。
+- WP-00 與 WP-79 到 WP-87 不在這份 JSON 裡，它們由擁有者的決定衍生，定義寫在各自的卡片上。
 
 ## 開工流程
 

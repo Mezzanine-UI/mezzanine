@@ -331,6 +331,12 @@ React 用 `cloneElement` 把值塞給直屬的子元件；Angular 之後用 DI t
 | MznFilterArea                         | 收合時，非首行的欄位以 `display: none` 留在 DOM。                                                         | 若照 React：收合行的欄位離開 DOM（元件實例與 Angular forms 的值仍保留）。展開切換鈕加上 `type="button"`，不再送出外層表單。 | 若照 React：原生 `<form>` 送出與 `FormData` 不再包含收合行的欄位；針對隱藏行的 CSS 與 DOM 查詢不再命中。 | WP-19  | O-09 | 待確認 |
 | MznCheckbox（`editableInput`）        | 傳入不完整的 `editableInput` 時，元件會補上預設的 placeholder（`Please enter...`）與自動產生的 id／name。 | 若照 React：有傳 bundle 就原樣使用，不補預設值。                                                                            | 若照 React：只傳部分欄位的地方要自己補上 placeholder、id、name。                                         | WP-21  | O-10 | 待確認 |
 
+### 8a. 已決定的行為變化（D-36）
+
+| 元件        | 現在（Before）                                                              | 之後（After）                                                                                                                 | 使用端要做的事                                                                                                                                              | 工作包 |
+| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| MznDropdown | 清單關閉時按方向鍵沒有反應；`(visibilityChange)` 只在 `open` 改變之後發出。 | 清單關閉時在觸發元素按 `ArrowDown`／`ArrowUp`，會先發一次 `(visibilityChange)`，值為 `true`，請父層開啟；父層開啟後不重複發。 | 用 `(visibilityChange)` 同步 `open` 的不用改。只綁 `(close)` 而想支援方向鍵的，補上 `(visibilityChange)`。把 `true` 當成「已經開啟」的處理改用 `(opened)`。 | WP-86  |
+
 ---
 
 ## 9. React 與 Vue 的變更（D-11、D-12、D-13）
@@ -396,7 +402,6 @@ D-12 的注意事項：若實作時發現某個 prop 在 Angular 已經真的生
 - **D-13**：刪除 select 4 列、auto-complete 1 列 deviation 之後，被整列蓋住的其他屬性差異。
 - **D-16**：實作時發現的清單外預設值差異。
 - **D-18**：Transition 的 Collapse story 補到 React 與 Vue 之後第一次被比較所帶出的差異。
-- **O-17**：12 月初提出、仍未回答的已知缺口，若納入可能帶來行為變化。
 - **O-11**：ContentHeader 的 `filter` bundle 試做後若做不到完整對應，結果（子集或精確 deviation）可能影響既有的投影寫法。
 - **O-19**：若擴充 harness 去比對子元件的 API，第 2a 節以外的子元件差異會浮出。
 - **事件 payload**：harness 只比對成員名稱，不比對 payload 型別。D-03 要求值變更類 output 的 payload 對齊 React，但名稱已經相同、只有 payload 不同的 output 沒有被盤點。已知一例：MznDropdownItemCard 的 `(checkedChange)` 不帶 payload（`output<void>()`），React 的 `onCheckedChange` 收到 `checked: boolean`。實作各工作包時逐一核對，有差異就在對應的節補上一列。

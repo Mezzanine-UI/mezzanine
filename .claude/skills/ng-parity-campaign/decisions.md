@@ -388,59 +388,76 @@
 - **後果**：腳本多解析一個檔，跟著 D-31 的表格格式。`WithNextImageComponent` 由 2026-04-18 那一列涵蓋。P-06 的允許清單維持只放 D-18 保留的 Angular 專屬 story（`Internal/Picker` 整個 title、Input 的 `FormBinding`）。
 - **沒選**：另列允許清單；在 Angular 補這個 story；不處理。
 
+### D-35 12 月初提出的已知缺口（2026-12-29，原 O-17）
+
+- **決定**：四項裡納入兩項。
+  - **納入**：Dropdown 關閉時按方向鍵會開啟（WP-86）；MznNavigationUserMenu 補上 `inputPosition`、`isMatchInputValue`、`scrollbar*` input（WP-87）。
+  - **不納入，留在後續清單**：Tooltip 文字在已經 hover 之後才到時不顯示；Dropdown 底部載入列出現時不會捲到底。
+- **理由**：採建議。前者影響鍵盤操作，後者是缺少的 API。
+- **後果**：多兩個工作包，都沒有 diff，parity 數字不會因此下降。不納入的兩項在這次完成時仍與 React 不同，記在 `beyond-the-report.md`。
+- **沒選**：四項全部納入；全部不納入。
+- **後續**：MznDropdown 用什麼事件請父層開啟，見 D-36。
+
+### D-36 MznDropdown 關閉時按方向鍵，怎麼請父層開啟（2026-12-29，原 O-47）
+
+- **決定**：只在關閉時按方向鍵，多發一次 `visibilityChange(true)` 請父層開啟；父層因此開啟時不重複發。其他時機的 `visibilityChange` 不變，仍在 `open` 改變之後才發。
+- **背景**：React 的 `onVisibilityChange` 是請求，沒傳 `open` 時元件自己管理狀態。Angular 的 `open` 是 `input(false)`，一律由父層控制，`visibilityChange` 是改變之後的通知，所以關閉時按方向鍵沒有管道通知父層。
+- **理由**：採建議。補上鍵盤操作，又不改既有事件的時機。
+- **後果**：用 `(visibilityChange)` 同步 `open` 的使用端直接生效；只綁 `(close)` 的使用端要自己補綁定，否則按方向鍵仍打不開。`visibilityChange(true)` 從此有「請求」與「已開啟」兩種意思，要寫進 JSDoc。
+- **沒選**：`visibilityChange` 整個改成 React 的請求語意並支援元件自己管理狀態（破壞性）；公開元件不改，只在套件內的使用處各自處理。
+
 ---
 
 ## 三、待確認事項（動工前要問）
 
 做到相關工作包時，停下來問擁有者，等回答後才動工。提問時列出選項與後果，建議與理由分開寫。
 
-| 編號 | 事項                                                                                                                                                                         | 來源           | 什麼時候問                          |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------- |
-| O-01 | Navigation 的資料驅動 `items` input 要不要移除（移除後要改寫成投影的 option）                                                                                                | D-02 (3)       | 做 Navigation 的 API 收斂前         |
-| O-02 | MultipleDatePicker 的 `mode`：有沒有專案用非 day 模式的多選                                                                                                                  | D-02 (3)       | 做 picker 家族的 API 收斂前         |
-| O-03 | DateTimePicker 左右輸入框各自的 10 個 output 要不要移除                                                                                                                      | D-02 (3)       | 同上                                |
-| O-04 | UploadItem 的 `fileName`／`thumbnailUrl`（連同 `UploadFile.name`／`thumbnailUrl`）要不要移除                                                                                 | D-02 (3)       | 做 Upload 的 API 收斂前             |
-| O-05 | Radio 的 `name`：移除，還是改在 React 與 Vue 補上 flat `name`（Checkbox 已有）                                                                                               | D-02 (3)       | 做 Radio 前                         |
-| O-06 | Table 拖曳改成只有圖示可拖並支援鍵盤排序：做法與把手範圍                                                                                                                     | D-14 行為類    | 做 Table 鍵盤拖曳前                 |
-| O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                                 | D-14 行為類    | 做 Table resize 把手前              |
-| O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                                | D-14 行為類    | 做 RangeCalendar 前                 |
-| O-09 | FilterArea 收合行的欄位離開 DOM（原生 form 送出不再包含那些欄位）                                                                                                            | D-14 行為類    | 做 FilterArea 前                    |
-| O-10 | Checkbox `editableInput` 不再自動補 placeholder 與 id／name                                                                                                                  | D-14 行為類    | 做 CheckboxGroup／Checkbox 前       |
-| O-11 | ContentHeader 的 `filter` 或 `utilities` bundle 做不到完整對應時，要做子集還是記精確 deviation（`utilities` 裡 Dropdown 的觸發鈕是 children，沒有 bundle 形式）              | D-10           | 試做之後、確定做不到時              |
-| O-12 | 公開的 MznDropdown 按鈕組是否改成依事件綁定判斷（目前依 `actionClearText`／`actionText`）                                                                                    | D-05           | 做 DropdownAction 前                |
-| O-13 | harness 不比對的子元件（MznRangeCalendar、MznModalHeader、MznBreadcrumbItem 等）裡的非 React 名稱，要不要在同一批 rc 一併改名                                                | D-01、P-02     | 第一批破壞性 rc 動工前              |
-| O-14 | 先前核可保留的兩個預設值（popper `disablePortal`、media-preview-modal `disableCloseOnBackdropClick`）是否也改成 React 的預設                                                 | D-16           | 做預設值對齊前                      |
-| O-15 | accordion `expandedChange`、textarea `valueChange` 這兩列已核可的 deviation，是否依 D-03 一併改名                                                                            | D-03           | 做值變更類 output 改名前            |
-| O-16 | 共用根因都合併之後，要不要對彼此獨立的元件併行                                                                                                                               | P-08           | 共用根因都合併時                    |
-| O-17 | 12 月初提出、仍未回答的已知缺口是否納入：Dropdown 關閉時方向鍵打不開、Tooltip 文字晚到、Dropdown 載入列捲動、user menu 缺 `inputPosition`／`isMatchInputValue`／`scrollbar*` | 先前的 backlog | 做 Dropdown／Tooltip／Navigation 前 |
-| O-18 | 破壞性變更每一批 rc 的切法與版本號                                                                                                                                           | D-01           | 第一批破壞性 PR 準備合併時          |
-| O-19 | 擴充 harness 的後續提案（預設開啟的 story、子元件 API 比對、Angular argTypes 比對）要不要做                                                                                  | P-02           | 報告接近歸零時逐項問                |
-| O-21 | MznInput `change` 的 payload：字串還是原生事件（含 formatter／parser 時 React 送自組事件的情況）                                                                             | D-03           | 做 WP-36 前                         |
-| O-22 | 名為 `change`／`select` 的 output，原生事件擋在哪一層：host 層（Tabs 的寫法）還是樣板內層的 input                                                                            | D-03           | 做 WP-31 前（第一個用到的工作包）   |
-| O-23 | AutoComplete 的 `selectionChange`：移除後使用端拿不到「剛點了哪一個選項」                                                                                                    | D-03、D-02 (3) | 做 WP-35 前                         |
-| O-24 | AutoComplete `resetSearchText()` 改名為 `reset()` 之後，是否連語意一起改成 React 的（只重置搜尋狀態，不清值、不寫 form control）                                             | D-01           | 做 WP-45 的方法改名前               |
-| O-25 | MznPopper 內建的 `flip()`／`hide()` middleware 是否隨 `disableFlip` 一起移除                                                                                                 | D-02 (2)       | 做 WP-46 的 `options` bundle 前     |
-| O-26 | 公開的 MznDropdown 在 `inputPosition="inside"` 時，`customWidth` 照 React 修正後不再讓清單變窄                                                                               | D-02、D-14     | 做 WP-50 的 `dropdown-item-5` 前    |
-| O-27 | MznInput 的 `prefixIcon`／`prefixText`／`suffixText`（樣板沒有投影插槽，移除會失去功能）的去留，以及 React `inputProps` 在 Angular 的對應形式                                | D-02 (3)、D-06 | 做 WP-54 的這幾項前                 |
-| O-29 | 共用按鈕設定型別的名稱、欄位與放置位置；ResultState 與 NotificationCenter 是否與 D-10 的三個元件共用同一個                                                                   | D-10           | 做 WP-14 前                         |
-| O-30 | SelectionCard 的 `--focused` class 與 `focused` 狀態（React 沒有、也沒有 diff）要不要一起移除                                                                                | D-15、P-02     | 做 WP-23 前                         |
-| O-31 | 對外匯出的 MznTextFieldHost directive 自己宣告的 `hoveredChange`／`focusedChange`／`hasValueChange` 要不要連同 MznTextField 的轉出一起刪除                                   | D-02 (2)       | 做 WP-24 的 `text-field-5` 前       |
-| O-33 | 父層 size 的 DI token 放在哪一個 entry、是否沿用或搬移既有且已對外匯出的 `MZN_DESCRIPTION_CONTEXT`                                                                           | D-17           | 做 WP-25 前（WP-81 沿用）           |
-| O-35 | Tooltip 的 `tooltipDisablePortal` 預設（Angular false、React true）是否依 D-16 改成 true；牽涉 pitfall F10 的固定欄遮蓋                                                      | D-16           | 做 WP-82 前，與 O-14 一起問         |
-| O-36 | Checkbox 的 Angular 專屬 input：`hint`（會渲染提示文字）、`detached`（群組內部在用的公開 input）、`error`（宣告了但沒有作用）各自的去留                                      | D-02           | 做 WP-85 的 checkbox 前             |
-| O-37 | Textarea 與 MznInput 的 `readonly` 是否依 D-01 改名為 `readOnly`（Textarea 先前核可的 deviation 理由是避免破壞性改名）                                                       | D-01           | 做 WP-85 的 textarea 或 WP-54 前    |
-| O-38 | DescriptionTitle 的 `text` input（先前核可的便利 input，React 只收 children）是否依 D-02 移除                                                                                | D-02           | 做 WP-85 的 description-title 前    |
-| O-40 | 根目錄 `CLAUDE.md` 第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改（第 45 行已於 2026-12-28 決定，見 P-10）                                             | P-06           | WP-80 準備合併時                    |
-| O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                                        | D-21           | 做 WP-58 前                         |
-| O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                                 | D-25           | 做 WP-40 前，與 WP-41 的原型一起看  |
-| O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                                     | D-10           | 做 WP-56 前                         |
-| O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                              | D-12           | 做 WP-72 時提出（不擋該包）         |
+| 編號 | 事項                                                                                                                                                            | 來源           | 什麼時候問                         |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------- |
+| O-01 | Navigation 的資料驅動 `items` input 要不要移除（移除後要改寫成投影的 option）                                                                                   | D-02 (3)       | 做 Navigation 的 API 收斂前        |
+| O-02 | MultipleDatePicker 的 `mode`：有沒有專案用非 day 模式的多選                                                                                                     | D-02 (3)       | 做 picker 家族的 API 收斂前        |
+| O-03 | DateTimePicker 左右輸入框各自的 10 個 output 要不要移除                                                                                                         | D-02 (3)       | 同上                               |
+| O-04 | UploadItem 的 `fileName`／`thumbnailUrl`（連同 `UploadFile.name`／`thumbnailUrl`）要不要移除                                                                    | D-02 (3)       | 做 Upload 的 API 收斂前            |
+| O-05 | Radio 的 `name`：移除，還是改在 React 與 Vue 補上 flat `name`（Checkbox 已有）                                                                                  | D-02 (3)       | 做 Radio 前                        |
+| O-06 | Table 拖曳改成只有圖示可拖並支援鍵盤排序：做法與把手範圍                                                                                                        | D-14 行為類    | 做 Table 鍵盤拖曳前                |
+| O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                    | D-14 行為類    | 做 Table resize 把手前             |
+| O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                   | D-14 行為類    | 做 RangeCalendar 前                |
+| O-09 | FilterArea 收合行的欄位離開 DOM（原生 form 送出不再包含那些欄位）                                                                                               | D-14 行為類    | 做 FilterArea 前                   |
+| O-10 | Checkbox `editableInput` 不再自動補 placeholder 與 id／name                                                                                                     | D-14 行為類    | 做 CheckboxGroup／Checkbox 前      |
+| O-11 | ContentHeader 的 `filter` 或 `utilities` bundle 做不到完整對應時，要做子集還是記精確 deviation（`utilities` 裡 Dropdown 的觸發鈕是 children，沒有 bundle 形式） | D-10           | 試做之後、確定做不到時             |
+| O-12 | 公開的 MznDropdown 按鈕組是否改成依事件綁定判斷（目前依 `actionClearText`／`actionText`）                                                                       | D-05           | 做 DropdownAction 前               |
+| O-13 | harness 不比對的子元件（MznRangeCalendar、MznModalHeader、MznBreadcrumbItem 等）裡的非 React 名稱，要不要在同一批 rc 一併改名                                   | D-01、P-02     | 第一批破壞性 rc 動工前             |
+| O-14 | 先前核可保留的兩個預設值（popper `disablePortal`、media-preview-modal `disableCloseOnBackdropClick`）是否也改成 React 的預設                                    | D-16           | 做預設值對齊前                     |
+| O-15 | accordion `expandedChange`、textarea `valueChange` 這兩列已核可的 deviation，是否依 D-03 一併改名                                                               | D-03           | 做值變更類 output 改名前           |
+| O-16 | 共用根因都合併之後，要不要對彼此獨立的元件併行                                                                                                                  | P-08           | 共用根因都合併時                   |
+| O-18 | 破壞性變更每一批 rc 的切法與版本號                                                                                                                              | D-01           | 第一批破壞性 PR 準備合併時         |
+| O-19 | 擴充 harness 的後續提案（預設開啟的 story、子元件 API 比對、Angular argTypes 比對）要不要做                                                                     | P-02           | 報告接近歸零時逐項問               |
+| O-21 | MznInput `change` 的 payload：字串還是原生事件（含 formatter／parser 時 React 送自組事件的情況）                                                                | D-03           | 做 WP-36 前                        |
+| O-22 | 名為 `change`／`select` 的 output，原生事件擋在哪一層：host 層（Tabs 的寫法）還是樣板內層的 input                                                               | D-03           | 做 WP-31 前（第一個用到的工作包）  |
+| O-23 | AutoComplete 的 `selectionChange`：移除後使用端拿不到「剛點了哪一個選項」                                                                                       | D-03、D-02 (3) | 做 WP-35 前                        |
+| O-24 | AutoComplete `resetSearchText()` 改名為 `reset()` 之後，是否連語意一起改成 React 的（只重置搜尋狀態，不清值、不寫 form control）                                | D-01           | 做 WP-45 的方法改名前              |
+| O-25 | MznPopper 內建的 `flip()`／`hide()` middleware 是否隨 `disableFlip` 一起移除                                                                                    | D-02 (2)       | 做 WP-46 的 `options` bundle 前    |
+| O-26 | 公開的 MznDropdown 在 `inputPosition="inside"` 時，`customWidth` 照 React 修正後不再讓清單變窄                                                                  | D-02、D-14     | 做 WP-50 的 `dropdown-item-5` 前   |
+| O-27 | MznInput 的 `prefixIcon`／`prefixText`／`suffixText`（樣板沒有投影插槽，移除會失去功能）的去留，以及 React `inputProps` 在 Angular 的對應形式                   | D-02 (3)、D-06 | 做 WP-54 的這幾項前                |
+| O-29 | 共用按鈕設定型別的名稱、欄位與放置位置；ResultState 與 NotificationCenter 是否與 D-10 的三個元件共用同一個                                                      | D-10           | 做 WP-14 前                        |
+| O-30 | SelectionCard 的 `--focused` class 與 `focused` 狀態（React 沒有、也沒有 diff）要不要一起移除                                                                   | D-15、P-02     | 做 WP-23 前                        |
+| O-31 | 對外匯出的 MznTextFieldHost directive 自己宣告的 `hoveredChange`／`focusedChange`／`hasValueChange` 要不要連同 MznTextField 的轉出一起刪除                      | D-02 (2)       | 做 WP-24 的 `text-field-5` 前      |
+| O-33 | 父層 size 的 DI token 放在哪一個 entry、是否沿用或搬移既有且已對外匯出的 `MZN_DESCRIPTION_CONTEXT`                                                              | D-17           | 做 WP-25 前（WP-81 沿用）          |
+| O-35 | Tooltip 的 `tooltipDisablePortal` 預設（Angular false、React true）是否依 D-16 改成 true；牽涉 pitfall F10 的固定欄遮蓋                                         | D-16           | 做 WP-82 前，與 O-14 一起問        |
+| O-36 | Checkbox 的 Angular 專屬 input：`hint`（會渲染提示文字）、`detached`（群組內部在用的公開 input）、`error`（宣告了但沒有作用）各自的去留                         | D-02           | 做 WP-85 的 checkbox 前            |
+| O-37 | Textarea 與 MznInput 的 `readonly` 是否依 D-01 改名為 `readOnly`（Textarea 先前核可的 deviation 理由是避免破壞性改名）                                          | D-01           | 做 WP-85 的 textarea 或 WP-54 前   |
+| O-38 | DescriptionTitle 的 `text` input（先前核可的便利 input，React 只收 children）是否依 D-02 移除                                                                   | D-02           | 做 WP-85 的 description-title 前   |
+| O-40 | 根目錄 `CLAUDE.md` 第 76 行（`yarn parity:stories` 會檢查 Angular）要不要改、什麼時候改（第 45 行已於 2026-12-28 決定，見 P-10）                                | P-06           | WP-80 準備合併時                   |
+| O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                           | D-21           | 做 WP-58 前                        |
+| O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                    | D-25           | 做 WP-40 前，與 WP-41 的原型一起看 |
+| O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                        | D-10           | 做 WP-56 前                        |
+| O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                 | D-12           | 做 WP-72 時提出（不擋該包）        |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
 ### O-21 起各題的選項與後果
 
-O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 

@@ -120,7 +120,7 @@ export const Single: Story = {
         <div
           style="width: fit-content; min-width: 50%; height: 285px; background-color: #F3F4F6; padding: 40px;"
         >
-          <div mznTag label="Default" size="main"></div>
+          <span mznTag label="Default" size="main"></span>
           <div style="display: flex; flex-direction: column; gap: 20px;">
             <table style="border-collapse: collapse; width: 100%;">
               <thead>
@@ -219,7 +219,7 @@ export const Single: Story = {
         <div
           style="width: fit-content; min-width: 50%; height: 285px; background-color: #F3F4F6; padding: 40px;"
         >
-          <div mznTag label="Danger" size="main"></div>
+          <span mznTag label="Danger" size="main"></span>
           <div style="display: flex; flex-direction: column; gap: 20px;">
             <table style="border-collapse: collapse; width: 100%;">
               <thead>
@@ -336,7 +336,7 @@ export const Multiple: Story = {
         <div
           style="width: fit-content; min-width: 50%; height: 285px; background-color: #F3F4F6; padding: 40px;"
         >
-          <div mznTag label="Default" size="main"></div>
+          <span mznTag label="Default" size="main"></span>
           <div style="display: flex; flex-direction: column; gap: 20px;">
             <table style="border-collapse: collapse; width: 100%;">
               <thead>
