@@ -84,9 +84,9 @@ export const Nested: Story = {
         <div mznSpin description="Loading..." [loading]="true">
           <div style="width: 300px; height: 300px;">
             <div mznDescription title="Test Description">
-              <div mznDescriptionContent>
+              <span mznDescriptionContent>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-              </div>
+              </span>
             </div>
           </div>
         </div>
