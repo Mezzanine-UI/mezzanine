@@ -49,7 +49,7 @@ import { MznFloatingButton } from '../floating-button/floating-button.component'
         <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
       </nav>
-      <div mznLayoutMain>
+      <div mznLayoutMain className="main-foo">
         <div style="height: 100vh; padding: var(--mzn-spacing-primitive-24);">
           <h1>Main Content</h1>
           <p
@@ -77,17 +77,6 @@ import { MznFloatingButton } from '../floating-button/floating-button.component'
       </aside>
     </div>
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-        height: 600px;
-        border: 1px solid rgba(128, 128, 128, 0.3);
-        border-radius: 4px;
-        overflow-x: auto;
-      }
-    `,
-  ],
 })
 class LayoutPlaygroundComponent {
   readonly HomeIcon = HomeIcon;
@@ -172,17 +161,6 @@ class LayoutPlaygroundComponent {
       </aside>
     </div>
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-        height: 600px;
-        border: 1px solid rgba(128, 128, 128, 0.3);
-        border-radius: 4px;
-        overflow-x: auto;
-      }
-    `,
-  ],
 })
 class LayoutDualPanelsComponent {
   readonly HomeIcon = HomeIcon;
