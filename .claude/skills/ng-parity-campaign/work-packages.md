@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,227（WP-06、WP-07、WP-08 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,164（WP-11、WP-15、WP-16、WP-20、WP-38 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -26,6 +26,11 @@
 | 2026-12-29 | WP-06                            | 588 | 31   | 0                  | 0                | 1        | 0    | 1,284 |
 | 2026-12-29 | WP-07                            | 588 | 30   | 0                  | 2                | 0        | 0    | 1,256 |
 | 2026-12-29 | WP-08                            | 588 | 29   | 0                  | 0                | 0        | 0    | 1,227 |
+| 2026-12-29 | WP-11                            | —   | 13   | 0                  | 0                | 0        | 0    | 1,214 |
+| 2026-12-29 | WP-15                            | —   | 5    | 0                  | 0                | 0        | 0    | 1,209 |
+| 2026-12-29 | WP-16                            | —   | 2    | 0                  | 0                | 0        | 0    | 1,207 |
+| 2026-12-29 | WP-20                            | —   | 34   | 0                  | 0                | 0        | 0    | 1,173 |
+| 2026-12-29 | WP-38                            | —   | 8    | 1                  | 0                | 0        | 0    | 1,164 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -73,25 +78,25 @@
 | WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 585）                 |
 | WP-04 | MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走                                                                                       | 階段 2 | 40   | S      | 部分可動工   | 無                                                                                                                                                                                              | WP-41（D-25：群組內 MznTag 自己產生外層 span，multiple-date-picker-1 的 39 筆由它帶走）    | 未開始                           |
 | WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 587）                 |
-| WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
-| WP-07 | Slider：刻度移到把手之前並包上 Typography span；story 文案對齊                                                                                                                             | 階段 2 | 30   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
-| WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 588）                 |
+| WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 588）                 |
+| WP-07 | Slider：刻度移到把手之前並包上 Typography span；story 文案對齊                                                                                                                             | 階段 2 | 30   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 588）                 |
+| WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 588）                 |
 | WP-09 | 浮層 host 清理：Drawer 的 backdrop host 拿掉 class 與 role，Portal、Backdrop、Drawer、通知抽屜的 host 不佔版面                                                                             | 階段 2 | 20   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-11 | Cards 與 Controls 的七個 story 對齊；CheckboxGroup default 模式的 level checkbox 補上 detached 與自己的 name                                                                               | 階段 2 | 13   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-11 | Cards 與 Controls 的七個 story 對齊；CheckboxGroup default 模式的 level checkbox 補上 detached 與自己的 name                                                                               | 階段 2 | 13   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
 | WP-12 | Table：表頭 fixed class、全選 checkbox 的 aria-disabled、分頁外層 div、移植 LoadingWithRecordCallbacks story                                                                               | 階段 2 | 11   | M      | 部分可動工   | 量測：table-6 拿掉分頁外層後重跑 table 報告，確認浮出的 diff 數（附錄預測 8 筆，同一次 story 修正消掉 2 筆後剩 6 筆）                                                                           | 無                                                                                         | 未開始                           |
 | WP-13 | MznPopper 改用 transform: translate() 定位                                                                                                                                                 | 階段 2 | 11   | S      | 先量測       | 量測：改用 transform 後的矩陣值與 React 逐值比對，8 個使用 mznPopper 的元件都要看                                                                                                               | 無                                                                                         | 未開始                           |
 | WP-14 | 以加法補上 bundle input：ResultState 的 actions、NotificationCenter 的 cancelButtonProps／confirmButtonProps                                                                               | 階段 2 | 3    | M      | 動工前要問   | O-29（按鈕設定型別的名稱、欄位與放置位置）                                                                                                                                                      | 無                                                                                         | 未開始                           |
-| WP-15 | Layout 的兩個 story 對齊：拿掉 :host 邊框、補上 className="main-foo"                                                                                                                       | 階段 2 | 5    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-16 | Upload：host 上殘留的 id／name 屬性清掉，Id Name Binding story 對齊                                                                                                                        | 階段 2 | 2    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-15 | Layout 的兩個 story 對齊：拿掉 :host 邊框、補上 className="main-foo"                                                                                                                       | 階段 2 | 5    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
+| WP-16 | Upload：host 上殘留的 id／name 屬性清掉，Id Name Binding story 對齊                                                                                                                        | 階段 2 | 2    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
 | WP-17 | MznContentHeaderResponsive 改成 directive 並對外匯出；移除 MznInput host 的 inline display: block                                                                                          | 階段 2 | 85   | M      | 先量測       | 量測：修改前後都在低於 1080px 的視窗確認 MznInput host 的 inline display 是否蓋過斷點 class                                                                                                     | WP-03（同一個元件與 story 檔，排在其後）                                                   | 未開始                           |
 | WP-18 | NavigationHeader：品牌區有綁 brandClick 才是 button、沒有 logo 時不留空位、收合時卸載標題；Layout 四個 story 改用 title input                                                              | 階段 2 | 66   | M      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 未開始                           |
-| WP-20 | Layout 側邊面板：關閉時隱藏 host、補上 aria-label、內層 aside 改 div                                                                                                                       | 階段 2 | 34   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-20 | Layout 側邊面板：關閉時隱藏 host、補上 aria-label、內層 aside 改 div                                                                                                                       | 階段 2 | 34   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
 | WP-22 | UploadItem：錯誤訊息改插成 host 的兄弟節點                                                                                                                                                 | 階段 2 | 31   | M      | 先量測       | 量測：以 ViewContainerRef 插入兄弟節點的原型加 spec（建立、銷毀、@for 重排），再做真實瀏覽器驗證；行不通時停下來請擁有者改選                                                                    | 無                                                                                         | 未開始                           |
 | WP-23 | SelectionCard：不再設定 --selected class，新增 id input                                                                                                                                    | 階段 2 | 21   | S      | 部分可動工   | O-30（--focused 要不要一起移除；其餘 21 筆可先做）                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-24 | TextField：host 預設 role="textbox"；移除 cleared 與三個內部狀態 output                                                                                                                    | 階段 2 | 18   | M      | 部分可動工   | O-13（text-field-4、text-field-5 動工前）；O-31（MznTextFieldHost 的三個 output）；O-18（合併時；text-field-1 的 14 筆可先做）                                                                  | 無                                                                                         | 未開始                           |
 | WP-25 | Description 用 DI token 把 size 傳給直屬的 Badge 與 Button                                                                                                                                 | 階段 2 | 17   | M      | 動工前要問   | O-33（size token 的位置，WP-81 沿用）                                                                                                                                                           | WP-03（同一個 description story 檔的對齊先合併）                                           | 未開始                           |
 | WP-26 | 六個 picker 的 readOnly 改成可區分未設定與 false（輸出 aria-readonly="false"）                                                                                                             | 階段 2 | 12   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-38 | Angular 專屬 story：Tab／Pagination 的 4 個隱藏 story 改用 <ArgTypes of={元件 class}>，Tab All 對齊 React，Input「Form Binding」保留並記一列 extra                                         | 階段 2 | 9    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-38 | Angular 專屬 story：Tab／Pagination 的 4 個隱藏 story 改用 <ArgTypes of={元件 class}>，Tab All 對齊 React，Input「Form Binding」保留並記一列 extra                                         | 階段 2 | 9    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
 | WP-39 | MznBackdrop 新增 className／style input 轉套到 .mzn-backdrop 根節點（Spin 的 pointer-events、Drawer 的 overlay class、Modal 的 backdrop class）                                            | 階段 2 | 3    | M      | 先量測       | 量測：名為 style 的 signal input 能否編譯並正確套到根節點                                                                                                                                       | WP-09                                                                                      | 未開始                           |
 | WP-40 | MznOverflowCounterTag 的 host 改成 button，class 與內容落在 button 本身                                                                                                                    | 階段 2 | 12   | M      | 要問且要量測 | 量測：原型確認 host 改 button 後 tooltip 佔位節點位置，重跑 overflow-tooltip 與 multiple-date-picker 報告；O-43（counter 外層的 span 由誰產生）                                                 | WP-04（同一份報告，story 修正先合併）                                                      | 未開始                           |
 | WP-41 | TagGroup：群組內的 MznTag 以 host 當外層 span、tag 畫在內層，transition="fade" 生效                                                                                                        | 階段 2 | 27   | M      | 先量測       | 量測：原型在兩套 Storybook 以真實瀏覽器量測群組與 tag 的盒子、display、min-\*、換行；O-43（與原型一起看）                                                                                       | WP-03                                                                                      | 未開始                           |
@@ -260,7 +265,7 @@
 
 ### WP-06　FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝
 
-- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
+- **狀態**：已合併（PR 588，2026-12-29）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：form 6 → 0、filter-area 64 → 60、input 43 → 22。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：`input-1` 17 筆、`input-2` 4 筆為**修正**（元件）；`filter-area-2` 4 筆、`form-1` 6 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **路徑位移（1 筆）**：Vertical Label 的 `//div[0]/div[2]`。同一個多出來的節點，改成吃 args 之後 class 從 `align-end` 變成 `align-start`，所以被算成一筆新的、一筆消失的。仍歸 WP-19。
@@ -279,7 +284,7 @@
 
 ### WP-07　Slider：刻度移到把手之前並包上 Typography span；story 文案對齊
 
-- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
+- **狀態**：已合併（PR 588，2026-12-29）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：slider 38 → 10（+2 new、−30 resolved）。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：`slider-1` 28 筆為**修正**（元件）；`slider-3` 2 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **解開遮蔽（2 筆）**：Single 的兩個有刻度的 Slider，把手 `aria-label`（React `Slider Handler -1`、Angular `Slider Handler`）。歸 WP-76（D-11：修 React）。
@@ -298,7 +303,7 @@
 
 ### WP-08　Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 `<p>`、Spin 的 `span`
 
-- **狀態**：進行中（PR 588，分支 `fix/ng-form-slider-feedback-parity`，WP-06、WP-07、WP-08 共用）
+- **狀態**：已合併（PR 588，2026-12-29）
 - **結果（2026-12-29，baseline `963278fd`，1,315 筆）**：empty 8 → 0、progress 8 → 0、alert-banner 18 → 6、spin 4 → 3。三包合跑的整輪結果是 1,315 → 1,227（+3 new、−91 resolved）。
   - **歸零方式**：29 筆全部是 **story 對齊**。沒有用到 deviation 列或 harness 規則。
   - **回歸**、**解開遮蔽**、**路徑位移**：都是 0。
@@ -345,7 +350,12 @@
 
 ### WP-11　Cards 與 Controls 的七個 story 對齊；CheckboxGroup default 模式的 level checkbox 補上 detached 與自己的 name
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-layout-controls-parity`，WP-11、WP-15、WP-16、WP-20、WP-38 共用，尚未開 PR）
+- **結果（2026-12-29，baseline `5cad0a9f`，1,227 筆）**：base-card 4 → 1、quick-action-card 2 → 0、button 3 → 1、toggle 2 → 1、scrollbar 2 → 1、selection-card 26 → 24、tag 21 → 20、group 38 → 37。五包合跑的整輪結果是 1,227 → 1,164（+0 new、−63 resolved）。回歸、解開遮蔽、路徑位移都是 0。
+  - **歸零方式**：`group-2` 1 筆為**修正**（元件）；其餘 12 筆為 **story 對齊**。沒有用到 deviation 列或 harness 規則。
+  - **附錄的兩個推論都成立**：修正前，全選時「全選」checkbox 不顯示 checked；點擊它會多發一次含 `''` 的 `valueChange`。
+  - **附帶處理**：加上 `detached` 之後，「全選」checkbox 不再跟隨群組的 `size`（Angular 專屬的 input），所以同時綁上 `[size]="size()"`，外觀不變。
+  - **驗證**：checkbox 的 spec 新增 4 個，修正前都失敗（`size` 那一個是在加上 `detached`、還沒綁 `size` 時失敗）。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：13　**工作量**：S　**元件**：selection-card, tag, base-card, quick-action-card, toggle, button, scrollbar, group
 - **Cluster**：`selection-card-2`（2）、`tag-2`（1）、`base-card-1`（3）、`quick-action-card-1`（2）、`toggle-1`（1）、`button-1`（2）、`scrollbar-2`（1）、`group-2`（1）　**附錄**：`families/cards-controls.md`
@@ -401,7 +411,10 @@
 
 ### WP-15　Layout 的兩個 story 對齊：拿掉 `:host` 邊框、補上 `className="main-foo"`
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-layout-controls-parity`，WP-11、WP-15、WP-16、WP-20、WP-38 共用，尚未開 PR）
+- **結果（2026-12-29，baseline `5cad0a9f`，1,227 筆）**：與 WP-20 一起量，layout 79 → 40。五包合跑的整輪結果是 1,227 → 1,164（+0 new、−63 resolved）。回歸、解開遮蔽、路徑位移都是 0。
+  - **歸零方式**：5 筆都是 **story 對齊**。
+  - **剩下的 40 筆**：都在 NavigationHeader 與 nav 標題，歸 WP-18 與 `layout-1`。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：5　**工作量**：S　**元件**：layout
 - **Cluster**：`layout-3`（4）、`layout-4`（1）　**附錄**：`families/layout-navigation.md`
@@ -415,7 +428,10 @@
 
 ### WP-16　Upload：host 上殘留的 `id`／`name` 屬性清掉，Id Name Binding story 對齊
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-layout-controls-parity`，WP-11、WP-15、WP-16、WP-20、WP-38 共用，尚未開 PR）
+- **結果（2026-12-29，baseline `5cad0a9f`，1,227 筆）**：upload 18 → 16。五包合跑的整輪結果是 1,227 → 1,164（+0 new、−63 resolved）。回歸、解開遮蔽、路徑位移都是 0。
+  - **歸零方式**：2 筆都是**修正**（元件）；story 同時對齊。
+  - **驗證**：新增 `packages/ng/upload/upload.component.spec.ts`（2 個，修正前都失敗）。以靜態 `id` 寫在 host 上時，修正前 `<label for>` 會對到 host 而不是檔案 input。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：2　**工作量**：S　**元件**：upload
 - **Cluster**：`upload-1`（2）　**附錄**：`families/upload-cropper.md`
@@ -471,7 +487,11 @@
 
 ### WP-20　Layout 側邊面板：關閉時隱藏 host、補上 aria-label、內層 `aside` 改 `div`
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-layout-controls-parity`，WP-11、WP-15、WP-16、WP-20、WP-38 共用，尚未開 PR）
+- **結果（2026-12-29，baseline `5cad0a9f`，1,227 筆）**：與 WP-15 一起量，layout 79 → 40。五包合跑的整輪結果是 1,227 → 1,164（+0 new、−63 resolved）。回歸、解開遮蔽、路徑位移都是 0。
+  - **歸零方式**：34 筆都是**修正**（元件）。
+  - **驗證**：layout 的 spec 新增 6 個（左右各 3），修正前都失敗。Chromium：關閉面板時 main 與 content wrapper 同寬（1,128px）；Playground 與 With Dual Panels 除了導覽列標題之外，位置都與 React 相同。
+  - **使用端自己寫在 host 上的 `aria-label` 會被蓋掉**：這是 D-15「照抄 React 寫死的英文」的結果，已寫進 `breaking-changes.md`。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：34　**工作量**：S　**元件**：layout
 - **Cluster**：`layout-2`（28）、`layout-5`（6）　**附錄**：`families/layout-navigation.md`
@@ -748,7 +768,10 @@
 
 ### WP-38　Angular 專屬 story：Tab／Pagination 的 4 個隱藏 story 改用 `<ArgTypes of={元件 class}>`，Tab All 對齊 React，Input「Form Binding」保留並記一列 `extra`
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-layout-controls-parity`，WP-11、WP-15、WP-16、WP-20、WP-38 共用，尚未開 PR）
+- **結果（2026-12-29，baseline `5cad0a9f`，1,227 筆）**：tab 7 → 1、pagination 9 → 7、input 22 → 21。五包合跑的整輪結果是 1,227 → 1,164（+0 new、−63 resolved）。回歸、解開遮蔽、路徑位移都是 0。
+  - **歸零方式**：8 筆為 **story 對齊**；`input-4` 1 筆靠**核可的 deviation 列**（D-18）。
+  - **驗證**：在 Chromium 開啟 Tab 與 Pagination 的文件頁，四張表都由元件 class 產生，inputs 與 outputs 齊全。表中也會列出 class 的內部成員，與既有的 FilterArea 文件頁相同。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：9　**工作量**：S　**元件**：pagination, tab, input
 - **Cluster**：`pagination-4`（4）、`tab-1`（4）、`input-4`（1）　**附錄**：`families/breadcrumb-slider-pagination-tab.md`、`families/filter-form-input.md`
