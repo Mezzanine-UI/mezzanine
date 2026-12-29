@@ -127,7 +127,7 @@ import clsx from 'clsx';
             </p>
           }
           @if (subTitle()) {
-            <p mznTypography variant="caption" [class]="descriptionClass">
+            <p mznTypography [class]="descriptionClass">
               @for (part of subTitleParts(); track $index) {
                 <span [class]="part.highlight ? highlightedClass() : ''">{{
                   part.text
@@ -144,12 +144,7 @@ import clsx from 'clsx';
               }}</p>
             }
             @if (appendIcon()) {
-              <i
-                mznIcon
-                [icon]="appendIcon()!"
-                [color]="iconColor()"
-                [size]="16"
-              ></i>
+              <i mznIcon [icon]="appendIcon()!" [color]="iconColor()"></i>
             }
             @if (checkSite() === 'suffix' && isChecked()) {
               <i

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DropdownMode, DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { FileIcon } from '@mezzanine-ui/icons';
 import { OverlayScrollbars } from 'overlayscrollbars';
 import { MznDropdownAction } from './dropdown-action.component';
 import { MznDropdownItem } from './dropdown-item.component';
@@ -105,6 +106,25 @@ class ItemHost {
   toggled: string[] = [];
 }
 
+@Component({
+  standalone: true,
+  imports: [MznDropdownItemCard],
+  template: `
+    <div
+      mznDropdownItemCard
+      checkSite="suffix"
+      label="Label"
+      mode="single"
+      subTitle="Description"
+      [appendIcon]="appendIcon"
+      [checked]="true"
+    ></div>
+  `,
+})
+class CardContentHost {
+  readonly appendIcon = FileIcon;
+}
+
 function cards(el: HTMLElement): HTMLLIElement[] {
   return Array.from(el.querySelectorAll<HTMLLIElement>('li[role="option"]'));
 }
@@ -149,6 +169,37 @@ describe('MznDropdownAction React-named outputs', () => {
 
     expect(icon.classList).toContain('mzn-icon--size');
     expect(icon.style.getPropertyValue('--mzn-icon-size')).toBe('16px');
+  });
+});
+
+describe('MznDropdownItemCard content (as React)', () => {
+  it('renders the description with the default Typography variant', () => {
+    const fixture = TestBed.createComponent(CardContentHost);
+
+    fixture.detectChanges();
+
+    const description: HTMLElement = fixture.nativeElement.querySelector(
+      '.mzn-dropdown-item-card-description',
+    );
+
+    expect(description.classList).toContain('mzn-typography--body');
+    expect(description.classList).not.toContain('mzn-typography--caption');
+  });
+
+  it('sizes only the checked icon, not the append icon', () => {
+    const fixture = TestBed.createComponent(CardContentHost);
+
+    fixture.detectChanges();
+
+    const icons: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.mzn-dropdown-item-card-append-content .mzn-icon',
+      ),
+    );
+
+    expect(
+      icons.map((icon) => icon.classList.contains('mzn-icon--size')),
+    ).toEqual([false, true]);
   });
 });
 
