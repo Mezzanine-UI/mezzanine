@@ -521,15 +521,11 @@ export const FormBinding: Story = {
         mznUpload
         id="storybook-upload-field"
         name="storybookUpload"
-        mode="list"
-        accept="image/*"
         [files]="files()"
-        [multiple]="false"
+        [uploadHandler]="simulateUpload"
         (filesChange)="onFilesChange($event)"
         (fileSelect)="onFileSelect($event)"
-      >
-        <span>點擊或拖放檔案至此區域上傳</span>
-      </div>
+      ></div>
       <div>
         <strong>input change log：</strong>
         <ul>
@@ -543,6 +539,7 @@ export const FormBinding: Story = {
 })
 class IdNameBindingStoryComponent {
   readonly files = signal<UploadFile[]>([]);
+  readonly simulateUpload = simulateUpload;
   readonly inputLogs = signal<string[]>([]);
 
   onFilesChange(next: readonly UploadFile[]): void {
