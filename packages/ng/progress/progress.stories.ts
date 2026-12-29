@@ -169,7 +169,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>Without Progress Status</span>
+              <p mznTypography>Without Progress Status</p>
               <div
                 mznProgress
                 [percent]="45"
@@ -180,7 +180,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>With Percent</span>
+              <p mznTypography>With Percent</p>
               <div
                 mznProgress
                 [percent]="45"
@@ -202,7 +202,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>Without Progress Status</span>
+              <p mznTypography>Without Progress Status</p>
               <div
                 mznProgress
                 [percent]="100"
@@ -213,7 +213,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>With Percent</span>
+              <p mznTypography>With Percent</p>
               <div
                 mznProgress
                 [percent]="100"
@@ -224,7 +224,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>With Icon</span>
+              <p mznTypography>With Icon</p>
               <div
                 mznProgress
                 [percent]="100"
@@ -246,13 +246,13 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>Without Progress Status</span>
+              <p mznTypography>Without Progress Status</p>
               <div mznProgress [percent]="60" status="error" [tick]="90"></div>
             </div>
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>With Percent</span>
+              <p mznTypography>With Percent</p>
               <div
                 mznProgress
                 [percent]="60"
@@ -263,7 +263,7 @@ export const Playground: Story = {
             <div
               style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 16px;"
             >
-              <span mznTypography>With Icon</span>
+              <p mznTypography>With Icon</p>
               <div mznProgress [percent]="60" status="error" type="icon"></div>
             </div>
           </div>

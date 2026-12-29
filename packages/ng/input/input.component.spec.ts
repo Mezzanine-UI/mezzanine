@@ -726,6 +726,26 @@ describe('MznInput', () => {
 
       expect(container).toBeTruthy();
     });
+
+    it('should put the container class on the indicator itself, as React', () => {
+      const { getEl } = createFixture(TestPasswordHostComponent, {
+        showPasswordStrengthIndicator: true,
+        passwordStrengthIndicator: { strength: 'medium' },
+      });
+      const indicator = getEl().querySelector(
+        '[mznPasswordStrengthIndicator]',
+      )!;
+
+      expect(Array.from(indicator.classList)).toEqual(
+        expect.arrayContaining([
+          'mzn-input__indicator-container',
+          'mzn-input__password-strength-indicator',
+        ]),
+      );
+      expect(indicator.parentElement?.classList).toContain(
+        'mzn-input-container',
+      );
+    });
   });
 
   // === variant: affix ===
@@ -895,6 +915,19 @@ describe('MznInput', () => {
         expect(field?.classList.contains('mzn-text-field--tiny-gap')).toBe(
           true,
         );
+      });
+
+      it('should put the spinners directly in the suffix area, as React', () => {
+        const { getEl } = createFixture(TestMeasureHostComponent, {
+          showSpinner: true,
+          suffixText: 'px',
+        });
+        const suffix = getEl().querySelector('.mzn-text-field__suffix')!;
+
+        expect(
+          Array.from(suffix.children).map((child) => child.className),
+        ).toEqual(['mzn-input__spinners']);
+        expect(suffix.textContent?.trim()).toBe('px');
       });
 
       it('should not render spinner buttons when showSpinner is false', () => {

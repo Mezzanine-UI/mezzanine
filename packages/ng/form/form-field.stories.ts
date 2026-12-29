@@ -285,7 +285,7 @@ export const Playground: Story = {
       >
         <!-- React's story passes the labels as children, which Checkbox does
              not render (it takes \`label\`), so these checkboxes show no text. -->
-        <div mznCheckboxGroup name="checkbox-group">
+        <div mznCheckboxGroup>
           <div mznCheckbox value="1"></div>
           <div mznCheckbox value="2"></div>
           <div mznCheckbox value="3" [disabled]="true"></div>
@@ -313,7 +313,7 @@ export const Playground: Story = {
         [showHintTextIcon]="showHintTextIcon"
       >
         <div mznCheckAll [options]="checkAllOptions" label="Check All">
-          <div mznCheckboxGroup [(ngModel)]="checkboxGroupValue" name="checkall-group">
+          <div mznCheckboxGroup [(ngModel)]="checkboxGroupValue">
             <div mznCheckbox value="1">Option 1</div>
             <div mznCheckbox value="2">Option 2</div>
             <div mznCheckbox value="3" [disabled]="true">Option 3</div>

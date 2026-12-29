@@ -5,6 +5,7 @@ import { MznAlertBannerContainer } from './alert-banner-container.component';
 import { MznAlertBannerService } from './alert-banner.service';
 import { MznNotifierService } from '../notifier/notifier.service';
 import { MznButton } from '../button/button.directive';
+import { MznButtonGroup } from '../button/button-group.component';
 
 @Component({
   selector: 'mzn-alert-banner-info-demo',
@@ -153,13 +154,13 @@ class AlertBannerErrorDemoComponent {
 @Component({
   selector: 'mzn-alert-banner-interactive-demo',
   standalone: true,
-  imports: [MznAlertBannerContainer, MznButton],
+  imports: [MznAlertBannerContainer, MznButton, MznButtonGroup],
   template: `
     <mzn-alert-banner-container />
     <div
       style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;"
     >
-      <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div mznButtonGroup orientation="vertical">
         <button mznButton variant="base-primary" (click)="addInfo()"
           >新增 Info AlertBanner</button
         >
@@ -216,13 +217,13 @@ class AlertBannerInteractiveDemoComponent {
 @Component({
   selector: 'mzn-alert-banner-with-actions-demo',
   standalone: true,
-  imports: [MznAlertBannerContainer, MznButton],
+  imports: [MznAlertBannerContainer, MznButton, MznButtonGroup],
   template: `
     <mzn-alert-banner-container />
     <div
       style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;"
     >
-      <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div mznButtonGroup orientation="vertical">
         <button mznButton variant="base-primary" (click)="addInfoWithActions()">
           新增 Info AlertBanner (1 個 action)
         </button>

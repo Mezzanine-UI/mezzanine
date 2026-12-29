@@ -218,12 +218,12 @@ export const SubSize: Story = {
         <div mznFilterLine>
           <div mznFilter [span]="2">
             <div mznFormField label="Label" name="name" [density]="density" [layout]="layout">
-              <div mznInput [size]="size" placeholder="Enter name"></div>
+              <div mznInput inputName="name" [size]="size" placeholder="Enter name"></div>
             </div>
           </div>
           <div mznFilter [span]="2">
             <div mznFormField label="Label" name="remark" [density]="density" [layout]="layout">
-              <div mznInput [size]="size" placeholder="Enter name"></div>
+              <div mznInput inputName="remark" [size]="size" placeholder="Enter name"></div>
             </div>
           </div>
         </div>
@@ -309,7 +309,11 @@ export const IsDirty: Story = {
     },
     template: `
       <div mznFilterArea
+        [actionsAlign]="actionsAlign"
         [isDirty]="isDirty"
+        [resetText]="resetText"
+        [size]="size"
+        [submitText]="submitText"
         (filterSubmit)="onSubmit()"
         (filterReset)="onReset()"
       >
@@ -388,7 +392,7 @@ export const VerticalLabel: Story = {
     },
     template: `
       <div mznFilterArea
-        actionsAlign="end"
+        [actionsAlign]="actionsAlign"
         rowAlign="end"
         submitText="Search"
         resetText="Reset"

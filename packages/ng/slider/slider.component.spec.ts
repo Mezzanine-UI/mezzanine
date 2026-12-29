@@ -39,6 +39,15 @@ class UnsetDisabledHostComponent {
   value = 30;
 }
 
+@Component({
+  standalone: true,
+  imports: [MznSlider],
+  template: `<div mznSlider [value]="value" [withTick]="[25]"></div>`,
+})
+class TickHostComponent {
+  value: number | [number, number] = 50;
+}
+
 async function createFixture(
   overrides: Partial<TestHostComponent> = {},
 ): Promise<{
@@ -65,7 +74,11 @@ async function createFixture(
 describe('MznSlider', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestHostComponent, UnsetDisabledHostComponent],
+      imports: [
+        TestHostComponent,
+        TickHostComponent,
+        UnsetDisabledHostComponent,
+      ],
     }).compileComponents();
   });
 
@@ -175,6 +188,71 @@ describe('MznSlider', () => {
       icons.forEach((icon) => {
         expect(icon.getAttribute('tabindex')).toBe('0');
       });
+    });
+  });
+
+  describe('ticks (as React)', () => {
+    const createTicks = (
+      value: number | [number, number],
+    ): { controls: Element; ticks: Element[] } => {
+      const fixture = TestBed.createComponent(TickHostComponent);
+
+      fixture.componentInstance.value = value;
+      fixture.detectChanges();
+
+      const controls = fixture.nativeElement.querySelector(
+        '.mzn-slider__controls',
+      );
+
+      return {
+        controls,
+        ticks: Array.from(controls.querySelectorAll('.mzn-slider__tick')),
+      };
+    };
+
+    it.each([
+      ['single', 50 as number | [number, number], 1],
+      ['range', [20, 80] as number | [number, number], 2],
+    ])(
+      'should draw the ticks after the track and before the %s handles',
+      (_mode, value, handles) => {
+        const { controls } = createTicks(value);
+        const kinds = Array.from(controls.children).map((child) => {
+          if (child.querySelector('[role="slider"]')) return 'handle';
+
+          return ['rail', 'track', 'tick'].find((kind) =>
+            child.classList.contains(`mzn-slider__${kind}`),
+          );
+        });
+
+        expect(kinds).toEqual([
+          'rail',
+          'track',
+          'tick',
+          'tick',
+          'tick',
+          ...Array(handles).fill('handle'),
+        ]);
+      },
+    );
+
+    it('should wrap each label in a caption Typography span', () => {
+      const { ticks } = createTicks(50);
+      const labels = ticks.map((tick) => tick.children[0]);
+
+      expect(labels.map((label) => label?.tagName)).toEqual([
+        'SPAN',
+        'SPAN',
+        'SPAN',
+      ]);
+      expect(labels.map((label) => label.className)).toEqual(
+        Array(3).fill(expect.stringContaining('mzn-typography--caption')),
+      );
+      expect(labels.map((label) => label.textContent)).toEqual([
+        '0',
+        '25',
+        '100',
+      ]);
     });
   });
 

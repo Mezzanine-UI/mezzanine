@@ -221,7 +221,7 @@ export type InputVariant =
           (blur)="onBlur()"
         />
         @if (showSpinner() && variant() === 'measure') {
-          <span suffix>
+          <ng-container ngProjectAs="[suffix]">
             @if (resolvedSuffix(); as sfx) {
               {{ sfx }}
             }
@@ -241,7 +241,7 @@ export type InputVariant =
                 (clicked)="onSpinDown()"
               ></div>
             </div>
-          </span>
+          </ng-container>
         } @else if (resolvedSuffix(); as sfx) {
           <ng-container ngProjectAs="[suffix]">
             @if (sfx === 'password-toggle') {
@@ -308,17 +308,16 @@ export type InputVariant =
       }
     </div>
     @if (showPasswordStrengthIndicator() && variant() === 'password') {
-      <div [class]="classes.indicatorContainer">
-        <div
-          mznPasswordStrengthIndicator
-          [strength]="passwordStrengthIndicator()?.strength ?? 'weak'"
-          [strengthText]="passwordStrengthIndicator()?.strengthText"
-          [strengthTextPrefix]="
-            passwordStrengthIndicator()?.strengthTextPrefix ?? '密碼強度：'
-          "
-          [hintTexts]="passwordStrengthIndicator()?.hintTexts"
-        ></div>
-      </div>
+      <div
+        mznPasswordStrengthIndicator
+        [class]="classes.indicatorContainer"
+        [strength]="passwordStrengthIndicator()?.strength ?? 'weak'"
+        [strengthText]="passwordStrengthIndicator()?.strengthText"
+        [strengthTextPrefix]="
+          passwordStrengthIndicator()?.strengthTextPrefix ?? '密碼強度：'
+        "
+        [hintTexts]="passwordStrengthIndicator()?.hintTexts"
+      ></div>
     }
   `,
 })

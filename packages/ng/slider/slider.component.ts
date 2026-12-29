@@ -32,6 +32,7 @@ import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznInput } from '@mezzanine-ui/ng/input';
 import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
+import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 
 /**
@@ -58,7 +59,7 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 @Component({
   selector: '[mznSlider]',
   standalone: true,
-  imports: [MznIcon, MznInput, MznTooltip],
+  imports: [MznIcon, MznInput, MznTooltip, MznTypography],
   providers: [provideValueAccessor(MznSlider)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -119,6 +120,14 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
       >
         <span></span>
       </div>
+      @for (tick of ticks(); track tick.percent) {
+        <span
+          [class]="tickClass"
+          aria-hidden="true"
+          [style.left.%]="tick.percent"
+          ><span mznTypography variant="caption">{{ tick.label }}</span></span
+        >
+      }
       @if (isRange()) {
         <div [class]="handlerStartPositionClass">
           <div
@@ -178,16 +187,6 @@ import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
             <span></span>
           </div>
         </div>
-      }
-      @if (ticks().length > 0) {
-        @for (tick of ticks(); track tick.percent) {
-          <span
-            [class]="tickClass"
-            aria-hidden="true"
-            [style.left.%]="tick.percent"
-            >{{ tick.label }}</span
-          >
-        }
       }
     </div>
     @if (withInput()) {
