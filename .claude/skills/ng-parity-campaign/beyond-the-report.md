@@ -407,7 +407,7 @@ picker 共通（第 17 到 23 項）：
 | UploadItem 的刪除圖示永遠可點，下載圖示永遠不是                                                                                                                              | upload-item                 | `upload-cropper.md` 觀察 9            | 已納入（WP-34，實作時確認）                                                                                  |
 | Id Name Binding story 與 React 的差異不只報告的兩個屬性：多傳 `mode`、`accept`、`[multiple]="false"`，投影了一個不會被渲染的 `<span>`，用 Angular 專屬的 `(fileSelect)` 記錄 | upload                      | `upload-cropper.md` 觀察 12           | 已納入（WP-16 改同一個 story，實作時確認）                                                                   |
 | 屬性選擇器的 host 上，靜態字串 input 會留成 HTML 屬性（例如 `mode="list"`、`accept="image/*"`）                                                                              | upload 等                   | `upload-cropper.md` 觀察 11           | 不在這次範圍                                                                                                 |
-| Rotate、Slide、Translate story 的 Controls 沒有作用                                                                                                                          | transition                  | `overlay.md` 觀察 10                  | 已納入（WP-05 改同一批 story，實作時確認）                                                                   |
+| Rotate、Slide、Translate story 的 Controls 沒有作用                                                                                                                          | transition                  | `overlay.md` 觀察 10                  | 已納入（WP-05，已修正）                                                                                      |
 
 合計 106 列：已納入 41 列、待問 9 列、不在這次範圍 55 列，另有 1 列（ContentHeader 的投影內容）一半已納入、一半不在範圍。
 
