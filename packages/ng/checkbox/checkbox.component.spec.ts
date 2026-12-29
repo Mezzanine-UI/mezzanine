@@ -384,6 +384,67 @@ describe('MznCheckboxGroup', () => {
       expect(level.id).toBe('chips-level-control');
     });
 
+    describe('default mode level checkbox (as React)', () => {
+      const createGroup = (): {
+        host: TestDefaultLevelComponent;
+        inputs: () => HTMLInputElement[];
+        select: (index: number) => void;
+      } => {
+        const { fixture } = createFixture(TestDefaultLevelComponent);
+        const inputs = (): HTMLInputElement[] =>
+          Array.from(
+            fixture.nativeElement.querySelectorAll('input[type="checkbox"]'),
+          );
+
+        return {
+          host: fixture.componentInstance,
+          inputs,
+          select: (index): void => {
+            inputs()[index].click();
+            fixture.detectChanges();
+          },
+        };
+      };
+
+      it('should be named after the group', () => {
+        const [level] = createGroup().inputs();
+
+        expect(level.name).toBe('fruits-level-control');
+        expect(level.id).toBe('fruits-level-control');
+      });
+
+      it('should be checked once every enabled option is selected', () => {
+        const { inputs, select } = createGroup();
+
+        select(1);
+        expect(inputs()[0].indeterminate).toBe(true);
+        expect(inputs()[0].checked).toBe(false);
+
+        select(2);
+        expect(inputs()[0].indeterminate).toBe(false);
+        expect(inputs()[0].checked).toBe(true);
+      });
+
+      it("should keep following the group's size", () => {
+        const { fixture } = createFixture(TestDefaultLevelComponent);
+
+        expect(
+          fixture.nativeElement.querySelectorAll('.mzn-checkbox--sub').length,
+        ).toBe(4);
+      });
+
+      it('should emit once per click and never add its own empty value', () => {
+        const { host, select } = createGroup();
+
+        select(0);
+        expect(host.onValueChange.mock.calls).toEqual([[['1', '2']]]);
+
+        host.onValueChange.mockClear();
+        select(0);
+        expect(host.onValueChange.mock.calls).toEqual([[[]]]);
+      });
+    });
+
     it("should pass the level's explicit disabled=false through, as React", () => {
       const { fixture } = createFixture(TestGroupLevelComponent);
       // The level checkbox is the first checkbox rendered in each group.
@@ -429,6 +490,28 @@ class TestGroupRolesComponent {}
 class TestGroupLevelComponent {
   readonly chipLevel = { active: true, label: 'All', mode: 'chip' as const };
   readonly plainLevel = { active: true, disabled: false, label: 'All' };
+}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox, MznCheckboxGroup],
+  template: `
+    <div
+      mznCheckboxGroup
+      name="fruits"
+      size="sub"
+      [level]="level"
+      (valueChange)="onValueChange($event)"
+    >
+      <div mznCheckbox value="1">One</div>
+      <div mznCheckbox value="2">Two</div>
+      <div mznCheckbox value="3" [disabled]="true">Three</div>
+    </div>
+  `,
+})
+class TestDefaultLevelComponent {
+  readonly level = { active: true, label: 'All' };
+  readonly onValueChange = jest.fn();
 }
 
 @Component({
