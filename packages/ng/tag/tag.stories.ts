@@ -427,7 +427,7 @@ export const Addable_Interactive: Story = {
   imports: [MznButton, MznTag, MznTagGroup],
   template: `
     <div style="display: flex; flex-direction: column; gap: 16px;">
-      <button mznButton type="button" style="width: 120px;" (click)="addTag()">
+      <button mznButton style="width: 120px;" (click)="addTag()">
         Add tag
       </button>
 
