@@ -114,9 +114,13 @@ export interface CheckboxGroupLevelConfig {
       <div
         mznCheckbox
         [checked]="levelState().checked"
+        [detached]="true"
         [disabled]="levelDisabledProp()"
+        [id]="levelControlName()"
         [indeterminate]="levelState().indeterminate"
         [mode]="levelMode()"
+        [name]="levelControlName()"
+        [size]="size()"
         (change)="onLevelInputChange($event)"
         >{{ levelLabel() }}</div
       >

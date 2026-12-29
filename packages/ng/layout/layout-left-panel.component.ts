@@ -26,6 +26,10 @@ const ARROW_KEY_STEP = 10;
  * 面板寬度會限制在 `minWidth`（預設 240px）與 `maxWidth` 之間，上限另會留給
  * 主要區域至少 480px。
  *
+ * Put it on an `<aside>`, the element React renders: the host is the landmark
+ * that carries the panel's fixed `aria-label`. While closed the host has no
+ * class and is `display: none`, so it takes no space.
+ *
  * @example
  * ```html
  * import { MznLayout, MznLayoutMain, MznLayoutLeftPanel } from '@mezzanine-ui/ng/layout';
@@ -48,6 +52,8 @@ const ARROW_KEY_STEP = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    '[style.display]': 'open() ? null : "none"',
+    '[attr.aria-label]': 'open() ? "Left panel" : null',
     '[style.inline-size.px]': 'open() ? clampedWidth() : null',
     '[attr.defaultWidth]': 'null',
     '[attr.maxWidth]': 'null',
@@ -59,7 +65,7 @@ const ARROW_KEY_STEP = 10;
   },
   template: `
     @if (open()) {
-      <aside [class]="sidePanelContentClass">
+      <div [class]="sidePanelContentClass">
         <div
           mznScrollbar
           [disabled]="scrollbarDisabled()"
@@ -68,7 +74,7 @@ const ARROW_KEY_STEP = 10;
         >
           <ng-content />
         </div>
-      </aside>
+      </div>
       <div
         role="separator"
         aria-orientation="vertical"
@@ -165,8 +171,11 @@ export class MznLayoutLeftPanel implements OnInit {
   protected readonly isDragging = signal(false);
   protected readonly sidePanelContentClass = layoutClasses.sidePanelContent;
 
-  protected readonly hostClasses = computed((): string =>
-    clsx(layoutClasses.sidePanel, layoutClasses.sidePanelLeft),
+  /** React renders nothing while closed, so the host then carries no class. */
+  protected readonly hostClasses = computed((): string | null =>
+    this.open()
+      ? clsx(layoutClasses.sidePanel, layoutClasses.sidePanelLeft)
+      : null,
   );
 
   protected readonly dividerClasses = computed((): string =>

@@ -163,6 +163,10 @@ interface UploaderModeConfig {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
+    // Written statically, both would also stay on this host and shadow the
+    // file input they are meant for (`<label for>`, `getElementById`).
+    '[attr.id]': 'null',
+    '[attr.name]': 'null',
   },
   template: `
     @if (topUploaderConfig(); as topCfg) {

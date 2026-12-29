@@ -508,6 +508,7 @@ export const SelectionCardGroupBasic: Story = {
   selector: 'story-mixed-states',
   standalone: true,
   imports: [MznSelectionCard],
+  host: { style: 'display: contents' },
   template: `
     <div class="mzn-selection-card-group">
       <label
