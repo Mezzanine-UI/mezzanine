@@ -401,9 +401,11 @@ export const NoHeaderContent: Story = {
   parameters: { controls: { disable: true } },
   render: () => ({
     template: `
-      <div style="width: 280px;">
-        <div mznBaseCard>
-          This card has no title or description, so the header is completely hidden.
+      <div style="display: flex; gap: 16px;">
+        <div style="width: 280px;">
+          <div mznBaseCard>
+            This card has no title or description, so the header is completely hidden.
+          </div>
         </div>
       </div>
     `,

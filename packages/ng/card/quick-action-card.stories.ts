@@ -160,11 +160,13 @@ export const AsLink: Story = {
     template: `
       <div style="display: flex; gap: 16px;">
         <div style="width: 280px;">
-          <button mznQuickActionCard
+          <a mznQuickActionCard
+            href="https://rytass.com/"
             [icon]="fileIcon"
             subtitle="Opens in new tab"
+            target="_blank"
             title="External Link"
-          ></button>
+          ></a>
         </div>
       </div>
     `,
