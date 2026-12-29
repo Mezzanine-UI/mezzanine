@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,351（WP-01 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,315（WP-05 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -22,6 +22,7 @@
 | 2026-12-28 | upload 項目的 `id`（WP-42 浮出） | 584 | 6    | 0                  | 0                | 0        | 0    | 1,455 |
 | 2026-12-28 | WP-03                            | 585 | 39   | 0                  | 1                | 0        | 0    | 1,417 |
 | 2026-12-29 | WP-01                            | 586 | 66   | 0                  | 0                | 0        | 0    | 1,351 |
+| 2026-12-29 | WP-05                            | —   | 38   | 0                  | 2                | 0        | 0    | 1,315 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -64,11 +65,11 @@
 | WP-42 | Harness：攔截以 fetch 取得的遠端圖片並等請求結束再快照；Angular 的 Upload 預載 story 補上 Loading 佔位                                                                                     | 階段 1 | 7    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-16（JSON 原列；與階段順序相反，僅同檔衝突）                                             | 已合併（PR 584）                 |
 | WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 已合併（PR 584）                 |
 | WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 已合併（PR 584；CI 那一步未做）  |
-| WP-01 | Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正                                                                                           | 階段 2 | 66   | S      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 進行中（PR 586）                 |
+| WP-01 | Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正                                                                                           | 階段 2 | 66   | S      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 586）                 |
 | WP-02 | Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修                                                                          | 階段 2 | 51   | M      | 部分可動工   | 無                                                                                                                                                                                              | WP-68（D-22：breadcrumb-1 的 35 筆由 MznPopper 元件層修正帶走，只影響這一部分）            | 未開始                           |
 | WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 585）                 |
 | WP-04 | MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走                                                                                       | 階段 2 | 40   | S      | 部分可動工   | 無                                                                                                                                                                                              | WP-41（D-25：群組內 MznTag 自己產生外層 span，multiple-date-picker-1 的 39 筆由它帶走）    | 未開始                           |
-| WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（尚未開 PR）              |
 | WP-06 | FilterArea、Form 的 story 參數對齊；Input 密碼強度指示器與 spinner suffix 少一層包裝                                                                                                       | 階段 2 | 31   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-07 | Slider：刻度移到把手之前並包上 Typography span；story 文案對齊                                                                                                                             | 階段 2 | 30   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -165,7 +166,7 @@
 
 ### WP-01　Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正
 
-- **狀態**：進行中（PR 586，分支 `fix/ng-dropdown-family-parity`）
+- **狀態**：已合併（PR 586，2026-12-29）
 - **結果（2026-12-29，baseline `1a8b1ab9`，1,417 筆）**：整輪 1,417 → 1,351（+0 new、−66 resolved），與預估一致。
   - **歸零方式**：`dropdown-item-card-1` 19 筆、`dropdown-item-card-2` 18 筆、`dropdown-action-1` 2 筆為**修正**（元件，共 39）；`dropdown-1` 24 筆、`dropdown-2` 2 筆、`dropdown-item-1` 1 筆為 **story 對齊**（共 27）。沒有用到 deviation 列或 harness 規則。
   - **回歸**、**解開遮蔽**、**路徑位移**：都是 0。
@@ -235,7 +236,14 @@
 
 ### WP-05　Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）
 
-- **狀態**：未開始
+- **狀態**：進行中（分支 `fix/ng-transition-popper-stories`，尚未開 PR）
+- **結果（2026-12-29，baseline `9d84debf`，1,351 筆）**：transition 99 → 64（+2 new、−37 resolved），popper 13 → 12（+0 new、−1 resolved），總數 1,351 → 1,315。只改這兩個元件的 story 與文件，所以只重跑這兩份報告，總數由 baseline 推算。
+  - **歸零方式**：全部是 **story 對齊**。沒有用到 deviation 列或 harness 規則。
+  - **解開遮蔽（2 筆）**：Slide 與 Translate 的 `/` tag（React `div`、Angular `#roots`），與 Fade、Scale 原有的那一筆同一種：隱藏的 host 仍然掛載。歸 WP-61。
+  - **回歸**：0。**路徑位移**：0。
+  - **剩下的**：transition 的 DOM 5 筆（Fade、Scale、Slide、Translate 歸 WP-61，Collapse 歸 WP-75）與 API 59 筆（WP-79 浮出的）；popper 12 筆歸 WP-46 與 WP-68。
+  - **驗證**：Chromium 對照 React。Slide、Translate 的四個 `from`、非預設的 duration／easing args，進場與離場的 `transition` 字串、終點 transform 與方塊位置都相同；離場後 React 卸載 Translate 的方塊、Angular 仍留著隱藏的 host（即上面的 WP-61）。Rotate 的圖示在預設與 `degrees: 90` 下旋轉角度、transition、位置都相同，MznIcon 的 `[style]` 沒有蓋掉 MznRotate 寫的 style。With Middleware 的提示文字字級、行高、位置與顏色相同。`yarn check --templates` exit 0。沒有改元件，所以沒有加單元測試，也沒有跑 `yarn parity:vue:all`。
+  - **順帶修正**：`animations.mdx` 的 Rotate 說明有亂碼，並改成把 directive 直接放在圖示上的寫法。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：38　**工作量**：S　**元件**：transition, popper
 - **Cluster**：`transition-2`（36）、`transition-3`（1）、`popper-4`（1）　**附錄**：`families/overlay.md`
@@ -1059,15 +1067,15 @@
 
 - **狀態**：未開始
 - **階段**：階段 3 共用根因
-- **筆數**：2　**工作量**：L　**元件**：transition
+- **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，共 4）　**工作量**：L　**元件**：transition
 - **Cluster**：`transition-1`（2）　**附錄**：`families/overlay.md`
 - **門檻**：先量測：在 Angular Storybook 把 Modal、Drawer、獨立的 Backdrop 各實際開關一次，確認目前有沒有開關動畫（讀程式碼的預期是沒有；結果與預期不同時停下來回報）
 - **依賴**：WP-05（Slide、Translate、Rotate 的 story 先對齊）
 - **適用決策**：D-22、P-03、P-04
-- **做法**：先做量測。若 Modal、Drawer 確實沒有動畫，那是獨立的 bug，也是這包的第一步：MznFade、MznScale、MznSlide、MznTranslate 以 `in=true` 建立時目前直接進入 `entered`，不跑進場也不發 `onEntered`（各檔 constructor 裡 `isFirstRun` 那一段），要改成依 `appear` 決定是否跑一次進場並發出事件；MznCollapse 已經這樣做（`collapse.directive.ts` 的 `sync()`），不用改。接著在 `packages/ng/transition/` 的 fade、scale、slide、translate、collapse 五個 directive 上，於 React 會卸載子元素的時機（已離場而且沒有 `keepMount`，或有 `lazyMount` 而尚未進場）對自己的 host 設 `display: none`（目前五個 directive 離場後都只設 `visibility: hidden`，host 仍佔版面）；新增 `lazyMount` input（React 的預設是 true）；`keepMount` 在五個 directive 都有宣告但沒被讀取，`appear` 在 MznFade、MznScale 有宣告但沒被讀取，MznSlide、MznTranslate 沒有宣告，都改成真的生效（MznCollapse 的 `appear` 已經生效）。`packages/ng/transition/animations.stories.ts` 的 Fade 與 Scale story 把 directive 直接放在 200px 的方塊上，不再多包一層。
+- **做法**：先做量測。若 Modal、Drawer 確實沒有動畫，那是獨立的 bug，也是這包的第一步：MznFade、MznScale、MznSlide、MznTranslate 以 `in=true` 建立時目前直接進入 `entered`，不跑進場也不發 `onEntered`（各檔 constructor 裡 `isFirstRun` 那一段），要改成依 `appear` 決定是否跑一次進場並發出事件；MznCollapse 已經這樣做（`collapse.directive.ts` 的 `sync()`），不用改。接著在 `packages/ng/transition/` 的 fade、scale、slide、translate、collapse 五個 directive 上，於 React 會卸載子元素的時機（已離場而且沒有 `keepMount`，或有 `lazyMount` 而尚未進場）對自己的 host 設 `display: none`（目前五個 directive 離場後都只設 `visibility: hidden`，host 仍佔版面）；新增 `lazyMount` input（React 的預設是 true）；`keepMount` 在五個 directive 都有宣告但沒被讀取，`appear` 在 MznFade、MznScale 有宣告但沒被讀取，MznSlide、MznTranslate 沒有宣告，都改成真的生效（MznCollapse 的 `appear` 已經生效）。`packages/ng/transition/animations.stories.ts` 的 Fade 與 Scale story 把 directive 直接放在 200px 的方塊上，不再多包一層。同時把 `animations.mdx` Fade 段落的 `<mzn-fade [in]="boolean">` 改成實際的 selector `mznFade`（WP-05 的 review 發現）。
 - **使用端看得到的變化**：直接使用 `mznFade`、`mznScale`、`mznSlide`、`mznTranslate`、`mznCollapse` 而且沒有設 `keepMount` 的地方，離場後的元素不再佔版面，原本靠它保留空間的版面會變。多一個 `lazyMount` input。API 沒有被移除。
 - **風險與注意**：`packages/ng` 內使用這些 directive 的元件，`decisions.md` 記為 14 處，2026-12-23 靜態搜尋到 15 個元件檔（accordion、backdrop、breadcrumb overflow menu、cascader、cropper-element、drawer、dropdown、media-preview-modal、message、modal、navigation option、notification-center、overflow-tooltip、select、slider），動工時重新清點並逐一檢查。story 的方塊若帶 class，`display: none` 的 host 仍可能被報成 diff；Fade、Scale 兩筆沒有歸零時停下來回報，不要自行加規則或 deviation（D-22 的退路是搬動 Popper host 風險過高時由擁有者改選的折衷，transition 這一半在兩個方案裡做法相同）。WP-79 補上 transition 的 API 比對後會浮出的差異（Fade、Scale、Slide、Translate 缺少 `onEntering`／`onExiting`，五個 directive 的 output 都帶 `on` 前綴）在那一包分流；`on` 前綴改名屬破壞性，依 D-01 出貨。
-- **驗證**：`yarn parity -- transition --baseline` 少 2 筆；動到共用內部元件，附整輪 `yarn parity:all --baseline` 的結果，每一筆 new 依 P-04 標記。單元測試：每個 directive 的 exited 隱藏、`keepMount` 保留、`lazyMount` 首次進場前不顯示、`appear` 開與關、以 `in=true` 建立時會發 `onEntered`。真實瀏覽器：上列每個使用處的進場與離場動畫都還在，第一次進場時版面不跳動；把量測結果與修正後的狀態寫進 `work-packages.md`。
+- **驗證**：`yarn parity -- transition --baseline` 少 4 筆（Fade、Scale、Slide、Translate）；動到共用內部元件，附整輪 `yarn parity:all --baseline` 的結果，每一筆 new 依 P-04 標記。單元測試：每個 directive 的 exited 隱藏、`keepMount` 保留、`lazyMount` 首次進場前不顯示、`appear` 開與關、以 `in=true` 建立時會發 `onEntered`。真實瀏覽器：上列每個使用處的進場與離場動畫都還在，第一次進場時版面不跳動；把量測結果與修正後的狀態寫進 `work-packages.md`。
 
 ### WP-62　Backdrop：卸載判斷從 MznBackdrop 移到 Modal、Drawer、MediaPreviewModal
 
