@@ -183,19 +183,17 @@ export const Playground: Story = {
   selector: '[storyDropdownAutocomplete]',
   standalone: true,
   imports: [MznAutocomplete, MznTag],
-  host: { style: 'display: block;' },
+  host: { style: 'display: block; width: 320px;' },
   template: `
-    <div style="width: 320px;">
-      <div mznTag label="Combobox with AutoComplete"></div>
-      <div style="margin-top: 12px;">
-        <div
-          mznAutocomplete
-          [menuMaxHeight]="300"
-          mode="single"
-          [options]="options"
-          placeholder="Type or select a state..."
-        ></div>
-      </div>
+    <span mznTag label="Combobox with AutoComplete"></span>
+    <div style="margin-top: 12px;">
+      <div
+        mznAutocomplete
+        [menuMaxHeight]="300"
+        mode="single"
+        [options]="options"
+        placeholder="Type or select a state..."
+      ></div>
     </div>
   `,
 })
@@ -308,7 +306,7 @@ export const Inside: Story = {
       'display: flex; flex-direction: column; align-items: center; gap: 8px; width: 160px;',
   },
   template: `
-    <div mznTag [label]="label()"></div>
+    <span mznTag [label]="label()"></span>
     <div
       mznDropdown
       [anchor]="anchor"
@@ -523,10 +521,10 @@ export const ControlledVisibility: Story = {
       'display: flex; flex-direction: column; gap: 12px; max-width: 320px;',
   },
   template: `
-    <div
+    <span
       mznTag
       [label]="'已載入 ' + options().length + ' / ' + total + ' 個選項'"
-    ></div>
+    ></span>
     <div style="display: flex; gap: 8px; align-items: center;">
       <div
         mznDropdown
