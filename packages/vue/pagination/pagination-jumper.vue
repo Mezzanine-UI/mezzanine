@@ -104,7 +104,12 @@ const inputClass = classes.input;
       variant="number"
       @change="onInputChange"
     />
-    <MznButton :disabled="disabled" size="sub" @click="handleClick">
+    <MznButton
+      :disabled="disabled"
+      size="sub"
+      type="button"
+      @click="handleClick"
+    >
       {{ buttonText }}
     </MznButton>
   </div>

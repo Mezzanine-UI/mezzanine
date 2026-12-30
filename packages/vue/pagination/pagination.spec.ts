@@ -266,4 +266,12 @@ describe('<MznPaginationItem />', () => {
         .attributes('data-icon-name'),
     ).toBe('chevron-right');
   });
+
+  it('should not submit a surrounding form from the jumper', () => {
+    expect(
+      mount(MznPaginationJumper, { props: { total: 10 } })
+        .get('button')
+        .attributes('type'),
+    ).toBe('button');
+  });
 });
