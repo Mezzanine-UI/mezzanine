@@ -1723,9 +1723,7 @@ export function diffApi(
 
   if (pairs) {
     return {
-      diffs: pairs.flatMap((pair) =>
-        diffAngularPair(pair, pairs.length > 1 ? `${pair.label}.` : ''),
-      ),
+      diffs: diffAngularPairs(pairs),
       reactFile: pairs[0].reactFile,
       targetFile: pairs[0].targetFile,
     };
@@ -1742,6 +1740,13 @@ export function diffApi(
     reactFile,
     targetFile,
   };
+}
+
+/** Compare the pairs of one report; with several, each diff names its pair. */
+export function diffAngularPairs(pairs: readonly AngularApiPair[]): ApiDiff[] {
+  return pairs.flatMap((pair) =>
+    diffAngularPair(pair, pairs.length > 1 ? `${pair.label}.` : ''),
+  );
 }
 
 /**
