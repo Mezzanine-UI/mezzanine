@@ -20,9 +20,12 @@ export function useAutoCompleteSearch({
 }: UseAutoCompleteSearchParams) {
   const [internalLoading, setInternalLoading] = useState(false);
   const requestSeqRef = useRef(0);
+  const isSearchDueRef = useRef(false);
 
   const executeSearch = useCallback(
     (searchValue: string) => {
+      isSearchDueRef.current = false;
+
       if (!onSearch) {
         if (asyncData) setInternalLoading(false);
         return;
@@ -70,7 +73,12 @@ export function useAutoCompleteSearch({
     [executeSearch, searchDebounceTime],
   );
 
-  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+  const cancelSearch = useCallback(() => {
+    isSearchDueRef.current = false;
+    debouncedSearch.cancel();
+  }, [debouncedSearch]);
+
+  useEffect(() => cancelSearch, [cancelSearch]);
 
   const runSearch = useCallback(
     (searchValue: string, options?: RunSearchOptions) => {
@@ -86,15 +94,18 @@ export function useAutoCompleteSearch({
         return;
       }
 
+      isSearchDueRef.current = true;
       debouncedSearch(searchValue);
     },
     [debouncedSearch, executeSearch],
   );
 
   return {
-    cancelSearch: debouncedSearch.cancel,
+    cancelSearch,
     internalLoading,
     isLoading: asyncData ? internalLoading || loading : loading,
+    /** Whether a typed search still waits for its debounce. */
+    isSearchDueRef,
     runSearch,
   };
 }

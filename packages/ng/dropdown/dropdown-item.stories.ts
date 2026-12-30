@@ -321,7 +321,7 @@ export const Basic: Story = {
         type="tree"
         listboxId="tree-single-listbox"
         [value]="singleValue()"
-        (selected)="selectSingle($event)"
+        (select)="selectSingle($event)"
       ></div>
       <span mznTag label="Multi-Select Dropdown"></span>
       <div
@@ -331,7 +331,7 @@ export const Basic: Story = {
         type="tree"
         listboxId="tree-multi-listbox"
         [value]="multiValue()"
-        (selected)="toggleMulti($event)"
+        (select)="toggleMulti($event)"
       ></div>
     </div>
   `,
@@ -437,7 +437,7 @@ export const Grouped: Story = {
         type="default"
         listboxId="dropdown-listbox"
         [value]="selectedId() ?? undefined"
-        (selected)="selectedId.set($event.id)"
+        (select)="selectedId.set($event.id)"
       ></div>
       @if (selectedId()) {
         <div style="margin-top: 8px; font-size: 14px; color: #333;">

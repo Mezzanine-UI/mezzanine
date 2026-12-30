@@ -13,7 +13,8 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
 /**
  * 選擇按鈕元件，顯示已選值、下拉箭頭，並內建 Dropdown 選單。
  *
- * 點擊按鈕開啟下拉選單，選取後發出 `selected` 事件並自動關閉。
+ * 點擊按鈕開啟下拉選單，選取後發出 `select` 事件並自動關閉；
+ * `closeOnSelect` 設為 false 時，點擊選項後選單保持開啟。
  *
  * @example
  * ```html
@@ -22,7 +23,7 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
  * <div mznInputSelectButton
  *   [options]="options"
  *   [value]="selectedValue"
- *   (selected)="onSelect($event)"
+ *   (select)="onSelect($event)"
  * ></div>
  * ```
  */
@@ -33,6 +34,7 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
   imports: [MznDropdown, MznInputSelectButtonTrigger],
   host: {
     style: 'display: contents',
+    '[attr.closeOnSelect]': 'null',
     '[attr.disabled]': 'null',
     '[attr.dropdownMaxHeight]': 'null',
     '[attr.dropdownPlacement]': 'null',
@@ -56,8 +58,10 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
       [placement]="dropdownPlacement()"
       [value]="value()"
       [zIndex]="1000"
-      (close)="open.set(false)"
+      (close)="onDropdownClose()"
+      (keydown.enter)="onEnter($event)"
       (select)="onOptionSelect($event)"
+      (visibilityChange)="onVisibilityChange($event)"
     >
       <button
         mznInputSelectButtonTrigger
@@ -67,6 +71,7 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
         [size]="size()"
         [value]="value()"
         (click)="onToggle()"
+        (select)="$event.stopPropagation()"
       ></button>
     </div>
   `,
@@ -74,6 +79,16 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
 export class MznInputSelectButton {
   /** 下拉選單開啟狀態。 */
   protected readonly open = signal(false);
+
+  /** Set while an option picked with `closeOnSelect` off is being reported. */
+  private keepOpen = false;
+
+  /**
+   * Whether clicking an option closes the dropdown. Picking one with Enter
+   * always closes it, as in React.
+   * @default true
+   */
+  readonly closeOnSelect = input(true);
 
   /**
    * 是否停用。
@@ -115,24 +130,34 @@ export class MznInputSelectButton {
    */
   readonly value = input<string>();
 
-  /** 點擊事件（向後相容，不帶 dropdown 時的簡單 click）。 */
-  readonly clicked = output<void>();
-
-  /** 選項選取事件。 */
-  readonly selected = output<DropdownOption>();
+  /** Emits the id of the picked option. Mirrors React `onSelect`. */
+  readonly select = output<string>();
 
   protected onToggle(): void {
-    if (!this.disabled()) {
-      if (this.options()?.length) {
-        this.open.update((v) => !v);
-      }
+    if (this.disabled() || !this.options()?.length) return;
 
-      this.clicked.emit();
-    }
+    this.open.update((v) => !v);
   }
 
   protected onOptionSelect(option: DropdownOption): void {
-    this.selected.emit(option);
-    this.open.set(false);
+    this.select.emit(option.id);
+    // MznDropdown asks to close right after it reports the option.
+    this.keepOpen = !this.closeOnSelect();
+  }
+
+  protected onDropdownClose(): void {
+    if (!this.keepOpen) this.open.set(false);
+
+    this.keepOpen = false;
+  }
+
+  /** Opens on the arrow keys, under the same conditions as a click. */
+  protected onVisibilityChange(open: boolean): void {
+    if (open && !this.open()) this.onToggle();
+  }
+
+  /** Enter that picked an option is consumed by MznDropdown. */
+  protected onEnter(event: Event): void {
+    if (event.defaultPrevented) this.open.set(false);
   }
 }

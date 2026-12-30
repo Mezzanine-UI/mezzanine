@@ -1960,6 +1960,166 @@ describe('<AutoComplete />', () => {
     });
   });
 
+  describe('Enter picks what the list shows', () => {
+    const setup = async (
+      props: Partial<Parameters<typeof AutoComplete>[0]> = {},
+    ) => {
+      const onChange = jest.fn();
+      const user = userEvent.setup();
+      const { container } = render(
+        <AutoComplete
+          {...(props as object)}
+          mode="single"
+          onChange={onChange}
+          options={defaultOptions}
+        />,
+      );
+
+      await user.click(container.querySelector('input')!);
+
+      return { input: container.querySelector('input')!, onChange, user };
+    };
+
+    beforeEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should pick the first option after the pointer passed another one', async () => {
+      const { input, onChange, user } = await setup();
+
+      await user.hover(getDropdownOptions()[2]);
+      await user.unhover(getDropdownOptions()[2]);
+
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(defaultOptions[0]);
+    });
+
+    it('should start the arrow keys from the top whatever the pointer passed', async () => {
+      const { onChange, user } = await setup();
+
+      await user.hover(getDropdownOptions()[2]);
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(defaultOptions[0]);
+    });
+
+    it('should forget the highlighted option once the list closes', async () => {
+      const { input, user } = await setup();
+
+      await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+      await waitFor(() => {
+        expect(getDropdownListbox()).not.toBeInTheDocument();
+      });
+
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+    });
+
+    it('should pick nothing until an async search has returned', async () => {
+      let finish: () => void = () => {};
+      const onSearch = jest.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      );
+      const { onChange, user } = await setup({
+        asyncData: true,
+        disabledOptionsFilter: true,
+        onSearch,
+        searchDebounceTime: 50,
+      });
+
+      await user.keyboard('10{Enter}');
+
+      expect(onSearch).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+
+      await waitFor(() => {
+        expect(onSearch).toHaveBeenCalledWith('10');
+      });
+      await user.keyboard('{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getDropdownListbox()).toBeInTheDocument();
+
+      await act(async () => {
+        finish();
+      });
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(defaultOptions[0]);
+    });
+
+    it('should not pick a highlighted option while the loading list hides it', async () => {
+      const { onChange, user } = await setup({
+        asyncData: true,
+        disabledOptionsFilter: true,
+        onSearch: () => new Promise<void>(() => {}),
+        searchDebounceTime: 0,
+      });
+
+      await user.keyboard('{ArrowDown}1');
+      await waitFor(() => {
+        expect(getDropdownOptions()).toHaveLength(0);
+      });
+      await user.keyboard('{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should pick nothing while a search replacing the options is due', async () => {
+      const onSearch = jest.fn();
+      const { onChange, user } = await setup({
+        disabledOptionsFilter: true,
+        onSearch,
+        searchDebounceTime: 50,
+      });
+
+      await user.keyboard('10{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
+
+      await waitFor(() => {
+        expect(onSearch).toHaveBeenCalledWith('10');
+      });
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(defaultOptions[0]);
+    });
+
+    it('should pick a match at once when the options are filtered locally', async () => {
+      const { onChange, user } = await setup({
+        onSearch: jest.fn(),
+        searchDebounceTime: 1000,
+      });
+
+      await user.keyboard('ba{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(defaultOptions[1]);
+    });
+  });
+
+  it('should leave the field on Escape after picking the first tag', async () => {
+    jest.useRealTimers();
+    const user = userEvent.setup();
+    const { container } = render(
+      <AutoComplete mode="multiple" options={defaultOptions} />,
+    );
+
+    await user.click(container.querySelector('input')!);
+    await user.keyboard('{Enter}');
+
+    expect(container.querySelectorAll('input')).toHaveLength(2);
+    expect(container).toContainElement(document.activeElement as HTMLElement);
+
+    await user.keyboard('{Escape}');
+
+    expect(document.body).toHaveFocus();
+  });
+
   describe('prop: value (controlled)', () => {
     it('should display selected value in single mode', () => {
       render(

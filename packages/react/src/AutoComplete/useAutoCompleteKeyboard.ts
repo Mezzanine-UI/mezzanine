@@ -21,16 +21,18 @@ type UseAutoCompleteKeyboardParams = {
   handleActionCustom: () => void;
   handleBulkCreate: (texts: string[]) => void;
   handleDropdownSelect: (option: DropdownOption) => void;
+  /** Whether the options on screen are about to be replaced by a search. */
+  hasOutdatedOptions: () => boolean;
   inputRef?: Ref<HTMLInputElement>;
   inputPropsOnKeyDown?: KeyboardEventHandler<HTMLInputElement>;
-  isMultiple: boolean;
+  /** Whether the loading status hides the options. */
+  isListHidden: boolean;
   mode: 'single' | 'multiple';
   open: boolean;
   processBulkCreate: (text: string) => string[];
   searchText: string;
   searchTextExistWithoutOption: boolean;
   setActiveIndex: Dispatch<SetStateAction<number | null>>;
-  setKeyboardActiveIndex?: Dispatch<SetStateAction<number | null>>;
   setListboxHasVisualFocus: (focus: boolean) => void;
   setInsertText: (value: string) => void;
   setSearchText: (value: string) => void;
@@ -56,15 +58,16 @@ export function useAutoCompleteKeyboard({
   handleActionCustom,
   handleBulkCreate,
   handleDropdownSelect,
+  hasOutdatedOptions,
   inputPropsOnKeyDown,
   inputRef,
+  isListHidden,
   mode,
   open,
   processBulkCreate,
   searchText,
   searchTextExistWithoutOption,
   setActiveIndex,
-  setKeyboardActiveIndex,
   setInsertText,
   setListboxHasVisualFocus,
   setSearchText,
@@ -81,7 +84,6 @@ export function useAutoCompleteKeyboard({
         onEscape: () => {
           toggleOpen(false);
           setActiveIndex(null);
-          setKeyboardActiveIndex?.(null);
           setListboxHasVisualFocus(false);
           if (inputRef && typeof inputRef !== 'function') {
             inputRef.current?.blur();
@@ -90,7 +92,6 @@ export function useAutoCompleteKeyboard({
         open,
         options: dropdownOptions,
         setActiveIndex,
-        setKeyboardActiveIndex,
         setListboxHasVisualFocus,
         setOpen: (newOpen) => {
           if (newOpen && !open) {
@@ -107,7 +108,6 @@ export function useAutoCompleteKeyboard({
       inputRef,
       open,
       setActiveIndex,
-      setKeyboardActiveIndex,
       setListboxHasVisualFocus,
       toggleOpen,
     ],
@@ -152,6 +152,12 @@ export function useAutoCompleteKeyboard({
           }
         }
 
+        if (isListHidden || (activeIndex === null && hasOutdatedOptions())) {
+          e.preventDefault();
+          e.stopPropagation();
+          return true;
+        }
+
         if (activeIndex === null && dropdownOptions.length > 0) {
           e.preventDefault();
           e.stopPropagation();
@@ -173,6 +179,8 @@ export function useAutoCompleteKeyboard({
       handleActionCustom,
       handleBulkCreate,
       handleDropdownSelect,
+      hasOutdatedOptions,
+      isListHidden,
       mode,
       open,
       processBulkCreate,

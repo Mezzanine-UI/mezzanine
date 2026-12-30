@@ -182,6 +182,7 @@ function getStartOfDay(date: Date): number {
         zIndex="var(--mzn-z-index-popover)"
         (select)="onBadgeSelect($event)"
         (close)="openDropdown.set(false)"
+        (visibilityChange)="openDropdown.set($event)"
       >
         <button
           #dotTrigger

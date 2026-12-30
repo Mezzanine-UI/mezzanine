@@ -319,7 +319,7 @@ class StoryFormatterParser {
         <div
           mznInput
           variant="select"
-          value="https://"
+          defaultValue="https://"
           placeholder="Domain"
           [selectButton]="{ position: 'prefix', value: prefixValue }"
           [selectOptions]="domainOptions"
@@ -328,7 +328,7 @@ class StoryFormatterParser {
         <div
           mznInput
           variant="select"
-          value="https://"
+          defaultValue="https://"
           placeholder="Domain"
           [selectButton]="{ position: 'suffix', value: suffixValue }"
           [selectOptions]="domainOptions"
@@ -337,7 +337,7 @@ class StoryFormatterParser {
         <div
           mznInput
           variant="select"
-          value="https://"
+          defaultValue="https://"
           placeholder="Domain"
           [selectButton]="{ position: 'both', value: bothValue }"
           [selectOptions]="domainOptions"
@@ -374,6 +374,25 @@ class StoryFormatterParser {
           (selectOptionSelected)="sizeSubValue = $event.id"
         ></div>
       </section>
+      <section
+        style="margin: 0 0 24px 0; display: flex; flex-flow: column; gap: 12px;"
+      >
+        <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;"
+          >closeOnSelect = false (dropdown stays open after selecting)</h3
+        >
+        <div
+          mznInput
+          variant="select"
+          placeholder="Placeholder"
+          [selectButton]="{
+            closeOnSelect: false,
+            position: 'suffix',
+            value: keepOpenValue,
+          }"
+          [selectOptions]="domainOptions"
+          (selectOptionSelected)="keepOpenValue = $event.id"
+        ></div>
+      </section>
     </div>
   `,
 })
@@ -390,6 +409,7 @@ class StorySelectInput {
   bothValue = '.com';
   sizeMainValue = '.com';
   sizeSubValue = '.com';
+  keepOpenValue = '.com';
 }
 
 /**

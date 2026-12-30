@@ -327,6 +327,7 @@ export const AsLink: Story = {
         placement="bottom-start"
         (close)="open.set(false)"
         (select)="onSelect($event)"
+        (visibilityChange)="open.set($event)"
       >
         <button
           #anchorEl

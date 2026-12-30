@@ -158,6 +158,14 @@ export interface AutoCompleteProps
    */
   onInsert?: (text: string, currentOptions: SelectValue[]) => SelectValue[];
   /**
+   * The search event handler.
+   * Can return a Promise for async data loading.
+   *
+   * Stays a prop rather than becoming an emit, because `asyncData` waits for
+   * the returned promise and a Vue emit returns nothing. `@search` binds it.
+   */
+  onSearch?: (input: string) => Promise<void> | void;
+  /**
    * Whether the dropdown is open (controlled).
    */
   open?: boolean;

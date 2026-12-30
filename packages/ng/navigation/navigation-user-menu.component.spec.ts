@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown';
+import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MZN_NAVIGATION_ACTIVATED } from './navigation-context';
 import { MznNavigationUserMenu } from './navigation-user-menu.component';
 
@@ -255,5 +257,77 @@ describe('MznNavigationUserMenu interaction', () => {
     click(button());
 
     expect(tooltip()).toBeNull();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDropdown, MznNavigationUserMenu],
+  template: `
+    <div class="unset" mznNavigationUserMenu>王小明</div>
+    <div
+      class="set"
+      mznNavigationUserMenu
+      inputPosition="inside"
+      [isMatchInputValue]="true"
+      [scrollbarDefer]="false"
+      [scrollbarDisabled]="true"
+      [scrollbarMaxWidth]="240"
+      [scrollbarOptions]="scrollbarOptions"
+      >王小明</div
+    >
+    <div class="dropdown" mznDropdown [anchor]="anchor"
+      ><button #anchor type="button">Dropdown</button></div
+    >
+  `,
+})
+class DropdownInputsHostComponent {
+  readonly scrollbarOptions = { scrollbars: { autoHide: 'never' } } as const;
+}
+
+describe('MznNavigationUserMenu Dropdown inputs', () => {
+  const NAMES = [
+    'inputPosition',
+    'isMatchInputValue',
+    'scrollbarDefer',
+    'scrollbarDisabled',
+    'scrollbarMaxWidth',
+    'scrollbarOptions',
+  ] as const;
+
+  let fixture: ComponentFixture<DropdownInputsHostComponent>;
+
+  /** The six inputs of the MznDropdown matched by the selector. */
+  const dropdownInputs = (selector: string): unknown[] => {
+    const dropdown = fixture.debugElement
+      .query(By.css(selector))
+      .injector.get(MznDropdown);
+
+    return NAMES.map((name) => dropdown[name]());
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [DropdownInputsHostComponent] });
+    fixture = TestBed.createComponent(DropdownInputsHostComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('forwards all six', () => {
+    expect(dropdownInputs('.set > .mzn-dropdown')).toEqual([
+      'inside',
+      true,
+      false,
+      true,
+      240,
+      fixture.componentInstance.scrollbarOptions,
+    ]);
+  });
+
+  it("keeps MznDropdown's defaults while unset", () => {
+    expect(dropdownInputs('.unset > .mzn-dropdown')).toEqual(
+      dropdownInputs('.dropdown'),
+    );
   });
 });

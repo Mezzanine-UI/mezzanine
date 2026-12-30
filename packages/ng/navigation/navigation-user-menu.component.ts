@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,6 +20,7 @@ import {
   UserIcon,
 } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
+import type { PartialOptions } from 'overlayscrollbars';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import {
   type DropdownActionButtonProps,
@@ -26,6 +28,7 @@ import {
 } from '@mezzanine-ui/ng/dropdown';
 import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
 import type {
+  DropdownInputPosition,
   DropdownLoadingPosition,
   DropdownMode,
   DropdownOption,
@@ -68,7 +71,7 @@ const COLLAPSED_TOOLTIP_OFFSET = 8 + 6;
   selector: 'div[mznNavigationUserMenu]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznDropdown, MznIcon, MznTooltip],
+  imports: [MznDropdown, MznIcon, MznTooltip, NgTemplateOutlet],
   host: {
     '[style.display]': "'contents'",
     '[attr.actionCancelText]': 'null',
@@ -88,6 +91,8 @@ const COLLAPSED_TOOLTIP_OFFSET = 8 + 6;
     '[attr.globalPortal]': 'null',
     '[attr.id]': 'null',
     '[attr.imgSrc]': 'null',
+    '[attr.inputPosition]': 'null',
+    '[attr.isMatchInputValue]': 'null',
     '[attr.keyboardActiveIndex]': 'null',
     '[attr.listboxId]': 'null',
     '[attr.listboxLabel]': 'null',
@@ -100,6 +105,10 @@ const COLLAPSED_TOOLTIP_OFFSET = 8 + 6;
     '[attr.options]': 'null',
     '[attr.placement]': 'null',
     '[attr.sameWidth]': 'null',
+    '[attr.scrollbarDefer]': 'null',
+    '[attr.scrollbarDisabled]': 'null',
+    '[attr.scrollbarMaxWidth]': 'null',
+    '[attr.scrollbarOptions]': 'null',
     '[attr.shift]': 'null',
     '[attr.showActionShowTopBar]': 'null',
     '[attr.showDropdownActions]': 'null',
@@ -109,57 +118,11 @@ const COLLAPSED_TOOLTIP_OFFSET = 8 + 6;
     '[attr.zIndex]': 'null',
   },
   template: `
-    <div
-      mznDropdown
-      [actionCancelText]="actionCancelText()"
-      [actionClearText]="actionClearText()"
-      [actionConfirmText]="actionConfirmText()"
-      [actionCustomButtonProps]="actionCustomButtonProps()"
-      [actionText]="actionText()"
-      [activeIndex]="activeIndex()"
-      [anchor]="menuBtn"
-      [customWidth]="customWidth()"
-      [disabled]="disabled()"
-      [emptyIcon]="emptyIcon()"
-      [emptyText]="emptyText()"
-      [flip]="flip()"
-      [followText]="followText()"
-      [globalPortal]="globalPortal()"
-      [id]="id()"
-      [keyboardActiveIndex]="keyboardActiveIndex()"
-      [listboxId]="listboxId()"
-      [listboxLabel]="listboxLabel()"
-      [loadingPosition]="loadingPosition()"
-      [loadingText]="loadingText()"
-      [maxHeight]="maxHeight()"
-      [minWidth]="minWidth()"
-      [mode]="mode()"
-      [open]="isOpen()"
-      [options]="options()"
-      [placement]="currentPlacement()"
-      [sameWidth]="sameWidth()"
-      [shift]="shift()"
-      [showActionShowTopBar]="showActionShowTopBar()"
-      [showDropdownActions]="showDropdownActions()"
-      [status]="status()"
-      [toggleCheckedOnClick]="toggleCheckedOnClick()"
-      [value]="value()"
-      [zIndex]="zIndex()"
-      (actionCancel)="actionCancel.emit()"
-      (actionClear)="actionClear.emit()"
-      (actionConfirm)="actionConfirm.emit()"
-      (actionCustom)="actionCustom.emit()"
-      (close)="setOpen(false)"
-      (itemHover)="itemHover.emit($event)"
-      (leaveBottom)="leaveBottom.emit()"
-      (reachBottom)="reachBottom.emit()"
-      (scroll)="scroll.emit($event)"
-      (select)="handleSelect($event)"
-      (visibilityChange)="onOpenChanged($event)"
-    >
+    <ng-template #trigger>
       <button
         #menuBtn
         type="button"
+        [attr.mznDropdownHeader]="inputPosition() === 'inside' ? '' : null"
         [attr.aria-label]="resolvedAriaLabel() ?? null"
         [class]="hostClasses()"
         (click)="setOpen(!isOpen())"
@@ -191,6 +154,67 @@ const COLLAPSED_TOOLTIP_OFFSET = 8 + 6;
           <i mznIcon [class]="classes.icon" [icon]="chevronDownIcon"></i>
         </span>
       </button>
+    </ng-template>
+    <div
+      mznDropdown
+      [actionCancelText]="actionCancelText()"
+      [actionClearText]="actionClearText()"
+      [actionConfirmText]="actionConfirmText()"
+      [actionCustomButtonProps]="actionCustomButtonProps()"
+      [actionText]="actionText()"
+      [activeIndex]="activeIndex()"
+      [anchor]="menuBtn() ?? null"
+      [customWidth]="customWidth()"
+      [disabled]="disabled()"
+      [emptyIcon]="emptyIcon()"
+      [emptyText]="emptyText()"
+      [flip]="flip()"
+      [followText]="followText()"
+      [globalPortal]="globalPortal()"
+      [id]="id()"
+      [inputPosition]="inputPosition()"
+      [isMatchInputValue]="isMatchInputValue()"
+      [keyboardActiveIndex]="keyboardActiveIndex()"
+      [listboxId]="listboxId()"
+      [listboxLabel]="listboxLabel()"
+      [loadingPosition]="loadingPosition()"
+      [loadingText]="loadingText()"
+      [maxHeight]="maxHeight()"
+      [minWidth]="minWidth()"
+      [mode]="mode()"
+      [open]="isOpen()"
+      [options]="options()"
+      [placement]="currentPlacement()"
+      [sameWidth]="sameWidth()"
+      [scrollbarDefer]="scrollbarDefer()"
+      [scrollbarDisabled]="scrollbarDisabled()"
+      [scrollbarMaxWidth]="scrollbarMaxWidth()"
+      [scrollbarOptions]="scrollbarOptions()"
+      [shift]="shift()"
+      [showActionShowTopBar]="showActionShowTopBar()"
+      [showDropdownActions]="showDropdownActions()"
+      [status]="status()"
+      [toggleCheckedOnClick]="toggleCheckedOnClick()"
+      [value]="value()"
+      [zIndex]="zIndex()"
+      (actionCancel)="actionCancel.emit()"
+      (actionClear)="actionClear.emit()"
+      (actionConfirm)="actionConfirm.emit()"
+      (actionCustom)="actionCustom.emit()"
+      (close)="setOpen(false)"
+      (itemHover)="itemHover.emit($event)"
+      (leaveBottom)="leaveBottom.emit()"
+      (reachBottom)="reachBottom.emit()"
+      (scroll)="scroll.emit($event)"
+      (select)="handleSelect($event)"
+      (visibilityChange)="onOpenChanged($event)"
+    >
+      <!-- The Dropdown puts its header in the list while it is open. -->
+      @if (inputPosition() === 'inside') {
+        <ng-container mznDropdownHeader [ngTemplateOutlet]="trigger" />
+      } @else {
+        <ng-container [ngTemplateOutlet]="trigger" />
+      }
     </div>
   `,
 })
@@ -202,6 +226,8 @@ export class MznNavigationUserMenu {
   private readonly navigation = inject(MZN_NAVIGATION_ACTIVATED, {
     optional: true,
   });
+  protected readonly menuBtn =
+    viewChild<ElementRef<HTMLButtonElement>>('menuBtn');
   private readonly userNameEl =
     viewChild<ElementRef<HTMLSpanElement>>('userNameEl');
 
@@ -293,6 +319,21 @@ export class MznNavigationUserMenu {
   readonly id = input<string>();
 
   /**
+   * Where the button sits while the list is open.
+   * - `'outside'` — the list pops up next to the button.
+   * - `'inside'` — the list opens in place, with the button as its header.
+   * @default 'outside'
+   */
+  readonly inputPosition = input<DropdownInputPosition>('outside');
+
+  /**
+   * Mirrors React's Dropdown prop. It highlights the text of an input trigger
+   * in the options, so it has no visible effect on this menu's button.
+   * @default false
+   */
+  readonly isMatchInputValue = input(false);
+
+  /**
    * Index of the option highlighted by the keyboard.
    * @default null
    */
@@ -330,6 +371,31 @@ export class MznNavigationUserMenu {
    * @default false
    */
   readonly sameWidth = input(false);
+
+  /**
+   * Whether to defer the custom scrollbar's initialization, which can improve
+   * the first render.
+   * @default true
+   */
+  readonly scrollbarDefer = input<boolean | { timeout?: number }>(true);
+
+  /**
+   * Whether to scroll the list natively instead of with the custom scrollbar,
+   * which is used when `maxHeight` is set.
+   * @default false
+   */
+  readonly scrollbarDisabled = input(false);
+
+  /** Maximum width of the scrollable list; a number is in pixels. */
+  readonly scrollbarMaxWidth = input<number | string>();
+
+  /**
+   * Extra options for the custom scrollbar. Bind a stable reference, such as a
+   * component field: an object built by a method or getter in the template is a
+   * new one on every change detection and updates the scrollbar each time.
+   * @see {@link https://kingsora.github.io/OverlayScrollbars/#!documentation/options OverlayScrollbars Options}
+   */
+  readonly scrollbarOptions = input<PartialOptions>();
 
   /**
    * Whether the list is pushed back inside the viewport.

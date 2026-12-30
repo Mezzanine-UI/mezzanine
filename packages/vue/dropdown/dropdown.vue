@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  watch,
+} from 'vue';
 import type {
   ComponentPublicInstance,
   VNode,
@@ -136,6 +144,10 @@ const listboxId = computed(
 const container = ref<HTMLDivElement | null>(null);
 const anchor = ref<HTMLElement | null>(null);
 const popper = ref<InstanceType<typeof MznPopper> | null>(null);
+
+/** Hold the inline trigger while the list is closed and while it is open. */
+const inlineClosed = ref<HTMLDivElement | null>(null);
+const inlineOpen = ref<HTMLDivElement | null>(null);
 
 const uncontrolledOpen = ref(false);
 const isOpenControlled = computed((): boolean => props.open !== undefined);
@@ -503,11 +515,13 @@ const setAnchor = (element: Element | ComponentPublicInstance | null): void => {
   anchor.value = resolveElement(element);
 };
 
+// Native button triggers keep button semantics, same as MznButton.
+const isButtonTrigger = (): boolean =>
+  triggerType === MznButton || triggerType === 'button';
+
 /** The aria and event props the trigger has to carry. */
 function triggerProps(): DropdownTriggerProps {
-  // Native button triggers keep button semantics, same as MznButton.
-  const isButtonTrigger = triggerType === MznButton || triggerType === 'button';
-  const combobox = isButtonTrigger
+  const combobox = isButtonTrigger()
     ? {
         // Button trigger: expose listbox ARIA so screen readers can navigate
         'aria-activedescendant': ariaActivedescendant.value,
@@ -529,7 +543,7 @@ function triggerProps(): DropdownTriggerProps {
   if (isInline.value) {
     return {
       ...combobox,
-      onBlur: (event: FocusEvent) => {
+      onFocusout: (event: FocusEvent) => {
         // When open is controlled, don't automatically close on blur
         if (isOpenControlled.value) return;
 
@@ -546,7 +560,13 @@ function triggerProps(): DropdownTriggerProps {
         setOpen(false);
       },
       onClick: () => setOpen(true),
-      onFocus: () => setOpen(true),
+      onFocusin: () => {
+        // A text field opens to be typed in. A button waits for a click or a
+        // key, as it does outside.
+        if (isButtonTrigger() || isOpen.value) return;
+
+        setOpen(true);
+      },
       onKeydown: handleBuiltinKeyDown,
       ref: () => {},
     };
@@ -603,6 +623,27 @@ const baseDropdownItemProps = computed(() => ({
   value: props.value,
 }));
 
+/**
+ * Opening and closing an inline dropdown each render its trigger anew, so the
+ * focus moves along with it. This runs before the update, while the trigger
+ * that has the focus is still in place.
+ */
+watch(isOpen, async (open) => {
+  // A text field opens on focus, so focusing it here would reopen the list.
+  if (!isInline.value || (!open && !isButtonTrigger())) return;
+  if (!container.value?.contains(document.activeElement)) return;
+
+  await nextTick();
+
+  const wrapper = open ? inlineOpen.value : inlineClosed.value;
+
+  wrapper
+    ?.querySelector<HTMLElement>(
+      isButtonTrigger() ? 'button' : 'input:not([type="hidden"]), textarea',
+    )
+    ?.focus();
+});
+
 function handleClickAway(event: MouseEvent | TouchEvent): void {
   if (!isOpen.value) return;
 
@@ -657,10 +698,10 @@ const popperWithPortalClass = dropdownClasses.popperWithPortal;
   <div ref="container" :class="rootClasses" :id="id">
     <template v-if="isInline">
       <MznTranslate v-bind="translateProps" :from="translateFrom" :in="!isOpen">
-        <div><slot v-bind="triggerProps()" /></div>
+        <div ref="inlineClosed"><slot v-bind="triggerProps()" /></div>
       </MznTranslate>
       <MznTranslate v-bind="translateProps" :from="translateFrom" :in="isOpen">
-        <div>
+        <div ref="inlineOpen">
           <MznDropdownItem
             v-bind="baseDropdownItemProps"
             :header-content="inlineHeaderContent()"

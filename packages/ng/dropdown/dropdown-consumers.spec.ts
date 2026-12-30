@@ -213,6 +213,39 @@ describe('components that open a Dropdown', () => {
       expect(anchor?.getAttribute('aria-expanded')).toBe('false');
     },
   );
+
+  it.each(
+    consumers.flatMap(([name, host]) =>
+      ['ArrowDown', 'ArrowUp'].map((key) => [name, key, host] as const),
+    ),
+  )('%s opens on %s and closes on Escape', (_name, key, host) => {
+    const fixture: ComponentFixture<ConsumerHost> =
+      TestBed.createComponent(host);
+
+    fixture.detectChanges();
+
+    const anchor = document.querySelector(
+      '.mzn-dropdown [aria-haspopup="listbox"]',
+    )!;
+    const press = (pressed: string): void => {
+      anchor.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          bubbles: true,
+          cancelable: true,
+          key: pressed,
+        }),
+      );
+      fixture.detectChanges();
+    };
+
+    press(key);
+
+    expect(anchor.getAttribute('aria-expanded')).toBe('true');
+
+    press('Escape');
+
+    expect(anchor.getAttribute('aria-expanded')).toBe('false');
+  });
 });
 
 @Component({
@@ -292,6 +325,7 @@ describe('MznTable title menu trigger', () => {
       [mode]="mode()"
       [open]="open()"
       [options]="options"
+      [readOnly]="readOnly()"
       [value]="value()"
       (clear)="cleared = cleared + 1"
       (visibilityChange)="visibility.push($event)"
@@ -306,6 +340,7 @@ class AutocompleteInputsHost {
   readonly mode = signal<'multiple' | 'single'>('multiple');
   readonly open = signal<boolean | undefined>(undefined);
   readonly options = OPTIONS;
+  readonly readOnly = signal(false);
   readonly value = signal<ReadonlyArray<string>>([]);
   cleared = 0;
   readonly visibility: boolean[] = [];
@@ -375,6 +410,34 @@ describe('MznAutocomplete inputs', () => {
 
       expect(document.activeElement).toBe(inputs()[0]);
       // Moving between its own inputs is not a new focus of the field.
+      expect(fixture.componentInstance.visibility).toEqual([]);
+    });
+
+    const pressArrow = (): void => {
+      inputs()[0].dispatchEvent(
+        new KeyboardEvent('keydown', {
+          bubbles: true,
+          cancelable: true,
+          key: 'ArrowDown',
+        }),
+      );
+      fixture.detectChanges();
+    };
+
+    it('opens on an arrow key while closed', () => {
+      fixture.detectChanges();
+      pressArrow();
+
+      expect(inputs()[0].getAttribute('aria-expanded')).toBe('true');
+      expect(fixture.componentInstance.visibility).toEqual([true]);
+    });
+
+    it('stays closed on an arrow key while read-only', () => {
+      fixture.componentInstance.readOnly.set(true);
+      fixture.detectChanges();
+      pressArrow();
+
+      expect(inputs()[0].getAttribute('aria-expanded')).toBe('false');
       expect(fixture.componentInstance.visibility).toEqual([]);
     });
 

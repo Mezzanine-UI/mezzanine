@@ -151,8 +151,12 @@ export type InputVariant =
           [placement]="dropdownPlacement()"
           [value]="selectButton()?.value"
           [zIndex]="1000"
-          (close)="prefixSelectOpen.set(false)"
-          (select)="onSelectButtonOption(prefixSelectOpen, $event)"
+          (close)="onSelectButtonClose(prefixSelectOpen)"
+          (keydown.enter)="onSelectButtonEnter(prefixSelectOpen, $event)"
+          (select)="onSelectButtonOption($event)"
+          (visibilityChange)="
+            onSelectButtonVisibilityChange(prefixSelectOpen, $event)
+          "
         >
           <button
             mznInputSelectButtonTrigger
@@ -292,8 +296,12 @@ export type InputVariant =
           [placement]="dropdownPlacement()"
           [value]="selectButton()?.value"
           [zIndex]="1000"
-          (close)="suffixSelectOpen.set(false)"
-          (select)="onSelectButtonOption(suffixSelectOpen, $event)"
+          (close)="onSelectButtonClose(suffixSelectOpen)"
+          (keydown.enter)="onSelectButtonEnter(suffixSelectOpen, $event)"
+          (select)="onSelectButtonOption($event)"
+          (visibilityChange)="
+            onSelectButtonVisibilityChange(suffixSelectOpen, $event)
+          "
         >
           <button
             mznInputSelectButtonTrigger
@@ -403,8 +411,11 @@ export class MznInput implements ControlValueAccessor, OnInit {
   /**
    * 選擇按鈕設定（select 變體用）。
    * `position` 決定按鈕在 'prefix'、'suffix' 或 'both'（兩端皆顯示）。
+   * `closeOnSelect`（預設 true）設為 false 時，點擊選項後選單保持開啟；
+   * 以 Enter 選取一律關閉，與 React 相同。
    */
   readonly selectButton = input<{
+    readonly closeOnSelect?: boolean;
     readonly position?: 'prefix' | 'suffix' | 'both';
     readonly disabled?: boolean;
     readonly value?: string;
@@ -827,6 +838,9 @@ export class MznInput implements ControlValueAccessor, OnInit {
   /** Open state of the suffix select button's dropdown. */
   protected readonly suffixSelectOpen = signal(false);
 
+  /** Set while an option picked with `closeOnSelect` off is being reported. */
+  private keepSelectOpen = false;
+
   protected readonly selectButtonDisabled = computed(
     (): boolean => !!this.selectButton()?.disabled || this.disabled(),
   );
@@ -838,11 +852,31 @@ export class MznInput implements ControlValueAccessor, OnInit {
     open.update((value) => !value);
   }
 
-  protected onSelectButtonOption(
-    open: WritableSignal<boolean>,
-    option: DropdownOption,
-  ): void {
+  protected onSelectButtonOption(option: DropdownOption): void {
     this.selectOptionSelected.emit(option);
-    open.set(false);
+    // MznDropdown asks to close right after it reports the option.
+    this.keepSelectOpen = this.selectButton()?.closeOnSelect === false;
+  }
+
+  protected onSelectButtonClose(open: WritableSignal<boolean>): void {
+    if (!this.keepSelectOpen) open.set(false);
+
+    this.keepSelectOpen = false;
+  }
+
+  /** Opens on the arrow keys, under the same conditions as a click. */
+  protected onSelectButtonVisibilityChange(
+    open: WritableSignal<boolean>,
+    next: boolean,
+  ): void {
+    if (next && !open()) this.toggleSelectButton(open);
+  }
+
+  /** Enter that picked an option is consumed by MznDropdown. */
+  protected onSelectButtonEnter(
+    open: WritableSignal<boolean>,
+    event: Event,
+  ): void {
+    if (event.defaultPrevented) open.set(false);
   }
 }

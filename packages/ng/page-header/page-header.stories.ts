@@ -60,7 +60,7 @@ export const Default: Story = {
                 <button mznButton>Primary</button>
               </div>
               <div contentHeaderUtilities style="display: contents">
-                <div mznDropdown [anchor]="menuAnchor" [open]="menuOpen" [options]="menuOptions" placement="bottom-end" (close)="menuOpen = false" (select)="menuOpen = false">
+                <div mznDropdown [anchor]="menuAnchor" [open]="menuOpen" [options]="menuOptions" placement="bottom-end" (close)="menuOpen = false" (select)="menuOpen = false" (visibilityChange)="menuOpen = $event">
                   <button #menuAnchor mznButton variant="base-secondary" iconType="icon-only" (click)="menuOpen = !menuOpen"><i mznIcon [icon]="MenuIcon" [size]="16"></i></button>
                 </div>
               </div>

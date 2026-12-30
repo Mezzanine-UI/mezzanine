@@ -19,6 +19,8 @@ export interface AutoCompleteSearch {
   cancelSearch: () => void;
   /** Whether the list should show its loading status. */
   isLoading: ComputedRef<boolean>;
+  /** Whether a typed search still waits for its debounce. */
+  isSearchDue: () => boolean;
   runSearch: (searchValue: string, options?: RunSearchOptions) => void;
 }
 
@@ -33,7 +35,7 @@ export interface AutoCompleteSearch {
  * const { isLoading, runSearch } = useAutoCompleteSearch({
  *   asyncData: () => props.asyncData,
  *   loading: () => props.loading,
- *   onSearch: (text) => emit('search', text),
+ *   onSearch: (text) => props.onSearch?.(text),
  *   searchDebounceTime: () => props.searchDebounceTime,
  * });
  * ```
@@ -47,8 +49,11 @@ export function useAutoCompleteSearch(
 
   const internalLoading = ref(false);
   let requestSeq = 0;
+  let searchDue = false;
 
   function executeSearch(searchValue: string): void {
+    searchDue = false;
+
     if (!onSearch) {
       if (asyncData()) internalLoading.value = false;
 
@@ -94,13 +99,19 @@ export function useAutoCompleteSearch(
     searchDebounceTime(),
   );
 
-  onBeforeUnmount(() => debouncedSearch.cancel());
+  function cancelSearch(): void {
+    searchDue = false;
+    debouncedSearch.cancel();
+  }
+
+  onBeforeUnmount(cancelSearch);
 
   return {
-    cancelSearch: () => debouncedSearch.cancel(),
+    cancelSearch,
     isLoading: computed((): boolean =>
       asyncData() ? internalLoading.value || loading() : loading(),
     ),
+    isSearchDue: () => searchDue,
     runSearch: (searchValue: string, runOptions?: RunSearchOptions) => {
       if (runOptions?.immediate || !searchValue) {
         debouncedSearch.cancel();
@@ -109,6 +120,7 @@ export function useAutoCompleteSearch(
         return;
       }
 
+      searchDue = true;
       debouncedSearch(searchValue);
     },
   };

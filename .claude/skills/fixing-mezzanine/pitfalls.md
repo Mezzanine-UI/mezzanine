@@ -185,8 +185,34 @@ Vue-port-specific traps (P1–P19) live in
   through as a `read-only` attribute, which means nothing to an `<input>`. Declare the prop
   and bind `:readonly`. Mounting with `h(Comp, { readOnly })` hides this; test it through
   the parent template.
-- **Parity does not see it:** the harness does not compare the native `readonly` attribute.
-  Assert `element.readOnly` in a spec.
+- **Parity sees half of it:** the harness compares the native `readonly` attribute, but not
+  what the handlers do with the value. Assert the value in a spec.
+
+### F26 — Remounting an inline trigger drops the focus
+
+- **Symptom:** with `inputPosition="inside"`, the arrow keys, Escape and typing do nothing
+  once the list is open; `document.activeElement` is `body`.
+- **Cause:** the trigger lives in the closed wrapper and again in the list header. React and
+  Vue mount a new one, Angular moves the projected node; the focused element goes either way.
+- **Fix:** move the focus along with the trigger, only when it was inside the component. A
+  button must not open on focus, or handing it the focus after Escape reopens the list.
+- **Why tests missed it:** they checked that the list opened, not `document.activeElement`.
+  During the exit transition both triggers are in the DOM; wait for one before asserting.
+
+### F27 — React's `onFocus` bubbles, the native `focus` event does not
+
+- **Symptom:** a Vue handler for `onFocus` on a component that wraps its `<input>` never runs.
+- **Fix:** use `onFocusin` / `onFocusout`. A test whose trigger is a bare `<input>` passes
+  either way; use the wrapped field.
+
+### F28 — Vue emits return nothing, so a listener's promise is lost
+
+- **Symptom:** `asyncData` in Vue's AutoComplete never showed its loading status, and Enter
+  picked an option of the previous search.
+- **Cause:** `emit('search')` discards what the listener returns; React awaits it.
+- **Fix:** declare the handler as a function prop (`onSearch`). `@search="fn"` compiles to the
+  same prop, so templates stay as they are. `onUpload` of the Upload works the same way.
+- **Why parity missed it:** the report compares the first render, not a pending search.
 
 ### F14 — Dialog-like overlay without a focus model
 

@@ -41,8 +41,8 @@ import { useCreationTracker } from './use-creation-tracker';
  *
  * 支援 `single`（單選）與 `multiple`（多選標籤）兩種模式；`inputPosition` 控制搜尋輸入框
  * 位於下拉選單外（`'outside'`，預設）或內（`'inside'`）。設定 `addable` 與 `onInsert`
- * 可讓使用者動態建立不在選項清單中的項目。`asyncData` 搭配 `search` 事件可實現非同步搜尋，
- * 輸入時觸發 debounce 查詢並顯示 loading 狀態。若僅需從固定選項中搜尋，請改用 MznSelect。
+ * 可讓使用者動態建立不在選項清單中的項目。`asyncData` 搭配 `@search` 可實現非同步搜尋，
+ * 輸入時觸發 debounce 查詢，並在 `@search` 回傳的 Promise 完成前顯示 loading 狀態。若僅需從固定選項中搜尋，請改用 MznSelect。
  *
  * @example
  * ```vue
@@ -89,6 +89,7 @@ const props = withDefaults(defineProps<AutoCompleteProps>(), {
   mode: 'single',
   name: undefined,
   onInsert: undefined,
+  onSearch: undefined,
   open: undefined,
   overflowStrategy: undefined,
   placeholder: '',
@@ -121,8 +122,6 @@ const emit = defineEmits<{
    * created but never selected, with those already removed from the options.
    */
   removeCreated: [cleanedOptions: SelectValue[]];
-  /** The search event handler. */
-  search: [input: string];
   /** Fired on every input change (no debounce). */
   searchTextChange: [text: string];
   /** The click handler for the cross icon on tags. */
@@ -199,7 +198,7 @@ const { focused, onChange, onClear, onFocus, options, searchText, value } =
     onChange: (next) => emit('change', next),
     onClear: (event) => emit('clear', event),
     onClose: () => toggleOpen(false),
-    onSearch: (input) => emit('search', input),
+    onSearch: (input) => props.onSearch?.(input),
     options: () => props.options,
     value: () => props.value,
   });
@@ -342,12 +341,13 @@ function handleActionCustom(): void {
   }, 0);
 }
 
-const { cancelSearch, isLoading, runSearch } = useAutoCompleteSearch({
-  asyncData: () => props.asyncData,
-  loading: () => props.loading,
-  onSearch: (input) => emit('search', input),
-  searchDebounceTime: () => props.searchDebounceTime,
-});
+const { cancelSearch, isLoading, isSearchDue, runSearch } =
+  useAutoCompleteSearch({
+    asyncData: () => props.asyncData,
+    loading: () => props.loading,
+    onSearch: (input) => props.onSearch?.(input),
+    searchDebounceTime: () => props.searchDebounceTime,
+  });
 
 let resetOptionsTimeout: number | null = null;
 let skipNextMultipleCloseReset = false;
@@ -723,20 +723,18 @@ function handleDropdownSelect(option: DropdownOption): void {
   // In multiple mode, keep the current filter text after selecting an item.
 }
 
-// Active index for dropdown keyboard navigation
+// The option highlighted with the arrow keys, and the one Enter picks. The
+// pointer never moves it.
 const activeIndex = ref<number | null>(null);
-// Keyboard-only active index: only set by arrow key navigation, not mouse hover.
-const keyboardActiveIndex = ref<number | null>(null);
 
 function setListboxHasVisualFocus(): void {}
 
-// Reset activeIndex and keyboardActiveIndex when options change
+// Keep activeIndex within the options
 watch(
   () => dropdownOptions.value.length,
   (length) => {
     if (!length) {
       activeIndex.value = null;
-      keyboardActiveIndex.value = null;
 
       return;
     }
@@ -744,15 +742,13 @@ watch(
     if (activeIndex.value !== null) {
       activeIndex.value = Math.min(activeIndex.value, length - 1);
     }
-
-    if (keyboardActiveIndex.value !== null) {
-      keyboardActiveIndex.value = Math.min(
-        keyboardActiveIndex.value,
-        length - 1,
-      );
-    }
   },
 );
+
+// A closed list has no highlighted option
+watch(open, (isOpen) => {
+  if (!isOpen) activeIndex.value = null;
+});
 
 // Scroll to active option when activeIndex changes
 watch([activeIndex, open], ([index, isOpen]) => {
@@ -771,6 +767,10 @@ const ariaActivedescendant = computed((): string | undefined =>
     : undefined,
 );
 
+const isListHidden = computed(
+  (): boolean => props.asyncData && isLoading.value,
+);
+
 const { handleInputKeyDown } = useAutoCompleteKeyboard({
   activeIndex,
   addable: () => creationEnabled.value,
@@ -779,9 +779,11 @@ const { handleInputKeyDown } = useAutoCompleteKeyboard({
   handleActionCustom,
   handleBulkCreate,
   handleDropdownSelect,
+  hasOutdatedOptions: () =>
+    (props.asyncData || props.disabledOptionsFilter) && isSearchDue(),
   inputPropsOnKeyDown: (event) => props.inputProps?.onKeydown?.(event),
   inputRef: inputElement,
-  keyboardActiveIndex,
+  isListHidden: () => isListHidden.value,
   mode: () => props.mode ?? 'single',
   open: () => open.value,
   processBulkCreate,
@@ -821,7 +823,6 @@ function onSearchInputKeyDown(event: KeyboardEvent): void {
     event.stopPropagation();
     toggleOpen(false);
     activeIndex.value = null;
-    keyboardActiveIndex.value = null;
     setListboxHasVisualFocus();
     onFocus(false);
 
@@ -849,8 +850,6 @@ function handleVisibilityChange(newOpen: boolean): void {
   }
 
   if (newOpen !== open.value) toggleOpen(newOpen);
-
-  if (!newOpen) keyboardActiveIndex.value = null;
 
   if (!newOpen && isMultiple.value && shouldClearSearchTextOnBlur.value) {
     if (skipNextMultipleCloseReset) {
@@ -990,14 +989,14 @@ const hostClasses = computed((): string =>
       :global-portal="globalPortal"
       :input-position="inputPosition"
       is-match-input-value
-      :keyboard-active-index="keyboardActiveIndex"
+      :keyboard-active-index="activeIndex"
       :listbox-id="menuId"
       :loading-position="loadingPosition"
       :loading-text="loadingText"
       :max-height="menuMaxHeight"
       :mode="mode"
       :open="readOnly ? false : open"
-      :options="asyncData && isLoading ? [] : dropdownOptions"
+      :options="isListHidden ? [] : dropdownOptions"
       placement="bottom"
       same-width
       :show-action-show-top-bar="shouldShowCreateAction"
@@ -1010,7 +1009,6 @@ const hostClasses = computed((): string =>
       :value="dropdownValue"
       :z-index="dropdownZIndex"
       @action-custom="shouldShowCreateAction ? handleActionCustom() : undefined"
-      @item-hover="activeIndex = $event"
       @leave-bottom="emit('leaveBottom')"
       @reach-bottom="emit('reachBottom')"
       @select="handleDropdownSelect"

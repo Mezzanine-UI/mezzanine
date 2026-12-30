@@ -22,9 +22,11 @@ export interface DropdownTriggerProps {
   'aria-controls': string;
   'aria-expanded': boolean;
   'aria-haspopup': 'listbox';
-  onBlur?: (event: FocusEvent) => void;
   onClick: (event: MouseEvent) => void;
-  onFocus?: (event: FocusEvent) => void;
+  /** Bubbles, so a trigger that wraps its input reports the input's focus. */
+  onFocusin?: (event: FocusEvent) => void;
+  /** Bubbles, so a trigger that wraps its input reports the input's blur. */
+  onFocusout?: (event: FocusEvent) => void;
   onKeydown: (event: KeyboardEvent) => void;
   ref: (element: Element | ComponentPublicInstance | null) => void;
   role?: 'combobox';

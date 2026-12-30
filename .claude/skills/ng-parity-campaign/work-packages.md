@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,066（WP-26 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,052（WP-10 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -34,6 +34,10 @@
 | 2026-12-30 | WP-09                            | 590 | 20   | 0                  | 0                | 0        | 0    | 1,144 |
 | 2026-12-30 | WP-18                            | 591 | 66   | 0                  | 0                | 0        | 0    | 1,078 |
 | 2026-12-30 | WP-26                            | 592 | 12   | 0                  | 0                | 0        | 0    | 1,066 |
+| 2026-12-30 | O-48（harness 比對 `readonly`）  | 593 | 0    | 0                  | 0                | 0        | 0    | 1,066 |
+| 2026-12-30 | WP-10                            | 593 | 14   | 0                  | 0                | 0        | 0    | 1,052 |
+| 2026-12-30 | WP-87                            | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
+| 2026-12-30 | WP-86                            | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -347,7 +351,12 @@
 
 ### WP-10　Dropdown 內部元件（未對外匯出）的 API 對齊 React；SelectButton 與 Input 補上 `closeOnSelect`
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **結果（2026-12-30，baseline `10088f2b`，1,066 筆；O-48、WP-10、WP-86、WP-87 共用一個 PR）**：整輪 1,066 → 1,052（−14），0 筆新增。dropdown-action −3、dropdown-item −5、input −2、select-button −4。
+  - **歸零方式**：14 筆都是**修正**。沒有用到 deviation 列或 harness 規則。
+  - **`closeOnSelect` 只管點選**：和 React、Vue 一樣，為 false 時按 Enter 選取仍會關閉。
+  - **附帶修正**：點選選項後焦點會移到 `<li>`，選單保持開啟時按 Escape 關不掉。改成 React 的做法，焦點留在觸發元素（D-40）。
+  - **還與 React 不同**：SelectButton 沒有用 suffix 勾選圖示標示已選項目；沒有選項時 React 會開啟空的清單，Angular 不開啟。
 - **階段**：階段 4 破壞性 API 批次（批 C 移除自創 API、.observed、預設值）
 - **筆數**：14　**工作量**：M　**元件**：dropdown-action, dropdown-item, select-button, input
 - **Cluster**：`dropdown-action-3`（5）、`dropdown-item-3`（4）、`dropdown-item-4`（1）、`select-button-1`（1）、`select-button-2`（1）、`input-3`（2）　**附錄**：`families/dropdown.md`（前五個）、`families/filter-form-input.md`（`input-3`）
@@ -592,11 +601,11 @@
 
 ### WP-26　六個 picker 的 `readOnly` 改成可區分未設定與 false（輸出 `aria-readonly="false"`）
 
-- **狀態**：進行中（PR 592，分支 `fix/ng-picker-aria-readonly`）
+- **狀態**：已合併（PR 592，2026-12-30）
 - **結果（2026-12-30，baseline `e5d0e95c`，1,078 筆）**：整輪重跑，1,078 → 1,066（−12），0 筆新增。六個 picker 依序為 date −1、date-range −2、date-time −2、date-time-range −4、time −1、time-range −2，與預期相同。
   - **歸零方式**：12 筆都是**修正**。沒有用到 deviation 列或 harness 規則。
   - **卡片的假設不成立**：卡片寫「true 時輸入與清除仍被擋下」，實際上三個框架的唯讀 picker 都能用鍵盤與貼上改值，失焦驗證失敗時還會清空。擁有者決定在同一個 PR 修三邊（D-37），所以這個 PR 也動到 React 與 Vue。
-  - **報告看不到的差異**：Angular 與 Vue 的原生 `<input>` 沒有 `readonly` 屬性，React 有。harness 不比對這個屬性，是否加入見 O-48。
+  - **報告看不到的差異**：Angular 與 Vue 的原生 `<input>` 沒有 `readonly` 屬性，React 有。harness 當時不比對這個屬性，PR 593 加入（D-38）。
   - **驗證**：在三個 Storybook 對每個唯讀輸入框輸入數字、Backspace、貼上並失焦，值都不變（修正前都會變）。`yarn parity:vue:all` 91 個元件為 0。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：12　**工作量**：M　**元件**：date-picker, date-time-picker, date-time-range-picker, date-range-picker, time-picker, time-range-picker
@@ -1494,7 +1503,12 @@
 
 ### WP-86　MznDropdown：關閉時按方向鍵會開啟清單
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **結果（2026-12-30，與 WP-10 同一個 PR）**：0 筆，總數不變。套件內每一個使用 MznDropdown 的元件都接上了：AutoComplete、BaseCard、ThumbnailCardInfo、Drawer、Input 的 select 按鈕、NotificationCenter、Table（標題選單、列操作、批次操作）、每頁筆數下拉。每頁筆數下拉自己的 keydown 處理已移除。
+  - **user menu 的 keydown 處理保留**：React 的 user menu 在 `disabled` 時方向鍵仍會開啟，MznDropdown 不會，收回會改變行為。
+  - **stories**：dropdown、button、accordion、page-header、content-header 補上 `(visibilityChange)`。Section 的 story 把 `[open]` 固定為 false，點擊也打不開，不在這次處理。
+  - **驗證**：每個使用處都有方向鍵的測試。Chromium 對照三個 Storybook 的卡片、表格（分頁、列操作、批次操作）、Drawer、NotificationCenter、Input、Dropdown，操作結果相同。Table 標題選單的觸發圖示在三個框架都不能聚焦，鍵盤到不了。
+  - **AutoComplete**：鍵盤操作另外全部對齊 React，並修正 React 與 Vue 的兩個誤選（D-41）。Chromium 逐步對照單選、多選、inside、可建立、載入更多的 story，開關、焦點、標示與選取結果都相同。
 - **階段**：階段 5 功能補齊
 - **筆數**：0　**工作量**：M　**元件**：dropdown（連帶檢查 pagination、navigation、select、auto-complete、input 的 select button）
 - **Cluster**：無 diff（報告只比關閉後的靜態 DOM）　**附錄**：無；缺口記在 `beyond-the-report.md`
@@ -1508,7 +1522,10 @@
 
 ### WP-87　MznNavigationUserMenu 補上 `inputPosition`、`isMatchInputValue` 與四個 `scrollbar*` input
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **結果（2026-12-30，與 WP-10 同一個 PR）**：0 筆，總數不變。六個 input 都轉給 MznDropdown，預設值相同。
+  - **`inputPosition="inside"`**：按鈕的位置與尺寸和 React 相同。對照時發現 React 在這個模式會弄丟焦點，三個框架一起修正（D-39），所以這個 PR 也動到 React 與 Vue。
+  - **驗證**：Chromium 對照 React：`scrollbarDisabled` 的清單尺寸相同；`inside` 的 Tab、Enter、Space、方向鍵、Escape 結果相同。選取後 Angular 會關閉、React 保持開啟，是 D-28 的決定。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：0　**工作量**：S　**元件**：navigation
 - **Cluster**：無 diff（`navigation` 的報告不比子元件的 API）　**附錄**：無；缺口記在 `beyond-the-report.md`

@@ -247,6 +247,7 @@ export const Exclusive: Story = {
               placement="bottom-end"
               (select)="onDropdownSelect()"
               (close)="dropdownOpen.set(false)"
+              (visibilityChange)="dropdownOpen.set($event)"
             >
               <button
                 #anchor

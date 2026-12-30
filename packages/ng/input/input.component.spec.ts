@@ -250,6 +250,7 @@ class TestSelectHostComponent {
     { id: 'http://', name: 'http://' },
   ];
   selectButton: {
+    readonly closeOnSelect?: boolean;
     readonly position?: 'prefix' | 'suffix' | 'both';
     readonly value?: string;
   } = { position: 'prefix', value: 'https://' };
@@ -1257,6 +1258,63 @@ describe('MznInput', () => {
       );
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
     });
+
+    it.each(['prefix', 'suffix'] as const)(
+      'should keep the %s dropdown open after a click when closeOnSelect is false',
+      (position) => {
+        const { fixture, getEl, host } = createFixture(
+          TestSelectHostComponent,
+          { selectButton: { closeOnSelect: false, position } },
+        );
+        const [trigger] = getTriggers(getEl());
+        const press = (key: string): void => {
+          trigger.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              bubbles: true,
+              cancelable: true,
+              key,
+            }),
+          );
+          fixture.detectChanges();
+        };
+
+        trigger.click();
+        fixture.detectChanges();
+        document.querySelectorAll<HTMLElement>('[role="option"]')[1].click();
+        fixture.detectChanges();
+
+        expect(host.onSelect).toHaveBeenCalledTimes(1);
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+        // As in React, closeOnSelect covers clicks only.
+        press('ArrowDown');
+        press('Enter');
+
+        expect(host.onSelect).toHaveBeenCalledTimes(2);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      },
+    );
+
+    it.each(['prefix', 'suffix'] as const)(
+      'should open the %s dropdown on an arrow key',
+      (position) => {
+        const { fixture, getEl } = createFixture(TestSelectHostComponent, {
+          selectButton: { position },
+        });
+        const [trigger] = getTriggers(getEl());
+
+        trigger.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            bubbles: true,
+            cancelable: true,
+            key: 'ArrowDown',
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      },
+    );
 
     it('should not open when the input is disabled', () => {
       const { fixture, getEl } = createFixture(TestSelectHostComponent, {

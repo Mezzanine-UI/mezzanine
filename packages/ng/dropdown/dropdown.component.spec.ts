@@ -2,6 +2,7 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DropdownOption, DropdownType } from '@mezzanine-ui/core/dropdown';
+import { MznDropdownItem } from './dropdown-item.component';
 import { MznDropdown } from './dropdown.component';
 
 const MOCK_OPTIONS: DropdownOption[] = [
@@ -597,5 +598,290 @@ describe('MznDropdown sameWidth', () => {
 
     expect(pane.style.width).toBe('300px');
     expect(popper.style.width).toBe('');
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDropdown],
+  template: `
+    <div
+      mznDropdown
+      [activeIndex]="activeIndex()"
+      [anchor]="anchor"
+      [disabled]="disabled()"
+      [open]="open()"
+      [options]="options"
+      (close)="open.set(false)"
+      (opened)="log.push('opened')"
+      (visibilityChange)="onVisibilityChange($event)"
+    >
+      <button #anchor type="button" (keydown)="onKeyDown($event)">Menu</button>
+    </div>
+  `,
+})
+class ArrowKeysHostComponent {
+  readonly activeIndex = signal<number | null>(null);
+  readonly disabled = signal(false);
+  readonly open = signal(false);
+  readonly options = MOCK_OPTIONS;
+  accepts = true;
+  handlesKeys = false;
+  readonly log: string[] = [];
+
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.handlesKeys) event.preventDefault();
+  }
+
+  onVisibilityChange(next: boolean): void {
+    this.log.push(`visibility ${next}`);
+
+    if (this.accepts) this.open.set(next);
+  }
+}
+
+describe('MznDropdown arrow keys while closed', () => {
+  let fixture: ReturnType<
+    typeof TestBed.createComponent<ArrowKeysHostComponent>
+  >;
+  let host: ArrowKeysHostComponent;
+
+  const button = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector('button');
+
+  const press = (key: string, init: KeyboardEventInit = {}): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key,
+      ...init,
+    });
+
+    button().dispatchEvent(event);
+    fixture.detectChanges();
+
+    return event;
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule] });
+    ({ fixture, host } = createFixture(ArrowKeysHostComponent));
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it.each(['ArrowDown', 'ArrowUp'])(
+    'asks to open once on %s and does not repeat visibilityChange',
+    (key) => {
+      expect(press(key).defaultPrevented).toBe(true);
+      expect(button().getAttribute('aria-expanded')).toBe('true');
+      expect(host.log).toEqual(['visibility true', 'opened']);
+    },
+  );
+
+  it('asks again on the next key when the parent stays closed', () => {
+    host.accepts = false;
+
+    press('ArrowDown');
+    press('ArrowDown');
+
+    expect(host.log).toEqual(['visibility true', 'visibility true']);
+  });
+
+  it('still reports an opening that no key asked for', () => {
+    host.accepts = false;
+    press('ArrowDown');
+    host.log.length = 0;
+
+    host.open.set(true);
+    fixture.detectChanges();
+
+    expect(host.log).toEqual(['visibility true', 'opened']);
+  });
+
+  it('highlights the first option on the next ArrowDown', () => {
+    press('ArrowDown');
+
+    expect(
+      document.querySelector('.mzn-dropdown-item-card--keyboard-active'),
+    ).toBeNull();
+
+    press('ArrowDown');
+
+    expect(
+      document
+        .querySelector('.mzn-dropdown-item-card--keyboard-active')
+        ?.textContent?.trim(),
+    ).toBe('Option 1');
+  });
+
+  it.each([
+    ['another key', 'Enter', {}, (): void => undefined],
+    [
+      'an IME composition',
+      'ArrowDown',
+      { isComposing: true },
+      (): void => undefined,
+    ],
+    [
+      'a disabled dropdown',
+      'ArrowDown',
+      {},
+      (h: ArrowKeysHostComponent): void => h.disabled.set(true),
+    ],
+    [
+      'a controlled activeIndex',
+      'ArrowDown',
+      {},
+      (h: ArrowKeysHostComponent): void => h.activeIndex.set(0),
+    ],
+    [
+      'a key the trigger already handled',
+      'ArrowDown',
+      {},
+      (h: ArrowKeysHostComponent): void => {
+        h.handlesKeys = true;
+      },
+    ],
+  ] as const)('ignores %s', (_, key, init, arrange) => {
+    arrange(host);
+    fixture.detectChanges();
+    press(key, init);
+
+    expect(host.log).toEqual([]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDropdown],
+  template: `
+    <div
+      mznDropdown
+      inputPosition="inside"
+      [open]="open()"
+      [options]="options"
+      (close)="open.set(false)"
+      (visibilityChange)="open.set($event)"
+    >
+      <button mznDropdownHeader type="button">Menu</button>
+    </div>
+  `,
+})
+class InlineButtonHostComponent {
+  readonly open = signal(false);
+  readonly options = MOCK_OPTIONS;
+}
+
+describe('MznDropdown focus of an inline button trigger', () => {
+  let fixture: ReturnType<
+    typeof TestBed.createComponent<InlineButtonHostComponent>
+  >;
+  let host: InlineButtonHostComponent;
+
+  const button = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector('button');
+  const list = (): HTMLElement | null =>
+    fixture.nativeElement.querySelector('[role="listbox"]');
+
+  const settle = async (): Promise<void> => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const press = async (key: string): Promise<void> => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }),
+    );
+    await settle();
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule] });
+    ({ fixture, host } = createFixture(InlineButtonHostComponent));
+    document.body.appendChild(fixture.nativeElement);
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('does not open when the button is only focused', async () => {
+    button().focus();
+    await settle();
+
+    expect(document.activeElement).toBe(button());
+    expect(list()).toBeNull();
+  });
+
+  it.each(['ArrowDown', 'ArrowUp'])(
+    'opens on %s and keeps the focus on the button',
+    async (key) => {
+      button().focus();
+      await press(key);
+
+      expect(list()!.contains(button())).toBe(true);
+      expect(document.activeElement).toBe(button());
+
+      await press('ArrowDown');
+
+      expect(
+        list()!
+          .querySelector('.mzn-dropdown-item-card--keyboard-active')
+          ?.textContent?.trim(),
+      ).toBe('Option 1');
+    },
+  );
+
+  it('keeps the focus on the button after Escape', async () => {
+    button().focus();
+    await press('ArrowDown');
+    await press('Escape');
+
+    expect(list()).toBeNull();
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('takes no focus when the parent opens it', async () => {
+    host.open.set(true);
+    await settle();
+
+    expect(list()).not.toBeNull();
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznDropdownItem],
+  template: `
+    <ng-template #header><input /></ng-template>
+    <div mznDropdownItem [headerContent]="header" [options]="options"></div>
+  `,
+})
+class ListMouseDownHostComponent {
+  readonly options = MOCK_OPTIONS;
+}
+
+describe('MznDropdownItem mousedown', () => {
+  const mouseDown = (selector: string): MouseEvent => {
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule] });
+
+    const { fixture } = createFixture(ListMouseDownHostComponent);
+    const event = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    fixture.nativeElement.querySelector(selector).dispatchEvent(event);
+
+    return event;
+  };
+
+  it('keeps the focus on the trigger while an option is pressed', () => {
+    expect(mouseDown('[role="option"]').defaultPrevented).toBe(true);
+  });
+
+  it('lets the input in the header take the focus', () => {
+    expect(mouseDown('input').defaultPrevented).toBe(false);
   });
 });

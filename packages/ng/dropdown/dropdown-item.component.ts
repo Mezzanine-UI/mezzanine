@@ -138,7 +138,7 @@ export interface DropdownFlatTreeNode {
  *   [options]="options"
  *   [value]="selected"
  *   mode="single"
- *   (selected)="onSelect($event)"
+ *   (select)="onSelect($event)"
  * ></div>
  * ```
  *
@@ -171,7 +171,6 @@ export interface DropdownFlatTreeNode {
     '[attr.minWidth]': 'null',
     '[attr.mode]': 'null',
     '[attr.options]': 'null',
-    '[attr.showCheckIcon]': 'null',
     '[attr.scrollbarDefer]': 'null',
     '[attr.scrollbarDisabled]': 'null',
     '[attr.scrollbarMaxWidth]': 'null',
@@ -307,6 +306,10 @@ export interface DropdownFlatTreeNode {
       onScroll 永不觸發 → onReachBottom / onLeaveBottom 整條 infinite-scroll
       鏈路失效。
     -->
+    <!--
+      Selecting text in a header input fires a bubbling native select event;
+      it must not reach the (select) handlers bound on the host.
+    -->
     <ul
       [attr.id]="listboxId() ?? null"
       [attr.aria-label]="resolvedListboxLabel()"
@@ -316,8 +319,10 @@ export interface DropdownFlatTreeNode {
       [style.width]="resolvedCustomWidth()"
       role="listbox"
       [tabIndex]="-1"
+      (mousedown)="onListMouseDown($event)"
+      (select)="$event.stopPropagation()"
     >
-      @if (resolvedHeaderContent(); as tpl) {
+      @if (headerContent(); as tpl) {
         <li #header [class]="listHeaderClass" role="presentation">
           <div [class]="listHeaderInnerClass">
             <ng-container *ngTemplateOutlet="tpl" />
@@ -361,9 +366,9 @@ export interface DropdownFlatTreeNode {
               [confirmText]="ac.confirmText"
               [customActionButtonProps]="ac.customActionButtonProps"
               [mode]="resolvedActionMode()"
-              (cancelled)="actionCancelled.emit()"
-              (confirmed)="actionConfirmed.emit()"
-              (cleared)="actionCleared.emit()"
+              (cancel)="actionCancelled.emit()"
+              (confirm)="actionConfirmed.emit()"
+              (clear)="actionCleared.emit()"
               (customClicked)="actionCustomClicked.emit()"
             ></div>
           </div>
@@ -380,21 +385,10 @@ export class MznDropdownItem {
   readonly actionConfig = input<DropdownActionProps>();
 
   /**
-   * Sticky header template rendered as first `<li class="mzn-dropdown-list-header">`
-   * inside the `<ul class="mzn-dropdown-list">`. Enables the React-parity
-   * pattern where a trigger(如 TextField)與 options 共享同一張 .mzn-dropdown-list
-   * 卡片(shared background + border-radius + shadow)。對齊 React DropdownItem
-   * 的 `headerContent` prop(`DropdownItem.tsx:1004-1012`)。
-   * @deprecated Use `headerContent` instead.
-   */
-  readonly headerContentTemplate = input<TemplateRef<unknown> | undefined>(
-    undefined,
-  );
-
-  /**
    * Custom content rendered before the options (e.g. an inline trigger),
-   * as a `TemplateRef`. Mirrors React `headerContent` (a ReactNode there).
-   * Takes precedence over `headerContentTemplate` when both are set.
+   * as a `TemplateRef`. It becomes the sticky first `<li>` of the list, so the
+   * trigger and the options share one card. Mirrors React `headerContent` (a
+   * ReactNode there).
    */
   readonly headerContent = input<TemplateRef<unknown> | undefined>(undefined);
 
@@ -474,9 +468,6 @@ export class MznDropdownItem {
   /** 選項列表。 */
   readonly options = input<ReadonlyArray<DropdownOption>>([]);
 
-  /** 是否顯示勾選圖示。 @default true */
-  readonly showCheckIcon = input(true);
-
   /**
    * Whether to defer the custom scrollbar's initialization, which can improve
    * the first render.
@@ -552,8 +543,8 @@ export class MznDropdownItem {
    */
   readonly hover = output<number>();
 
-  /** 選取事件，攜帶被點選的 DropdownOption。 */
-  readonly selected = output<DropdownOption>();
+  /** Emits the picked option. Mirrors React `onSelect`. */
+  readonly select = output<DropdownOption>();
 
   /**
    * Emitted with the option id when a tree node is expanded or collapsed.
@@ -567,14 +558,6 @@ export class MznDropdownItem {
    * scroll event 計算,供 MznDropdown 轉發為對齊 React `onScroll` 的 `scroll` output。
    */
   readonly scroll = output<{ scrollTop: number; maxScrollTop: number }>();
-
-  /**
-   * 滑鼠進入選項時觸發,參數為該選項的 flat 0-indexed 位置(與 activeIndex
-   * 同座標系)。對齊 React `DropdownItem` 轉嫁 DropdownItemCard 的
-   * `onMouseEnter` 行為。
-   * @deprecated Use `(hover)` instead.
-   */
-  readonly itemHovered = output<number>();
 
   protected readonly listClass = classes.list;
   protected readonly listWrapperClass = classes.listWrapper;
@@ -597,12 +580,6 @@ export class MznDropdownItem {
   private readonly resolvedExpandedNodes = computed(
     (): ReadonlySet<string> =>
       this.expandedNodes() ?? this.internalExpandedNodes(),
-  );
-
-  /** Header template: `headerContent` wins over `headerContentTemplate`. */
-  protected readonly resolvedHeaderContent = computed(
-    (): TemplateRef<unknown> | undefined =>
-      this.headerContent() ?? this.headerContentTemplate(),
   );
 
   private wasAtBottom = false;
@@ -855,7 +832,7 @@ export class MznDropdownItem {
 
   /**
    * 監聽 host keydown,比對每個 option 的 shortcutKeys — 匹配時觸發
-   * `selected.emit(option)` 並 `preventDefault` 不讓瀏覽器執行預設行為
+   * `select.emit(option)` 並 `preventDefault` 不讓瀏覽器執行預設行為
    * (如 Ctrl+R 重新整理)。對齊 React `DropdownItem.tsx:789-939`。
    *
    * Flat (`default`) / grouped 結構會掃自己的 options;tree 結構展開比對
@@ -870,7 +847,7 @@ export class MznDropdownItem {
 
     event.preventDefault();
     event.stopPropagation();
-    this.selected.emit(match);
+    this.select.emit(match);
   }
 
   /**
@@ -904,7 +881,6 @@ export class MznDropdownItem {
     option: DropdownOption,
     hasChildren: boolean,
   ): 'none' | 'prefix' | 'suffix' {
-    if (!this.showCheckIcon()) return 'none';
     if (option.showCheckbox) return 'prefix';
     if (hasChildren) return 'none';
     if (option.checkSite) return option.checkSite;
@@ -915,7 +891,7 @@ export class MznDropdownItem {
   protected onOptionClick(option: DropdownOption): void {
     if (this.disabled()) return;
 
-    this.selected.emit(option);
+    this.select.emit(option);
   }
 
   protected onTreeOptionClick(
@@ -927,7 +903,7 @@ export class MznDropdownItem {
     // Explicit `toggleCheckedOnClick` in multiple mode: React's card toggles
     // the checked state first (onCheckedChange -> onSelect), then runs onClick.
     if (this.mode() === 'multiple' && this.toggleCheckedOnClick() === true) {
-      this.selected.emit(option);
+      this.select.emit(option);
     }
 
     if (hasChildren) {
@@ -937,14 +913,14 @@ export class MznDropdownItem {
     }
 
     if (this.mode() !== 'multiple') {
-      this.selected.emit(option);
+      this.select.emit(option);
     }
   }
 
   protected onTreeCheckedChange(option: DropdownOption): void {
     if (this.disabled()) return;
 
-    this.selected.emit(option);
+    this.select.emit(option);
   }
 
   constructor() {
@@ -967,6 +943,16 @@ export class MznDropdownItem {
 
   protected onViewportReady(viewport: HTMLElement): void {
     this.wasAtBottom = this.isAtBottom(viewport);
+  }
+
+  /**
+   * Keeps the focus on the trigger while an option is pressed. The header is
+   * left alone because it can hold an input.
+   */
+  protected onListMouseDown(event: MouseEvent): void {
+    if (this.headerRef()?.nativeElement.contains(event.target as Node)) return;
+
+    event.preventDefault();
   }
 
   protected onListScroll(target: HTMLElement): void {
@@ -1013,7 +999,6 @@ export class MznDropdownItem {
   }
 
   protected onItemHover(index: number): void {
-    this.itemHovered.emit(index);
     this.hover.emit(index);
   }
 

@@ -148,7 +148,7 @@ let autocompleteListboxSeq = 0;
  *   策略、clearable 清除按鈕
  * - ControlValueAccessor(ngModel)整合
  *
- * 清單渲染、鍵盤導覽、click-away、followText 高亮、selection 事件、
+ * 清單渲染、click-away、followText 高亮、selection 事件、
  * 載入/空狀態、action bar 建立按鈕全部委派給內層 `<div mznDropdown>`
  * (inside 模式用 `[mznDropdownHeader]` 投影輸入框;outside 模式用
  * `[anchor]="triggerEl"` 綁定本元件的 SelectTrigger)。
@@ -236,11 +236,11 @@ let autocompleteListboxSeq = 0;
   },
   template: `
     <!--
-      Inside mode: delegate list/popper/keyboard to MznDropdown. 輸入框經
+      Inside mode: delegate list/popper to MznDropdown. 輸入框經
       [mznDropdownHeader] 投影進 <ul class="mzn-dropdown-list"> 的第一個
-      <li>,與 options 共享同一張卡片;鍵盤 nav、click-away、followText
-      highlight 全由 MznDropdown 內建邏輯負責,MznAutocomplete 只處理
-      搜尋 debounce、建立新項、tag 渲染等 wrapper 層專屬邏輯。
+      <li>,與 options 共享同一張卡片;click-away、followText highlight 由
+      MznDropdown 內建邏輯負責,MznAutocomplete 處理鍵盤 nav、搜尋
+      debounce、建立新項、tag 渲染等 wrapper 層專屬邏輯。
     -->
     @if (inputPosition() === 'inside') {
       <div
@@ -250,6 +250,7 @@ let autocompleteListboxSeq = 0;
         [listboxId]="listboxId"
         [emptyText]="emptyText()"
         [followText]="searchText()"
+        [keyboardActiveIndex]="activeIndex()"
         [loadingPosition]="loadingPosition()"
         [loadingText]="loadingText()"
         [maxHeight]="menuMaxHeight()"
@@ -265,7 +266,7 @@ let autocompleteListboxSeq = 0;
         (leaveBottom)="leaveBottom.emit()"
         (reachBottom)="reachBottom.emit()"
         (select)="onOptionClick($event)"
-        (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
+        (visibilityChange)="onDropdownVisibilityChange($event)"
       >
         <!-- Same DOM as React's Input: container > .mzn-input > field. -->
         <div mznDropdownHeader [class]="insideInputContainerClass">
@@ -286,6 +287,7 @@ let autocompleteListboxSeq = 0;
             >
               <input
                 #inputEl
+                [attr.aria-activedescendant]="activeOptionId()"
                 [attr.aria-controls]="listboxId"
                 [attr.aria-disabled]="isInsideInputDisabled()"
                 [attr.aria-expanded]="isOpen()"
@@ -323,6 +325,7 @@ let autocompleteListboxSeq = 0;
         [listboxId]="listboxId"
         [emptyText]="emptyText()"
         [followText]="searchText()"
+        [keyboardActiveIndex]="activeIndex()"
         [globalPortal]="globalPortal()"
         [loadingPosition]="loadingPosition()"
         [loadingText]="loadingText()"
@@ -341,7 +344,7 @@ let autocompleteListboxSeq = 0;
         (leaveBottom)="leaveBottom.emit()"
         (reachBottom)="reachBottom.emit()"
         (select)="onOptionClick($event)"
-        (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
+        (visibilityChange)="onDropdownVisibilityChange($event)"
       >
         <div
           #triggerEl
@@ -361,6 +364,7 @@ let autocompleteListboxSeq = 0;
           -->
           <input
             #inputEl
+            [attr.aria-activedescendant]="activeOptionId()"
             [attr.aria-controls]="listboxId"
             [attr.aria-expanded]="isOpen()"
             [attr.aria-owns]="listboxId"
@@ -477,6 +481,7 @@ let autocompleteListboxSeq = 0;
               <div [class]="tagsInputClass">
                 <input
                   #inputEl
+                  [attr.aria-activedescendant]="activeOptionId()"
                   [attr.aria-controls]="listboxId"
                   [attr.aria-disabled]="disabled()"
                   [attr.aria-readonly]="readOnly() || null"
@@ -948,6 +953,20 @@ export class MznAutocomplete implements ControlValueAccessor {
     },
   );
 
+  /**
+   * The option highlighted with the arrow keys, and the one Enter picks. The
+   * pointer never moves it.
+   */
+  protected readonly activeIndex = signal<number | null>(null);
+
+  protected readonly activeOptionId = computed((): string | null => {
+    const index = this.activeIndex();
+
+    return index !== null && this.dropdownOptions()[index]
+      ? `${this.listboxId}-option-${index}`
+      : null;
+  });
+
   private readonly selectedIds = computed(
     (): ReadonlySet<string> => new Set(this.internalValue()),
   );
@@ -1351,6 +1370,34 @@ export class MznAutocomplete implements ControlValueAccessor {
       );
     });
 
+    // A closed list has no highlighted option.
+    effect(() => {
+      if (!this.isOpen()) this.activeIndex.set(null);
+    });
+
+    // Keep the highlight within the options.
+    effect(() => {
+      const count = this.dropdownOptions().length;
+
+      this.activeIndex.update((index) =>
+        index === null || count === 0 ? null : Math.min(index, count - 1),
+      );
+    });
+
+    effect(() => {
+      const id = this.activeOptionId();
+
+      if (!this.isOpen() || !id) return;
+
+      afterNextRender(
+        {
+          read: () =>
+            document.getElementById(id)?.scrollIntoView?.({ block: 'nearest' }),
+        },
+        { injector: this.injector },
+      );
+    });
+
     // Click-away is owned by the nested MznDropdown — its listener already
     // whitelists the trigger anchor + its own host + the portal'd popper
     // element, then emits `closed` which MznAutocomplete translates to
@@ -1507,12 +1554,26 @@ export class MznAutocomplete implements ControlValueAccessor {
       this.enterSearchMode();
     }
 
-    // Enter key: handle creation
-    if (event.key === 'Enter' && this.handleEnterKey()) {
+    if (event.key === 'Escape') {
       event.preventDefault();
+      // Keeps a surrounding Modal / Drawer, which listens on `document`, open.
+      event.stopPropagation();
+      this.handleClose();
+      (event.target as HTMLElement).blur();
 
       return;
     }
+
+    if (event.key === 'Enter') {
+      if (this.handleEnterKey() || this.selectOnEnter()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      return;
+    }
+
+    if (this.navigateOptions(event)) return;
 
     if (this.mode() !== 'multiple') return;
 
@@ -1656,13 +1717,20 @@ export class MznAutocomplete implements ControlValueAccessor {
   }
 
   /**
-   * MznDropdown 的 `visibilityChange` 反映 `open` input 轉換。inside 模式
-   * 下 wrapper 是 open state 的 source of truth,因此這裡主要用於把「內部
-   * 建立 close」的結果回推;當前實作僅處理 `false`(close),開啟動作由
-   * wrapper 的 focus / click 流程自行完成。
+   * Follows the closing of the dropdown and grants its requests to open, which
+   * come from the arrow keys. A read-only field never opens.
    */
-  protected onDropdownVisibilityChangeFromInline(open: boolean): void {
-    if (!open && this.isOpenInternal()) {
+  protected onDropdownVisibilityChange(open: boolean): void {
+    if (open) {
+      if (this.isOpen() || this.disabled() || this.readOnly()) return;
+
+      this.isOpenInternal.set(true);
+      this.visibilityChange.emit(true);
+
+      return;
+    }
+
+    if (this.isOpenInternal()) {
       this.isOpenInternal.set(false);
       this.visibilityChange.emit(false);
     }
@@ -1860,6 +1928,8 @@ export class MznAutocomplete implements ControlValueAccessor {
       } else if (newIds.length > 0) {
         this.valueStore.set([newIds[0]]);
         this.onChange(newIds[0]);
+        this.isOpenInternal.set(false);
+        this.visibilityChange.emit(false);
       }
 
       this.clearNewlyCreated(newIds);
@@ -1901,15 +1971,19 @@ export class MznAutocomplete implements ControlValueAccessor {
 
     const insert = this.insertText();
 
-    if (this.stepByStepBulkCreate() && this.mode() === 'multiple') {
+    const hasSeparator = this.createSeparators().some((sep) =>
+      insert.includes(sep),
+    );
+
+    if (
+      this.stepByStepBulkCreate() &&
+      this.mode() === 'multiple' &&
+      (hasSeparator || this.shouldShowCreateAction())
+    ) {
       this.handleActionCustom();
 
       return true;
     }
-
-    const hasSeparator = this.createSeparators().some((sep) =>
-      insert.includes(sep),
-    );
 
     if (hasSeparator && this.mode() === 'multiple') {
       const texts = this.processBulkCreate(insert);
@@ -1931,6 +2005,82 @@ export class MznAutocomplete implements ControlValueAccessor {
     }
 
     return false;
+  }
+
+  /**
+   * Picks the highlighted option, or the first one when none is highlighted.
+   * Returns whether Enter was used up.
+   */
+  private selectOnEnter(): boolean {
+    if (!this.isOpen()) return false;
+
+    const index = this.activeIndex();
+    const isLoadingOptions = this.asyncData() && this.isEffectiveLoading();
+    const hasOutdatedOptions =
+      (this.asyncData() || this.disabledOptionsFilter()) &&
+      this.debounceTimer !== null;
+
+    // The search the user typed has not returned: the options are old ones.
+    if (isLoadingOptions || (index === null && hasOutdatedOptions)) return true;
+
+    const option = this.dropdownOptions()[index ?? 0];
+
+    if (!option) return false;
+
+    this.onOptionClick(option);
+
+    if (this.mode() === 'single') this.handleClose();
+
+    return true;
+  }
+
+  /**
+   * Moves the highlight with the arrow keys, which also open a closed list.
+   * The keys that move the caret clear it. Returns whether the key was one of
+   * these; they are kept from the built-in navigation of `MznDropdown`.
+   */
+  private navigateOptions(event: KeyboardEvent): boolean {
+    const { key } = event;
+
+    if (
+      key === 'Home' ||
+      key === 'End' ||
+      key === 'ArrowLeft' ||
+      key === 'ArrowRight'
+    ) {
+      if (key === 'Home' || key === 'End') event.stopPropagation();
+
+      this.activeIndex.set(null);
+
+      return true;
+    }
+
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return false;
+
+    event.stopPropagation();
+
+    const count = this.dropdownOptions().length;
+
+    if (count === 0) return true;
+
+    event.preventDefault();
+
+    const step = key === 'ArrowDown' ? 1 : -1;
+    const edge = step === 1 ? 0 : count - 1;
+
+    if (this.isOpen()) {
+      this.activeIndex.update((index) =>
+        index === null ? edge : (index + step + count) % count,
+      );
+
+      return true;
+    }
+
+    this.isOpenInternal.set(true);
+    this.visibilityChange.emit(true);
+    this.activeIndex.set(edge);
+
+    return true;
   }
 
   /**

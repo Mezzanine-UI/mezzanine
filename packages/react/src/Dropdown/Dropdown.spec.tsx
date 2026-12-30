@@ -150,6 +150,135 @@ describe('<Dropdown />', () => {
     });
   });
 
+  describe('focus of an inline trigger', () => {
+    const list = () => screen.queryByRole('listbox');
+    const active = () =>
+      document.querySelector('.mzn-dropdown-item-card--keyboard-active')
+        ?.textContent;
+
+    const renderButton = () => {
+      render(
+        <Dropdown options={mockOptions} inputPosition="inside">
+          <Button>Menu</Button>
+        </Dropdown>,
+      );
+    };
+
+    /** The trigger that stays once the leaving one is gone. */
+    const settledTrigger = async (role: 'button' | 'combobox') => {
+      await waitFor(() => expect(screen.getAllByRole(role)).toHaveLength(1));
+
+      return screen.getByRole(role);
+    };
+
+    it('should not open when a button trigger is only focused', async () => {
+      const user = userEvent.setup();
+
+      renderButton();
+      await user.tab();
+
+      expect(screen.getByRole('button')).toHaveFocus();
+      expect(list()).not.toBeInTheDocument();
+    });
+
+    it.each(['{Enter}', ' ', '{ArrowDown}', '{ArrowUp}'])(
+      'should open on "%s" and keep the focus on the button',
+      async (key) => {
+        const user = userEvent.setup();
+
+        renderButton();
+        await user.tab();
+        await user.keyboard(key);
+
+        const trigger = await settledTrigger('button');
+
+        expect(list()).toContainElement(trigger);
+        expect(trigger).toHaveFocus();
+
+        await user.keyboard('{ArrowDown}');
+
+        expect(active()).toBe('Option 1');
+      },
+    );
+
+    it('should keep the focus on the button after Escape', async () => {
+      const user = userEvent.setup();
+
+      renderButton();
+      await user.click(screen.getByRole('button'));
+      await settledTrigger('button');
+      await user.keyboard('{Escape}');
+
+      const trigger = await settledTrigger('button');
+
+      expect(list()).not.toBeInTheDocument();
+      expect(trigger).toHaveFocus();
+    });
+
+    it('should let the user type right after opening a text field', async () => {
+      const user = userEvent.setup();
+      const onVisibilityChange = jest.fn();
+
+      render(
+        <Dropdown
+          inputPosition="inside"
+          onVisibilityChange={onVisibilityChange}
+          options={mockOptions}
+        >
+          <TextField>
+            <input placeholder="Search" />
+          </TextField>
+        </Dropdown>,
+      );
+      await user.tab();
+      await waitFor(() =>
+        expect(screen.getAllByPlaceholderText('Search')).toHaveLength(1),
+      );
+
+      expect(list()).toBeInTheDocument();
+      expect(onVisibilityChange.mock.calls).toEqual([[true]]);
+
+      await user.keyboard('ab');
+
+      expect(screen.getByPlaceholderText('Search')).toHaveValue('ab');
+    });
+
+    it('should not reopen a text field that Escape closed', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <Dropdown inputPosition="inside" options={mockOptions}>
+          <TextField>
+            <input placeholder="Search" />
+          </TextField>
+        </Dropdown>,
+      );
+      await user.tab();
+      await waitFor(() =>
+        expect(screen.getAllByPlaceholderText('Search')).toHaveLength(1),
+      );
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(list()).not.toBeInTheDocument());
+    });
+
+    it('should not take the focus when the parent opens it', async () => {
+      const { rerender } = render(
+        <Dropdown inputPosition="inside" open={false} options={mockOptions}>
+          <Button>Menu</Button>
+        </Dropdown>,
+      );
+
+      rerender(
+        <Dropdown inputPosition="inside" open options={mockOptions}>
+          <Button>Menu</Button>
+        </Dropdown>,
+      );
+
+      expect(await settledTrigger('button')).not.toHaveFocus();
+    });
+  });
+
   describe('prop: onOpen / onClose', () => {
     it('should call onOpen when dropdown opens', async () => {
       const user = userEvent.setup();
