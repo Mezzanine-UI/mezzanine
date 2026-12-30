@@ -254,4 +254,23 @@ describe('<MznRadioGroup />', () => {
       wrapper.get('[role="radiogroup"]').attributes('aria-orientation'),
     ).toBe('vertical');
   });
+
+  it('should take its own name over inputProps.name, and that over the group', () => {
+    const nameOf = (props: RadioProps) =>
+      mount(MznRadioGroup, {
+        props: { name: 'group' },
+        slots: { default: () => h(MznRadio, props) },
+      })
+        .get('input')
+        .attributes('name');
+
+    expect(nameOf({ inputProps: { name: 'inner' }, name: 'own' })).toBe('own');
+    expect(nameOf({ inputProps: { name: 'inner' } })).toBe('inner');
+    expect(nameOf({})).toBe('group');
+    expect(
+      mount(MznRadio, { props: { name: 'own' } })
+        .get('input')
+        .attributes('name'),
+    ).toBe('own');
+  });
 });
