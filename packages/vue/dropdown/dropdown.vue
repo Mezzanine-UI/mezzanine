@@ -612,7 +612,6 @@ const baseDropdownItemProps = computed(() => ({
   minWidth: props.minWidth,
   mode: props.mode,
   options: props.options,
-  sameWidth: props.sameWidth,
   scrollbarDefer: props.scrollbarDefer,
   scrollbarDisabled: props.scrollbarDisabled,
   scrollbarMaxWidth: props.scrollbarMaxWidth,

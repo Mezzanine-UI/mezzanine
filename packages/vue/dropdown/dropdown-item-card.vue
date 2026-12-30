@@ -223,6 +223,7 @@ const cardUnderlineClass = classes.cardUnderline;
 <template>
   <li
     v-bind="forwardedAttrs"
+    :aria-disabled="disabled || undefined"
     :aria-label="ariaLabel"
     :aria-labelledby="labelId"
     :aria-selected="isChecked"

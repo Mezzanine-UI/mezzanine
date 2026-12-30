@@ -9,6 +9,7 @@ import { initializePortals, resetPortals } from '../portal/portal-registry';
 import MznDropdown from './dropdown.vue';
 import type { DropdownTriggerProps } from './dropdown.types';
 import MznDropdownAction from './dropdown-action.vue';
+import MznDropdownItemCard from './dropdown-item-card.vue';
 import MznDropdownStatus from './dropdown-status.vue';
 
 const options: DropdownOption[] = [
@@ -609,5 +610,29 @@ describe('<MznDropdownAction />', () => {
 
     expect(wrapper.findAll('button')).toHaveLength(1);
     expect(wrapper.get('button').text()).toBe('Do it');
+  });
+
+  it('should not submit a surrounding form from any action', () => {
+    const types = (props: Record<string, unknown>) =>
+      mount(MznDropdownAction, { props: { showActions: true, ...props } })
+        .findAll('button')
+        .map((button) => button.attributes('type'));
+
+    expect(types({ onCancel: () => {}, onConfirm: () => {} })).toEqual([
+      'button',
+      'button',
+    ]);
+    expect(types({ onClick: () => {} })).toEqual(['button']);
+    expect(types({ onClear: () => {} })).toEqual(['button']);
+  });
+
+  it('should set aria-disabled on an option card only when disabled', () => {
+    const card = (disabled: boolean) =>
+      mount(MznDropdownItemCard, {
+        props: { disabled, label: 'Option', mode: 'single' },
+      }).get('[role="option"]');
+
+    expect(card(true).attributes('aria-disabled')).toBe('true');
+    expect(card(false).attributes()).not.toHaveProperty('aria-disabled');
   });
 });

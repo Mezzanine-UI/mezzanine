@@ -92,6 +92,7 @@ const actionToolsClass = classes.actionTools;
       <MznButton
         v-if="mode().hasCancel"
         :size="actionButtonSize"
+        type="button"
         variant="base-ghost"
         @click="emit('cancel')"
       >
@@ -100,6 +101,7 @@ const actionToolsClass = classes.actionTools;
       <MznButton
         v-if="mode().hasConfirm"
         :size="actionButtonSize"
+        type="button"
         :style="mode().hasCancel ? undefined : { marginLeft: 'auto' }"
         @click="emit('confirm')"
       >
@@ -108,6 +110,7 @@ const actionToolsClass = classes.actionTools;
       <MznButton
         v-if="mode().isCustomMode"
         :size="actionButtonSize"
+        type="button"
         variant="base-ghost"
         v-bind="customActionButtonProps"
         @click="emit('click')"
@@ -120,6 +123,7 @@ const actionToolsClass = classes.actionTools;
         :icon="CloseIcon"
         icon-type="leading"
         :size="actionButtonSize"
+        type="button"
         variant="base-ghost"
         @click="emit('clear')"
       >
