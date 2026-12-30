@@ -326,6 +326,7 @@ export const ComponentsExample: Story = {
                   setSelectOpen(!selectOpen);
                 }
               }}
+              tabIndex={0}
               suffix={
                 <Icon
                   icon={ChevronDownIcon}
