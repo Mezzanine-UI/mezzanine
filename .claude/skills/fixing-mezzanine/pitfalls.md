@@ -175,6 +175,19 @@ Vue-port-specific traps (P1–P19) live in
   `MznNavigationHeader`). Cover it with a spec, so the logo still appears when the
   condition turns true.
 
+### F25 — A native `readonly` does not stop a handler that writes the value itself
+
+- **Symptom:** a read-only picker shows `aria-readonly="true"`, yet typing, Backspace, a
+  paste, or a blur that fails validation changes its value.
+- **Cause:** the mask input (`FormattedInput`) sets the value from `keydown`, `paste` and
+  `blur`. The browser only blocks its own editing, so each handler has to check `readOnly`.
+- **Also:** in Vue, `:read-only="x"` on a component that does not declare `readOnly` falls
+  through as a `read-only` attribute, which means nothing to an `<input>`. Declare the prop
+  and bind `:readonly`. Mounting with `h(Comp, { readOnly })` hides this; test it through
+  the parent template.
+- **Parity does not see it:** the harness does not compare the native `readonly` attribute.
+  Assert `element.readOnly` in a spec.
+
 ### F14 — Dialog-like overlay without a focus model
 
 - **Symptom:** Tab escapes to the page behind a Drawer.
