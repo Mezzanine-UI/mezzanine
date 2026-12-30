@@ -2,6 +2,7 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { MznOverflowTooltip } from './overflow-tooltip.component';
+import { MznTag, MznTagGroup } from '@mezzanine-ui/ng/tag';
 import { MznOverflowCounterTag } from './overflow-counter-tag.component';
 
 /** The portal container the tooltip renders into, as React's. */
@@ -97,17 +98,12 @@ describe('MznOverflowTooltip', () => {
     );
   });
 
-  it('should keep the popper hidden when open is false', () => {
+  it('should render nothing in the portal while open is false', () => {
     const fixture = TestBed.createComponent(OverflowTooltipHostComponent);
     fixture.componentInstance.open.set(false);
     fixture.detectChanges();
 
-    const popper = portalContainer()?.querySelector(
-      '[mznPopper]',
-    ) as HTMLElement;
-
-    // MznPopper keeps its content mounted and hides it with display:none.
-    expect(popper.style.display).toBe('none');
+    expect(document.querySelector('[mznPopper]')).toBeNull();
   });
 });
 
@@ -117,13 +113,13 @@ describe('MznOverflowTooltip', () => {
   standalone: true,
   imports: [MznOverflowCounterTag],
   template: `
-    <div
+    <button
       mznOverflowCounterTag
       [tags]="tags()"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       (tagDismiss)="lastDismissedIndex.set($event)"
-    ></div>
+    ></button>
   `,
 })
 class OverflowCounterTagHostComponent {
@@ -133,10 +129,39 @@ class OverflowCounterTagHostComponent {
   readonly lastDismissedIndex = signal<number | null>(null);
 }
 
+@Component({
+  standalone: true,
+  imports: [MznOverflowCounterTag, MznTag, MznTagGroup],
+  template: `
+    <div mznTagGroup>
+      <span mznTag label="First"></span>
+      <span mznOverflowCounterTag [tags]="['Second', 'Third']"></span>
+    </div>
+  `,
+})
+class GroupedCounterTagHostComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznOverflowCounterTag],
+  template: `
+    @for (id of ids(); track id) {
+      <button mznOverflowCounterTag [id]="id" [tags]="[id]"></button>
+    }
+  `,
+})
+class CounterTagListHostComponent {
+  readonly ids = signal(['a', 'b']);
+}
+
 describe('MznOverflowCounterTag', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [OverflowCounterTagHostComponent],
+      imports: [
+        CounterTagListHostComponent,
+        GroupedCounterTagHostComponent,
+        OverflowCounterTagHostComponent,
+      ],
       providers: [provideAnimations()],
     });
   });
@@ -157,7 +182,7 @@ describe('MznOverflowCounterTag', () => {
 
     (
       fixture.nativeElement.querySelector(
-        '.mzn-overflow-counter-tag button, button',
+        'button.mzn-overflow-counter-tag',
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
@@ -169,8 +194,7 @@ describe('MznOverflowCounterTag', () => {
     return { fixture, tooltip };
   };
 
-  const isOpen = (tooltip: HTMLElement): boolean =>
-    tooltip.style.display !== 'none';
+  const isOpen = (tooltip: HTMLElement): boolean => tooltip.isConnected;
 
   it('should create without error', () => {
     expect(() =>
@@ -178,12 +202,82 @@ describe('MznOverflowCounterTag', () => {
     ).not.toThrow();
   });
 
-  it('should render a mzn-tag trigger', () => {
+  it('is the counter tag itself on a button host', () => {
     const fixture = TestBed.createComponent(OverflowCounterTagHostComponent);
+
+    fixture.componentInstance.readOnly.set(true);
     fixture.detectChanges();
 
-    const tag = fixture.nativeElement.querySelector('[mznTag]');
-    expect(tag).toBeTruthy();
+    const buttons = fixture.nativeElement.querySelectorAll('button');
+
+    expect(buttons).toHaveLength(1);
+    expect(Array.from(buttons[0].classList).sort()).toEqual([
+      'mzn-overflow-counter-tag',
+      'mzn-overflow-counter-tag--readonly',
+      'mzn-tag',
+      'mzn-tag--main',
+      'mzn-tag--overflow-counter',
+      'mzn-tag--read-only',
+    ]);
+    expect(buttons[0].type).toBe('button');
+    expect(buttons[0].textContent.trim()).toBe('3');
+  });
+
+  it('does not open while disabled', () => {
+    const fixture = TestBed.createComponent(OverflowCounterTagHostComponent);
+
+    fixture.componentInstance.disabled.set(true);
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button');
+
+    expect(button.disabled).toBe(true);
+    button.click();
+    fixture.detectChanges();
+    expect(document.querySelector('.mzn-overflow-tooltip')).toBeNull();
+  });
+
+  it('is the plain span around its button in a tag group', () => {
+    const fixture = TestBed.createComponent(GroupedCounterTagHostComponent);
+
+    fixture.detectChanges();
+
+    const [tag, counter] = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelector('[mznTagGroup]')!
+        .children,
+    );
+
+    expect([tag.tagName, counter.tagName]).toEqual(['SPAN', 'SPAN']);
+    expect(counter.className).toBe('');
+
+    const button = counter.querySelector('button')!;
+
+    expect(button.classList).toContain('mzn-overflow-counter-tag');
+    button.click();
+    fixture.detectChanges();
+    expect(
+      portalContainer()?.querySelectorAll('.mzn-overflow-tooltip'),
+    ).toHaveLength(1);
+  });
+
+  it('keeps its tooltip next to it when a list is reordered', () => {
+    const fixture = TestBed.createComponent(CounterTagListHostComponent);
+
+    fixture.detectChanges();
+    fixture.componentInstance.ids.set(['b', 'a']);
+    fixture.detectChanges();
+
+    const layout = Array.from(
+      (fixture.nativeElement as HTMLElement).children,
+      (el) => (el.tagName === 'BUTTON' ? el.id : 'tooltip'),
+    );
+
+    expect(layout).toEqual(['b', 'tooltip', 'a', 'tooltip']);
+
+    fixture.componentInstance.ids.set(['a']);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).children).toHaveLength(2);
   });
 
   it('renders its tooltip in the portal container', () => {
@@ -214,8 +308,6 @@ describe('MznOverflowCounterTag', () => {
     document.body.click();
     fixture.detectChanges();
 
-    // The popper stays mounted until the fade-out ends; the tooltip's own
-    // open state is what the click-away sets.
     const counter = fixture.debugElement.children[0].componentInstance as {
       open: () => boolean;
     };
