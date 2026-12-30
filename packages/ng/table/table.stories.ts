@@ -376,6 +376,8 @@ class CreateDeleteTransitionStoryComponent {
   readonly pagination = computed(() => ({
     current: this.currentPage(),
     pageSize: this.itemsPerPage,
+    renderResultSummary: (from: number, to: number, total: number): string =>
+      `${from}-${to} 筆，共 ${total} 筆`,
     total: this.serverDb().length,
     onChange: (page: number): void => this.handlePageChange(page),
   }));
@@ -2572,64 +2574,119 @@ export const RowState: Story = {
   }),
 };
 
+/**
+ * Every callback here dereferences a nested field without guarding for the
+ * loading state. Skeleton rows carry no record, so none of them are called
+ * while loading — flipping the switch must never throw.
+ */
 @Component({
-  selector: 'story-table-loading-row-state',
+  selector: 'story-table-loading-record-callbacks',
   standalone: true,
-  imports: [MznTable, MznButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MznButton, MznTable, MznTableCellRender],
   template: `
     <div>
       <p style="margin: 0 0 8px;">
-        rowState below dereferences <code>record.nested.value</code> without any
-        loading guard. Toggling loading must never throw.
+        Every column render, action, rowState, rowExpandable and
+        getCheckboxProps below dereferences
+        <code>record.subData[0]</code> without any loading guard. Toggling
+        loading must never throw.
       </p>
       <button
         mznButton
-        variant="base-primary"
         style="margin-bottom: 16px;"
-        (click)="toggleLoading()"
+        variant="base-primary"
+        (click)="loading.set(!loading())"
+        >{{ loading() ? 'Finish loading' : 'Start loading' }}</button
       >
-        {{ loading() ? 'Finish loading' : 'Start loading' }}
-      </button>
+      <ng-template #expandedRow let-record>
+        <div>{{ record.subData[0].name }}</div>
+      </ng-template>
       <div
         mznTable
+        [actions]="actions"
         [columns]="columns"
         [dataSource]="dataSource"
+        [expandable]="expandable()"
         [loading]="loading()"
+        [rowSelection]="rowSelection"
         [rowState]="rowState"
-      ></div>
+      >
+        <ng-template mznTableCellRender="name" let-record>{{
+          firstSubData(record).name
+        }}</ng-template>
+      </div>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class LoadingRowStateStoryComponent {
-  readonly columns = basicColumns;
+class LoadingWithRecordCallbacksStoryComponent {
+  private readonly expandedRowTpl =
+    viewChild.required<TemplateRef<{ $implicit: TableDataSource }>>(
+      'expandedRow',
+    );
 
-  readonly dataSource: TableDataSource[] = basicData
-    .slice(0, 3)
-    .map((record) => ({ ...record, nested: { value: 'added' } }));
+  readonly actions: TableActions = {
+    render: (record) => [
+      {
+        key: 'action',
+        label: this.firstSubData(record).name,
+        onClick: (): void => {},
+      },
+    ],
+  };
+
+  readonly columns: TableColumn[] = [
+    { key: 'name', title: 'Name', width: 150 },
+    { dataIndex: 'address', key: 'address', title: 'Address' },
+  ];
+
+  readonly dataSource = expansionBaseData.filter(
+    (record) => record.subData?.length,
+  );
+
+  readonly expandable = computed(
+    (): TableExpandable => ({
+      // Bare indexes, which the keys of the skeleton rows must not equal.
+      expandedRowKeys: ['0', '1', '2'],
+      rowExpandable: (record) => !!this.firstSubData(record).name,
+      template: this.expandedRowTpl(),
+    }),
+  );
 
   readonly loading = signal(true);
 
-  /**
-   * Placeholder rows only carry a key, so reaching into `nested` would throw
-   * if `rowState` were called for them while loading.
-   */
+  readonly rowSelection: TableRowSelectionCheckbox = {
+    getCheckboxProps: (record) => ({
+      selected: !!this.firstSubData(record).name,
+    }),
+    isSelectionDisabled: (record) => !!this.firstSubData(record).name,
+    mode: 'checkbox',
+    onChange: (): void => {},
+    selectedRowKeys: [],
+  };
+
   readonly rowState = (
     record: TableDataSource,
   ): 'added' | 'deleted' | 'disabled' | undefined =>
-    (record['nested'] as { value: string }).value as 'added';
+    this.firstSubData(record).name ? 'added' : undefined;
 
-  toggleLoading(): void {
-    this.loading.set(!this.loading());
+  /** Throws for a record without `subData`, such as a skeleton row. */
+  protected firstSubData(record: TableDataSource): TransitionWithSubType {
+    const { subData } = record as {
+      subData: readonly TransitionWithSubType[];
+    };
+
+    return subData[0];
   }
 }
 
-export const LoadingWithRowState: Story = {
-  name: 'Loading With Row State',
+export const LoadingWithRecordCallbacks: Story = {
   parameters: { controls: { disable: true } },
-  decorators: [moduleMetadata({ imports: [LoadingRowStateStoryComponent] })],
+  decorators: [
+    moduleMetadata({ imports: [LoadingWithRecordCallbacksStoryComponent] }),
+  ],
   render: () => ({
-    template: `<story-table-loading-row-state />`,
+    template: `<story-table-loading-record-callbacks />`,
   }),
 };
 

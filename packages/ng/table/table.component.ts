@@ -348,7 +348,11 @@ function throttleRaf(
           @if (actions(); as act) {
             <!-- React spreads actions into the merged actions column, so its minWidth reaches the col. -->
             <col
-              [style.width]="formatWidth(act.width)"
+              [style.width]="
+                formatWidth(
+                  act.width ?? resolvedColumnWidths().get(actionsColumnKey)
+                )
+              "
               [style.min-width]="formatWidth(act.minWidth)"
             />
           }
@@ -378,12 +382,21 @@ function throttleRaf(
                 >
                   <div [class]="selectionCheckboxClass">
                     @if (selectionMode() === 'checkbox' && !hideSelectAll()) {
-                      <div
-                        mznCheckbox
-                        [ngModel]="allSelected()"
-                        [indeterminate]="someSelected()"
-                        (ngModelChange)="onSelectAll()"
-                      ></div>
+                      @if (loading()) {
+                        <div
+                          mznSkeleton
+                          width="100%"
+                          variant="body-highlight"
+                        ></div>
+                      } @else {
+                        <div
+                          mznCheckbox
+                          [disabled]="false"
+                          [ngModel]="allSelected()"
+                          [indeterminate]="someSelected()"
+                          (ngModelChange)="onSelectAll()"
+                        ></div>
+                      }
                     }
                   </div>
                 </th>
@@ -557,9 +570,7 @@ function throttleRaf(
           ) {
             <tr
               [attr.aria-rowindex]="idx + 1"
-              [attr.aria-selected]="
-                resolvedSelectedKeys().has(getRowKeyOf(record))
-              "
+              [attr.aria-selected]="isSelected(record)"
               [attr.data-index]="idx"
               [attr.data-row-key]="getRowKeyOf(record)"
               [class]="rowClassesMap().get(idx) ?? ''"
@@ -670,6 +681,7 @@ function throttleRaf(
                         mznCheckbox
                         [ngModel]="isSelected(record)"
                         [disabled]="isSelectionDisabled(record)"
+                        [indeterminate]="isRowIndeterminate(record)"
                         (ngModelChange)="onToggleSelection(record)"
                       ></div>
                     }
@@ -774,15 +786,10 @@ function throttleRaf(
                   [class]="getActionsBodyCellClasses(act)"
                   [style]="getActionsFixedOffsetStyle(act)"
                 >
-                  <div [class]="getActionsCellContentClasses(act)">
-                    <div [class]="actionsCellClass">
-                      @if (loading()) {
-                        <span
-                          mznSkeleton
-                          width="100%"
-                          variant="body-highlight"
-                        ></span>
-                      } @else {
+                  <!-- As React, an actions cell stays empty while loading. -->
+                  @if (!loading()) {
+                    <div [class]="getActionsCellContentClasses(act)">
+                      <div [class]="actionsCellClass">
                         @for (
                           action of act.render(record, idx);
                           track action.key
@@ -877,9 +884,9 @@ function throttleRaf(
                             </button>
                           }
                         }
-                      }
+                      </div>
                     </div>
-                  </div>
+                  }
                 </td>
               }
             </tr>
@@ -915,25 +922,24 @@ function throttleRaf(
       ></svg>
     }
     @if (pagination(); as pg) {
-      <div #paginationHost [class]="paginationWrapperClass">
-        <nav
-          mznPagination
-          [current]="pg.current ?? 1"
-          [pageSize]="pg.pageSize ?? 10"
-          [total]="pg.total"
-          [disabled]="pg.disabled ?? false"
-          [showPageSizeOptions]="pg.showPageSizeOptions ?? false"
-          [pageSizeLabel]="pg.pageSizeLabel"
-          [pageSizeOptions]="pg.pageSizeOptions"
-          [renderResultSummary]="pg.renderResultSummary"
-          [showJumper]="pg.showJumper ?? false"
-          [inputPlaceholder]="pg.inputPlaceholder"
-          [hintText]="pg.hintText"
-          [buttonText]="pg.buttonText"
-          (pageChanged)="onPaginationChange($event)"
-          (pageSizeChanged)="pg.onPageSizeChange?.($event)"
-        ></nav>
-      </div>
+      <nav
+        #paginationHost
+        mznPagination
+        [current]="pg.current ?? 1"
+        [pageSize]="pg.pageSize ?? 10"
+        [total]="pg.total"
+        [disabled]="pg.disabled ?? false"
+        [showPageSizeOptions]="pg.showPageSizeOptions ?? false"
+        [pageSizeLabel]="pg.pageSizeLabel"
+        [pageSizeOptions]="pg.pageSizeOptions"
+        [renderResultSummary]="pg.renderResultSummary"
+        [showJumper]="pg.showJumper ?? false"
+        [inputPlaceholder]="pg.inputPlaceholder"
+        [hintText]="pg.hintText"
+        [buttonText]="pg.buttonText"
+        (pageChanged)="onPaginationChange($event)"
+        (pageSizeChanged)="pg.onPageSizeChange?.($event)"
+      ></nav>
     }
 
     <!-- Bulk actions bar (mirrors React <TableBulkActions>) -->
@@ -1368,7 +1374,9 @@ export class MznTable {
         ? act.width
         : typeof act.width === 'string'
           ? parseFloat(act.width) || 0
-          : (act.minWidth ?? 0);
+          : (this.resolvedColumnWidths().get(TABLE_ACTIONS_KEY) ??
+            act.minWidth ??
+            0);
     }
 
     const col = this.columns().find((c) => c.key === key);
@@ -2122,7 +2130,6 @@ export class MznTable {
       [tableClasses.cellFixedStart]: this.isSelectionFixed(),
       [tableClasses.cellFixedShadow]:
         this.isSelectionFixed() && !!this.shadowMap().get(SELECTION_KEY),
-      [tableClasses.headerCellFixed]: this.isSelectionFixed(),
     }),
   );
 
@@ -2148,7 +2155,6 @@ export class MznTable {
       [tableClasses.cellFixedStart]: this.isExpandFixed(),
       [tableClasses.cellFixedShadow]:
         this.isExpandFixed() && !!this.shadowMap().get(EXPANSION_KEY),
-      [tableClasses.headerCellFixed]: this.isExpandFixed(),
     }),
   );
 
@@ -2296,8 +2302,6 @@ export class MznTable {
     tableClasses.bodyRowDragging,
   ];
   protected readonly emptyClass = tableClasses.empty;
-  /** Pagination wrapper class — not in core, defined locally. */
-  protected readonly paginationWrapperClass = `${tableClasses.root}__pagination`;
 
   // Bulk actions bar classes (mirror React `TableBulkActions`).
   protected readonly bulkActionsClass = tableClasses.bulkActions;
@@ -2353,13 +2357,17 @@ export class MznTable {
   protected readonly isBulkActionsFixed = signal(false);
 
   /**
-   * `<div class="mzn-table__pagination">` element ref — used to read
+   * The pagination's `<nav>` element ref — used to read
    * `offsetHeight` into the `--mzn-table-pagination-height` CSS variable
    * so `calculateBulkActionsFixed` can offset for the pagination bar (see
    * React `Table.tsx` `paginationRef` ResizeObserver).
    */
-  private readonly paginationHostRef =
-    viewChild<ElementRef<HTMLElement>>('paginationHost');
+  private readonly paginationHostRef = viewChild<
+    string,
+    ElementRef<HTMLElement>
+  >('paginationHost', {
+    read: ElementRef,
+  });
 
   /** `<table>` element ref — measured for the intrinsic sizer. */
   private readonly tableElRef =
@@ -2934,7 +2942,6 @@ export class MznTable {
       const isLoading = this.loading();
       const ts = this.transitionState();
       const sep = this.separatorAtRowIndexes();
-      const selected = this.resolvedSelectedKeys();
       const zebra = this.zebraStriping();
       const hoveredRow = this.hoveredRowIndex();
       const mode = this.highlight();
@@ -2958,7 +2965,7 @@ export class MznTable {
           idx,
           clsx(tableClasses.bodyRow, {
             [tableClasses.bodyRowHighlight]: highlightRow && hoveredRow === idx,
-            [tableClasses.bodyRowSelected]: selected.has(key),
+            [tableClasses.bodyRowSelected]: this.isSelected(record),
             [tableClasses.bodyRowZebra]: zebra && idx % 2 === 1,
             [tableClasses.bodyRowAdding]: ts?.addingKeys.has(key) ?? false,
             [tableClasses.bodyRowDeleting]: ts?.deletingKeys.has(key) ?? false,
@@ -2984,7 +2991,7 @@ export class MznTable {
 
     return clsx(tableClasses.bodyRow, {
       [tableClasses.bodyRowHighlight]: this.isRowHighlighted(index),
-      [tableClasses.bodyRowSelected]: this.resolvedSelectedKeys().has(key),
+      [tableClasses.bodyRowSelected]: this.isSelected(record),
       [tableClasses.bodyRowZebra]: this.zebraStriping() && index % 2 === 1,
       [tableClasses.bodyRowAdding]: ts?.addingKeys.has(key) ?? false,
       [tableClasses.bodyRowDeleting]: ts?.deletingKeys.has(key) ?? false,
@@ -3126,7 +3133,36 @@ export class MznTable {
   }
 
   protected isSelected(record: TableDataSource): boolean {
-    return this.resolvedSelectedKeys().has(getRowKey(record));
+    return (
+      this.getCheckboxProps(record).selected ??
+      this.resolvedSelectedKeys().has(getRowKey(record))
+    );
+  }
+
+  protected isRowIndeterminate(record: TableDataSource): boolean {
+    return this.getCheckboxProps(record).indeterminate ?? false;
+  }
+
+  /**
+   * The consumer's `rowSelection.getCheckboxProps` for a row. Skipped while
+   * loading: the placeholder rows are not of the consumer's record shape.
+   */
+  private getCheckboxProps(
+    record: TableDataSource,
+  ): ReturnType<NonNullable<TableRowSelectionCheckbox['getCheckboxProps']>> {
+    const rs = this.rowSelection();
+
+    if (
+      this.loading() ||
+      typeof rs !== 'object' ||
+      rs === null ||
+      !('mode' in rs) ||
+      rs.mode !== 'checkbox'
+    ) {
+      return {};
+    }
+
+    return (rs as TableRowSelectionCheckbox).getCheckboxProps?.(record) ?? {};
   }
 
   protected isSelectionDisabled(record: TableDataSource): boolean {
@@ -3225,6 +3261,7 @@ export class MznTable {
     if (coll?.enabled) w += coll.minWidth ?? 80;
     if (tog?.enabled) w += tog.minWidth ?? 80;
 
+    // Without a width it shares the remaining space, see resolvedColumnWidths.
     if (act) {
       const aw =
         typeof act.width === 'number'
@@ -3239,8 +3276,11 @@ export class MznTable {
     return w;
   });
 
+  protected readonly actionsColumnKey = TABLE_ACTIONS_KEY;
+
   /**
-   * Resolved px widths for data columns, given container width and each
+   * Resolved px widths for data columns, and for an actions column without
+   * a width (key `actionsColumnKey`), given container width and each
    * column's explicit/min/max constraints. Mirrors React
    * `utils/calculateColumnWidths.ts`.
    */
@@ -3290,6 +3330,16 @@ export class MznTable {
           flex.push(col);
         }
       });
+
+      const actions = this.actions();
+
+      if (actions && actions.width === undefined) {
+        flex.push({
+          key: this.actionsColumnKey,
+          minWidth: actions.minWidth,
+          title: '',
+        });
+      }
 
       if (flex.length > 0) {
         const avg = (available - totalFixed) / flex.length;
