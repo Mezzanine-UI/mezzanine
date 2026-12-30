@@ -107,4 +107,19 @@ describe('MznInputTriggerPopper', () => {
       overlayContainerElement.querySelector('.dropdown-content'),
     ).toBeNull();
   });
+
+  it('should be exactly as wide as the anchor with `sameWidth`', () => {
+    const rect = jest
+      .spyOn(HTMLButtonElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 120, 30));
+
+    createFixture({ open: true, sameWidth: true });
+
+    const { style } =
+      overlayContainerElement.querySelector<HTMLElement>('.cdk-overlay-pane')!;
+
+    expect(style.width).toBe('120px');
+    expect(style.minWidth).toBe('');
+    rect.mockRestore();
+  });
 });

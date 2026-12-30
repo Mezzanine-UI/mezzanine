@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
@@ -233,6 +233,83 @@ describe('MznSelect', () => {
         root.querySelector('[mznSelect]')?.hasAttribute('aria-label'),
       ).toBe(false);
     });
+  });
+});
+
+describe('MznSelect open list', () => {
+  // ClickAwayService registers its document listeners on the next frame.
+  const nextFrame = (): Promise<void> =>
+    new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  const options = (): NodeListOf<HTMLElement> =>
+    document.querySelectorAll<HTMLElement>('[role="option"]');
+
+  async function open(
+    inputs: Record<string, unknown> = {},
+  ): Promise<ComponentFixture<MznSelect>> {
+    const fixture = TestBed.createComponent(MznSelect);
+
+    Object.entries({ options: MOCK_OPTIONS, ...inputs }).forEach(
+      ([name, value]) => fixture.componentRef.setInput(name, value),
+    );
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.mzn-select-trigger').click();
+    fixture.detectChanges();
+    await nextFrame();
+
+    return fixture;
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [MznSelect, NoopAnimationsModule],
+    });
+  });
+
+  it('should stay open while options are picked in multiple mode, from the first opening on', async () => {
+    const fixture = await open({ mode: 'multiple' });
+
+    options()[0].click();
+    fixture.detectChanges();
+    options()[1].click();
+    fixture.detectChanges();
+
+    expect(options()).toHaveLength(3);
+    expect(
+      [...options()].map((option) => option.getAttribute('aria-selected')),
+    ).toEqual(['true', 'true', 'false']);
+  });
+
+  it('should close on a click outside in multiple mode', async () => {
+    const fixture = await open({ mode: 'multiple' });
+
+    document.body.click();
+    fixture.detectChanges();
+
+    expect(options()).toHaveLength(0);
+  });
+
+  it('should fill the width of the overlay, which follows the trigger', async () => {
+    await open();
+
+    const pane = document.querySelector('.cdk-overlay-pane')!;
+
+    expect((pane.firstElementChild as HTMLElement).style.width).toBe('100%');
+  });
+
+  it('should only wrap the options in a scroll container with `menuMaxHeight`', async () => {
+    const wrapper = (): HTMLElement | null =>
+      document.querySelector('.mzn-dropdown-list-wrapper');
+    const fixture = await open();
+
+    expect(options()).toHaveLength(3);
+    expect(wrapper()).toBeNull();
+
+    fixture.componentRef.setInput('menuMaxHeight', 200);
+    fixture.detectChanges();
+
+    expect(options()).toHaveLength(3);
+    expect(wrapper()?.style.maxHeight).toBe('200px');
   });
 });
 

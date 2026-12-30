@@ -30,7 +30,7 @@ let popperOpenSequence = 0;
  *
  * 套用在 `<ng-template mznInputTriggerPopper>` 上，開啟時透過 Angular CDK
  * `Overlay` 把模板內容 portal 到 `cdk-overlay-container`（body），固定使用
- * `bottom-start` 定位、4px 間距，並可選擇讓浮層最小寬度與 anchor 對齊。
+ * `bottom-start` 定位、4px 間距，並可選擇讓浮層與 anchor 等寬。
  *
  * 改用 CDK Overlay（取代先前的 `MznPopper` + `MznPortal`）後，consumer 的 DOM
  * 子樹內不再殘留任何 popper 宿主元素，對齊 React `Popper` 的 portal 行為。
@@ -82,7 +82,7 @@ export class MznInputTriggerPopper {
   readonly open = input(false);
 
   /**
-   * 是否讓浮層最小寬度與 anchor 對齊。
+   * Whether the overlay is as wide as the anchor. Its content has to fill it.
    * @default false
    */
   readonly sameWidth = input(false);
@@ -128,7 +128,7 @@ export class MznInputTriggerPopper {
 
       if (this.sameWidth()) {
         overlayRef.updateSize({
-          minWidth: anchorEl.getBoundingClientRect().width,
+          width: anchorEl.getBoundingClientRect().width,
         });
       }
 

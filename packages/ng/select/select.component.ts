@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor } from '@angular/forms';
 import {
   selectClasses as classes,
@@ -83,6 +84,7 @@ interface FlatOption {
   selector: '[mznSelect]',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     MznSpin,
     MznInputTriggerPopper,
     MznSelectTrigger,
@@ -177,49 +179,61 @@ interface FlatOption {
       [globalPortal]="globalPortal()"
       (placementChange)="onPlacementChange($event)"
     >
-      <div mznTranslate [in]="isOpen()" [from]="translateFrom()">
+      <div
+        mznTranslate
+        style="width: 100%"
+        [from]="translateFrom()"
+        [in]="isOpen()"
+      >
         <ul
           [id]="listboxId"
           [class]="listClass"
           [style.max-height.px]="menuMaxHeight()"
           role="listbox"
         >
-          <div
-            [class]="listWrapperClass"
-            [style.max-height.px]="menuMaxHeight()"
-            (scroll)="onListScroll($event)"
-          >
-            @if (loading() && loadingPosition() === 'full') {
-              <div [class]="statusClass">
-                <div mznSpin [loading]="true" size="minor"></div>
-                <span [class]="statusTextClass">{{ loadingText() }}</span>
-              </div>
-            }
-            @for (item of visibleOptions(); track item.option.id) {
-              <div
-                mznDropdownItemCard
-                [mode]="mode()"
-                [label]="item.option.name"
-                [level]="item.level"
-                [checked]="isOptionChecked(item.option)"
-                [indeterminate]="isOptionIndeterminate(item.option)"
-                [prependIcon]="getCaretIcon(item)"
-                [checkSite]="resolvedType() === 'tree' ? 'prefix' : 'suffix'"
-                (clicked)="onVisibleOptionClick(item)"
-                (checkedChange)="onVisibleOptionCheckedChange(item)"
-              ></div>
-            }
-            @if (loading() && loadingPosition() === 'bottom') {
-              <li [class]="loadingMoreClass">
-                <div [class]="statusClass">
-                  <div mznSpin [loading]="true" size="minor"></div>
-                  <span [class]="statusTextClass">{{ loadingText() }}</span>
-                </div>
-              </li>
-            }
-          </div>
+          @if (menuMaxHeight()) {
+            <div
+              [class]="listWrapperClass"
+              [style.max-height.px]="menuMaxHeight()"
+              (scroll)="onListScroll($event)"
+            >
+              <ng-container [ngTemplateOutlet]="listContent" />
+            </div>
+          } @else {
+            <ng-container [ngTemplateOutlet]="listContent" />
+          }
         </ul>
       </div>
+    </ng-template>
+    <ng-template #listContent>
+      @if (loading() && loadingPosition() === 'full') {
+        <div [class]="statusClass">
+          <div mznSpin [loading]="true" size="minor"></div>
+          <span [class]="statusTextClass">{{ loadingText() }}</span>
+        </div>
+      }
+      @for (item of visibleOptions(); track item.option.id) {
+        <div
+          mznDropdownItemCard
+          [mode]="mode()"
+          [label]="item.option.name"
+          [level]="item.level"
+          [checked]="isOptionChecked(item.option)"
+          [indeterminate]="isOptionIndeterminate(item.option)"
+          [prependIcon]="getCaretIcon(item)"
+          [checkSite]="resolvedType() === 'tree' ? 'prefix' : 'suffix'"
+          (clicked)="onVisibleOptionClick(item)"
+          (checkedChange)="onVisibleOptionCheckedChange(item)"
+        ></div>
+      }
+      @if (loading() && loadingPosition() === 'bottom') {
+        <li [class]="loadingMoreClass">
+          <div [class]="statusClass">
+            <div mznSpin [loading]="true" size="minor"></div>
+            <span [class]="statusTextClass">{{ loadingText() }}</span>
+          </div>
+        </li>
+      }
     </ng-template>
   `,
 })
@@ -566,14 +580,15 @@ export class MznSelect implements ControlValueAccessor {
       const open = this.isOpen();
 
       if (open) {
-        // globalPortal=true 時 popper 會被搬到 body 層級，不再落在 host 內，
-        // 所以 click-away 需同時接受「host」與「popper 根元素」兩個 container —
-        // 否則點擊 popped-out 選項會被 capture-phase click-away 判定為 outside
-        // 而立刻關閉（multi-select 模式會中斷連續選取）。
-        const popperEl = this.triggerPopperRef()?.popperElRef ?? undefined;
+        // The list is portalled out of the host. Its overlay is only created
+        // after this effect, so it is looked up at the time of the click.
         const cleanup = this.clickAway.listen(
-          [this.hostElRef.nativeElement, popperEl],
-          () => this.isOpen.set(false),
+          this.hostElRef.nativeElement,
+          ({ target }) => {
+            const popperEl = this.triggerPopperRef()?.popperElRef;
+
+            if (!popperEl?.contains(target as Node)) this.isOpen.set(false);
+          },
           this.destroyRef,
         );
 
