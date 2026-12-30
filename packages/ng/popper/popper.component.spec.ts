@@ -1,5 +1,6 @@
 import { Component, ElementRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MznPopper } from './popper.component';
 
 @Component({
@@ -83,6 +84,43 @@ describe('MznPopper', () => {
     const { getPopperElement } = createFixture({ open: false });
 
     expect(getPopperElement().style.display).toBe('none');
+  });
+
+  describe('position', () => {
+    const original = window.devicePixelRatio;
+
+    afterEach(() => {
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        value: original,
+      });
+    });
+
+    it.each([
+      [1, 'translate(114px, 35px)', ''],
+      [2, 'translate(114px, 34.5px)', 'transform'],
+    ])(
+      'should translate from the corner, snapped to a device pixel at %sx',
+      (dpr, transform, willChange) => {
+        Object.defineProperty(window, 'devicePixelRatio', {
+          configurable: true,
+          value: dpr,
+        });
+
+        const fixture = TestBed.createComponent(TestHostComponent);
+        const popper = fixture.debugElement.query(By.directive(MznPopper));
+        const { style } = popper.nativeElement as HTMLElement;
+
+        popper.componentInstance.floatingX.set(114.234375);
+        popper.componentInstance.floatingY.set(34.6);
+        fixture.detectChanges();
+
+        expect(style.top).toBe('0px');
+        expect(style.left).toBe('0px');
+        expect(style.transform).toBe(transform);
+        expect(style.willChange ?? '').toBe(willChange);
+      },
+    );
   });
 
   it('should be visible when open is true', () => {

@@ -98,8 +98,10 @@ const SIDE_TO_STATIC: Record<string, { property: string; value: string }> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.position]': 'strategy()',
-    '[style.top.px]': 'floatingY()',
-    '[style.left.px]': 'floatingX()',
+    '[style.top.px]': '0',
+    '[style.left.px]': '0',
+    '[style.transform]': 'floatingTransform()',
+    '[style.will-change]': 'floatingWillChange()',
     '[style.display]': 'open() ? null : "none"',
     '[style.visibility]': 'referenceHidden() ? "hidden" : null',
     '[attr.data-popper-placement]': 'currentPlacement()',
@@ -233,6 +235,19 @@ export class MznPopper {
   readonly arrowY = signal<number | undefined>(undefined);
   readonly currentPlacement = signal<Placement>('bottom');
   readonly referenceHidden = signal(false);
+
+  /** The position as floating-ui's `floatingStyles` writes it in React. */
+  protected readonly floatingTransform = computed(
+    (): string =>
+      `translate(${this.roundByDpr(this.floatingX())}px, ${this.roundByDpr(this.floatingY())}px)`,
+  );
+
+  /** Read with the position, so it follows a move to another screen. */
+  protected readonly floatingWillChange = computed((): string | null => {
+    this.floatingTransform();
+
+    return this.getDpr() >= 1.5 ? 'transform' : null;
+  });
 
   /**
    * 箭頭完整 style 物件（對應 React getArrowStyles 計算結果）。
@@ -411,6 +426,20 @@ export class MznPopper {
     );
     placeholder.remove();
     this.portalPlaceholder = null;
+  }
+
+  private getDpr(): number {
+    return (
+      this.hostElRef.nativeElement.ownerDocument.defaultView
+        ?.devicePixelRatio || 1
+    );
+  }
+
+  /** Snaps to a device pixel, so a translated popper keeps sharp text. */
+  private roundByDpr(value: number): number {
+    const dpr = this.getDpr();
+
+    return Math.round(value * dpr) / dpr;
   }
 
   private cleanup(): void {
