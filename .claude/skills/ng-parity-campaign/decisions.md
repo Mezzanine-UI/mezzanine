@@ -97,6 +97,7 @@
 - **理由**：擁有者的說法是「一個工作包 = 1 PR 太慢了」。
 - **取代**：P-09 的「一包開一個 PR」，以及 P-08 對小型元件修正的「一個元件或一個共用根因一個 PR」。
 - **不變的要求**：每個元件一個 commit，元件修正與 story 對齊分開 commit；PR 內文分工作包列出結果，每一筆 new 依 P-04 標記。合併的那一批只重錄一次 baseline，收尾跑一次整輪 `yarn parity:all --baseline`，總數用實測值。
+- **補充（2026-12-30）**：擁有者再次要求，可以一起放的工作包就一起執行，「才不會一直開 PR + 重錄 baseline」。挑工作包時先找能同批的，不限工作量 S；D-38 到 D-40 那一批就包含 harness 規則、破壞性不外露的內部改名與跨三個框架的修正。
 - **執行時的預設（擁有者沒有逐項說，可以推翻）**：合併的對象是工作量 S、門檻「可直接動工」、彼此沒有依賴的工作包。破壞性 API 變更、動到共用內部元件的修正、跨 React／Vue 的修正仍各自一個 PR，因為它們要分開 review，或要附不同的驗證結果。
 
 ---
@@ -423,6 +424,28 @@
 - **後果**：唯讀時輸入、Backspace、貼上都不改值；失焦時也不再驗證與清空（同一個問題的另一個入口，實作時一併處理）。三個套件都有變動，發版時都要升版。
 - **沒選**：WP-26 照做、另開 PR；只補 Angular 的原生屬性；只記錄不修。
 
+### D-38 harness 比對原生的 `readonly` 屬性（2026-12-30，原 O-48）
+
+- **決定**：加入比對，Angular 與 Vue 兩個 target 都適用。不單獨開 PR，和 WP-10、WP-86、WP-87 放在同一個。
+- **理由**：採建議。D-37 的 bug 在三個框架都存在，報告卻完全沒有反映。
+- **後果**：`tools/parity/normalize.ts` 的 `KEEP_GENERIC` 加上 `readonly`；測試在 `tools/parity/__tests__/snapshot-attributes.test.ts`。
+- **沒選**：不加入，只靠單元測試與瀏覽器檢查。
+
+### D-39 Dropdown 的觸發按鈕在 `inputPosition="inside"` 的鍵盤行為（2026-12-30，做 WP-87 時發現）
+
+- **決定**：三個框架一起修，和 WP-87 同一個 PR。按鈕取得焦點時不開啟；click、Enter、Space、方向鍵才開啟；開啟、關閉後焦點都留在按鈕上。文字輸入框仍在取得焦點時開啟。
+- **背景**：擁有者要求先確認 React 的缺陷真實存在。已在瀏覽器確認，純 `Dropdown` 配 `Button`、受控與非受控、`NavigationUserMenu`、`TextField` 都一樣：開啟時觸發元素會在清單裡重新建立，焦點掉到 `body`，方向鍵、Escape、打字都沒有反應；按鈕被 Tab 到就會開啟。AutoComplete 不受影響，它自己把焦點放回輸入框。Vue 相同；另外，Vue 用 Tab 進入 `MznTextField` 裡的輸入框時不會開啟，因為原生 `focus` 事件不冒泡。
+- **理由**：採建議。擁有者的說法是「React 的行為如果有缺陷，也應一起修改掉」。
+- **後果**：React、Vue、Angular 都有行為變動，發版時三個套件都要升版。
+- **沒選**：Angular 照抄 React 的現況；只修 Angular。
+
+### D-40 點選選項時焦點留在觸發元素（2026-12-30，做 WP-10 時發現）
+
+- **決定**：這個 PR 一起修。清單的 mousedown 呼叫 `preventDefault`，header 區域除外，與 React、Vue 相同。
+- **背景**：Angular 點選選項後焦點會移到 `<li>`，清單保持開啟時（多選、`closeOnSelect` 為 false）按 Escape 關不掉。
+- **理由**：採建議。
+- **沒選**：另開 PR；只記錄不修。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -469,13 +492,13 @@
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                    | D-25           | 做 WP-40 前，與 WP-41 的原型一起看 |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                        | D-10           | 做 WP-56 前                        |
 | O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                 | D-12           | 做 WP-72 時提出（不擋該包）        |
-| O-48 | harness 要不要比對原生的 `readonly` 屬性（`normalize.ts` 的 `KEEP_GENERIC` 目前沒有它，所以 Angular 與 Vue 少了它也看不出來）                                   | D-37           | 做下一批 harness 工作之前          |
+| O-49 | MznAutocomplete 的鍵盤操作要不要對齊 React（方向鍵開啟時同時標示選項、Escape 讓輸入框失焦、沒有標示時 Enter 選第一個）                                          | D-36           | 做 WP-35 或 WP-45 前               |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
 ### O-21 起各題的選項與後果
 
-O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -589,12 +612,11 @@ O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36
 - (B) React 與 Vue 改成真的生效：與 D-12「沒選」的方向相同，要重開 D-12。
 - (C) 維持現狀，列入 `beyond-the-report.md` 的另表：Angular 多出 React 沒有作用的功能，報告看不到。
 
-**O-48 harness 要不要比對原生的 `readonly` 屬性**（`tools/parity/normalize.ts` 的 `KEEP_GENERIC`）
+**O-49 MznAutocomplete 的鍵盤操作**（React `useAutoCompleteKeyboard.ts` 與 `dropdownKeydownHandler.ts`；2026-12-30 做 WP-86 時在瀏覽器對照到）
 
-- (A) 加入：以後少了這個屬性會被報出來。總數可能上升，因為其他元件的差異會第一次浮出；動到共用的 harness，合併前要確認 Vue 仍是 0。
-- (B) 不加入：報告維持現狀，這個屬性只靠單元測試與瀏覽器檢查。
-
-建議 A：D-37 的 bug 在三個框架都存在，報告卻完全沒有反映。
+- (A) 全部對齊 React：方向鍵開啟時標示第一個（ArrowUp 是最後一個）選項；Escape 關閉並讓輸入框失焦；沒有標示選項時 Enter 選第一個。Angular 使用者的操作會改變：在輸入框按 Enter 會選到東西。
+- (B) 只對齊方向鍵的標示：少按一次方向鍵，Escape 後仍可繼續用方向鍵重新開啟，Enter 不會誤選。Escape 與 Enter 維持和 React 不同。
+- (C) 維持現狀，留在 `beyond-the-report.md`。
 
 ---
 
