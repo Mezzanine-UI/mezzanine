@@ -108,7 +108,7 @@ export const SNAPSHOT_SOURCE = `
   //   - \`data-column-key\` — Angular Table's column-resize lookup key
   //     (recorded in DEVIATIONS.md as a documentation-only row).
   var DROP_ATTR = /^(_ngcontent|_nghost|ng-version|ng-reflect-|data-reactroot|data-v-|data-overlayscrollbars|data-rfd-|data-column-key$|_)/;
-  var KEEP_GENERIC = new Set(['class','role','href','type','name','value','disabled','checked','id','for','placeholder','title','alt','src','tabindex']);
+  var KEEP_GENERIC = new Set(['class','role','href','type','name','value','disabled','checked','id','for','placeholder','title','alt','src','tabindex','readonly']);
 
   // Mezzanine uses BEM-style class names (e.g. mzn-button--base-text-link),
   // not CSS-module hashes — compare classes verbatim, only sorting tokens.
