@@ -307,4 +307,16 @@ describe('<MznDateTimePicker />', () => {
     expect(emits).not.toContain('cancel');
     expect(emits).not.toContain('confirm');
   });
+
+  it('should open on the month of its initial value', async () => {
+    const wrapper = mountPicker({ value: '2024-03-10T00:00:00.000Z' });
+
+    await wrapper.get('input').trigger('focus');
+
+    expect(
+      document.body.querySelector(
+        'button[aria-label^="Sunday, March 10, 2024"]',
+      ),
+    ).not.toBeNull();
+  });
 });

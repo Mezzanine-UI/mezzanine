@@ -190,13 +190,17 @@ const {
 });
 
 // Update reference date when internal value changes
-watch(internalValue, ([from, to]) => {
-  if (from) {
-    referenceDate.value = from;
-  } else if (to) {
-    referenceDate.value = to;
-  }
-});
+watch(
+  internalValue,
+  ([from, to]) => {
+    if (from) {
+      referenceDate.value = from;
+    } else if (to) {
+      referenceDate.value = to;
+    }
+  },
+  { immediate: true },
+);
 
 /** Bind calendar open control to handlers */
 function onCalendarChangeWithCloseControl(

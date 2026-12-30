@@ -217,6 +217,7 @@ watch(
       referenceDate.value = calendar.value.startOf(value, 'day');
     }
   },
+  { immediate: true },
 );
 
 // Open state based on focused input

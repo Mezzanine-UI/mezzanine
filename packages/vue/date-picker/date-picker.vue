@@ -186,11 +186,15 @@ const referenceDate = ref<DateType>(
   props.referenceDate || props.defaultValue || calendar.value.getNow(),
 );
 
-watch(internalValue, (value) => {
-  if (value) {
-    referenceDate.value = value;
-  }
-});
+watch(
+  internalValue,
+  (value) => {
+    if (value) {
+      referenceDate.value = value;
+    }
+  },
+  { immediate: true },
+);
 
 /** Resolve input props */
 const inputSize = computed(
