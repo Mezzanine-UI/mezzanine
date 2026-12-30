@@ -59,7 +59,6 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   fadeProps: undefined,
   format: undefined,
   fullWidth: false,
-  hoverValue: undefined,
   inputProps: undefined,
   isDateDisabled: undefined,
   isHalfYearDisabled: undefined,
@@ -73,7 +72,6 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   readOnly: undefined,
   referenceDate: undefined,
   required: false,
-  validate: undefined,
   value: undefined,
 });
 
