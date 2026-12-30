@@ -180,4 +180,28 @@ describe('<MznDateTimeRangePicker />', () => {
 
     expect(onPanelToggle).toHaveBeenCalledWith(true, 'left');
   });
+
+  it('should report the hovered date and the pointer leaving the calendar', async () => {
+    const onHover = vi.fn();
+    const onLeave = vi.fn();
+    const wrapper = mountPicker({
+      referenceDate: '2026-09-15',
+      onHover,
+      onLeave,
+    });
+
+    await wrapper.get('input').trigger('focus');
+
+    const day = document.body.querySelector(
+      'button[aria-label^="Sunday, September 20, 2026"]',
+    )!;
+
+    day.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(onHover).toHaveBeenCalledTimes(1);
+
+    document.body
+      .querySelector('.mzn-calendar')!
+      .parentElement!.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
 });

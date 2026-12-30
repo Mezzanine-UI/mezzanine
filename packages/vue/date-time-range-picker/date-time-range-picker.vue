@@ -61,7 +61,6 @@ const props = withDefaults(defineProps<DateTimeRangePickerProps>(), {
   hideMinute: undefined,
   hideSecond: undefined,
   hourStep: undefined,
-  hoverValueLeft: undefined,
   inputLeftProps: undefined,
   inputRightProps: undefined,
   isDateDisabled: undefined,
@@ -87,10 +86,8 @@ const props = withDefaults(defineProps<DateTimeRangePickerProps>(), {
 });
 
 const emit = defineEmits<{
-  cancel: [];
   change: [value: DateTimeRangePickerValue];
   clear: [event: MouseEvent];
-  confirm: [];
   hover: [date: DateType];
   leave: [];
   panelToggle: [open: boolean, focusedInput: DateTimePickerFocusedInput];
@@ -144,9 +141,7 @@ const sharedProps = computed(() => ({
   isYearDisabled: props.isYearDisabled,
   minuteStep: props.minuteStep,
   mode: props.mode,
-  onCancel: () => emit('cancel'),
   onClear: (event: MouseEvent) => emit('clear', event),
-  onConfirm: () => emit('confirm'),
   onHover: (date: DateType) => emit('hover', date),
   onLeave: () => emit('leave'),
   onPanelToggle: (open: boolean, focusedInput: DateTimePickerFocusedInput) =>
