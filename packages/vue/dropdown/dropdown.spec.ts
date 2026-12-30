@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils';
 import { dropdownClasses } from '@mezzanine-ui/core/dropdown/dropdown';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown/dropdown';
 import MznButton from '../button/button.vue';
+import MznTextField from '../text-field/text-field.vue';
 import { initializePortals, resetPortals } from '../portal/portal-registry';
 import MznDropdown from './dropdown.vue';
 import type { DropdownTriggerProps } from './dropdown.types';
@@ -274,6 +275,135 @@ describe('<MznDropdown />', () => {
 
     expect(items()).toHaveLength(0);
     expect(listbox()?.textContent).toContain('Loading…');
+  });
+
+  describe('focus of an inline trigger', () => {
+    const active = () =>
+      document.querySelector('.mzn-dropdown-item-card--keyboard-active')
+        ?.textContent;
+
+    const press = async (key: string): Promise<void> => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }),
+      );
+      await flushPromises();
+    };
+
+    const focus = async (wrapper: VueWrapper, tag: string): Promise<void> => {
+      (wrapper.get(tag).element as HTMLElement).focus();
+      await flushPromises();
+    };
+
+    /** The trigger that stays once the leaving one is gone. */
+    const settledTrigger = async (
+      wrapper: VueWrapper,
+      tag: string,
+    ): Promise<Element> => {
+      await vi.waitFor(() => expect(wrapper.findAll(tag)).toHaveLength(1));
+
+      return wrapper.get(tag).element;
+    };
+
+    const mountTextField = (): VueWrapper =>
+      mount(MznDropdown, {
+        attachTo: document.body,
+        props: { inputPosition: 'inside', options },
+        slots: {
+          default: (triggerProps: DropdownTriggerProps) =>
+            h(MznTextField, triggerProps, () =>
+              h('input', { placeholder: 'Search' }),
+            ),
+        },
+      });
+
+    it('should close a text field when the focus leaves it', async () => {
+      const outside = document.createElement('button');
+
+      document.body.appendChild(outside);
+
+      const wrapper = mountTextField();
+
+      await focus(wrapper, 'input');
+      await settledTrigger(wrapper, 'input');
+      outside.focus();
+
+      await vi.waitFor(() => expect(listbox()).toBeNull());
+      expect(wrapper.emitted('visibilityChange')).toEqual([[true], [false]]);
+    });
+
+    it('should not open when a button trigger is only focused', async () => {
+      const wrapper = mountDropdown({ inputPosition: 'inside' });
+
+      await focus(wrapper, 'button');
+
+      expect(document.activeElement).toBe(wrapper.get('button').element);
+      expect(listbox()).toBeNull();
+    });
+
+    it.each(['ArrowDown', 'ArrowUp'])(
+      'should open on %s and keep the focus on the button',
+      async (key) => {
+        const wrapper = mountDropdown({ inputPosition: 'inside' });
+
+        await focus(wrapper, 'button');
+        await press(key);
+
+        const trigger = await settledTrigger(wrapper, 'button');
+
+        expect(listbox()!.contains(trigger)).toBe(true);
+        expect(document.activeElement).toBe(trigger);
+
+        await press('ArrowDown');
+
+        expect(active()).toBe('Option 1');
+      },
+    );
+
+    it('should keep the focus on the button after Escape', async () => {
+      const wrapper = mountDropdown({ inputPosition: 'inside' });
+
+      await focus(wrapper, 'button');
+      await wrapper.get('button').trigger('click');
+      await settledTrigger(wrapper, 'button');
+      await press('Escape');
+
+      const trigger = await settledTrigger(wrapper, 'button');
+
+      expect(listbox()).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('should move the focus to the text field in the list', async () => {
+      const wrapper = mountTextField();
+
+      await focus(wrapper, 'input');
+
+      const field = await settledTrigger(wrapper, 'input');
+
+      expect(listbox()!.contains(field)).toBe(true);
+      expect(document.activeElement).toBe(field);
+      expect(wrapper.emitted('visibilityChange')).toEqual([[true]]);
+    });
+
+    it('should not reopen a text field that Escape closed', async () => {
+      const wrapper = mountTextField();
+
+      await focus(wrapper, 'input');
+      await settledTrigger(wrapper, 'input');
+      await press('Escape');
+
+      await vi.waitFor(() => expect(listbox()).toBeNull());
+    });
+
+    it('should not take the focus when the parent opens it', async () => {
+      const wrapper = mountDropdown({ inputPosition: 'inside', open: false });
+
+      await wrapper.setProps({ open: true });
+      await flushPromises();
+
+      expect(listbox()).not.toBeNull();
+      expect(document.activeElement).toBe(document.body);
+    });
   });
 
   describe('prop: shift', () => {
