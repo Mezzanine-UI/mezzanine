@@ -236,7 +236,7 @@ picker 共通（第 17 到 23 項）：
 - WP-63 之後面板有淡入淡出，離場期間保持掛載，結束後離開 DOM。
 - 關閉再開啟時的月份與檢視：DatePicker、MultipleDatePicker、DateTimePicker 保留，DateRangePicker 重置（pitfall F22；F22 目前只在 PR 578 的分支上，這個分支的 `pitfalls.md` 只到 F21）。
 - 面板內 footer 按鈕（Today、Cancel、Ok）在原生 `<form>` 裡不會送出表單（WP-71 之後 React 也是）。
-- `readOnly` 時不開啟；`aria-readonly` 的三態（WP-26）。
+- `readOnly` 時不開啟；`aria-readonly` 的三態（WP-26）。輸入、Backspace、貼上與失焦都不會改值，原生 `<input>` 有 `readonly`（D-37，三個框架在 PR 592 檢查過）。
 - 輸入框內直接鍵入日期或時間、清除鈕、點外面關閉。
 
 #### 展開、收合與其他互動狀態
