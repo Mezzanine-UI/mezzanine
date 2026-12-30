@@ -11,14 +11,27 @@ function BreadcrumbOverflowMenuDropdown({
   ref,
   ...props
 }: BreadcrumbDropdownProps & RefAttributes<HTMLSpanElement>) {
-  const { className, name, onClick, open: openProp, options, ...rest } = props;
+  const {
+    className,
+    name,
+    onClick,
+    onVisibilityChange,
+    open: openProp,
+    options,
+    ...rest
+  } = props;
 
   const [_open, setOpen] = useState(false);
   const open = openProp ?? _open;
 
-  const handleClick = () => {
-    setOpen(!open);
-    onClick?.();
+  // The list reports every opening and closing here, whether it keeps its own
+  // state or follows `open`.
+  const handleVisibilityChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+
+    if (nextOpen) onClick?.();
+
+    onVisibilityChange?.(nextOpen);
   };
 
   return (
@@ -27,11 +40,11 @@ function BreadcrumbOverflowMenuDropdown({
       ref={ref}
     >
       <Dropdown
-        onClose={() => setOpen(false)}
-        onOpen={() => handleClick()}
-        options={options}
         placement="right-start"
         {...rest}
+        onVisibilityChange={handleVisibilityChange}
+        open={openProp}
+        options={options}
       >
         <button className={cx(classes.trigger)} type="button">
           <Typography variant={'label-primary'}>{name}</Typography>

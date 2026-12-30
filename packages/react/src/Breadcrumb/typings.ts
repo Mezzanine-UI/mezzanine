@@ -84,7 +84,14 @@ export type BreadcrumbDropdownProps = Omit<
   href?: never;
   id?: string;
   name: string;
+  /**
+   * Fired when the trigger asks to open the list.
+   */
   onClick?: () => void;
+  /**
+   * Whether the list is open. When given, the item follows it: update it from
+   * `onVisibilityChange`, and from `onSelect` to close the list on a selection.
+   */
   open?: boolean;
   target?: never;
 };
