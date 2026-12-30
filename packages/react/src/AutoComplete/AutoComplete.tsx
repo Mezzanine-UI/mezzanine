@@ -654,12 +654,13 @@ function AutoComplete({
     }, 0);
   }, [handleActionCustomBase]);
 
-  const { cancelSearch, isLoading, runSearch } = useAutoCompleteSearch({
-    asyncData,
-    loading,
-    onSearch,
-    searchDebounceTime,
-  });
+  const { cancelSearch, isLoading, isSearchDueRef, runSearch } =
+    useAutoCompleteSearch({
+      asyncData,
+      loading,
+      onSearch,
+      searchDebounceTime,
+    });
 
   // Wrap onChange to track unselected created items
   const wrappedOnChange = useCallback(
@@ -1077,20 +1078,15 @@ function AutoComplete({
     [mode, options, setSearchText, setInsertText, toggleOpen, wrappedOnChange],
   );
 
-  // Active index for dropdown keyboard navigation
+  // The option highlighted with the arrow keys, and the one Enter picks. The
+  // pointer never moves it.
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  // Keyboard-only active index: only set by arrow key navigation, not mouse hover.
-  // Drives the focus ring (--keyboard-active CSS class) separately from hover highlight.
-  const [keyboardActiveIndex, setKeyboardActiveIndex] = useState<number | null>(
-    null,
-  );
   const setListboxHasVisualFocus = useCallback((_focus: boolean) => {}, []);
 
-  // Reset activeIndex and keyboardActiveIndex when options change
+  // Keep activeIndex within the options
   useEffect(() => {
     if (!dropdownOptions.length) {
       setActiveIndex(null);
-      setKeyboardActiveIndex(null);
       return;
     }
 
@@ -1098,11 +1094,12 @@ function AutoComplete({
       if (prev === null) return null;
       return Math.min(prev, dropdownOptions.length - 1);
     });
-    setKeyboardActiveIndex((prev) => {
-      if (prev === null) return null;
-      return Math.min(prev, dropdownOptions.length - 1);
-    });
   }, [dropdownOptions.length]);
+
+  // A closed list has no highlighted option
+  useEffect(() => {
+    if (!open) setActiveIndex(null);
+  }, [open]);
 
   // Scroll to active option when activeIndex changes
   useEffect(() => {
@@ -1125,6 +1122,12 @@ function AutoComplete({
     return undefined;
   }, [activeIndex, dropdownOptions, menuId]);
 
+  const isListHidden = asyncData && isLoading;
+  const hasOutdatedOptions = useCallback(
+    () => (asyncData || disabledOptionsFilter) && isSearchDueRef.current,
+    [asyncData, disabledOptionsFilter, isSearchDueRef],
+  );
+
   const { handleInputKeyDown } = useAutoCompleteKeyboard({
     activeIndex,
     addable: creationEnabled,
@@ -1133,16 +1136,16 @@ function AutoComplete({
     handleActionCustom,
     handleBulkCreate,
     handleDropdownSelect,
+    hasOutdatedOptions,
     inputPropsOnKeyDown: inputProps?.onKeyDown,
     inputRef: inputElementRef,
-    isMultiple,
+    isListHidden,
     mode,
     open,
     processBulkCreate,
     searchText,
     searchTextExistWithoutOption,
     setActiveIndex,
-    setKeyboardActiveIndex,
     setInsertText,
     setListboxHasVisualFocus,
     setSearchText,
@@ -1171,14 +1174,13 @@ function AutoComplete({
           e.stopPropagation();
           toggleOpen(false);
           setActiveIndex(null);
-          setKeyboardActiveIndex(null);
           setListboxHasVisualFocus(false);
           onFocus(false);
           if (isMultiple && shouldClearSearchTextOnBlur) {
             resetSearchInputsAndOptions();
             cleanupUnselectedCreated();
           }
-          inputElementRef.current?.blur();
+          e.currentTarget.blur();
           inputProps?.onKeyDown?.(e);
           return;
         }
@@ -1195,7 +1197,6 @@ function AutoComplete({
         readOnly,
         resetSearchInputsAndOptions,
         setActiveIndex,
-        setKeyboardActiveIndex,
         setListboxHasVisualFocus,
         shouldClearSearchTextOnBlur,
         toggleOpen,
@@ -1218,10 +1219,6 @@ function AutoComplete({
 
       // In multiple mode, blur/close can be driven by Dropdown visibility updates.
       // Keep input text cleanup consistent even when native input blur is not triggered.
-      if (!newOpen) {
-        setKeyboardActiveIndex(null);
-      }
-
       if (!newOpen && isMultiple && shouldClearSearchTextOnBlur) {
         if (skipNextMultipleCloseResetRef.current) {
           const menuElement = document.getElementById(menuId);
@@ -1248,7 +1245,6 @@ function AutoComplete({
       menuId,
       open,
       resetSearchInputsAndOptions,
-      setKeyboardActiveIndex,
       shouldClearSearchTextOnBlur,
       toggleOpen,
     ],
@@ -1311,7 +1307,7 @@ function AutoComplete({
               : undefined
           }
           activeIndex={activeIndex}
-          keyboardActiveIndex={keyboardActiveIndex}
+          keyboardActiveIndex={activeIndex}
           disabled={isInputDisabled || readOnly}
           emptyText={emptyText}
           followText={searchText}
@@ -1325,11 +1321,10 @@ function AutoComplete({
           onActionCustom={
             shouldShowCreateAction ? handleActionCustom : undefined
           }
-          onItemHover={setActiveIndex}
           onSelect={handleDropdownSelect}
           onVisibilityChange={handleVisibilityChange}
           open={readOnly ? false : open}
-          options={asyncData && isLoading ? [] : dropdownOptions}
+          options={isListHidden ? [] : dropdownOptions}
           placement="bottom"
           sameWidth
           showDropdownActions={shouldShowCreateAction}
