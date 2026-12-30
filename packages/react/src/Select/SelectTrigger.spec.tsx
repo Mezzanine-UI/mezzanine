@@ -139,4 +139,23 @@ describe('<SelectTrigger />', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('should not leak the selection to the root element', () => {
+    const single = render(
+      <SelectTrigger mode="single" readOnly value={{ id: '1', name: 'A' }} />,
+    ).getHostHTMLElement();
+
+    expect(single.hasAttribute('value')).toBe(false);
+    cleanup();
+
+    const multiple = render(
+      <SelectTrigger
+        mode="multiple"
+        readOnly
+        value={[{ id: '1', name: 'A' }]}
+      />,
+    ).getHostHTMLElement();
+
+    expect(multiple.hasAttribute('value')).toBe(false);
+  });
 });
