@@ -47,7 +47,9 @@ export interface BreadcrumbItemProps
    */
   name: string;
   /**
-   * Whether the dropdown is open. Only used by an item with `options`.
+   * Whether the list of an item with `options` is open. When given, the item
+   * follows it: update it from `visibilityChange`, and from `select` to close
+   * the list on a selection.
    */
   open?: boolean;
   /**

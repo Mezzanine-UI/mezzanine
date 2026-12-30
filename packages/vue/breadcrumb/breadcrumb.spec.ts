@@ -6,6 +6,7 @@ import {
   breadcrumbOverflowMenuItemClasses,
 } from '@mezzanine-ui/core/breadcrumb';
 import { resetPortals } from '../portal/portal-registry';
+import MznDropdown from '../dropdown/dropdown.vue';
 import MznBreadcrumbItem from './breadcrumb-item.vue';
 import MznBreadcrumb from './breadcrumb.vue';
 import type { BreadcrumbItemProps } from './breadcrumb-item.types';
@@ -182,5 +183,127 @@ describe('<MznBreadcrumbItem />', () => {
       wrapper.get(`.${breadcrumbItemClasses.trigger}`).element.tagName,
     ).toBe('BUTTON');
     expect(wrapper.find(`.${breadcrumbItemClasses.icon}`).exists()).toBe(true);
+  });
+});
+
+describe.each([
+  ['in the breadcrumb', breadcrumbItemClasses, false],
+  ['in the overflow menu', breadcrumbOverflowMenuItemClasses, true],
+] as const)('an item with a dropdown %s', (_, classes, collapsed) => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    resetPortals();
+  });
+
+  const options = [
+    { id: 'a', name: 'Alpha' },
+    { id: 'b', name: 'Beta' },
+  ];
+
+  const itemsWith = (props: Record<string, unknown>): BreadcrumbItemProps[] => {
+    const item = { name: 'Tab', options, ...props };
+
+    return collapsed
+      ? [item, { name: 'Parent' }, { name: 'Current' }]
+      : [{ name: 'Home' }, item];
+  };
+
+  const setup = async (props: Record<string, unknown> = {}) => {
+    const wrapper = render({ condensed: collapsed, items: itemsWith(props) });
+
+    if (collapsed) await wrapper.get('button').trigger('click');
+
+    const trigger = (): ReturnType<typeof wrapper.get> =>
+      wrapper.get(`.${classes.host} button`);
+
+    return {
+      click: () => trigger().trigger('click'),
+      isExpanded: () => wrapper.find(`.${classes.expanded}`).exists(),
+      isListOpen: () => trigger().attributes('aria-expanded') === 'true',
+      update: (next: Record<string, unknown>) =>
+        wrapper.setProps({ items: itemsWith(next) }),
+      wrapper,
+    };
+  };
+
+  it('should keep its own state without `open`', async () => {
+    const { click, isExpanded, isListOpen } = await setup();
+
+    expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+    await click();
+    expect([isExpanded(), isListOpen()]).toEqual([true, true]);
+    await click();
+    expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+  });
+
+  it('should open and close the list with `open`', async () => {
+    const { isExpanded, isListOpen, update } = await setup({ open: true });
+
+    expect([isExpanded(), isListOpen()]).toEqual([true, true]);
+    await update({ open: false });
+    expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+  });
+
+  it('should only ask to open while `open` is false', async () => {
+    const onClick = vi.fn();
+    const onVisibilityChange = vi.fn();
+    const { click, isExpanded, isListOpen } = await setup({
+      onClick,
+      onVisibilityChange,
+      open: false,
+    });
+
+    await click();
+
+    expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+    expect(onVisibilityChange.mock.calls).toEqual([[true]]);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep its own state when `onOpen` and `onClose` are given', async () => {
+    const onClose = vi.fn();
+    const onOpen = vi.fn();
+    const { click, isExpanded } = await setup({ onClose, onOpen });
+
+    await click();
+    expect(isExpanded()).toBe(true);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    await click();
+    expect(isExpanded()).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should leave the settings it was not given to the dropdown', async () => {
+    const { wrapper } = await setup();
+    const {
+      globalPortal,
+      placement,
+      scrollbarDefer,
+      shift,
+      toggleCheckedOnClick,
+    } = wrapper.getComponent(MznDropdown).props();
+
+    expect({
+      globalPortal,
+      placement,
+      scrollbarDefer,
+      shift,
+      toggleCheckedOnClick,
+    }).toEqual({
+      globalPortal: true,
+      placement: collapsed ? 'right-start' : 'bottom-start',
+      scrollbarDefer: undefined,
+      shift: true,
+      toggleCheckedOnClick: undefined,
+    });
+  });
+
+  it('should use the `placement` it was given', async () => {
+    const { wrapper } = await setup({ placement: 'top-end' });
+
+    expect(wrapper.getComponent(MznDropdown).props('placement')).toBe(
+      'top-end',
+    );
   });
 });

@@ -16,10 +16,17 @@ import type { BreadcrumbItemProps } from './breadcrumb-item.types';
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<BreadcrumbItemProps>(), {
+  // Vue turns an absent boolean prop into `false`; `undefined` leaves the
+  // dropdown its own default.
   component: undefined,
   current: undefined,
+  globalPortal: undefined,
   href: undefined,
+  open: undefined,
+  scrollbarDefer: undefined,
+  shift: undefined,
   target: undefined,
+  toggleCheckedOnClick: undefined,
 });
 
 const attrs = useAttrs();
