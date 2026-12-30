@@ -111,6 +111,18 @@ describe('MznBackdrop', () => {
     expect(getHostElement().querySelector('.backdrop-content')).toBeTruthy();
   });
 
+  it.each([true, false])(
+    'should not generate a box for its host (open: %s)',
+    (open) => {
+      const { fixture } = createFixture({ open });
+      const backdropHost = fixture.nativeElement.querySelector(
+        '[mznBackdrop]',
+      ) as HTMLElement;
+
+      expect(backdropHost.style.display).toBe('contents');
+    },
+  );
+
   it('should emit backdropClick, close and closed on backdrop click', () => {
     const { getHostElement, host } = createFixture({ open: true });
     const backdrop = getHostElement().querySelector(
