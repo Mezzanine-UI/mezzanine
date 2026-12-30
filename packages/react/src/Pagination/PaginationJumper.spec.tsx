@@ -136,4 +136,17 @@ describe('<PaginationJumper />', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
   });
+
+  it('should not submit a surrounding form', () => {
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <PaginationJumper total={10} />
+      </form>,
+    );
+
+    fireEvent.click(container.querySelector('button')!);
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });
