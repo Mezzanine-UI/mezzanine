@@ -32,6 +32,7 @@ function CalendarFooterControl(props: CalendarFooterControlProps) {
         disabled={disabled}
         onClick={onClick}
         size="minor"
+        type="button"
         variant="base-ghost"
       >
         {children}

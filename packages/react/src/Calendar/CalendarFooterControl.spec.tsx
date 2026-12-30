@@ -51,4 +51,17 @@ describe('<CalendarFooterControl />', () => {
       }).not.toThrow();
     });
   });
+
+  it('should not submit a surrounding form', () => {
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    const { getByText } = render(
+      <form onSubmit={onSubmit}>
+        <CalendarFooterControl>Today</CalendarFooterControl>
+      </form>,
+    );
+
+    fireEvent.click(getByText('Today'));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

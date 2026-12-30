@@ -22,11 +22,13 @@ function CalendarFooterActions(props: CalendarFooterActionsProps) {
       <Button
         variant="base-tertiary"
         size="minor"
+        type="button"
         {...actions.secondaryButtonProps}
       />
       <Button
         variant="base-primary"
         size="minor"
+        type="button"
         {...actions.primaryButtonProps}
       />
     </div>
