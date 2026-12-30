@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：519（WP-65 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：445（WP-63 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -62,6 +62,10 @@
 | 2026-12-30 | WP-22                                    | 596 | 31   | 0                  | 0                | 0        | 0    | 542   |
 | 2026-12-30 | WP-43                                    | 596 | 0    | 19                 | 0                | 0        | 0    | 523   |
 | 2026-12-30 | WP-65                                    | 596 | 4    | 0                  | 0                | 0        | 0    | 519   |
+| 2026-12-30 | WP-39                                    | 597 | 3    | 0                  | 0                | 0        | 0    | 516   |
+| 2026-12-30 | WP-61                                    | 597 | 64   | 0                  | 0                | 0        | 0    | 452   |
+| 2026-12-30 | WP-62                                    | 597 | 2    | 0                  | 0                | 0        | 0    | 450   |
+| 2026-12-30 | WP-63                                    | 597 | 5    | 0                  | 0                | 0        | 0    | 445   |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -128,14 +132,14 @@
 | WP-25 | Description 用 DI token 把 size 傳給直屬的 Badge 與 Button                                                                                                                                 | 階段 2 | 17   | M      | 動工前要問   | O-33（size token 的位置，WP-81 沿用）                                                                                                                                                           | WP-03（同一個 description story 檔的對齊先合併）                                           | 未開始                           |
 | WP-26 | 六個 picker 的 readOnly 改成可區分未設定與 false（輸出 aria-readonly="false"）                                                                                                             | 階段 2 | 12   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 592）                 |
 | WP-38 | Angular 專屬 story：Tab／Pagination 的 4 個隱藏 story 改用 <ArgTypes of={元件 class}>，Tab All 對齊 React，Input「Form Binding」保留並記一列 extra                                         | 階段 2 | 9    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
-| WP-39 | MznBackdrop 新增 className／style input 轉套到 .mzn-backdrop 根節點（Spin 的 pointer-events、Drawer 的 overlay class、Modal 的 backdrop class）                                            | 階段 2 | 3    | M      | 先量測       | 量測：名為 style 的 signal input 能否編譯並正確套到根節點                                                                                                                                       | WP-09                                                                                      | 未開始                           |
+| WP-39 | MznBackdrop 新增 className／style input 轉套到 .mzn-backdrop 根節點（Spin 的 pointer-events、Drawer 的 overlay class、Modal 的 backdrop class）                                            | 階段 2 | 3    | M      | 先量測       | 量測：名為 style 的 signal input 能否編譯並正確套到根節點                                                                                                                                       | WP-09                                                                                      | 已合併（PR 597）                 |
 | WP-40 | MznOverflowCounterTag 的 host 改成 button，class 與內容落在 button 本身                                                                                                                    | 階段 2 | 12   | M      | 要問且要量測 | 量測：原型確認 host 改 button 後 tooltip 佔位節點位置，重跑 overflow-tooltip 與 multiple-date-picker 報告；O-43（counter 外層的 span 由誰產生）                                                 | WP-04（同一份報告，story 修正先合併）                                                      | 未開始                           |
 | WP-41 | TagGroup：群組內的 MznTag 以 host 當外層 span、tag 畫在內層，transition="fade" 生效                                                                                                        | 階段 2 | 27   | M      | 先量測       | 量測：原型在兩套 Storybook 以真實瀏覽器量測群組與 tag 的盒子、display、min-\*、換行；O-43（與原型一起看）                                                                                       | WP-03                                                                                      | 未開始                           |
 | WP-81 | 父層 size 的 DI token：Section、PageHeader、FilterArea                                                                                                                                     | 階段 2 | 0    | L      | 可直接動工   | 無（token 位置沿用 WP-25 對 O-33 的答案）                                                                                                                                                       | WP-25、WP-06                                                                               | 未開始                           |
 | WP-87 | MznNavigationUserMenu 補上 inputPosition、isMatchInputValue 與四個 scrollbar\* input                                                                                                       | 階段 2 | 0    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-18 同一個家族，不同檔案）                                                        | 已合併（PR 593）                 |
-| WP-61 | Transition directives：在 React 會卸載的時機隱藏 host，補上 lazyMount，讓 keepMount 與 appear 生效                                                                                         | 階段 3 | 2    | L      | 先量測       | 先量測：在 Angular Storybook 實際開關 Modal、Drawer、獨立 Backdrop，確認目前有沒有開關動畫                                                                                                      | WP-05                                                                                      | 未開始                           |
-| WP-62 | Backdrop：卸載判斷從 MznBackdrop 移到 Modal、Drawer、MediaPreviewModal                                                                                                                     | 階段 3 | 2    | L      | 先量測       | 先量測：沿用 WP-61 的動畫量測，WP-61 合併後再量一次                                                                                                                                             | WP-09、WP-39、WP-61                                                                        | 未開始                           |
-| WP-63 | Picker 面板套上 mznFade 並新增 fadeProps，刪除 date-time-picker 的 deviation 列                                                                                                            | 階段 3 | 5    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-61、WP-62、WP-68、WP-00                                                                 | 未開始                           |
+| WP-61 | Transition directives：在 React 會卸載的時機隱藏 host，補上 lazyMount，讓 keepMount 與 appear 生效                                                                                         | 階段 3 | 2    | L      | 先量測       | 先量測：在 Angular Storybook 實際開關 Modal、Drawer、獨立 Backdrop，確認目前有沒有開關動畫                                                                                                      | WP-05                                                                                      | 已合併（PR 597）                 |
+| WP-62 | Backdrop：卸載判斷從 MznBackdrop 移到 Modal、Drawer、MediaPreviewModal                                                                                                                     | 階段 3 | 2    | L      | 先量測       | 先量測：沿用 WP-61 的動畫量測，WP-61 合併後再量一次                                                                                                                                             | WP-09、WP-39、WP-61                                                                        | 已合併（PR 597）                 |
+| WP-63 | Picker 面板套上 mznFade 並新增 fadeProps，刪除 date-time-picker 的 deviation 列                                                                                                            | 階段 3 | 5    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-61、WP-62、WP-68、WP-00                                                                 | 已合併（PR 597）                 |
 | WP-68 | MznPopper：關閉時把 host 移出 DOM                                                                                                                                                          | 階段 3 | 2    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-02、WP-13                                                                               | 未開始                           |
 | WP-32 | Picker 家族移除 deprecated output 舊名、Calendar 的 noShadow／cellHover，MultipleDatePicker 的 datesChanged 改為 change                                                                    | 階段 4 | 22   | M      | 動工前要問   | O-15（datesChanged 改為 change 是第一個值變更類改名）；O-13（MznRangeCalendar、MznDatePickerCalendar、MznTimePickerPanel、MznDateRangePickerCalendar 等子元件的舊名是否同批改）；O-18（合併時） | 無                                                                                         | 未開始                           |
 | WP-33 | Overlay 與 Feedback 移除 closed 等 deprecated 舊名；InlineMessage 的 role／aria-live 改為 host 的靜態預設屬性                                                                              | 階段 4 | 12   | S      | 部分可動工   | O-13（MznNotificationCenterDrawer、MznCropperModal 的 closed 等是否同批改名）；O-18（合併時）                                                                                                   | WP-09                                                                                      | 未開始                           |
@@ -168,7 +172,7 @@
 | WP-59 | NotificationCenter：新增 MznNotificationCenterService，補上資料上的 viewAll 設定，按鈕改由事件綁定推導                                                                                     | 階段 5 | 5    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-33、WP-58                                                                               | 未開始                           |
 | WP-60 | DropdownAction：移除內部的 mode，按鈕依 callback 推導；actionConfig 帶 callback                                                                                                            | 階段 5 | 5    | L      | 動工前要問   | O-12（動工時就問；MznNavigationUserMenu 轉發同一組 output，一併列出；回答「還不知道」時內部元件部分可先做）                                                                                     | WP-10、WP-30                                                                               | 未開始                           |
 | WP-64 | RangeCalendar：移植跨過停用日期的範圍掃描，補上 4 個缺少的 story                                                                                                                           | 階段 5 | 4    | L      | 部分可動工   | O-08（範圍掃描與 3 個相關 story 等這題；Near Viewport Edge story 可先移植）                                                                                                                     | 無                                                                                         | 未開始                           |
-| WP-65 | Breadcrumb：資料驅動的下拉項目（options）                                                                                                                                                  | 階段 5 | 4    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-02                                                                                      | 未開始                           |
+| WP-65 | Breadcrumb：資料驅動的下拉項目（options）                                                                                                                                                  | 階段 5 | 4    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-02                                                                                      | 已合併（PR 596）                 |
 | WP-66 | Table：resizable 時最後一個資料欄與 toggleable／collectable 欄也有調整把手                                                                                                                 | 階段 5 | 3    | M      | 動工前要問   | O-07                                                                                                                                                                                            | WP-12                                                                                      | 未開始                           |
 | WP-67 | ContentHeader：新增 actions／filter／utilities bundle input，投影保留為備援                                                                                                                | 階段 5 | 3    | L      | 部分可動工   | O-11（filter 與 utilities 的 bundle 試做後確定做不到完整對應時才問）                                                                                                                            | WP-14、WP-47、WP-17、WP-53、WP-29                                                          | 未開始                           |
 | WP-69 | Table：以 @tanstack/angular-virtual 實作 virtual scrolling                                                                                                                                 | 階段 5 | 2    | XL     | 可直接動工   | 無                                                                                                                                                                                              | WP-12                                                                                      | 未開始                           |
@@ -862,7 +866,11 @@
 
 ### WP-39　MznBackdrop 新增 `className`／`style` input 轉套到 `.mzn-backdrop` 根節點（Spin 的 pointer-events、Drawer 的 overlay class、Modal 的 backdrop class）
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 597，2026-12-30；WP-39、WP-61、WP-62、WP-63 共用）
+- **量測**：名為 `style` 的 signal input 可以編譯；靜態 `style` 與 `[style]` 都由 input 接走，`[style.xxx]` 仍落在 host。與預期相同。
+- **結果（2026-12-30，baseline `24a67d57`，519 筆）**：spin −3（歸零），靠修正。
+  - **捲動鎖定**：關閉或被銷毀的 backdrop 以前會多解鎖一次，巢狀的浮層關掉一個頁面就能捲動。改成每次鎖定只解鎖一次。
+  - **瀏覽器**：Spin Nested 四層的 `pointer-events` 與尺寸、開啟的 Drawer 根節點的 class 與 `role`，都和 React 相同。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：3　**工作量**：M　**元件**：backdrop, spin, drawer, modal
 - **Cluster**：`spin-2`（3）　**附錄**：`families/feedback.md`
@@ -1193,12 +1201,15 @@
 
 ### WP-61　Transition directives：在 React 會卸載的時機隱藏 host，補上 `lazyMount`，讓 `keepMount` 與 `appear` 生效
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 597，2026-12-30；WP-39、WP-61、WP-62、WP-63 共用）
+- **結果（2026-12-30，baseline `24a67d57`，519 筆）**：transition 65 → 1，靠修正；API 差異 59 筆全部歸零（output 改名見 D-53）。
+  - **剩下的 1 筆**：Collapse 收合後 React 卸載它，Angular 的 directive 不能移除自己的 host，只能隱藏。怎麼處理見 O-52。
+  - **一起修正**：Accordion 內容的淡入改成直接跟著展開狀態，和 React 相同；以前等 MznCollapse 的事件，會讓它在隱藏的 host 裡量到 0（pitfall F39）。
+  - **瀏覽器**：Modal、Drawer、MediaPreviewModal、獨立 Backdrop 的進場與離場逐格取樣，和 React 相同。Select、Breadcrumb、Message、Accordion、NavigationHeader 的標題也相同（標題重新展開時會淡入）。
 - **量測（2026-12-30，WP-09 時做的，修改前後相同；Chromium 逐格取樣）**：與預期**部分不同**。Angular 的 Modal 與 MediaPreviewModal，面板**進場**有 opacity 與 scale 的動畫（約 250ms）。沒有動畫的是：Modal、Drawer、獨立 Backdrop 的遮罩（進場與離場），Drawer 面板的進場與離場，以及 Modal 面板的離場。React 這些全部都有。動工時依門檻先把這個結果回報給擁有者。
 - **補充（2026-12-30，WP-18）**：動工時一併確認 NavigationHeader 的標題，重新展開時應該淡入。
 - **階段**：階段 3 共用根因
 - **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，WP-75 之後另有 Collapse 2 筆，共 6）　**工作量**：L　**元件**：transition
-- **待排入（2026-12-30）**：transition 目前 65 筆，其中 52 筆是帶 `on` 前綴的 output（`onEntered` 等），改名屬破壞性變更，還沒有工作包。是否併入本包見 O-51。
 - **Cluster**：`transition-1`（2）　**附錄**：`families/overlay.md`
 - **門檻**：先量測：在 Angular Storybook 把 Modal、Drawer、獨立的 Backdrop 各實際開關一次，確認目前有沒有開關動畫（讀程式碼的預期是沒有；結果與預期不同時停下來回報）
 - **依賴**：WP-05（Slide、Translate、Rotate 的 story 先對齊）
@@ -1210,7 +1221,11 @@
 
 ### WP-62　Backdrop：卸載判斷從 MznBackdrop 移到 Modal、Drawer、MediaPreviewModal
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 597，2026-12-30；WP-39、WP-61、WP-62、WP-63 共用）
+- **量測**：WP-61 之後重量一次，Modal、Drawer、MediaPreviewModal 的進場與離場都有動畫，和 React 相同。
+- **結果（2026-12-30，baseline `24a67d57`，519 筆）**：backdrop −2，靠修正；剩 1 筆是 `closed`，歸 WP-33。
+  - **Upload 的預覽**：加上 MznScale，離場時機由它決定，和 React 的 MediaPreviewModal 相同。
+  - **MediaPreviewModal**：關閉鈕、上一張、下一張與分頁移到 MznScale 裡面，和 React 相同，會跟著一起縮放。它另外自己鎖一次捲動，不理會 `disableScrollLock`，已移除。
 - **階段**：階段 3 共用根因
 - **筆數**：2　**工作量**：L　**元件**：backdrop、modal、drawer、media-preview-modal、upload
 - **Cluster**：`backdrop-1`（2）　**附錄**：`families/overlay.md`
@@ -1224,7 +1239,11 @@
 
 ### WP-63　Picker 面板套上 `mznFade` 並新增 `fadeProps`，刪除 date-time-picker 的 deviation 列
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 597，2026-12-30；WP-39、WP-61、WP-62、WP-63 共用）
+- **結果（2026-12-30，baseline `24a67d57`，519 筆）**：date-picker、date-range-picker、date-time-range-picker、time-picker、time-range-picker 各 −1，靠修正。刪掉 `DEVIATIONS.md` 那一列之後 date-time-picker 沒有新的 diff。
+  - **React 與 Vue 一起修**：React 的面板只有淡出，Vue 兩者都沒有（D-54）；淡出期間點得到面板，雙擊會清掉範圍（D-55）。
+  - **做法**：面板共用內部的 `MznPickerPopper`，掛載到什麼時候由 `createPanelPresence` 決定。
+  - **瀏覽器**：七個 picker 在三個框架逐格取樣，淡入、淡出、時間、位置都相同；單擊與雙擊結束日的結果相同。
 - **階段**：階段 3 共用根因
 - **筆數**：5　**工作量**：L　**元件**：date-picker、date-range-picker、date-time-picker、date-time-range-picker、time-picker、time-range-picker、multiple-date-picker（只有面板動畫）
 - **Cluster**：`date-picker-2`（5）　**附錄**：`families/pickers.md`

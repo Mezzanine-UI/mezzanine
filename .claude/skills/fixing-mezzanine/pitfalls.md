@@ -293,6 +293,52 @@ Vue-port-specific traps (P1–P19) live in
 - **Also:** the overlay pane is a flex row. Its child needs `width: 100%` to fill it.
 - **Test:** pick two options in the first opening, after awaiting one frame (see F34).
 
+### F37 — A portal swaps out the node a transition has just prepared
+
+- **Symptom:** an overlay fades out but never in (React), or not at all, with a "non-element
+  root node" warning (Vue).
+- **Cause:** React's `Portal` renders in place first and then into its container, so a `Fade`
+  around it sets its start style on a node that is thrown away. Vue's `Transition` cannot
+  reach a component whose root is a portal.
+- **Fix:** put the portal outside and the transition inside it, on the node that stays.
+- **Test:** sample the opacity of the first frames in a real browser.
+- **PR:** #597.
+
+### F38 — A closing overlay still takes clicks
+
+- **Symptom:** double-clicking the end date of a range clears the range.
+- **Cause:** the panel stays mounted while it fades out, and the second click lands on it.
+- **Fix:** set `inert` while it closes. `pointer-events: none` is not enough: `.mzn-calendar`
+  sets `pointer-events: auto` itself.
+- **PR:** #597.
+
+### F39 — Hiding a transition's host makes everything inside measure 0
+
+- **Symptom:** the first expansion of an Angular Accordion jumps open.
+- **Cause:** `MznCollapse` reads its content height while an ancestor `mznFade` is still
+  `display: none`.
+- **Fix:** drive nested transitions from the same state, not one from the other's event.
+- **Why tests missed it:** they mocked `clientHeight` as a constant. Return 0 inside a hidden
+  ancestor, as a browser does.
+- **PR:** #597.
+
+### F40 — An Angular host binding loses to a `display` in the template
+
+- **Symptom:** `[style.display]` in a directive's `host` does not hide the element.
+- **Cause:** a static `style="display: flex"` in the template outranks the directive's host
+  binding.
+- **Fix:** write `element.style.display` in an effect and restore the old value afterwards
+  (`hideWhile` in `transition-runner.ts`).
+- **PR:** #597.
+
+### F41 — `linkedSignal` misses changes while nobody reads it
+
+- **Symptom:** a "has been open once" latch stays `false`.
+- **Cause:** linked signals are lazy. In `shown() || latch()` the latch is not read while
+  `shown()` is true, so it never sees that value.
+- **Fix:** read every latch before combining them.
+- **PR:** #597.
+
 ---
 
 ## Vue-specific
