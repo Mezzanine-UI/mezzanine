@@ -690,4 +690,21 @@ describe('<MznUpload />', () => {
       '最多 5 個檔案。',
     );
   });
+
+  it('should give every tool button of a picture card type="button"', () => {
+    const types = (status: 'done' | 'error') =>
+      mount(MznUploadPictureCard, {
+        props: {
+          file: imageFile(),
+          onDownload: () => {},
+          onZoomIn: () => {},
+          status,
+        },
+      })
+        .findAll('button')
+        .map((button) => button.attributes('type'));
+
+    expect(types('done')).toEqual(['button', 'button', 'button']);
+    expect(types('error')).toEqual(['button', 'button']);
+  });
 });
