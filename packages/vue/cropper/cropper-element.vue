@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue';
-import type { CSSProperties, FunctionalComponent } from 'vue';
+import type { CSSProperties } from 'vue';
 import { cropperClasses as classes } from '@mezzanine-ui/core/cropper';
 import { MinusIcon, PlusIcon } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
@@ -56,7 +56,6 @@ defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<CropperElementProps>(), {
   aspectRatio: undefined,
-  component: 'canvas',
   imageSrc: undefined,
   initialCropArea: undefined,
   minHeight: DEFAULT_MIN_HEIGHT,
@@ -110,15 +109,6 @@ const {
 defineExpose({ canvas: canvasRef });
 
 /**
- * React renders `{width} ×{' '}{height} px` as separate text nodes; a Vue
- * template merges the text and the interpolations into one, so the parts are
- * handed over as an array.
- */
-const TagParts: FunctionalComponent<{ parts: (number | string)[] }> = (
-  tagProps,
-) => tagProps.parts.map((part) => String(part));
-
-/**
  * React binds its own handler after the rest props, so a consumer-supplied one
  * is replaced rather than merged. Vue's `mergeProps` would call both.
  */
@@ -148,19 +138,18 @@ const tagStyle = computed((): CSSProperties | undefined =>
     : undefined,
 );
 
-const tagParts = computed((): (number | string)[] => {
+const tagText = computed((): string => {
   const area = tagCropArea.value || cropArea.value;
 
-  if (!area) return [];
+  if (!area) return '';
 
-  return [Math.round(area.width), ' ×', ' ', Math.round(area.height), ' px'];
+  return `${Math.round(area.width)} × ${Math.round(area.height)} px`;
 });
 </script>
 
 <template>
   <div :ref="setElement" :class="classes.element">
-    <component
-      :is="component"
+    <canvas
       :ref="setCanvas"
       :class="canvasClasses"
       :style="canvasStyle"
@@ -168,7 +157,7 @@ const tagParts = computed((): (number | string)[] => {
       @mousedown="handleMouseDown"
     >
       <slot />
-    </component>
+    </canvas>
     <MznTypography
       v-if="cropArea && tagPosition"
       :class="classes.tag"
@@ -176,7 +165,7 @@ const tagParts = computed((): (number | string)[] => {
       :style="tagStyle"
       variant="label-secondary"
     >
-      <TagParts :parts="tagParts" />
+      {{ tagText }}
     </MznTypography>
     <!-- Zoom Controls -->
     <div :class="classes.controls">

@@ -3,7 +3,7 @@ export { default as MznCropper } from './cropper.vue';
 export type {
   CropArea,
   CropperComponent,
-  CropperElementComponent,
+  CropperElementPropsBase,
   CropperProps,
   CropperPropsBase,
 } from './cropper.types';

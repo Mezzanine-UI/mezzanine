@@ -1,12 +1,3 @@
-import type {
-  CropperElementComponent,
-  CropperPropsBase,
-} from './cropper.types';
+import type { CropperElementPropsBase } from './cropper.types';
 
-export interface CropperElementProps extends CropperPropsBase {
-  /**
-   * Override the element the drawing surface is rendered as.
-   * @default 'canvas'
-   */
-  component?: CropperElementComponent;
-}
+export type CropperElementProps = CropperElementPropsBase;

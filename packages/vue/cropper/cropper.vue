@@ -27,18 +27,7 @@ import type { CropperProps } from './cropper.types';
  * @see MznCropperModal 以對話框包裝的裁切流程
  */
 const props = withDefaults(defineProps<CropperProps>(), {
-  aspectRatio: undefined,
   component: 'div',
-  imageSrc: undefined,
-  initialCropArea: undefined,
-  minHeight: undefined,
-  minWidth: undefined,
-  onCropChange: undefined,
-  onCropDragEnd: undefined,
-  onImageDragEnd: undefined,
-  onImageError: undefined,
-  onImageLoad: undefined,
-  onScaleChange: undefined,
   size: 'main',
 });
 

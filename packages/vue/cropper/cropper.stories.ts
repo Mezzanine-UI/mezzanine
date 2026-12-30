@@ -49,7 +49,7 @@ const argTypes: Partial<ArgTypes<CropperModalProps>> = {
     },
     description: 'Props for the CropperElement component',
     table: {
-      type: { summary: 'CropperPropsBase' },
+      type: { summary: 'CropperElementPropsBase' },
     },
   },
   disableCloseOnBackdropClick: {
