@@ -623,3 +623,163 @@ describe('MznNavigationOption defaultOpen (as React)', () => {
     expect(isOpen(option('A'))).toBe('false');
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznNavigation, MznNavigationHeader],
+  template: `
+    <nav mznNavigation [collapsed]="collapsed()">
+      <header
+        id="logo"
+        mznNavigationHeader
+        title="Mezzanine"
+        (brandClick)="brandClicks = brandClicks + 1"
+      >
+        <img alt="" src="" />
+      </header>
+    </nav>
+    <nav mznNavigation [collapsed]="collapsed()">
+      <header id="no-logo" mznNavigationHeader title="Mezzanine"></header>
+    </nav>
+    <nav mznNavigation>
+      <header id="hidden-logo" mznNavigationHeader title="Mezzanine">
+        @if (showLogo()) {
+          <img alt="" src="" />
+        }
+      </header>
+    </nav>
+  `,
+})
+class BrandAreaComponent {
+  readonly collapsed = signal(false);
+  readonly showLogo = signal(false);
+  brandClicks = 0;
+}
+
+describe('MznNavigationHeader brand area (as React)', () => {
+  const setup = (
+    collapsed = false,
+  ): {
+    fixture: ComponentFixture<BrandAreaComponent>;
+    find: (id: string, part: string) => HTMLElement | null;
+    header: (id: string) => HTMLElement;
+    toggle: (collapsed: boolean) => void;
+    wait: (ms: number) => void;
+  } => {
+    TestBed.configureTestingModule({ imports: [BrandAreaComponent] });
+    const fixture = TestBed.createComponent(BrandAreaComponent);
+    const header = (id: string): HTMLElement =>
+      fixture.nativeElement.querySelector(`#${id}`) as HTMLElement;
+
+    fixture.componentInstance.collapsed.set(collapsed);
+    fixture.detectChanges();
+
+    return {
+      fixture,
+      find: (id, part) =>
+        header(id).querySelector(`.mzn-navigation-header__${part}`),
+      header,
+      toggle: (value): void => {
+        fixture.componentInstance.collapsed.set(value);
+        fixture.detectChanges();
+      },
+      wait: (ms): void => {
+        jest.advanceTimersByTime(ms);
+        fixture.detectChanges();
+      },
+    };
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should be a button when brandClick is bound', () => {
+    const { find, fixture } = setup();
+    const content = find('logo', 'content')!;
+
+    expect(content.tagName).toBe('BUTTON');
+    expect(content.getAttribute('type')).toBe('button');
+
+    content.click();
+
+    expect(fixture.componentInstance.brandClicks).toBe(1);
+  });
+
+  it('should be a span when brandClick is not bound', () => {
+    const { find } = setup();
+
+    expect(find('no-logo', 'content')!.tagName).toBe('SPAN');
+  });
+
+  it('should render the logo wrapper and its class only with a logo', () => {
+    const { find, header } = setup();
+    const hasChildrenClass = 'mzn-navigation-header--has-children';
+
+    expect(header('logo').classList).toContain(hasChildrenClass);
+    expect(
+      find('logo', 'children-wrapper')!.querySelector('img'),
+    ).not.toBeNull();
+
+    expect(header('no-logo').classList).not.toContain(hasChildrenClass);
+    expect(find('no-logo', 'children-wrapper')).toBeNull();
+    expect(find('no-logo', 'title')!.textContent).toBe('Mezzanine');
+  });
+
+  it('should keep the logo wrapper for a logo inside a false @if', () => {
+    const { find, fixture } = setup();
+
+    expect(find('hidden-logo', 'children-wrapper')).not.toBeNull();
+
+    fixture.componentInstance.showLogo.set(true);
+    fixture.detectChanges();
+
+    expect(
+      find('hidden-logo', 'children-wrapper')!.querySelector('img'),
+    ).not.toBeNull();
+  });
+
+  it('should not mount the title when it starts collapsed with a logo', () => {
+    const { find } = setup(true);
+
+    expect(find('logo', 'title')).toBeNull();
+  });
+
+  it('should show the first character when collapsed without a logo', () => {
+    const { find } = setup(true);
+
+    expect(find('no-logo', 'title')!.textContent).toBe('M');
+  });
+
+  it('should unmount the title once it has faded out, and mount it again', () => {
+    const { find, toggle, wait } = setup();
+
+    toggle(true);
+
+    expect(find('logo', 'title')).not.toBeNull();
+
+    wait(1000);
+
+    expect(find('logo', 'title')).toBeNull();
+    expect(find('no-logo', 'title')).not.toBeNull();
+
+    toggle(false);
+
+    expect(find('logo', 'title')!.textContent).toBe('Mezzanine');
+  });
+
+  it('should keep the title when it expands again during the fade', () => {
+    const { find, toggle, wait } = setup();
+
+    toggle(true);
+    wait(50);
+    toggle(false);
+    wait(1000);
+
+    expect(find('logo', 'title')!.textContent).toBe('Mezzanine');
+  });
+});
