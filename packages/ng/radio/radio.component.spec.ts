@@ -403,3 +403,34 @@ describe('MznRadio focused and inputProps (as React)', () => {
     expect(input().getAttribute('name')).toBe('group');
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznRadio, MznRadioGroup],
+  template: `
+    <div mznRadioGroup name="group">
+      <div mznRadio value="a" [inputProps]="inputProps" [name]="name"></div>
+    </div>
+  `,
+})
+class RadioNameHost {
+  inputProps: Record<string, string> = {};
+  name: string | undefined = undefined;
+}
+
+describe('MznRadio name', () => {
+  it('takes its own name over inputProps.name, and that over the group, as React', () => {
+    const nameOf = (host: Partial<RadioNameHost>): string | null => {
+      const fixture = TestBed.createComponent(RadioNameHost);
+
+      Object.assign(fixture.componentInstance, host);
+      fixture.detectChanges();
+
+      return fixture.nativeElement.querySelector('input').getAttribute('name');
+    };
+
+    expect(nameOf({ inputProps: { name: 'inner' }, name: 'own' })).toBe('own');
+    expect(nameOf({ inputProps: { name: 'inner' } })).toBe('inner');
+    expect(nameOf({})).toBe('group');
+  });
+});
