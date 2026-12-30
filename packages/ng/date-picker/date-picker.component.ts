@@ -358,8 +358,11 @@ export class MznDatePicker
    */
   readonly popperProps = input<MznDatePickerPopperProps | undefined>(undefined);
 
-  /** 是否唯讀。 @default false */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
 
   /** 參考日期。 */
   readonly referenceDate = input<DateType | undefined>(undefined);

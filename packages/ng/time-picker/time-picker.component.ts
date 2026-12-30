@@ -180,8 +180,11 @@ export class MznTimePicker
   readonly placeholder = input('');
   /** 是否禁用。 */
   readonly disabled = input(false);
-  /** 是否唯讀。 */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
   /** 是否可清除。 */
   readonly clearable = input(true);
   /** 是否有錯誤。 */

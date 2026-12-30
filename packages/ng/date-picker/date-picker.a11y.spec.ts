@@ -17,7 +17,7 @@ import { MznDatePicker } from './date-picker.component';
   `,
 })
 class TestHost {
-  readonly readOnly = signal(false);
+  readonly readOnly = signal<boolean | undefined>(undefined);
   readonly required = signal(false);
 }
 

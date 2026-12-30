@@ -92,13 +92,14 @@ export interface MznRangePickerInputProps {
       mznFormattedInput
       [ariaLabel]="inputFromProps()?.ariaLabel ?? 'Start date'"
       [ariaMultiline]="false"
-      [ariaReadonly]="readOnly() || undefined"
+      [ariaReadonly]="readOnly()"
       [ariaRequired]="required()"
       [disabled]="disabled()"
       [errorMessages]="errorMessagesFrom()"
       [format]="format()"
       [hoverValue]="hoverFromValue()"
       [placeholder]="inputFromPlaceholder()"
+      [readOnly]="!!readOnly()"
       [validate]="validateFrom()"
       [value]="inputFromValue()"
       (inputBlurred)="fromBlurred.emit($event)"
@@ -116,13 +117,14 @@ export interface MznRangePickerInputProps {
       mznFormattedInput
       [ariaLabel]="inputToProps()?.ariaLabel ?? 'End date'"
       [ariaMultiline]="false"
-      [ariaReadonly]="readOnly() || undefined"
+      [ariaReadonly]="readOnly()"
       [ariaRequired]="required()"
       [disabled]="disabled()"
       [errorMessages]="errorMessagesTo()"
       [format]="format()"
       [hoverValue]="hoverToValue()"
       [placeholder]="inputToPlaceholder()"
+      [readOnly]="!!readOnly()"
       [validate]="validateTo()"
       [value]="inputToValue()"
       (inputBlurred)="toBlurred.emit($event)"
@@ -248,8 +250,11 @@ export class MznRangePickerTrigger implements AfterViewInit {
   /** 'to' 輸入框當前值。 */
   readonly inputToValue = input<string | undefined>(undefined);
 
-  /** 是否唯讀。 @default false */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
 
   /** 是否必填。 @default false */
   readonly required = input(false);

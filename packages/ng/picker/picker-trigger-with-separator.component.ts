@@ -82,13 +82,14 @@ import {
           mznFormattedInput
           ariaLabel="Date input"
           [ariaMultiline]="false"
-          [ariaReadonly]="readOnly() || undefined"
+          [ariaReadonly]="readOnly()"
           [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="errorMessagesLeft()"
           [format]="formatLeft()"
           [hoverValue]="hoverValueLeft()"
           [placeholder]="placeholderLeft()"
+          [readOnly]="!!readOnly()"
           [validate]="validateLeft()"
           [value]="valueLeft()"
           (inputBlurred)="leftBlurred.emit($event)"
@@ -104,12 +105,13 @@ import {
           mznFormattedInput
           ariaLabel="Time input"
           [ariaMultiline]="false"
-          [ariaReadonly]="readOnly() || undefined"
+          [ariaReadonly]="readOnly()"
           [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="errorMessagesRight()"
           [format]="formatRight()"
           [placeholder]="placeholderRight()"
+          [readOnly]="!!readOnly()"
           [validate]="validateRight()"
           [value]="valueRight()"
           (inputBlurred)="rightBlurred.emit($event)"
@@ -194,8 +196,11 @@ export class MznPickerTriggerWithSeparator implements AfterViewInit {
   /** 右側輸入框佔位文字。 */
   readonly placeholderRight = input<string | undefined>(undefined);
 
-  /** 是否唯讀。 @default false */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
 
   /** 是否必填。 @default false */
   readonly required = input(false);

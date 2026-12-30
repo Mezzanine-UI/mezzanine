@@ -81,7 +81,7 @@ import {
       mznFormattedInput
       [ariaLabel]="ariaLabel()"
       [ariaMultiline]="false"
-      [ariaReadonly]="readOnly() || undefined"
+      [ariaReadonly]="readOnly()"
       [ariaRequired]="required()"
       [disabled]="disabled()"
       [errorMessages]="errorMessages()"
@@ -89,6 +89,7 @@ import {
       [hoverValue]="hoverValue()"
       [inputSize]="inputSize()"
       [placeholder]="placeholder()"
+      [readOnly]="!!readOnly()"
       [validate]="validate()"
       [value]="value()"
       (inputBlurred)="onInputBlur($event)"
@@ -188,8 +189,11 @@ export class MznPickerTrigger implements AfterViewInit {
   /** 未聚焦且值為空時顯示的佔位文字。 */
   readonly placeholder = input<string | undefined>(undefined);
 
-  /** 是否唯讀。 @default false */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
 
   /** 是否必填。 @default false */
   readonly required = input(false);

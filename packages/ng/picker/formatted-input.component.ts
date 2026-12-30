@@ -72,6 +72,7 @@ export interface FormattedInputErrorMessages {
     '[attr.hoverValue]': 'null',
     '[attr.inputMode]': 'null',
     '[attr.placeholder]': 'null',
+    '[attr.readOnly]': 'null',
     '[attr.validate]': 'null',
     '[attr.value]': 'null',
   },
@@ -83,6 +84,7 @@ export interface FormattedInputErrorMessages {
       type="text"
       [class]="inputClass"
       [disabled]="disabled()"
+      [readOnly]="readOnly()"
       [attr.aria-disabled]="disabled()"
       [attr.aria-label]="ariaLabel() ?? null"
       [attr.aria-multiline]="ariaMultiline() ?? null"
@@ -170,6 +172,13 @@ export class MznFormattedInput {
    * 未聚焦且值為空時顯示的佔位文字。
    */
   readonly placeholder = input<string | undefined>(undefined);
+
+  /**
+   * Whether the value is read-only. Typing, Backspace, pasting and the
+   * validation on blur then leave the value alone.
+   * @default false
+   */
+  readonly readOnly = input(false);
 
   /**
    * 自訂驗證函式，回傳 `true` 表示合法，`false` 則清空值。
@@ -404,6 +413,8 @@ export class MznFormattedInput {
     this.emittedValue = null;
     this.inputBlurred.emit(event);
 
+    if (this.readOnly()) return;
+
     const current = this.internalValue();
 
     if (!this.maskFormat.match(current)) {
@@ -437,6 +448,8 @@ export class MznFormattedInput {
       return;
     }
 
+    if (this.readOnly()) return;
+
     if (key === 'Backspace') {
       event.preventDefault();
       this.handleBackspace(event);
@@ -459,6 +472,9 @@ export class MznFormattedInput {
 
   protected onPaste(event: ClipboardEvent): void {
     event.preventDefault();
+
+    if (this.readOnly()) return;
+
     const pasteData = event.clipboardData?.getData('Text') ?? '';
 
     if (this.config.isValid(pasteData)) {
