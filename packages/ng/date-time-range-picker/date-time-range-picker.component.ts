@@ -172,6 +172,8 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [warning]="warning()"
       (change)="onFromChange($event)"
       (clear)="clear.emit($event)"
+      (hover)="hover.emit($event)"
+      (leave)="leave.emit()"
       (panelToggle)="onPanelToggle(0, $event)"
     ></div>
     <i mznIcon [icon]="arrowIcon()" [class]="arrowClass"></i>
@@ -222,6 +224,8 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [warning]="warning()"
       (change)="onToChange($event)"
       (clear)="clear.emit($event)"
+      (hover)="hover.emit($event)"
+      (leave)="leave.emit()"
       (panelToggle)="onPanelToggle(1, $event)"
     ></div>
   `,
@@ -442,6 +446,18 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
 
   /** Emits when either picker is cleared. Mirrors React `onClear`. */
   readonly clear = output<MouseEvent>();
+
+  /**
+   * Emits the hovered date when a calendar cell of either picker is hovered.
+   * Mirrors React `onHover`.
+   */
+  readonly hover = output<DateType>();
+
+  /**
+   * Emits when the pointer leaves either picker's calendar panel. Mirrors React
+   * `onLeave`.
+   */
+  readonly leave = output<void>();
 
   /**
    * Re-emits either picker's panel toggle (`open`, `focusedInput`). Mirrors

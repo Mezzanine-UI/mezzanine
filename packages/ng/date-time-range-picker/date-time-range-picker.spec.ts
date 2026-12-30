@@ -48,6 +48,8 @@ describe('DateTimeRangePicker', () => {
       [warning]="true"
       (change)="changes.push($event)"
       (clear)="clears = clears + 1"
+      (hover)="hovered.push($event)"
+      (leave)="leaves = leaves + 1"
       (panelToggle)="toggles.push($event)"
     ></div>
   `,
@@ -58,6 +60,8 @@ class ReactParityHost {
   };
   readonly changes: RangePickerValue[] = [];
   clears = 0;
+  readonly hovered: string[] = [];
+  leaves = 0;
   readonly errorMessagesLeft = { enabled: true, invalidInput: 'bad date' };
   readonly errorMessagesRight = { enabled: true, invalidInput: 'bad time' };
   readonly inputLeftProps = { ariaLabel: 'Day' };
@@ -177,5 +181,16 @@ describe('MznDateTimeRangePicker React-parity inputs and outputs', () => {
 
     expect(host.clears).toBe(1);
     expect(host.changes).toEqual([[undefined, host.value[1]]]);
+  });
+
+  it('emits hover and leave of either picker like React', () => {
+    const [from, to] = pickers();
+    const date = moment('2026-08-20').toISOString();
+
+    from.hover.emit(date);
+    to.leave.emit();
+
+    expect(host.hovered).toEqual([date]);
+    expect(host.leaves).toBe(1);
   });
 });
