@@ -22,10 +22,7 @@ import {
 } from 'react';
 import { cx } from '../utils/cx';
 
-import {
-  AutoCompleteSelector,
-  autocompleteClasses as classes,
-} from '@mezzanine-ui/core/autocomplete';
+import { autocompleteClasses as classes } from '@mezzanine-ui/core/autocomplete';
 import {
   DropdownInputPosition,
   DropdownLoadingPosition,
@@ -64,15 +61,24 @@ export interface AutoCompleteBaseProps
       | 'active'
       | 'clearable'
       | 'forceHideSuffixActionIcon'
+      | 'forceShowClearable'
       | 'fullWidth'
+      | 'hideSuffixWhenClearable'
+      | 'inputProps'
+      | 'isForceClearable'
       | 'mode'
+      | 'onChange'
       | 'onClick'
       | 'onKeyDown'
-      | 'onChange'
+      | 'onTagClose'
       | 'renderValue'
-      | 'inputProps'
+      | 'searchText'
+      | 'showTextInputAfterTags'
+      | 'suffixAction'
       | 'suffixActionIcon'
+      | 'type'
       | 'value'
+      | 'warning'
     >,
     PickRenameMulti<
       Pick<PopperProps, 'options'>,
@@ -309,11 +315,6 @@ export type AutoCompleteMultipleProps = AutoCompleteBaseProps & {
    */
   overflowStrategy?: 'counter' | 'wrap';
   /**
-   * The selector of input.
-   * @default 'input'
-   */
-  selector?: AutoCompleteSelector;
-  /**
    * The value of selection.
    * @default undefined
    */
@@ -333,11 +334,6 @@ export type AutoCompleteSingleProps = AutoCompleteBaseProps & {
    * The change event handler of input element.
    */
   onChange?(newOptions: SelectValue): void;
-  /**
-   * The selector of input.
-   * @default 'input'
-   */
-  selector?: AutoCompleteSelector;
   /**
    * The value of selection.
    * @default undefined
