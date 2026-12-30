@@ -197,6 +197,7 @@ import {
                   zIndex="var(--mzn-z-index-popover)"
                   (select)="onFilterOptionSelected($event)"
                   (close)="filterDropdownOpen.set(false)"
+                  (visibilityChange)="filterDropdownOpen.set($event)"
                 >
                   <button
                     #filterDropdownAnchor

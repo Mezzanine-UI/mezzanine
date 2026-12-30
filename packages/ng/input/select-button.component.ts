@@ -61,6 +61,7 @@ import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
       (close)="onDropdownClose()"
       (keydown.enter)="onEnter($event)"
       (select)="onOptionSelect($event)"
+      (visibilityChange)="onVisibilityChange($event)"
     >
       <button
         mznInputSelectButtonTrigger
@@ -148,6 +149,11 @@ export class MznInputSelectButton {
     if (!this.keepOpen) this.open.set(false);
 
     this.keepOpen = false;
+  }
+
+  /** Opens on the arrow keys, under the same conditions as a click. */
+  protected onVisibilityChange(open: boolean): void {
+    if (open && !this.open()) this.onToggle();
   }
 
   /** Enter that picked an option is consumed by MznDropdown. */

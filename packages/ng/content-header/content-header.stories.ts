@@ -90,7 +90,7 @@ export const MainSize: Story = {
           </div>
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
-            <div mznDropdown [anchor]="mainMore1" [open]="open.mainMore1" [options]="mainOptions1" placement="bottom-end" (close)="open.mainMore1 = false" (select)="open.mainMore1 = false">
+            <div mznDropdown [anchor]="mainMore1" [open]="open.mainMore1" [options]="mainOptions1" placement="bottom-end" (close)="open.mainMore1 = false" (select)="open.mainMore1 = false" (visibilityChange)="open.mainMore1 = $event">
               <button #mainMore1 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore1 = !open.mainMore1"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -106,7 +106,7 @@ export const MainSize: Story = {
           </div>
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
-            <div mznDropdown [anchor]="mainMore2" [open]="open.mainMore2" [options]="mainOptions2" placement="bottom-end" (close)="open.mainMore2 = false" (select)="open.mainMore2 = false">
+            <div mznDropdown [anchor]="mainMore2" [open]="open.mainMore2" [options]="mainOptions2" placement="bottom-end" (close)="open.mainMore2 = false" (select)="open.mainMore2 = false" (visibilityChange)="open.mainMore2 = $event">
               <button #mainMore2 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore2 = !open.mainMore2"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -127,7 +127,7 @@ export const MainSize: Story = {
             <div mznContentHeaderResponsive breakpoint="above680px">
               <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
             </div>
-            <div mznDropdown [anchor]="mainMore3" [open]="open.mainMore3" [options]="mainOptions3" placement="bottom-end" (close)="open.mainMore3 = false" (select)="open.mainMore3 = false">
+            <div mznDropdown [anchor]="mainMore3" [open]="open.mainMore3" [options]="mainOptions3" placement="bottom-end" (close)="open.mainMore3 = false" (select)="open.mainMore3 = false" (visibilityChange)="open.mainMore3 = $event">
               <button #mainMore3 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore3 = !open.mainMore3"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -148,7 +148,7 @@ export const MainSize: Story = {
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
             <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="MenuIcon" [size]="16"></i></button>
-            <div mznDropdown [anchor]="mainMore4" [open]="open.mainMore4" [options]="mainOptions4" placement="bottom-end" (close)="open.mainMore4 = false" (select)="open.mainMore4 = false">
+            <div mznDropdown [anchor]="mainMore4" [open]="open.mainMore4" [options]="mainOptions4" placement="bottom-end" (close)="open.mainMore4 = false" (select)="open.mainMore4 = false" (visibilityChange)="open.mainMore4 = $event">
               <button #mainMore4 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore4 = !open.mainMore4"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -185,7 +185,7 @@ export const SubSize: Story = {
             <button mznButton>發布文章</button>
           </div>
           <div contentHeaderUtilities style="display: contents">
-            <div mznDropdown [anchor]="subMore1" [open]="open.subMore1" [options]="subOptions1" placement="bottom-end" (close)="open.subMore1 = false" (select)="open.subMore1 = false">
+            <div mznDropdown [anchor]="subMore1" [open]="open.subMore1" [options]="subOptions1" placement="bottom-end" (close)="open.subMore1 = false" (select)="open.subMore1 = false" (visibilityChange)="open.subMore1 = $event">
               <button #subMore1 mznButton variant="base-secondary" size="sub" iconType="icon-only" (click)="open.subMore1 = !open.subMore1"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -202,7 +202,7 @@ export const SubSize: Story = {
           </div>
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" size="sub" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
-            <div mznDropdown [anchor]="subMore2" [open]="open.subMore2" [options]="subOptions2" placement="bottom-end" (close)="open.subMore2 = false" (select)="open.subMore2 = false">
+            <div mznDropdown [anchor]="subMore2" [open]="open.subMore2" [options]="subOptions2" placement="bottom-end" (close)="open.subMore2 = false" (select)="open.subMore2 = false" (visibilityChange)="open.subMore2 = $event">
               <button #subMore2 mznButton variant="base-secondary" size="sub" iconType="icon-only" (click)="open.subMore2 = !open.subMore2"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>
@@ -221,7 +221,7 @@ export const SubSize: Story = {
           </div>
           <div contentHeaderUtilities style="display: contents">
             <button mznButton variant="base-secondary" size="sub" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
-            <div mznDropdown [anchor]="subMore3" [open]="open.subMore3" [options]="subOptions2" placement="bottom-end" (close)="open.subMore3 = false" (select)="open.subMore3 = false">
+            <div mznDropdown [anchor]="subMore3" [open]="open.subMore3" [options]="subOptions2" placement="bottom-end" (close)="open.subMore3 = false" (select)="open.subMore3 = false" (visibilityChange)="open.subMore3 = $event">
               <button #subMore3 mznButton variant="base-secondary" size="sub" iconType="icon-only" (click)="open.subMore3 = !open.subMore3"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
           </div>

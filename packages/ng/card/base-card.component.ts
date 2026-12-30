@@ -113,6 +113,7 @@ export type BaseCardType = 'default' | 'action' | 'overflow' | 'toggle';
               mode="single"
               (select)="onOverflowOptionSelect($event)"
               (close)="overflowOpen.set(false)"
+              (visibilityChange)="overflowOpen.set($event)"
             >
               <button
                 #overflowTrigger

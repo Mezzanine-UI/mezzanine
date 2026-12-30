@@ -1295,6 +1295,27 @@ describe('MznInput', () => {
       },
     );
 
+    it.each(['prefix', 'suffix'] as const)(
+      'should open the %s dropdown on an arrow key',
+      (position) => {
+        const { fixture, getEl } = createFixture(TestSelectHostComponent, {
+          selectButton: { position },
+        });
+        const [trigger] = getTriggers(getEl());
+
+        trigger.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            bubbles: true,
+            cancelable: true,
+            key: 'ArrowDown',
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      },
+    );
+
     it('should not open when the input is disabled', () => {
       const { fixture, getEl } = createFixture(TestSelectHostComponent, {
         disabled: true,

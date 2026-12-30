@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { paginationPageSizeClasses as classes } from '@mezzanine-ui/core/pagination/paginationPageSize';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
-import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznSelectTrigger } from '@mezzanine-ui/ng/select';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
@@ -70,6 +69,7 @@ let pageSizeListboxSeq = 0;
       [value]="currentValueId()"
       (close)="open.set(false)"
       (select)="onSelectionChange($event)"
+      (visibilityChange)="open.set($event)"
     >
       <div
         mznSelectTrigger
@@ -81,7 +81,6 @@ let pageSizeListboxSeq = 0;
         [displayText]="currentValueName()"
         [hasValue]="!!value()"
         [listboxId]="listboxId"
-        (keydown)="onTriggerKeyDown($event)"
         (triggerClicked)="open.set(!open())"
       ></div>
     </div>
@@ -161,14 +160,5 @@ export class MznPaginationPageSize {
     if (!Number.isNaN(size)) {
       this.pageSizeChanged.emit(size);
     }
-  }
-
-  /** Arrow keys open the closed list; MznDropdown handles the keys once open. */
-  protected onTriggerKeyDown(event: KeyboardEvent): void {
-    if (this.disabled() || this.open() || isImeComposing(event)) return;
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-
-    event.preventDefault();
-    this.open.set(true);
   }
 }

@@ -442,6 +442,9 @@ function throttleRaf(
                         [placement]="tm.placement ?? 'bottom-end'"
                         (select)="onTitleMenuSelect(col, $event)"
                         (close)="titleMenuOpenKey.set(null)"
+                        (visibilityChange)="
+                          $event && titleMenuOpenKey.set(col.key)
+                        "
                       >
                         <i
                           mznIcon
@@ -813,6 +816,12 @@ function throttleRaf(
                                 )
                               "
                               (close)="rowActionDropdownOpenKey.set(null)"
+                              (visibilityChange)="
+                                $event &&
+                                  rowActionDropdownOpenKey.set(
+                                    rowActionDropdownKey(idx, dropAction.key)
+                                  )
+                              "
                             >
                               <button
                                 #rowActionDropdownAnchor
@@ -998,6 +1007,7 @@ function throttleRaf(
                 [placement]="oa.placement ?? 'top'"
                 (select)="onBulkOverflowSelect(oa, $event)"
                 (close)="bulkOverflowOpen.set(false)"
+                (visibilityChange)="bulkOverflowOpen.set($event)"
               >
                 <button
                   #bulkOverflowAnchor

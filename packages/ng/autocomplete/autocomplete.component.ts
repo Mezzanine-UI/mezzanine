@@ -265,7 +265,7 @@ let autocompleteListboxSeq = 0;
         (leaveBottom)="leaveBottom.emit()"
         (reachBottom)="reachBottom.emit()"
         (select)="onOptionClick($event)"
-        (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
+        (visibilityChange)="onDropdownVisibilityChange($event)"
       >
         <!-- Same DOM as React's Input: container > .mzn-input > field. -->
         <div mznDropdownHeader [class]="insideInputContainerClass">
@@ -341,7 +341,7 @@ let autocompleteListboxSeq = 0;
         (leaveBottom)="leaveBottom.emit()"
         (reachBottom)="reachBottom.emit()"
         (select)="onOptionClick($event)"
-        (visibilityChange)="onDropdownVisibilityChangeFromInline($event)"
+        (visibilityChange)="onDropdownVisibilityChange($event)"
       >
         <div
           #triggerEl
@@ -1656,13 +1656,20 @@ export class MznAutocomplete implements ControlValueAccessor {
   }
 
   /**
-   * MznDropdown 的 `visibilityChange` 反映 `open` input 轉換。inside 模式
-   * 下 wrapper 是 open state 的 source of truth,因此這裡主要用於把「內部
-   * 建立 close」的結果回推;當前實作僅處理 `false`(close),開啟動作由
-   * wrapper 的 focus / click 流程自行完成。
+   * Follows the closing of the dropdown and grants its requests to open, which
+   * come from the arrow keys. A read-only field never opens.
    */
-  protected onDropdownVisibilityChangeFromInline(open: boolean): void {
-    if (!open && this.isOpenInternal()) {
+  protected onDropdownVisibilityChange(open: boolean): void {
+    if (open) {
+      if (this.isOpen() || this.disabled() || this.readOnly()) return;
+
+      this.isOpenInternal.set(true);
+      this.visibilityChange.emit(true);
+
+      return;
+    }
+
+    if (this.isOpenInternal()) {
       this.isOpenInternal.set(false);
       this.visibilityChange.emit(false);
     }

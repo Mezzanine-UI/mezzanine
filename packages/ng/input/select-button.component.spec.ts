@@ -19,6 +19,7 @@ import { MznInputSelectButton } from './select-button.component';
       [options]="options"
       (select)="onSelect($event)"
     ></div>
+    <div mznInputSelectButton></div>
   `,
 })
 class TestHostComponent {
@@ -96,6 +97,18 @@ describe('MznInputSelectButton', () => {
 
     expect(fixture.componentInstance.onSelect.mock.calls).toEqual([['https']]);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each(['ArrowDown', 'ArrowUp'])('opens on %s, only with options', (key) => {
+    const [trigger, , empty] = fixture.nativeElement.querySelectorAll(
+      '.mzn-input__select-button',
+    ) as NodeListOf<HTMLButtonElement>;
+
+    press(trigger, key);
+    press(empty, key);
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(empty.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('keeps a native select event away from (select)', () => {

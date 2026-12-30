@@ -124,6 +124,7 @@ export type ThumbnailCardInfoType = 'default' | 'action' | 'overflow';
           mode="single"
           (select)="onOptionSelect($event)"
           (close)="closeOverflow()"
+          (visibilityChange)="_overflowOpen.set($event)"
         >
           <button
             #overflowTrigger
@@ -152,7 +153,7 @@ export class MznThumbnailCardInfo {
 
   protected readonly dotHorizontalIcon = DotHorizontalIcon;
 
-  private readonly _overflowOpen = signal(false);
+  protected readonly _overflowOpen = signal(false);
 
   /**
    * Label text for the action button.

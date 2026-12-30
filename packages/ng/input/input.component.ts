@@ -154,6 +154,9 @@ export type InputVariant =
           (close)="onSelectButtonClose(prefixSelectOpen)"
           (keydown.enter)="onSelectButtonEnter(prefixSelectOpen, $event)"
           (select)="onSelectButtonOption($event)"
+          (visibilityChange)="
+            onSelectButtonVisibilityChange(prefixSelectOpen, $event)
+          "
         >
           <button
             mznInputSelectButtonTrigger
@@ -296,6 +299,9 @@ export type InputVariant =
           (close)="onSelectButtonClose(suffixSelectOpen)"
           (keydown.enter)="onSelectButtonEnter(suffixSelectOpen, $event)"
           (select)="onSelectButtonOption($event)"
+          (visibilityChange)="
+            onSelectButtonVisibilityChange(suffixSelectOpen, $event)
+          "
         >
           <button
             mznInputSelectButtonTrigger
@@ -856,6 +862,14 @@ export class MznInput implements ControlValueAccessor, OnInit {
     if (!this.keepSelectOpen) open.set(false);
 
     this.keepSelectOpen = false;
+  }
+
+  /** Opens on the arrow keys, under the same conditions as a click. */
+  protected onSelectButtonVisibilityChange(
+    open: WritableSignal<boolean>,
+    next: boolean,
+  ): void {
+    if (next && !open()) this.toggleSelectButton(open);
   }
 
   /** Enter that picked an option is consumed by MznDropdown. */
