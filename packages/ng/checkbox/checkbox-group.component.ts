@@ -158,8 +158,11 @@ export class MznCheckboxGroup implements ControlValueAccessor {
     }
   }
 
-  /** 是否禁用所有子 Checkbox。 */
-  readonly disabled = input(false);
+  /**
+   * 是否禁用所有子 Checkbox。未設定時不輸出 `aria-disabled`；明確傳入 `false`
+   * 時，子 Checkbox 輸出 `aria-disabled="false"`，與 React 相同。
+   */
+  readonly disabled = input<boolean | undefined>(undefined);
 
   /** 佈局方向。 */
   readonly layout = input<CheckboxGroupLayout>('horizontal');
@@ -225,7 +228,7 @@ export class MznCheckboxGroup implements ControlValueAccessor {
   );
 
   protected readonly levelDisabled = computed(
-    (): boolean => (this.level()?.disabled ?? false) || this.disabled(),
+    (): boolean => !!(this.level()?.disabled || this.disabled()),
   );
 
   /**

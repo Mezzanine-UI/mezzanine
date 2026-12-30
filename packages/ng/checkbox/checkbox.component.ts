@@ -429,15 +429,14 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
 
   /**
    * React renders `aria-disabled={disabled}` with `disabled` falling back to
-   * the group's: nothing while neither sets it. The Angular group always
-   * reports a boolean, so an enabled group counts as "not set".
+   * the group's: nothing while neither sets it.
    */
   protected readonly ariaDisabled = computed((): 'true' | 'false' | null => {
-    const own = this.disabled();
+    const disabled = this.disabled() ?? this.effectiveGroup()?.disabled();
 
-    if (own !== undefined) return own ? 'true' : 'false';
+    if (disabled === undefined) return null;
 
-    return this.effectiveGroup()?.disabled() ? 'true' : null;
+    return disabled ? 'true' : 'false';
   });
 
   readonly resolvedMode = computed(
@@ -460,12 +459,15 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   readonly resolvedId = computed((): string => this.id() ?? this.autoId);
 
   /**
-   * 解析後的 editable input 設定：合併使用者傳入的 bundle
-   * 與 React 定義的預設值（placeholder / name / id）。
+   * 解析後的 editable input 設定：有傳 `editableInput` 就原樣使用，
+   * 沒有傳時才使用預設的 placeholder / name / id，與 React 相同。
    */
   protected readonly resolvedEditableInputConfig = computed(
     (): CheckboxEditableInput => {
-      const provided = this.editableInput() ?? {};
+      const provided = this.editableInput();
+
+      if (provided) return provided;
+
       const checkboxId = this.resolvedId();
       const defaultName = this.resolvedName()
         ? `${this.resolvedName()}_input`
@@ -473,10 +475,9 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
       const defaultId = `${checkboxId}_input`;
 
       return {
+        id: defaultId,
+        name: defaultName,
         placeholder: 'Please enter...',
-        ...provided,
-        id: provided.id ?? defaultId,
-        name: provided.name ?? defaultName,
       };
     },
   );

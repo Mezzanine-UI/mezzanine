@@ -3,7 +3,8 @@ import { CheckboxMode, CheckboxSize } from '@mezzanine-ui/core/checkbox';
 
 /** CheckboxGroup 提供給子 Checkbox 的共享狀態。 */
 export interface CheckboxGroupContextValue {
-  readonly disabled: Signal<boolean>;
+  /** `undefined` while the group does not set it. */
+  readonly disabled: Signal<boolean | undefined>;
   readonly mode: Signal<CheckboxMode>;
   readonly name: Signal<string>;
   readonly size: Signal<CheckboxSize>;
