@@ -266,4 +266,19 @@ describe('<ContentHeader />', () => {
       expect(backButton.getAttribute('aria-label')).toBe('返回');
     });
   });
+
+  it('should not put a type on the back button, which is a span', () => {
+    render(
+      <ContentHeader title="Change detail">
+        <a href="/previous" title="back" />
+      </ContentHeader>,
+    );
+
+    const backButton = document.querySelector(
+      'a[href="/previous"] .mzn-button',
+    )!;
+
+    expect(backButton.tagName).toBe('SPAN');
+    expect(backButton.hasAttribute('type')).toBe(false);
+  });
 });

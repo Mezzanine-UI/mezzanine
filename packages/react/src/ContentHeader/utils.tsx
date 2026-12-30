@@ -309,7 +309,6 @@ export const resolveContentHeaderChild = (
                 iconType="icon-only"
                 icon={ChevronLeftIcon}
                 aria-label={backButtonLabel}
-                type="button"
                 size="sub"
                 variant="base-tertiary"
               />
