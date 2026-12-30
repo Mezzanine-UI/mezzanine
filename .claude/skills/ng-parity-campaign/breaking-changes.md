@@ -393,6 +393,14 @@ D-12 的注意事項：若實作時發現某個 prop 在 Angular 已經真的生
 | Dropdown（React、Vue；連同 NavigationUserMenu） | 觸發按鈕取得焦點就開啟；開啟後焦點掉到 `body`，方向鍵、Escape 沒有反應。 | 按鈕由 click、Enter、Space、方向鍵開啟，焦點留在按鈕上。文字輸入框仍在取得焦點時開啟，焦點跟著移進清單。 | 依賴「Tab 到按鈕就開啟」的測試要改成按鍵或點擊。 |
 | MznDropdown（Vue）                              | 預設 slot 收到的觸發 props 有 `onFocus`、`onBlur`。                      | 改成 `onFocusin`、`onFocusout`；用 `v-bind` 整包展開的不受影響。                                         | 自己取出 `onFocus`／`onBlur` 的，改用新名稱。    |
 
+### 9e. AutoComplete 的鍵盤操作（D-41）
+
+| 元件                       | 現在（Before）                                                                                                                   | 之後（After）                                                                                               | 使用端要做什麼                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| MznAutocomplete（Angular） | 沒有標示時按 Enter 不選任何選項；Escape 後焦點留在輸入框；方向鍵開啟時不標示選項；清單關閉時 Escape 會傳到外層的 Modal／Drawer。 | Enter 選第一個選項；Escape 讓輸入框失焦，並且不往外傳；方向鍵開啟時同時標示選項。單選建立選項後清單會關閉。 | 測試若在輸入框按 Enter 或 Escape，要更新預期結果。       |
+| AutoComplete（React、Vue） | 滑鼠經過選項後按 Enter 會選到該選項；搜尋結果回來前按 Enter 會選到舊清單的選項。                                                 | Enter 只選方向鍵標示的選項，沒有標示時選第一個；搜尋結果回來前不選。                                        | 依賴滑鼠停留加 Enter 的測試，改用方向鍵。                |
+| MznAutoComplete（Vue）     | `search` 是 emit，回傳的 Promise 沒有作用，`asyncData` 不會自動顯示載入狀態。                                                    | 改成 prop `onSearch`，`@search` 寫法不變；回傳 Promise 時會顯示載入狀態直到完成。                           | 測試的 `wrapper.emitted('search')` 改成傳入 `onSearch`。 |
+
 ---
 
 ## 10. 套件相依（D-19）

@@ -446,6 +446,15 @@
 - **理由**：採建議。
 - **沒選**：另開 PR；只記錄不修。
 
+### D-41 AutoComplete 的鍵盤操作（2026-12-30，原 O-49）
+
+- **決定**：Angular 全部對齊 React。對照時在 React 與 Vue 找到兩個誤選，三個框架一起修正。直接放在 PR 593，不另開分支（擁有者指定）。
+  1. 方向鍵開啟時標示第一個（ArrowUp 是最後一個）選項，並捲動到看得見的位置；Escape 關閉清單並讓輸入框失焦；沒有標示時 Enter 選第一個；Home、End、左右鍵清除標示。
+  2. Enter 只看方向鍵的標示。滑鼠經過不影響鍵盤，清單關閉時清除標示。原本 React 與 Vue 在滑鼠離開後，畫面上沒有標示，Enter 仍會選到滑鼠經過的選項。
+  3. 搜尋結果還沒回來時，Enter 不選任何選項。原本 React 與 Vue 會選到舊清單的第一項。`asyncData` 在 debounce 與載入期間都算；沒有 `asyncData` 但設了 `disabledOptionsFilter` 時，只算 debounce 期間；由元件自己篩選時不受影響。
+  4. Vue 的 `search` 從 emit 改成 prop `onSearch`，才讀得到回傳的 Promise。模板的 `@search` 寫法不變。
+- **理由**：campaign 的目標是和 React 一致；React 的行為有缺陷時一起修正（擁有者在 D-39 的原則）。第 3 點擁有者起初認為不會發生，以一般打字速度重測 SingleModeAsyncSearch 後改為修正：打完字 0.1 到 1 秒內按 Enter 都會誤選。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -492,13 +501,12 @@
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                    | D-25           | 做 WP-40 前，與 WP-41 的原型一起看 |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                        | D-10           | 做 WP-56 前                        |
 | O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                 | D-12           | 做 WP-72 時提出（不擋該包）        |
-| O-49 | MznAutocomplete 的鍵盤操作要不要對齊 React（方向鍵開啟時同時標示選項、Escape 讓輸入框失焦、沒有標示時 Enter 選第一個）                                          | D-36           | 做 WP-35 或 WP-45 前               |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
 ### O-21 起各題的選項與後果
 
-O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -611,12 +619,6 @@ O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；
 - (A) React 與 Vue 的 DateTimePicker 也收窄型別，Angular 移除這兩個 input：三套一致，屬破壞性，Angular 失去現有功能。
 - (B) React 與 Vue 改成真的生效：與 D-12「沒選」的方向相同，要重開 D-12。
 - (C) 維持現狀，列入 `beyond-the-report.md` 的另表：Angular 多出 React 沒有作用的功能，報告看不到。
-
-**O-49 MznAutocomplete 的鍵盤操作**（React `useAutoCompleteKeyboard.ts` 與 `dropdownKeydownHandler.ts`；2026-12-30 做 WP-86 時在瀏覽器對照到）
-
-- (A) 全部對齊 React：方向鍵開啟時標示第一個（ArrowUp 是最後一個）選項；Escape 關閉並讓輸入框失焦；沒有標示選項時 Enter 選第一個。Angular 使用者的操作會改變：在輸入框按 Enter 會選到東西。
-- (B) 只對齊方向鍵的標示：少按一次方向鍵，Escape 後仍可繼續用方向鍵重新開啟，Enter 不會誤選。Escape 與 Enter 維持和 React 不同。
-- (C) 維持現狀，留在 `beyond-the-report.md`。
 
 ---
 

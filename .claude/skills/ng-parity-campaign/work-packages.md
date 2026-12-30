@@ -1508,7 +1508,7 @@
   - **user menu 的 keydown 處理保留**：React 的 user menu 在 `disabled` 時方向鍵仍會開啟，MznDropdown 不會，收回會改變行為。
   - **stories**：dropdown、button、accordion、page-header、content-header 補上 `(visibilityChange)`。Section 的 story 把 `[open]` 固定為 false，點擊也打不開，不在這次處理。
   - **驗證**：每個使用處都有方向鍵的測試。Chromium 對照三個 Storybook 的卡片、表格（分頁、列操作、批次操作）、Drawer、NotificationCenter、Input、Dropdown，操作結果相同。Table 標題選單的觸發圖示在三個框架都不能聚焦，鍵盤到不了。
-  - **還與 React 不同**：AutoComplete 的鍵盤操作，見 O-49。
+  - **AutoComplete**：鍵盤操作另外全部對齊 React，並修正 React 與 Vue 的兩個誤選（D-41）。Chromium 逐步對照單選、多選、inside、可建立、載入更多的 story，開關、焦點、標示與選取結果都相同。
 - **階段**：階段 5 功能補齊
 - **筆數**：0　**工作量**：M　**元件**：dropdown（連帶檢查 pagination、navigation、select、auto-complete、input 的 select button）
 - **Cluster**：無 diff（報告只比關閉後的靜態 DOM）　**附錄**：無；缺口記在 `beyond-the-report.md`
