@@ -33,6 +33,7 @@ import {
 } from '@mezzanine-ui/ng/picker';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { alignToInput } from './align-to-input';
 
 /**
  * Popper bundle of the time range picker, mirroring the floating-ui options
@@ -148,6 +149,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
       <div
         mznPopper
         [anchor]="triggerElement()"
+        [middleware]="panelMiddleware()"
         [open]="true"
         [placement]="resolvedPopperPlacement()"
         [offsetOptions]="resolvedPopperOffsetOptions()"
@@ -301,6 +303,16 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     (): FormattedInputErrorMessages =>
       this.errorMessagesTo() ?? DEFAULT_ERROR_MESSAGES,
   );
+
+  /** The panel opens below the field, aligned to the focused input. */
+  protected readonly panelMiddleware = computed(() => [
+    alignToInput(this.focusedInput() ?? 'from', (side) => {
+      const [from, to] =
+        this.triggerRef()?.nativeElement.querySelectorAll('input') ?? [];
+
+      return side === 'to' ? to : from;
+    }),
+  ]);
 
   protected readonly resolvedPopperPlacement = computed(
     (): PopperPlacement => this.popperProps()?.placement ?? 'bottom-start',
