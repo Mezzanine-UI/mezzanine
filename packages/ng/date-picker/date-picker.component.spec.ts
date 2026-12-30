@@ -246,7 +246,13 @@ describe('MznDatePicker', () => {
         ?.textContent?.trim();
     }
 
-    it('should stay on the month the user turned to', () => {
+    /** The closed panel is only removed once it has faded out. */
+    const waitForPanelExit = async (): Promise<void> => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      fixture.detectChanges();
+    };
+
+    it('should stay on the month the user turned to', async () => {
       toggle();
       expect(monthLabel()).toBe('Jun');
       click('Go to next month');
@@ -254,13 +260,14 @@ describe('MznDatePicker', () => {
       expect(monthLabel()).toBe('Aug');
 
       toggle();
+      await waitForPanelExit();
       expect(monthLabel()).toBeUndefined();
       toggle();
 
       expect(monthLabel()).toBe('Aug');
     });
 
-    it('should stay on the view the user drilled down to', () => {
+    it('should stay on the view the user drilled down to', async () => {
       const el: HTMLElement = fixture.nativeElement;
 
       toggle();
@@ -268,15 +275,18 @@ describe('MznDatePicker', () => {
       expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
 
       toggle();
+      await waitForPanelExit();
+      expect(el.querySelector('[mznCalendarYears]')).toBeNull();
       toggle();
 
       expect(el.querySelector('[mznCalendarYears]')).toBeTruthy();
     });
 
-    it('should turn to the month of a value written while closed', () => {
+    it('should turn to the month of a value written while closed', async () => {
       toggle();
       click('Go to next month');
       toggle();
+      await waitForPanelExit();
 
       (
         fixture.debugElement.query(By.directive(MznDatePicker))

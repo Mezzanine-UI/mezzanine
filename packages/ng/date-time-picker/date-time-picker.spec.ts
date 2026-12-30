@@ -267,25 +267,34 @@ describe('MznDateTimePicker calendar view after closing and reopening (as React)
     fixture.destroy();
   });
 
-  it('should stay on the month the user turned to', () => {
+  /** The closed panel is only removed once it has faded out. */
+  const waitForPanelExit = async (): Promise<void> => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    fixture.detectChanges();
+  };
+
+  it('should stay on the month the user turned to', async () => {
     focus(0);
     expect(monthLabel()).toBe('Oct');
     click('Go to next month');
     expect(monthLabel()).toBe('Nov');
 
     focus(1);
+    await waitForPanelExit();
     expect(monthLabel()).toBeUndefined();
     focus(0);
 
     expect(monthLabel()).toBe('Nov');
   });
 
-  it('should stay on the view the user drilled down to', () => {
+  it('should stay on the view the user drilled down to', async () => {
     focus(0);
     click('Select year');
     expect(document.querySelector('[mznCalendarYears]')).toBeTruthy();
 
     focus(1);
+    await waitForPanelExit();
+    expect(document.querySelector('[mznCalendarYears]')).toBeNull();
     focus(0);
 
     expect(document.querySelector('[mznCalendarYears]')).toBeTruthy();

@@ -21,7 +21,10 @@ import {
 } from '@mezzanine-ui/core/calendar';
 import { pickerClasses, RangePickerValue } from '@mezzanine-ui/core/picker';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  createPanelPresence,
+  listenPickerEscapeClose,
+} from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
   type CalendarDayAnnotation,
@@ -41,6 +44,7 @@ import type {
 } from '@mezzanine-ui/ng/popper';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import { MznDateRangePickerCalendar } from './date-range-picker-calendar.component';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * Calendar bundle of the date range picker, mirroring the part of React
@@ -109,6 +113,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
     '[attr.disableOnNext]': 'null',
     '[attr.disableOnPrev]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.disabledYearSwitch]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.displayWeekDayLocale]': 'null',
@@ -168,11 +173,12 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
       (inputFromChanged)="onTriggerFromChange($event)"
       (inputToChanged)="onTriggerToChange($event)"
     ></div>
-    @if (isOpen()) {
+    @if (panel.mounted()) {
       <div
         mznDateRangePickerCalendar
         [anchor]="triggerElement()"
-        [open]="true"
+        [fadeProps]="panel.fadeProps()"
+        [open]="isOpen()"
         [referenceDate]="referenceRef()"
         [value]="calendarDisplayValue()"
         [mode]="mode()"
@@ -316,6 +322,21 @@ export class MznDateRangePicker
   /** 顯示格式。 */
   readonly format = input<string | undefined>(undefined);
 
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDateRangePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
+
   /** 是否全寬。 @default false */
   readonly fullWidth = input(false);
 
@@ -453,6 +474,8 @@ export class MznDateRangePicker
   private readonly triggerComponent = viewChild(MznRangePickerTrigger);
 
   readonly isOpen = signal(false);
+
+  protected readonly panel = createPanelPresence(this.isOpen, this.fadeProps);
 
   /**
    * 已 commit 的日期範圍（用於表單控制與 input 顯示）。

@@ -127,7 +127,13 @@ describe('MznMultipleDatePicker React-parity inputs and outputs', () => {
       fixture.detectChanges();
     };
 
-    it('stays on the month the user turned to', () => {
+    /** The closed panel is only removed once it has faded out. */
+    const waitForPanelExit = async (): Promise<void> => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      fixture.detectChanges();
+    };
+
+    it('stays on the month the user turned to', async () => {
       open();
 
       const initial = monthLabel();
@@ -140,13 +146,14 @@ describe('MznMultipleDatePicker React-parity inputs and outputs', () => {
       expect(turned).not.toBe(initial);
 
       cancel();
+      await waitForPanelExit();
       expect(monthLabel()).toBeUndefined();
       open();
 
       expect(monthLabel()).toBe(turned);
     });
 
-    it('stays on the view the user drilled down to', () => {
+    it('stays on the view the user drilled down to', async () => {
       const el: HTMLElement = fixture.nativeElement;
 
       open();
@@ -154,6 +161,8 @@ describe('MznMultipleDatePicker React-parity inputs and outputs', () => {
       expect(el.querySelector('[mznCalendarMonths]')).toBeTruthy();
 
       cancel();
+      await waitForPanelExit();
+      expect(el.querySelector('[mznCalendarMonths]')).toBeNull();
       open();
 
       expect(el.querySelector('[mznCalendarMonths]')).toBeTruthy();

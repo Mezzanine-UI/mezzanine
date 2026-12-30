@@ -73,7 +73,10 @@ describe('MznTimeRangePicker click-away', () => {
     (fixture.nativeElement.querySelector('#outside') as HTMLElement).click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.mzn-time-panel')).toBeNull();
+    // It fades out, and no longer reacts to clicks meanwhile.
+    expect(
+      fixture.nativeElement.querySelector('[inert] .mzn-time-panel'),
+    ).not.toBeNull();
     expect(fixture.componentInstance.toggles).toEqual([true, false]);
     expect(fixture.componentInstance.changes).toEqual([]);
 

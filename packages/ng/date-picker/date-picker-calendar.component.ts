@@ -7,6 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { CalendarMode, DateType } from '@mezzanine-ui/core/calendar';
+import { MznPickerPopper } from '@mezzanine-ui/ng/_internal';
 import {
   MznCalendar,
   type CalendarDayAnnotation,
@@ -14,11 +15,11 @@ import {
   type MznCalendarBoardProps,
   type MznCalendarFooterControlProps,
 } from '@mezzanine-ui/ng/calendar';
-import { MznPopper } from '@mezzanine-ui/ng/popper';
 import type {
   PopperOffsetOptions,
   PopperPlacement,
 } from '@mezzanine-ui/ng/popper';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * Calendar bundle of the date picker, mirroring React `calendarProps`.
@@ -83,6 +84,7 @@ export interface MznDatePickerCalendarProps {
   host: {
     '[attr.anchor]': 'null',
     '[attr.calendarProps]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.open]': 'null',
     '[attr.mode]': 'null',
     '[attr.referenceDate]': 'null',
@@ -106,16 +108,16 @@ export interface MznDatePickerCalendarProps {
     '[attr.renderAnnotations]': 'null',
   },
   standalone: true,
-  imports: [MznCalendar, MznPopper],
+  imports: [MznCalendar, MznPickerPopper],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      mznPopper
+      mznPickerPopper
       [anchor]="anchor()"
+      [fadeProps]="fadeProps()"
       [open]="open()"
       [placement]="popperPlacement()"
       [offsetOptions]="popperOffsetOptions()"
-      style="z-index: var(--mzn-z-index-popover)"
     >
       <div (mouseleave)="leave.emit()">
         <div
@@ -172,6 +174,21 @@ export class MznDatePickerCalendar {
   readonly calendarProps = input<MznDatePickerCalendarProps | undefined>(
     undefined,
   );
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDatePickerCalendar [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /**
    * 是否顯示日曆彈出層。

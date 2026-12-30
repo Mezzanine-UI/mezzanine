@@ -20,8 +20,10 @@ import {
 } from '@mezzanine-ui/core/calendar';
 import type { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import {
+  createPanelPresence,
   listenPickerEscapeClose,
   MznCalendarViewState,
+  MznPickerPopper,
 } from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
@@ -35,7 +37,6 @@ import {
   type MznCalendarFooterActionsProps,
 } from '@mezzanine-ui/ng/_internal';
 import {
-  MznPopper,
   type PopperOffsetOptions,
   type PopperPlacement,
 } from '@mezzanine-ui/ng/popper';
@@ -144,7 +145,7 @@ export interface MznMultipleDatePickerPopperProps {
   imports: [
     MznCalendar,
     MznCalendarFooterActions,
-    MznPopper,
+    MznPickerPopper,
     MznMultipleDatePickerTrigger,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -171,14 +172,14 @@ export interface MznMultipleDatePickerPopperProps {
       (suffixClicked)="toggleCalendar($event)"
       (tagClosed)="onTagClose($event)"
     ></div>
-    @if (isOpen()) {
+    @if (panel.mounted()) {
       <div
-        mznPopper
+        mznPickerPopper
         [anchor]="triggerElement()"
-        [open]="true"
+        [fadeProps]="panel.fadeProps()"
+        [open]="isOpen()"
         [placement]="resolvedPopperPlacement()"
         [offsetOptions]="resolvedPopperOffsetOptions()"
-        style="z-index: var(--mzn-z-index-popover)"
       >
         <div [class]="calendarHostClass">
           <div [class]="mainWithFooterClass">
@@ -410,6 +411,8 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   );
 
   readonly isOpen = signal(false);
+
+  protected readonly panel = createPanelPresence(this.isOpen);
 
   /**
    * 已提交（confirmed）的日期值，作為 CVA 的真實值。

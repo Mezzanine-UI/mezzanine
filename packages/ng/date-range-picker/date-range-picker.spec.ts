@@ -146,6 +146,13 @@ describe('MznDateRangePicker React-parity inputs and outputs', () => {
     const setOpen = async (open: boolean): Promise<void> => {
       host.picker().isOpen.set(open);
       await settle();
+
+      // The closed panel is only removed once it has faded out.
+      if (!open) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await settle();
+        expect(document.querySelector('[mznRangeCalendar]')).toBeNull();
+      }
     };
 
     const click = async (label: string): Promise<void> => {

@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CalendarMode, DateType } from '@mezzanine-ui/core/calendar';
+import { MznPickerPopper } from '@mezzanine-ui/ng/_internal';
 import {
   MznRangeCalendar,
   type CalendarDayAnnotation,
@@ -14,11 +15,8 @@ import {
   type MznCalendarFooterActionsProps,
   type MznRangeCalendarCalendarProps,
 } from '@mezzanine-ui/ng/calendar';
-import {
-  MznPopper,
-  PopperOffsetOptions,
-  PopperPlacement,
-} from '@mezzanine-ui/ng/popper';
+import { PopperOffsetOptions, PopperPlacement } from '@mezzanine-ui/ng/popper';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * 日期範圍選取日曆彈窗元件。
@@ -52,6 +50,7 @@ import {
     '[attr.actions]': 'null',
     '[attr.anchor]': 'null',
     '[attr.offsetOptions]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.open]': 'null',
     '[attr.placement]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
@@ -83,16 +82,16 @@ import {
     '[attr.value]': 'null',
   },
   standalone: true,
-  imports: [MznPopper, MznRangeCalendar],
+  imports: [MznPickerPopper, MznRangeCalendar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      mznPopper
+      mznPickerPopper
       [anchor]="anchor()"
+      [fadeProps]="fadeProps()"
       [open]="open()"
       [placement]="placement()"
       [offsetOptions]="offsetOptions()"
-      style="z-index: var(--mzn-z-index-popover)"
     >
       <div (mouseleave)="mouseLeave.emit()">
         <div
@@ -154,6 +153,21 @@ export class MznDateRangePickerCalendar {
    * @default { mainAxis: 4 }
    */
   readonly offsetOptions = input<PopperOffsetOptions>({ mainAxis: 4 });
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDateRangePickerCalendar [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /**
    * 是否顯示日曆面板。

@@ -22,6 +22,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
 import type { FormattedInputErrorMessages } from '@mezzanine-ui/ng/picker';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * Calendar bundle shared by both pickers, mirroring React `calendarProps`.
@@ -84,6 +85,7 @@ export type MznDateTimeRangePickerPanelToggleEvent =
     '[attr.disableOnPrev]': 'null',
     '[attr.disabled]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.disabledYearSwitch]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.error]': 'null',
@@ -153,6 +155,7 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [error]="error()"
       [formatDate]="formatDate()"
       [formatTime]="formatTime()"
+      [fadeProps]="fadeProps()"
       [fullWidth]="fullWidth()"
       [hideHour]="hideHour()"
       [hideMinute]="hideMinute()"
@@ -205,6 +208,7 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [error]="error()"
       [formatDate]="formatDate()"
       [formatTime]="formatTime()"
+      [fadeProps]="fadeProps()"
       [fullWidth]="fullWidth()"
       [hideHour]="hideHour()"
       [hideMinute]="hideMinute()"
@@ -246,6 +250,21 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
 
   /** 日期顯示格式。 */
   readonly formatDate = input<string | undefined>(undefined);
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDateTimeRangePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /** 時間顯示格式。 */
   readonly formatTime = input<string | undefined>(undefined);

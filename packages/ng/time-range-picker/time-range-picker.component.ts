@@ -11,17 +11,21 @@ import {
   output,
   signal,
   viewChild,
+  linkedSignal,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { DateType } from '@mezzanine-ui/core/calendar';
 import { RangePickerValue } from '@mezzanine-ui/core/picker';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import { ClockIcon } from '@mezzanine-ui/icons';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  createPanelPresence,
+  listenPickerEscapeClose,
+  MznPickerPopper,
+} from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import {
-  MznPopper,
   type PopperOffsetOptions,
   type PopperPlacement,
 } from '@mezzanine-ui/ng/popper';
@@ -34,6 +38,7 @@ import {
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import { alignToInput } from './align-to-input';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * Popper bundle of the time range picker, mirroring the floating-ui options
@@ -82,6 +87,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
     '[attr.readOnly]': 'null',
     '[attr.clearable]': 'null',
     '[attr.error]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.fullWidth]': 'null',
     '[attr.hideHour]': 'null',
     '[attr.hideMinute]': 'null',
@@ -104,7 +110,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
     '[attr.validateTo]': 'null',
   },
   standalone: true,
-  imports: [MznIcon, MznPopper, MznTimePanel, MznRangePickerTrigger],
+  imports: [MznIcon, MznPickerPopper, MznTimePanel, MznRangePickerTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideValueAccessor(MznTimeRangePicker)],
   template: `
@@ -145,19 +151,19 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
         (click)="togglePanel($event)"
       ></i>
     </div>
-    @if (focusedInput()) {
+    @if (panel.mounted()) {
       <div
-        mznPopper
+        mznPickerPopper
         [anchor]="triggerElement()"
         [middleware]="panelMiddleware()"
-        [open]="true"
+        [fadeProps]="panel.fadeProps()"
+        [open]="isOpen()"
         [placement]="resolvedPopperPlacement()"
         [offsetOptions]="resolvedPopperOffsetOptions()"
-        style="z-index: var(--mzn-z-index-popover)"
       >
         <div
           mznTimePanel
-          [value]="focusedInput() === 'from' ? pendingStart() : pendingEnd()"
+          [value]="panelValue()"
           [hideHour]="hideHour()"
           [hideMinute]="hideMinute()"
           [hideSecond]="hideSecond()"
@@ -179,6 +185,21 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
 
   readonly disabled = input(false);
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznTimeRangePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
+
   /**
    * Whether the picker is read-only. Left unset, the inputs carry no
    * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
@@ -289,6 +310,28 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
   protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   readonly focusedInput = signal<'from' | 'to' | null>(null);
+
+  /** The side the panel is for. Stays on it while the panel fades out. */
+  private readonly panelSide = linkedSignal<
+    'from' | 'to' | null,
+    'from' | 'to'
+  >({
+    source: this.focusedInput,
+    computation: (side, previous) => side ?? previous?.value ?? 'from',
+  });
+
+  protected readonly isOpen = computed(
+    (): boolean => this.focusedInput() !== null,
+  );
+
+  protected readonly panel = createPanelPresence(this.isOpen, this.fadeProps);
+
+  protected readonly panelValue = computed(() =>
+    this.panelSide() === 'from'
+      ? (this.pendingStart() ?? this.committedFrom())
+      : (this.pendingEnd() ?? this.committedTo()),
+  );
+
   private readonly committedFrom = signal<DateType | undefined>(undefined);
   private readonly committedTo = signal<DateType | undefined>(undefined);
   readonly pendingStart = signal<DateType | undefined>(undefined);
@@ -306,7 +349,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
 
   /** The panel opens below the field, aligned to the focused input. */
   protected readonly panelMiddleware = computed(() => [
-    alignToInput(this.focusedInput() ?? 'from', (side) => {
+    alignToInput(this.panelSide(), (side) => {
       const [from, to] =
         this.triggerRef()?.nativeElement.querySelectorAll('input') ?? [];
 
@@ -358,7 +401,7 @@ export class MznTimeRangePicker implements ControlValueAccessor, AfterViewInit {
     // Escape closes the popper and stays away from a surrounding Modal / Drawer.
     listenPickerEscapeClose({
       destroyRef: this.destroyRef,
-      isOpen: (): boolean => this.focusedInput() !== null,
+      isOpen: (): boolean => this.isOpen(),
       onClose: (): void => this.onCancel(),
     });
 
