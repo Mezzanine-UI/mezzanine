@@ -63,6 +63,38 @@ class TestLabelHostComponent {
   imports: [MznSelectionCard],
   template: `
     <label
+      mznSelectionCard
+      supportingText="Details"
+      text="With id"
+      [id]="id"
+    ></label>
+  `,
+})
+class TestLabelIdComponent {
+  id = 'plan-a';
+}
+
+@Component({
+  standalone: true,
+  imports: [MznSelectionCard],
+  template: `
+    <div
+      mznSelectionCard
+      supportingText="Details"
+      text="With id"
+      [id]="id"
+    ></div>
+  `,
+})
+class TestDivIdComponent {
+  id = 'plan-a';
+}
+
+@Component({
+  standalone: true,
+  imports: [MznSelectionCard],
+  template: `
+    <label
       for="consumer-target"
       mznSelectionCard
       selector="checkbox"
@@ -160,7 +192,7 @@ describe('MznSelectionCard', () => {
     expect(input).toBeTruthy();
   });
 
-  it('should apply selected class when checked', () => {
+  it('should leave the checked look to core, without a selected class', () => {
     const { fixture, host } = createFixture(TestHostComponent);
 
     host.checked = true;
@@ -170,7 +202,50 @@ describe('MznSelectionCard', () => {
 
     const el = fixture.nativeElement.querySelector('.mzn-selection-card');
 
-    expect(el.classList.contains('mzn-selection-card--selected')).toBe(true);
+    expect(el.querySelector('input').checked).toBe(true);
+    expect(el.classList).not.toContain('mzn-selection-card--selected');
+  });
+
+  it('should leave the focus look to core, without a focused class', () => {
+    const { fixture } = createFixture(TestHostComponent);
+    const el = fixture.nativeElement.querySelector('.mzn-selection-card');
+
+    el.querySelector('input').dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+
+    expect(el.classList).not.toContain('mzn-selection-card--focused');
+  });
+
+  describe('id', () => {
+    it.each([
+      ['label', TestLabelIdComponent],
+      ['div', TestDivIdComponent],
+    ])('should name the input, not the %s host', (_host, component) => {
+      const { fixture, host } = createFixture<{ id: string }>(component);
+      const hostEl = fixture.nativeElement.querySelector('[mznSelectionCard]');
+      const label = fixture.nativeElement.querySelector('label');
+      const input = hostEl.querySelector('input');
+
+      const expectIds = (id: string): void => {
+        expect(hostEl.hasAttribute('id')).toBe(false);
+        expect(input.id).toBe(id);
+        expect(label.htmlFor).toBe(id);
+        expect(input.getAttribute('aria-labelledby')).toBe(`${id}-text`);
+        expect(input.getAttribute('aria-describedby')).toBe(
+          `${id}-supporting-text`,
+        );
+        expect(hostEl.querySelector(`#${id}-text`)).not.toBeNull();
+        expect(hostEl.querySelector(`#${id}-supporting-text`)).not.toBeNull();
+      };
+
+      expectIds('plan-a');
+
+      host.id = 'plan-b';
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expectIds('plan-b');
+    });
   });
 
   it('should apply disabled class', () => {

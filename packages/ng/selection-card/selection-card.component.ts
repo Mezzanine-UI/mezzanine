@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -55,6 +56,8 @@ let selectionCardAutoIdCounter = 0;
     '[attr.defaultChecked]': 'null',
     '[attr.direction]': 'null',
     '[attr.disabled]': 'null',
+    // The input carries the id, as in React; the host must not repeat it.
+    '[attr.id]': 'null',
     '[attr.image]': 'null',
     '[attr.imageObjectFit]': 'null',
     '[attr.name]': 'null',
@@ -81,7 +84,7 @@ let selectionCardAutoIdCounter = 0;
     } @else {
       <label
         [attr.aria-disabled]="disabled() ? true : null"
-        [attr.for]="inputId"
+        [attr.for]="inputId()"
         [class]="hostClasses()"
         (click)="onClick.emit($event)"
       >
@@ -114,7 +117,7 @@ let selectionCardAutoIdCounter = 0;
             color="text-neutral-solid"
             display="block"
             [ellipsis]="true"
-            [attr.id]="textId"
+            [attr.id]="textId()"
             [class]="textClass"
             [style.max-width]="textMaxWidth()"
             >{{ text() }}</p
@@ -127,7 +130,7 @@ let selectionCardAutoIdCounter = 0;
               color="text-neutral"
               display="block"
               [ellipsis]="true"
-              [attr.id]="supportingTextId"
+              [attr.id]="supportingTextId()"
               [class]="supportingTextClass"
               [style.max-width]="supportingTextMaxWidth()"
               >{{ supportingText() }}</span
@@ -140,10 +143,10 @@ let selectionCardAutoIdCounter = 0;
           [attr.aria-checked]="
             checked() !== undefined ? resolvedChecked() : null
           "
-          [attr.aria-describedby]="supportingText() ? supportingTextId : null"
-          [attr.aria-labelledby]="textId"
+          [attr.aria-describedby]="supportingText() ? supportingTextId() : null"
+          [attr.aria-labelledby]="textId()"
           [attr.checked]="initialCheckedAttr()"
-          [id]="inputId"
+          [id]="inputId()"
           [type]="selector()"
           [class]="inputClass"
           [checked]="resolvedChecked()"
@@ -151,8 +154,7 @@ let selectionCardAutoIdCounter = 0;
           [attr.name]="name() ?? null"
           [value]="value()"
           (change)="onInputChange($event)"
-          (focus)="onFocus()"
-          (blur)="onBlur()"
+          (focus)="onTouched()"
         />
       }
     </ng-template>
@@ -171,20 +173,35 @@ export class MznSelectionCard
   protected readonly hostIsLabel =
     this.hostElRef.nativeElement.tagName === 'LABEL';
 
-  /** Mirrors React's `useId()`-based ids: input, then `-text` / `-supporting-text`. */
-  protected readonly inputId = `mzn-selection-card-${++selectionCardAutoIdCounter}`;
-  protected readonly textId = `${this.inputId}-text`;
-  protected readonly supportingTextId = `${this.inputId}-supporting-text`;
+  private readonly generatedId = `mzn-selection-card-${++selectionCardAutoIdCounter}`;
+
+  /** The ids React derives from `id ?? useId()`: input, then `-text` / `-supporting-text`. */
+  protected readonly inputId = computed(
+    (): string => this.id() ?? this.generatedId,
+  );
+  protected readonly textId = computed((): string => `${this.inputId()}-text`);
+  protected readonly supportingTextId = computed(
+    (): string => `${this.inputId()}-supporting-text`,
+  );
 
   constructor() {
-    // A `<label>` host is the card, pointed at its input like React's
-    // `htmlFor`. A `for` the consumer already wrote on the host is kept.
-    const host = this.hostElRef.nativeElement;
+    if (this.hostIsLabel) {
+      const host = this.hostElRef.nativeElement;
+      let appliedFor: string | null = null;
 
-    if (this.hostIsLabel && !host.hasAttribute('for')) {
-      host.setAttribute('for', this.inputId);
+      // A `<label>` host is the card, pointed at its input like React's
+      // `htmlFor`. A `for` the consumer wrote on the host is kept.
+      effect(() => {
+        const inputId = this.inputId();
+
+        if (host.getAttribute('for') !== appliedFor) return;
+
+        host.setAttribute('for', inputId);
+        appliedFor = inputId;
+      });
     }
   }
+
   private radioGroupHandler: ((e: Event) => void) | null = null;
 
   /** 是否勾選（受控模式，持續覆寫內部狀態）。 */
@@ -204,6 +221,12 @@ export class MznSelectionCard
 
   /** 是否禁用。 */
   readonly disabled = input(false);
+
+  /**
+   * The id of the input element. The ids of the two texts and the label's
+   * `for` follow it. Generated when not set.
+   */
+  readonly id = input<string>();
 
   /** 圖片 URL。 */
   readonly image = input<string>();
@@ -250,7 +273,6 @@ export class MznSelectionCard
    * does it. `undefined` until the template first reads it.
    */
   private latchedCheckedAttr: '' | null | undefined;
-  private readonly focused = signal(false);
 
   protected readonly resolvedChecked = computed(
     (): boolean => this.checked() ?? this.internalChecked(),
@@ -264,8 +286,6 @@ export class MznSelectionCard
     clsx(classes.host, classes.direction(this.direction()), {
       [classes.disabled]: this.disabled(),
       [classes.readonly]: this.readonly(),
-      [classes.selected]: this.resolvedChecked(),
-      [classes.focused]: this.focused(),
     }),
   );
 
@@ -280,7 +300,7 @@ export class MznSelectionCard
 
   // CVA
   private onChange: (value: boolean) => void = () => {};
-  private onTouched: () => void = () => {};
+  protected onTouched: () => void = () => {};
 
   writeValue(value: boolean): void {
     this.internalChecked.set(!!value);
@@ -366,14 +386,5 @@ export class MznSelectionCard
 
     this.internalChecked.set(target.checked);
     this.onChange(target.checked);
-  }
-
-  protected onFocus(): void {
-    this.focused.set(true);
-    this.onTouched();
-  }
-
-  protected onBlur(): void {
-    this.focused.set(false);
   }
 }
