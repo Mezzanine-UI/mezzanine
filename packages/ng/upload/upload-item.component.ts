@@ -3,11 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
+  inject,
   input,
   output,
   signal,
+  TemplateRef,
+  untracked,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import {
   uploadItemClasses as classes,
@@ -39,6 +44,7 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
  * 根據 `status` 渲染三種狀態：`loading`（旋轉圖 + 取消）、`done`（下載）、`error`（重試）。
  * 檔案結束（`done` / `error`）時額外顯示刪除按鈕。`type` 為 `'thumbnail'` 時以縮圖呈現，
  * 圖片檔案會內嵌 `MznUploadPictureCard` 作為縮圖。
+ * The error message is rendered as the next sibling of the host, not inside it.
  *
  * @example
  * ```html
@@ -75,15 +81,6 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
     // static `id="..."` from staying on the host as well.
     '[attr.id]': 'null',
   },
-  // React renders error-message as a sibling of the `.mzn-upload-item`
-  // host (Fragment) so it takes full width with margin-top. Angular's
-  // attribute selector forces it into the host which is flex-nowrap;
-  // switch to wrap and give error-message a full row when in error
-  // state. See DEVIATIONS.md upload entry.
-  styles: [
-    ':host(.mzn-upload-item--error) { flex-wrap: wrap; } ' +
-      ':host(.mzn-upload-item--error) .mzn-upload-item__error-message { flex-basis: 100%; }',
-  ],
   template: `
     <div
       [class]="containerClass"
@@ -179,7 +176,7 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
         ></i>
       </div>
     }
-    @if (status() === 'error' && errorMessage()) {
+    <ng-template #errorMessageTemplate>
       <div [class]="errorMessageClass">
         <i
           mznIcon
@@ -188,15 +185,15 @@ import { MznUploadPictureCard } from './upload-picture-card.component';
           [size]="14"
           color="error"
         ></i>
-        <p
+        <span
           mznTypography
           color="text-error"
           variant="caption"
           [class]="errorMessageTextClass"
-          >{{ errorMessage() }}</p
+          >{{ errorMessage() }}</span
         >
       </div>
-    }
+    </ng-template>
   `,
 })
 export class MznUploadItem implements AfterViewChecked {
@@ -294,6 +291,14 @@ export class MznUploadItem implements AfterViewChecked {
   private readonly _nameEl =
     viewChild<ElementRef<HTMLParagraphElement>>('nameEl');
 
+  private readonly errorMessageTemplate = viewChild.required<
+    TemplateRef<unknown>
+  >('errorMessageTemplate');
+
+  private readonly hasErrorMessage = computed(
+    (): boolean => this.status() === 'error' && !!this.errorMessage(),
+  );
+
   private readonly _isTruncated = signal(false);
 
   protected readonly resolvedIsImage = computed((): boolean =>
@@ -370,6 +375,23 @@ export class MznUploadItem implements AfterViewChecked {
       [classes.singleLineContent]: this.shouldSingleLineCenter(),
     }),
   );
+
+  constructor() {
+    const viewContainerRef = inject(ViewContainerRef);
+
+    // React renders the message after the item, not inside it. The container
+    // of the host keeps the two together when a list is reordered.
+    effect(() => {
+      const template = this.errorMessageTemplate();
+      const visible = this.hasErrorMessage();
+
+      untracked(() => {
+        viewContainerRef.clear();
+
+        if (visible) viewContainerRef.createEmbeddedView(template);
+      });
+    });
+  }
 
   ngAfterViewChecked(): void {
     const el = this._nameEl()?.nativeElement;

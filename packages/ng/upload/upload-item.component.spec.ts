@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadItemStatus } from '@mezzanine-ui/core/upload';
 import { MznUploadItem } from './upload-item.component';
 
@@ -37,6 +37,31 @@ function render(status: UploadItemStatus): HTMLElement {
 class IdHostComponent {
   file = new File(['a'], 'document.pdf', { type: 'application/pdf' });
   id: string | undefined = 'file-1';
+}
+
+@Component({
+  standalone: true,
+  imports: [MznUploadItem],
+  template: `
+    @for (item of items(); track item.id) {
+      <div
+        mznUploadItem
+        [errorMessage]="item.message"
+        [file]="file"
+        [status]="item.status"
+      ></div>
+    }
+  `,
+})
+class ErrorListHostComponent {
+  readonly file = new File(['a'], 'document.pdf', { type: 'application/pdf' });
+  readonly items = signal<
+    { id: string; message?: string; status: UploadItemStatus }[]
+  >([
+    { id: 'a', message: 'Error A', status: 'error' },
+    { id: 'b', status: 'done' },
+    { id: 'c', message: 'Error C', status: 'error' },
+  ]);
 }
 
 describe('MznUploadItem', () => {
@@ -109,5 +134,70 @@ describe('MznUploadItem', () => {
     ) as HTMLElement | null;
 
     expect(trash?.style.getPropertyValue('--mzn-icon-cursor')).toBe('pointer');
+  });
+
+  // React renders the message after the item, in the same fragment.
+  describe('error message', () => {
+    let fixture: ComponentFixture<ErrorListHostComponent>;
+
+    const layout = (): string[] =>
+      Array.from((fixture.nativeElement as HTMLElement).children, (el) =>
+        el.hasAttribute('mznUploadItem')
+          ? 'item'
+          : (el.textContent?.trim() ?? ''),
+      );
+    const update = (
+      change: (
+        items: ReturnType<ErrorListHostComponent['items']>,
+      ) => ReturnType<ErrorListHostComponent['items']>,
+    ): void => {
+      fixture.componentInstance.items.update(change);
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(ErrorListHostComponent);
+      fixture.detectChanges();
+    });
+
+    it('should follow the item it belongs to', () => {
+      expect(layout()).toEqual(['item', 'Error A', 'item', 'item', 'Error C']);
+
+      const message =
+        fixture.nativeElement.querySelector(
+          '[mznUploadItem]',
+        ).nextElementSibling;
+
+      expect(message.className).toBe('mzn-upload-item__error-message');
+      expect(
+        message.querySelector('.mzn-upload-item__error-message-text').tagName,
+      ).toBe('SPAN');
+    });
+
+    it('should follow the status and the message', () => {
+      update((items) => [
+        { ...items[0], status: 'done' },
+        { ...items[1], message: 'Error B', status: 'error' },
+        { ...items[2], message: 'Changed' },
+      ]);
+      expect(layout()).toEqual(['item', 'item', 'Error B', 'item', 'Changed']);
+
+      update((items) => items.map((item) => ({ ...item, message: undefined })));
+      expect(layout()).toEqual(['item', 'item', 'item']);
+    });
+
+    it('should stay with its item when the list changes', () => {
+      update((items) => [...items].reverse());
+      expect(layout()).toEqual(['item', 'Error C', 'item', 'item', 'Error A']);
+
+      update((items) => [
+        { id: 'd', message: 'Error D', status: 'error' },
+        ...items.slice(1),
+      ]);
+      expect(layout()).toEqual(['item', 'Error D', 'item', 'item', 'Error A']);
+
+      update(() => []);
+      expect(layout()).toEqual([]);
+    });
   });
 });
