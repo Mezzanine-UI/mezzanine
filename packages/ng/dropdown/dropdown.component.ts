@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,6 +8,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -284,6 +286,7 @@ export class MznDropdown {
   private readonly clickAway = inject(ClickAwayService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
+  private readonly injector = inject(Injector);
 
   /** 取消按鈕文字，需搭配 showDropdownActions。 */
   readonly actionCancelText = input<string>();
@@ -545,8 +548,12 @@ export class MznDropdown {
   readonly opened = output<void>();
 
   /**
-   * 開閉狀態統一事件,切換時 emit `true` / `false`。對齊 React
-   * `Dropdown.tsx:162` 的 `onVisibilityChange`（去 `on` 前綴）。
+   * Emits `true` once the list has opened and `false` once it has closed.
+   * Mirrors React `onVisibilityChange`.
+   *
+   * ArrowDown and ArrowUp on the trigger of a closed list also emit `true`,
+   * there as a request: set `open` to `true` to grant it. The opening that
+   * follows is not reported again; use `(opened)` to run code once it is open.
    */
   readonly visibilityChange = output<boolean>();
 
@@ -755,18 +762,34 @@ export class MznDropdown {
    */
   private lastOpen = this.open();
 
+  /** Set from an arrow key's request to open until the next render. */
+  private openRequested = false;
+
   constructor() {
-    // Opening an inline dropdown renders its header anew inside the list, so
-    // the focus moves to the new input. One that starts open takes no focus.
+    // An inline dropdown moves its header into the list as it opens and out as
+    // it closes, which drops the focus. A button that had it gets it back, and
+    // opening focuses a text input. One that starts open takes no focus.
     let wasOpen: boolean | null = null;
 
     effect(() => {
       const isOpen = this.open();
-      const hasOpened = wasOpen === false && isOpen;
+      const hasChanged = wasOpen !== null && wasOpen !== isOpen;
 
       wasOpen = isOpen;
 
-      if (this.isInline() && hasOpened) {
+      if (!this.isInline() || !hasChanged) return;
+
+      const trigger = this.inlineTrigger();
+
+      if (trigger?.tagName === 'BUTTON') {
+        if (document.activeElement === trigger) {
+          queueMicrotask(() => trigger.focus());
+        }
+
+        return;
+      }
+
+      if (isOpen) {
         queueMicrotask(() => {
           const hostEl = this.hostElRef.nativeElement;
           const focusable = hostEl.querySelector(
@@ -828,15 +851,9 @@ export class MznDropdown {
       const controls = this.resolvedListboxId();
 
       queueMicrotask(() => {
-        const host = this.hostElRef.nativeElement;
-        const header = host.querySelector('[mznDropdownHeader]');
+        const trigger = this.inlineTrigger();
 
-        const trigger =
-          header?.querySelector('.mzn-text-field') ??
-          header?.firstElementChild ??
-          null;
-
-        if (!(trigger instanceof HTMLElement)) return;
+        if (!trigger) return;
 
         // A consumer whose input is the combobox owns the ARIA, as above.
         if (trigger.querySelector('[role="combobox"]')) return;
@@ -867,7 +884,11 @@ export class MznDropdown {
       if (isOpen === this.lastOpen) return;
 
       this.lastOpen = isOpen;
-      this.visibilityChange.emit(isOpen);
+
+      // The arrow key that asked for this opening has already reported it.
+      if (!(isOpen && this.openRequested)) this.visibilityChange.emit(isOpen);
+
+      this.openRequested = false;
 
       if (isOpen) {
         this.opened.emit();
@@ -915,10 +936,8 @@ export class MznDropdown {
     // Outside 模式 keyboard forwarding:popper 渲染的 list 不在 trigger 的
     // DOM 樹裡,但使用者的 focus 通常停留在 trigger,因此把 anchor 的 keydown
     // 轉發到 host keyboard handler,讓 wrappers(MznAutocomplete、MznSelect)
-    // 不需要各自重寫 nav 邏輯。
+    // 不需要各自重寫 nav 邏輯。關閉時也要轉發,方向鍵才能請求開啟。
     effect((onCleanup) => {
-      if (!this.open()) return;
-
       const anchorRaw = this.anchor();
       const anchorEl =
         anchorRaw instanceof ElementRef ? anchorRaw.nativeElement : anchorRaw;
@@ -950,6 +969,41 @@ export class MznDropdown {
     }
   }
 
+  /** The trigger projected into `[mznDropdownHeader]`. */
+  private inlineTrigger(): HTMLElement | null {
+    const header = this.hostElRef.nativeElement.querySelector(
+      '[mznDropdownHeader]',
+    );
+
+    // The header is the trigger itself when it is a button.
+    const trigger =
+      header?.tagName === 'BUTTON'
+        ? header
+        : (header?.querySelector('.mzn-text-field') ??
+          header?.firstElementChild);
+
+    return trigger instanceof HTMLElement ? trigger : null;
+  }
+
+  /** Asks the parent to open the list, unless it controls `activeIndex`. */
+  private requestOpen(event: KeyboardEvent): void {
+    if (this.activeIndex() !== null) return;
+
+    event.preventDefault();
+    this.openRequested = true;
+    this.visibilityChange.emit(true);
+    // A parent that opens the list does so by the next render. Later openings
+    // have another cause and are reported as usual.
+    afterNextRender(
+      {
+        read: () => {
+          this.openRequested = false;
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected onItemSelected(option: DropdownOption): void {
     this.select.emit(option);
 
@@ -960,16 +1014,22 @@ export class MznDropdown {
 
   /**
    * 內建鍵盤導覽:對齊 React `Dropdown.tsx:689-757` 的 handleBuiltinKeyDown。
-   * 僅在 `open()` 時處理。tree 模式目前交由 MznDropdownItem 內部處理。
+   * 關閉時只處理方向鍵(請求開啟)。tree 模式目前交由 MznDropdownItem 內部處理。
    */
   protected onHostKeyDown(event: KeyboardEvent): void {
-    if (isImeComposing(event) || !this.open() || this.disabled()) return;
+    if (isImeComposing(event) || this.disabled()) return;
 
     // 若有外層 wrapper(如 MznAutocomplete)在同一事件上已呼叫
     // `event.preventDefault()` 表示它已消化掉此 key,MznDropdown 不重複處理。
     if (event.defaultPrevented) return;
 
     const key = event.key;
+
+    if (!this.open()) {
+      if (key === 'ArrowDown' || key === 'ArrowUp') this.requestOpen(event);
+
+      return;
+    }
 
     // Escape closes the list whatever it shows, so it is handled before the
     // tree / empty-list early returns below: only the navigation keys need

@@ -319,6 +319,7 @@ export interface DropdownFlatTreeNode {
       [style.width]="resolvedCustomWidth()"
       role="listbox"
       [tabIndex]="-1"
+      (mousedown)="onListMouseDown($event)"
       (select)="$event.stopPropagation()"
     >
       @if (headerContent(); as tpl) {
@@ -942,6 +943,16 @@ export class MznDropdownItem {
 
   protected onViewportReady(viewport: HTMLElement): void {
     this.wasAtBottom = this.isAtBottom(viewport);
+  }
+
+  /**
+   * Keeps the focus on the trigger while an option is pressed. The header is
+   * left alone because it can hold an input.
+   */
+  protected onListMouseDown(event: MouseEvent): void {
+    if (this.headerRef()?.nativeElement.contains(event.target as Node)) return;
+
+    event.preventDefault();
   }
 
   protected onListScroll(target: HTMLElement): void {

@@ -160,6 +160,7 @@ export const Playground: Story = {
         [value]="value"
         (select)="onSelect($event)"
         (close)="open = false"
+        (visibilityChange)="open = $event"
       >
         <button
           #anchor
@@ -239,6 +240,7 @@ export const AutoCompleteExample: Story = {
             [value]="selectedId()"
             (select)="onSelect($event)"
             (close)="open.set(false)"
+            (visibilityChange)="open.set($event)"
           >
             <div mznDropdownHeader>
               <div mznTextField (click)="open.set(!open())">
@@ -317,6 +319,7 @@ export const Inside: Story = {
       [value]="value()"
       (select)="onSelect($event)"
       (close)="open.set(false)"
+      (visibilityChange)="open.set($event)"
     >
       <button
         #anchor
@@ -478,6 +481,7 @@ export const PlacementExample: Story = {
       [value]="value()"
       (select)="onSelect($event)"
       (close)="open.set(false)"
+      (visibilityChange)="open.set($event)"
     >
       <button #anchor mznButton variant="base-primary" (click)="toggle()">
         {{ selectedLabel() }}
@@ -539,6 +543,7 @@ export const ControlledVisibility: Story = {
         placement="right-start"
         (select)="onSelect($event)"
         (close)="open.set(false)"
+        (visibilityChange)="open.set($event)"
         (reachBottom)="loadMore()"
       >
         <button #anchor mznButton variant="base-primary" (click)="toggle()">
