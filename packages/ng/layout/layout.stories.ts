@@ -31,9 +31,7 @@ import { MznFloatingButton } from '../floating-button/floating-button.component'
         [activatedPath]="activatedPath()"
         (optionClick)="onOptionClick($event)"
       >
-        <header mznNavigationHeader>
-          <span title>Mezzanine</span>
-        </header>
+        <header mznNavigationHeader title="Mezzanine"></header>
         <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
         <li
           mznNavigationOption
@@ -113,9 +111,7 @@ class LayoutPlaygroundComponent {
         [activatedPath]="activatedPath()"
         (optionClick)="onOptionClick($event)"
       >
-        <header mznNavigationHeader>
-          <span title>Mezzanine</span>
-        </header>
+        <header mznNavigationHeader title="Mezzanine"></header>
         <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
         <li
           mznNavigationOption
@@ -200,9 +196,7 @@ class LayoutDualPanelsComponent {
         [activatedPath]="activatedPath()"
         (optionClick)="onOptionClick($event)"
       >
-        <header mznNavigationHeader>
-          <span title>Mezzanine</span>
-        </header>
+        <header mznNavigationHeader title="Mezzanine"></header>
         <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
         <li
           mznNavigationOption
@@ -286,9 +280,7 @@ class LayoutNarrowViewportComponent {
   template: `
     <div mznLayout>
       <nav mznNavigation [activatedPath]="activatedPath">
-        <header mznNavigationHeader>
-          <span title>Mezzanine</span>
-        </header>
+        <header mznNavigationHeader title="Mezzanine"></header>
         <li mznNavigationOption [icon]="HomeIcon" title="首頁"></li>
         <li mznNavigationOption [icon]="UserIcon" title="會員管理"></li>
         <footer mznNavigationFooter></footer>
