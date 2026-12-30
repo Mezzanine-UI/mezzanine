@@ -492,3 +492,77 @@ describe('<MznFormattedInput />', () => {
     });
   });
 });
+
+describe('MznFormattedInput read-only', () => {
+  const mountReadOnly = (readOnly: boolean) => {
+    const onChange = vi.fn();
+    const onPasteIsoValue = vi.fn();
+    const wrapper = mountInput({
+      onChange,
+      onPasteIsoValue,
+      readOnly,
+      validate: () => false,
+      value: '2026-05-15',
+    });
+
+    return {
+      element: input(wrapper).element as HTMLInputElement,
+      onChange,
+      onPasteIsoValue,
+      wrapper,
+    };
+  };
+
+  it('should make the native input read-only', () => {
+    expect(mountReadOnly(true).element.readOnly).toBe(true);
+  });
+
+  it('should ignore digits and Backspace', async () => {
+    const { element, onChange, wrapper } = mountReadOnly(true);
+
+    await typeDigit(wrapper, '2', 0);
+    element.setSelectionRange(10, 10);
+    await input(wrapper).trigger('keydown', { key: 'Backspace' });
+
+    expect(element.value).toBe('2026-05-15');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['20200102', '2020-01-02T00:00:00.000Z'])(
+    'should ignore pasting %j',
+    async (text) => {
+      const { element, onChange, onPasteIsoValue } = mountReadOnly(true);
+
+      element.dispatchEvent(
+        Object.assign(new Event('paste', { bubbles: true }), {
+          clipboardData: { getData: () => text },
+        }),
+      );
+      await nextTick();
+
+      expect(element.value).toBe('2026-05-15');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onPasteIsoValue).not.toHaveBeenCalled();
+    },
+  );
+
+  it('should keep a value that fails validation when it loses focus', async () => {
+    const { element, onChange, wrapper } = mountReadOnly(true);
+
+    await input(wrapper).trigger('focus');
+    await input(wrapper).trigger('blur');
+
+    expect(element.value).toBe('2026-05-15');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should still clear that value when it is not read-only', async () => {
+    const { element, onChange, wrapper } = mountReadOnly(false);
+
+    await input(wrapper).trigger('focus');
+    await input(wrapper).trigger('blur');
+
+    expect(element.value).toBe('');
+    expect(onChange).toHaveBeenCalledWith('', '');
+  });
+});

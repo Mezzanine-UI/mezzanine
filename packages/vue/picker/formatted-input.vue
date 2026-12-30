@@ -45,6 +45,7 @@ const props = withDefaults(defineProps<FormattedInputProps>(), {
   errorMessages: undefined,
   hoverValue: undefined,
   placeholder: undefined,
+  readOnly: undefined,
   validate: undefined,
   value: undefined,
 });
@@ -75,6 +76,7 @@ const {
   onChange: (formattedValue, rawDigits) =>
     emit('change', formattedValue, rawDigits),
   onPasteIsoValue: (isoValue) => emit('pasteIsoValue', isoValue),
+  readOnly: () => props.readOnly,
   validate: (isoDate) => props.validate?.(isoDate) ?? true,
   value: () => props.value,
 });
@@ -176,6 +178,7 @@ const displayClass = classes.formattedInputDisplay;
       v-bind="forwardedAttrs"
       :class="inputClasses"
       :placeholder="placeholder"
+      :readonly="readOnly"
       type="text"
       :value="inputValue"
       @blur="handleBlur"

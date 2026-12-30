@@ -340,3 +340,76 @@ describe('<FormattedInput /> non-digit keys', () => {
     expect(fireEvent.keyDown(input, { ctrlKey: true, key: 'a' })).toBe(true);
   });
 });
+
+describe('<FormattedInput /> read-only', () => {
+  afterEach(cleanup);
+
+  const renderReadOnly = (readOnly: boolean) => {
+    const onChange = jest.fn();
+    const onPasteIsoValue = jest.fn();
+    const { container } = render(
+      <CalendarConfigProvider methods={CalendarMethodsMoment}>
+        <FormattedInput
+          format="YYYY-MM-DD"
+          onChange={onChange}
+          onPasteIsoValue={onPasteIsoValue}
+          readOnly={readOnly}
+          validate={() => false}
+          value="2026-05-15"
+        />
+      </CalendarConfigProvider>,
+    );
+    const input = container.querySelector('input') as HTMLInputElement;
+
+    return { input, onChange, onPasteIsoValue };
+  };
+
+  it('should make the native input read-only', () => {
+    expect(renderReadOnly(true).input.readOnly).toBe(true);
+  });
+
+  it('should ignore digits and Backspace', async () => {
+    const { input, onChange } = renderReadOnly(true);
+
+    placeCursor(input, 0);
+    await typeKeys(input, '2');
+    input.setSelectionRange(10, 10);
+    fireEvent.keyDown(input, { key: 'Backspace' });
+
+    expect(input.value).toBe('2026-05-15');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['20200102', '2020-01-02T00:00:00.000Z'])(
+    'should ignore pasting %p',
+    (text) => {
+      const { input, onChange, onPasteIsoValue } = renderReadOnly(true);
+
+      fireEvent.paste(input, { clipboardData: { getData: () => text } });
+
+      expect(input.value).toBe('2026-05-15');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onPasteIsoValue).not.toHaveBeenCalled();
+    },
+  );
+
+  it('should keep a value that fails validation when it loses focus', () => {
+    const { input, onChange } = renderReadOnly(true);
+
+    placeCursor(input, 0);
+    fireEvent.blur(input);
+
+    expect(input.value).toBe('2026-05-15');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should still clear that value when it is not read-only', () => {
+    const { input, onChange } = renderReadOnly(false);
+
+    placeCursor(input, 0);
+    fireEvent.blur(input);
+
+    expect(input.value).toBe('');
+    expect(onChange).toHaveBeenCalledWith('', '');
+  });
+});

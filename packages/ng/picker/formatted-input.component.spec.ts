@@ -400,3 +400,109 @@ describe('MznFormattedInput non-digit keys', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznFormattedInput],
+  template: `
+    <div
+      mznFormattedInput
+      format="YYYY-MM-DD"
+      value="2026-05-15"
+      [readOnly]="readOnly()"
+      [validate]="reject"
+      (pasteIsoValue)="events.push('paste')"
+      (valueChanged)="events.push('change')"
+      (valueCleared)="events.push('clear')"
+    ></div>
+  `,
+})
+class ReadOnlyHostComponent {
+  readonly events: string[] = [];
+  readonly readOnly = signal(true);
+  readonly reject = (): boolean => false;
+}
+
+describe('MznFormattedInput read-only (as React)', () => {
+  const setupReadOnly = (
+    readOnly: boolean,
+  ): {
+    el: HTMLInputElement;
+    events: string[];
+    fire: (event: Event) => void;
+  } => {
+    TestBed.configureTestingModule({
+      imports: [ReadOnlyHostComponent],
+      providers: [
+        {
+          provide: MZN_CALENDAR_CONFIG,
+          useValue: createCalendarConfig(CalendarMethodsMoment),
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(ReadOnlyHostComponent);
+
+    fixture.componentInstance.readOnly.set(readOnly);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    return {
+      el,
+      events: fixture.componentInstance.events,
+      fire: (event): void => {
+        el.dispatchEvent(event);
+        fixture.detectChanges();
+      },
+    };
+  };
+
+  it('should ignore digits and Backspace', () => {
+    const { el, events, fire } = setupReadOnly(true);
+
+    el.setSelectionRange(0, 0);
+    fire(new KeyboardEvent('keydown', { key: '2' }));
+    el.setSelectionRange(10, 10);
+    fire(new KeyboardEvent('keydown', { key: 'Backspace' }));
+
+    expect(el.value).toBe('2026-05-15');
+    expect(events).toEqual([]);
+  });
+
+  it.each(['20200102', '2020-01-02T00:00:00.000Z'])(
+    'should ignore pasting %j',
+    (text) => {
+      const { el, events, fire } = setupReadOnly(true);
+
+      fire(
+        Object.assign(new Event('paste'), {
+          clipboardData: { getData: () => text },
+        }),
+      );
+
+      expect(el.value).toBe('2026-05-15');
+      expect(events).toEqual([]);
+    },
+  );
+
+  it('should keep a value that fails validation when it loses focus', () => {
+    const { el, events, fire } = setupReadOnly(true);
+
+    fire(new FocusEvent('focus'));
+    fire(new FocusEvent('blur'));
+
+    expect(el.value).toBe('2026-05-15');
+    expect(events).toEqual([]);
+  });
+
+  it('should still clear that value when it is not read-only', () => {
+    const { el, events, fire } = setupReadOnly(false);
+
+    fire(new FocusEvent('focus'));
+    fire(new FocusEvent('blur'));
+
+    expect(el.value).toBe('');
+    expect(events).toEqual(['clear']);
+  });
+});

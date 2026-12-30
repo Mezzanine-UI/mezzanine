@@ -46,6 +46,12 @@ export interface UseDateInputFormatterProps {
    */
   onPasteIsoValue?: (isoValue: string) => void;
   /**
+   * Whether the value is read-only. Typing, Backspace, pasting and the
+   * validation on blur then leave the value alone.
+   * @default false
+   */
+  readOnly?: MaybeRefOrGetter<boolean | undefined>;
+  /**
    * Custom validation function. Return true if valid, false to clear the value.
    * Called after format validation passes.
    */
@@ -107,6 +113,7 @@ export function useDateInputFormatter(
     onChange,
     onFocus: onFocusProp,
     onPasteIsoValue,
+    readOnly,
     validate,
     value: externalValue,
   } = props;
@@ -221,6 +228,8 @@ export function useDateInputFormatter(
     focused.value = false;
     onBlurProp?.(event);
 
+    if (toValue(readOnly)) return;
+
     const templateValue = getTemplateWithoutBrackets(currentFormat());
 
     // If value is incomplete, clear it and notify parent
@@ -271,6 +280,8 @@ export function useDateInputFormatter(
 
       return;
     }
+
+    if (toValue(readOnly)) return;
 
     // Backspace
     if (key === 'Backspace') {
@@ -515,6 +526,8 @@ export function useDateInputFormatter(
 
   function handlePaste(event: ClipboardEvent): void {
     event.preventDefault();
+
+    if (toValue(readOnly)) return;
 
     const pasteData = event.clipboardData?.getData('Text') ?? '';
     const { formatToString, isValid, locale } = calendar.value;

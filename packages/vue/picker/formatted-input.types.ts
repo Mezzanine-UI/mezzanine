@@ -24,6 +24,12 @@ export interface FormattedInputProps {
    */
   placeholder?: string;
   /**
+   * Whether the value is read-only. Typing, Backspace, pasting and the
+   * validation on blur then leave the value alone.
+   * @default false
+   */
+  readOnly?: boolean;
+  /**
    * Custom validation function. Return true if valid, false to clear the value.
    * Called after format validation passes.
    */

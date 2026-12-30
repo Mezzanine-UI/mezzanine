@@ -226,13 +226,14 @@ export interface MznDateTimePickerPopperProps {
           mznFormattedInput
           [ariaLabel]="resolvedLeftAriaLabel()"
           [ariaMultiline]="false"
-          [ariaReadonly]="readOnly() || undefined"
+          [ariaReadonly]="readOnly()"
           [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="resolvedLeftErrorMessages()"
           [format]="formatDateResolved()"
           [hoverValue]="resolvedHoverValueLeft()"
           [placeholder]="resolvedLeftPlaceholder()"
+          [readOnly]="!!readOnly()"
           [validate]="resolvedLeftValidate()"
           [value]="displayDateValue()"
           (inputBlurred)="onLeftBlur($event)"
@@ -249,12 +250,13 @@ export interface MznDateTimePickerPopperProps {
           mznFormattedInput
           [ariaLabel]="resolvedRightAriaLabel()"
           [ariaMultiline]="false"
-          [ariaReadonly]="readOnly() || undefined"
+          [ariaReadonly]="readOnly()"
           [ariaRequired]="required()"
           [disabled]="disabled()"
           [errorMessages]="resolvedRightErrorMessages()"
           [format]="formatTimeResolved()"
           [placeholder]="resolvedRightPlaceholder()"
+          [readOnly]="!!readOnly()"
           [validate]="resolvedRightValidate()"
           [value]="displayTimeValue()"
           (inputBlurred)="onRightBlur($event)"
@@ -476,8 +478,11 @@ export class MznDateTimePicker
   /** 右側輸入框佔位文字。 */
   readonly placeholderRight = input<string | undefined>(undefined);
 
-  /** 是否唯讀。 @default false */
-  readonly readOnly = input(false);
+  /**
+   * Whether the picker is read-only. Left unset, the inputs carry no
+   * `aria-readonly`; `false` renders `aria-readonly="false"`, as React does.
+   */
+  readonly readOnly = input<boolean | undefined>(undefined);
 
   /** 日曆初始顯示的參考日期。 */
   readonly referenceDate = input<DateType | undefined>(undefined);

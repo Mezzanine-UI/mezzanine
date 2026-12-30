@@ -415,6 +415,14 @@
 - **後果**：用 `(visibilityChange)` 同步 `open` 的使用端直接生效；只綁 `(close)` 的使用端要自己補綁定，否則按方向鍵仍打不開。`visibilityChange(true)` 從此有「請求」與「已開啟」兩種意思，要寫進 JSDoc。
 - **沒選**：`visibilityChange` 整個改成 React 的請求語意並支援元件自己管理狀態（破壞性）；公開元件不改，只在套件內的使用處各自處理。
 
+### D-37 唯讀 picker 可以被改值（2026-12-30，做 WP-26 時發現）
+
+- **決定**：和 WP-26 放在同一個 PR，三個框架一起修。
+- **背景**：`FormattedInput` 自己處理按鍵與貼上，沒有檢查 `readOnly`，原生的 `readonly` 擋不住它。Angular 與 Vue 連原生的 `readonly` 屬性都沒有，直接打數字就能覆蓋整個值。
+- **理由**：擁有者未說明。建議原本是另開一個 PR。
+- **後果**：唯讀時輸入、Backspace、貼上都不改值；失焦時也不再驗證與清空（同一個問題的另一個入口，實作時一併處理）。三個套件都有變動，發版時都要升版。
+- **沒選**：WP-26 照做、另開 PR；只補 Angular 的原生屬性；只記錄不修。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -461,6 +469,7 @@
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                    | D-25           | 做 WP-40 前，與 WP-41 的原型一起看 |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                        | D-10           | 做 WP-56 前                        |
 | O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                 | D-12           | 做 WP-72 時提出（不擋該包）        |
+| O-48 | harness 要不要比對原生的 `readonly` 屬性（`normalize.ts` 的 `KEEP_GENERIC` 目前沒有它，所以 Angular 與 Vue 少了它也看不出來）                                   | D-37           | 做下一批 harness 工作之前          |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
@@ -579,6 +588,13 @@ O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36
 - (A) React 與 Vue 的 DateTimePicker 也收窄型別，Angular 移除這兩個 input：三套一致，屬破壞性，Angular 失去現有功能。
 - (B) React 與 Vue 改成真的生效：與 D-12「沒選」的方向相同，要重開 D-12。
 - (C) 維持現狀，列入 `beyond-the-report.md` 的另表：Angular 多出 React 沒有作用的功能，報告看不到。
+
+**O-48 harness 要不要比對原生的 `readonly` 屬性**（`tools/parity/normalize.ts` 的 `KEEP_GENERIC`）
+
+- (A) 加入：以後少了這個屬性會被報出來。總數可能上升，因為其他元件的差異會第一次浮出；動到共用的 harness，合併前要確認 Vue 仍是 0。
+- (B) 不加入：報告維持現狀，這個屬性只靠單元測試與瀏覽器檢查。
+
+建議 A：D-37 的 bug 在三個框架都存在，報告卻完全沒有反映。
 
 ---
 
