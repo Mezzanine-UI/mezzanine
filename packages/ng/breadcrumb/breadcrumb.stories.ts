@@ -92,60 +92,78 @@ export const Basic: Story = {
 };
 
 const withDropdownHref = '/?path=/story/navigation-breadcrumb--with-dropdown';
+
+const toOptions = (...names: string[]): { id: string; name: string }[] =>
+  names.map((name) => ({ id: name, name }));
+
 export const WithDropdown: Story = {
   parameters: {
     controls: { disable: true },
   },
   render: () => ({
-    props: { withDropdownHref },
+    props: {
+      condensedItems: [
+        { name: '首頁', href: withDropdownHref },
+        {
+          name: '建案管理',
+          options: toOptions('建案基本資料', '戶型設定', '預約參觀名單'),
+        },
+        {
+          name: '分類管理',
+          options: toOptions('分類清單', '新增分類', '分類排序'),
+        },
+        { name: '文章列表', href: withDropdownHref },
+      ] satisfies BreadcrumbItemData[],
+      contentItems: [
+        { name: '首頁', href: withDropdownHref },
+        { name: '內容管理', options: toOptions('建案管理', '分類管理') },
+        { name: '建築', href: withDropdownHref },
+      ] satisfies BreadcrumbItemData[],
+      dropdownItems: [
+        { id: 'Home', name: 'Home', href: '/' },
+        { id: 'List', name: 'List', href: '/' },
+        { id: 'Tab', name: 'Tab', options: toOptions('tab1', 'tab2', 'tab3') },
+        {
+          name: 'History',
+          options: [
+            { id: 'history', name: 'History' },
+            { id: 'detail', name: 'Detail' },
+            { id: 'order', name: 'Order' },
+          ],
+        },
+        { name: '01', options: toOptions('01', '02', '03') },
+      ] satisfies BreadcrumbItemData[],
+      linkItems: [
+        '首頁',
+        '內容管理',
+        '相關新聞',
+        '建案資訊',
+        '活動新訊',
+        '文章列表',
+        '建築',
+      ].map((name) => ({ name, href: withDropdownHref })),
+      selectItems: [
+        { name: 'Home', href: '/' },
+        { name: 'List', href: '/' },
+        { name: 'History', href: '/' },
+        {
+          name: '01',
+          onSelect: (option) => alert(option.name),
+          options: toOptions('01', '02', '03'),
+        },
+      ] satisfies BreadcrumbItemData[],
+    },
     template: `
       <div style="display: grid; gap: 64px; padding-bottom: 160px;">
         <div style="display: grid; gap: 40px;">
           <h2 mznTypography variant="h2">Item With Dropdown</h2>
-
-          <!-- NOTE: Per-item dropdown menus (BreadcrumbItem options prop) from React
-               are not yet supported in Angular MznBreadcrumb. Items with options
-               are shown as plain non-linked breadcrumb items below. -->
-
-          <nav mznBreadcrumb [items]="[
-            { name: 'Home', href: '/' },
-            { name: 'List', href: '/' },
-            { name: 'History', href: '/' },
-            { name: '01' }
-          ]" ></nav>
-
-          <nav mznBreadcrumb [items]="[
-            { id: 'Home', name: 'Home', href: '/' },
-            { id: 'List', name: 'List', href: '/' },
-            { id: 'Tab', name: 'Tab' },
-            { name: 'History' },
-            { name: '01' }
-          ]" ></nav>
-
-          <nav mznBreadcrumb [items]="[
-            { name: '首頁', href: withDropdownHref },
-            { name: '內容管理' },
-            { name: '建築', href: withDropdownHref }
-          ]" ></nav>
-
-          <nav mznBreadcrumb [items]="[
-            { name: '首頁', href: withDropdownHref },
-            { name: '內容管理', href: withDropdownHref },
-            { name: '相關新聞', href: withDropdownHref },
-            { name: '建案資訊', href: withDropdownHref },
-            { name: '活動新訊', href: withDropdownHref },
-            { name: '文章列表', href: withDropdownHref },
-            { name: '建築', href: withDropdownHref }
-          ]" ></nav>
+          <nav mznBreadcrumb [items]="selectItems"></nav>
+          <nav mznBreadcrumb [items]="dropdownItems"></nav>
+          <nav mznBreadcrumb [items]="contentItems"></nav>
+          <nav mznBreadcrumb [items]="linkItems"></nav>
 
           <h2 mznTypography variant="h2">Condensed</h2>
-          <!-- NOTE: condensed=true shows last 2 items; overflow dropdown planned for future release. -->
-          <nav mznBreadcrumb [condensed]="true" [items]="[
-            { name: '首頁', href: withDropdownHref },
-            { name: '建案管理' },
-            { name: '分類管理' },
-            { name: '文章列表', href: withDropdownHref }
-          ]" ></nav>
+          <nav mznBreadcrumb [condensed]="true" [items]="condensedItems"></nav>
         </div>
       </div>
     `,
