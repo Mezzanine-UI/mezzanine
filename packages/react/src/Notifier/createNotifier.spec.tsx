@@ -273,6 +273,148 @@ describe('createNotifier()', () => {
     });
   });
 
+  /**
+   * React mounts and unmounts the manager after the call returns, so these run
+   * several calls inside one `act` to land before that happens.
+   */
+  describe('several calls before React has rendered', () => {
+    const texts = () =>
+      Array.from(document.body.lastElementChild?.children ?? []).map(
+        (element) => element.textContent,
+      );
+
+    it('should show every notifier in the order they were added', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: mockRender,
+      });
+
+      act(() => {
+        notifier.add({ children: 'a' });
+        notifier.add({ children: 'b' });
+        notifier.add({ children: 'c' });
+      });
+
+      expect(texts()).toEqual(['a', 'b', 'c']);
+    });
+
+    it('should queue the notifiers beyond maxCount', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        maxCount: 2,
+        render: mockRender,
+      });
+      let first: Key = '';
+
+      act(() => {
+        first = notifier.add({ children: 'a' });
+        notifier.add({ children: 'b' });
+        notifier.add({ children: 'c' });
+      });
+
+      expect(texts()).toEqual(['a', 'b']);
+
+      act(() => {
+        notifier.remove(first);
+      });
+
+      expect(texts()).toEqual(['b', 'c']);
+    });
+
+    it('should replace the notifier with the same key', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: mockRender,
+      });
+
+      act(() => {
+        notifier.add({ children: 'a', key: 'same' });
+        notifier.add({ children: 'b' });
+        notifier.add({ children: 'a2', key: 'same' });
+      });
+
+      expect(texts()).toEqual(['a2', 'b']);
+    });
+
+    it('should not show a notifier that was removed', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: mockRender,
+      });
+
+      act(() => {
+        notifier.add({ children: 'a' });
+
+        const key = notifier.add({ children: 'b' });
+
+        notifier.remove(key);
+      });
+
+      expect(texts()).toEqual(['a']);
+    });
+
+    it('should show only what was added after destroy', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: mockRender,
+      });
+
+      act(() => {
+        notifier.add({ children: 'a' });
+      });
+
+      act(() => {
+        notifier.destroy();
+        notifier.add({ children: 'b' });
+      });
+
+      expect(texts()).toEqual(['b']);
+
+      act(() => {
+        notifier.add({ children: 'c' });
+      });
+
+      expect(texts()).toEqual(['b', 'c']);
+    });
+
+    it('should show nothing when destroyed right after an add', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: mockRender,
+      });
+
+      act(() => {
+        notifier.add({ children: 'a' });
+        notifier.destroy();
+      });
+
+      expect(document.body.childElementCount).toBe(0);
+
+      act(() => {
+        notifier.add({ children: 'b' });
+      });
+
+      expect(texts()).toEqual(['b']);
+    });
+
+    it('should work again after a notifier failed to render', () => {
+      const notifier = createNotifier<MockRendererProps>({
+        render: (props) => {
+          if (props.testString === 'broken') throw new Error('broken');
+
+          return mockRender(props);
+        },
+      });
+
+      expect(() => {
+        act(() => {
+          notifier.add({ children: 'a', testString: 'broken' });
+        });
+      }).toThrow('broken');
+
+      act(() => {
+        notifier.add({ children: 'b' });
+        notifier.add({ children: 'c' });
+      });
+
+      expect(texts()).toEqual(['b', 'c']);
+    });
+  });
+
   describe('without configs', () => {
     type TestNotifierData = NotifierData & {
       reference?: Key;

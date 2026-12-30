@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Fragment,
   Key,
-  RefObject,
+  Ref,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -18,7 +18,7 @@ export interface NotifierController<N extends NotifierData> {
 
 export interface NotifierManagerProps<N extends NotifierData>
   extends Pick<NotifierConfig, 'maxCount'> {
-  controllerRef: RefObject<NotifierController<N> | null>;
+  controllerRef: Ref<NotifierController<N>>;
   defaultNotifiers?: (N & { key: Key })[];
   render: RenderNotifier<N>;
   /**
@@ -28,9 +28,7 @@ export interface NotifierManagerProps<N extends NotifierData>
   /**
    * Sorting hook to enforce display/queue ordering before updates.
    */
-  sortBeforeUpdate?: (
-    notifiers: (N & { key: Key })[],
-  ) => (N & { key: Key })[];
+  sortBeforeUpdate?: (notifiers: (N & { key: Key })[]) => (N & { key: Key })[];
 }
 
 function NotifierManager<N extends NotifierData>(
@@ -144,11 +142,7 @@ function NotifierManager<N extends NotifierData>(
     return renderContainer(renderedNotifiers);
   }
 
-  return (
-    <>
-      {renderedNotifiers}
-    </>
-  );
+  return <>{renderedNotifiers}</>;
 }
 
 export default NotifierManager;

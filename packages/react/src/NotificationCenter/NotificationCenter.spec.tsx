@@ -540,11 +540,10 @@ describe('NotificationCenter API', () => {
   });
 
   it('should not submit a surrounding form from the view-all button', () => {
-    for (const title of ['A', 'B']) {
-      act(() => {
-        NotificationCenter.add({ maxVisibleNotifications: 1, title });
-      });
-    }
+    act(() => {
+      NotificationCenter.add({ maxVisibleNotifications: 1, title: 'A' });
+      NotificationCenter.add({ maxVisibleNotifications: 1, title: 'B' });
+    });
 
     const button = Array.from(document.querySelectorAll('button')).find(
       (element) => element.textContent === '查看更多',
