@@ -171,7 +171,7 @@ let dropdownListboxSeq = 0;
             [emptyIcon]="emptyIcon()"
             [emptyText]="emptyText()"
             [followText]="resolvedFollowText()"
-            [headerContentTemplate]="headerTplRef() ?? undefined"
+            [headerContent]="headerTplRef() ?? undefined"
             [listboxId]="resolvedListboxId()"
             [listboxLabel]="listboxLabel()"
             [loadingPosition]="loadingPosition()"
@@ -184,7 +184,6 @@ let dropdownListboxSeq = 0;
             [scrollbarDisabled]="scrollbarDisabled()"
             [scrollbarMaxWidth]="scrollbarMaxWidth()"
             [scrollbarOptions]="scrollbarOptions()"
-            [showCheckIcon]="true"
             [status]="status()"
             [type]="type()"
             [value]="value()"
@@ -192,11 +191,11 @@ let dropdownListboxSeq = 0;
             (actionCleared)="actionClear.emit()"
             (actionConfirmed)="actionConfirm.emit()"
             (actionCustomClicked)="actionCustom.emit()"
-            (itemHovered)="itemHover.emit($event)"
+            (hover)="itemHover.emit($event)"
             (leaveBottom)="leaveBottom.emit()"
             (reachBottom)="reachBottom.emit()"
             (scroll)="scroll.emit($event)"
-            (selected)="onItemSelected($event)"
+            (select)="onItemSelected($event)"
           ></div>
         </div>
       } @else {
@@ -244,7 +243,6 @@ let dropdownListboxSeq = 0;
               [emptyIcon]="emptyIcon()"
               [emptyText]="emptyText()"
               [followText]="resolvedFollowText()"
-              [headerContentTemplate]="undefined"
               [listboxId]="resolvedListboxId()"
               [listboxLabel]="listboxLabel()"
               [loadingPosition]="loadingPosition()"
@@ -257,7 +255,6 @@ let dropdownListboxSeq = 0;
               [scrollbarDisabled]="scrollbarDisabled()"
               [scrollbarMaxWidth]="scrollbarMaxWidth()"
               [scrollbarOptions]="scrollbarOptions()"
-              [showCheckIcon]="true"
               [status]="status()"
               [type]="type()"
               [value]="value()"
@@ -265,11 +262,11 @@ let dropdownListboxSeq = 0;
               (actionCleared)="actionClear.emit()"
               (actionConfirmed)="actionConfirm.emit()"
               (actionCustomClicked)="actionCustom.emit()"
-              (itemHovered)="itemHover.emit($event)"
+              (hover)="itemHover.emit($event)"
               (leaveBottom)="leaveBottom.emit()"
               (reachBottom)="reachBottom.emit()"
               (scroll)="scroll.emit($event)"
-              (selected)="onItemSelected($event)"
+              (select)="onItemSelected($event)"
             ></div>
           </div>
         </div>
@@ -597,7 +594,7 @@ export class MznDropdown {
 
   /**
    * 讀取 template 內 <ng-template #headerTpl> 的 TemplateRef,用於傳遞給
-   * mznDropdownItem 的 `headerContentTemplate` input。
+   * mznDropdownItem 的 `headerContent` input。
    */
   protected readonly headerTplRef =
     viewChild<TemplateRef<unknown>>('headerTpl');

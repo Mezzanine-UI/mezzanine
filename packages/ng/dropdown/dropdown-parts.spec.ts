@@ -28,11 +28,8 @@ const TREE_OPTIONS: DropdownOption[] = [
       [mode]="mode()"
       [showActions]="true"
       (cancel)="events.push('cancel')"
-      (cancelled)="events.push('cancelled')"
       (clear)="events.push('clear')"
-      (cleared)="events.push('cleared')"
       (confirm)="events.push('confirm')"
-      (confirmed)="events.push('confirmed')"
     ></div>
   `,
 })
@@ -73,7 +70,10 @@ class CardHost {
   standalone: true,
   imports: [MznDropdownItem],
   template: `
-    <ng-template #header><span class="custom-header">Header</span></ng-template>
+    <ng-template #header>
+      <span class="custom-header">Header</span>
+      <input class="header-input" value="text" />
+    </ng-template>
     <div
       mznDropdownItem
       listboxId="lb"
@@ -84,8 +84,7 @@ class CardHost {
       [toggleCheckedOnClick]="toggleCheckedOnClick()"
       [type]="type()"
       (hover)="hovers.push($event)"
-      (itemHovered)="itemHovers.push($event)"
-      (selected)="selected.push($event.id)"
+      (select)="selected.push($event.id)"
       (toggleExpand)="toggled.push($event)"
     ></div>
   `,
@@ -101,7 +100,6 @@ class ItemHost {
   readonly type = signal<'default' | 'grouped' | 'tree'>('default');
   readonly useHeader = signal(false);
   hovers: number[] = [];
-  itemHovers: number[] = [];
   selected: string[] = [];
   toggled: string[] = [];
 }
@@ -130,7 +128,7 @@ function cards(el: HTMLElement): HTMLLIElement[] {
 }
 
 describe('MznDropdownAction React-named outputs', () => {
-  it('emits cancel / confirm together with the deprecated outputs', () => {
+  it('emits cancel and confirm once per click', () => {
     const fixture = TestBed.createComponent(ActionHost);
 
     fixture.detectChanges();
@@ -140,22 +138,17 @@ describe('MznDropdownAction React-named outputs', () => {
     buttons[0].click();
     buttons[1].click();
 
-    expect(fixture.componentInstance.events).toEqual([
-      'cancel',
-      'cancelled',
-      'confirm',
-      'confirmed',
-    ]);
+    expect(fixture.componentInstance.events).toEqual(['cancel', 'confirm']);
   });
 
-  it('emits clear together with cleared', () => {
+  it('emits clear once per click', () => {
     const fixture = TestBed.createComponent(ActionHost);
 
     fixture.componentInstance.mode.set('clear');
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button').click();
 
-    expect(fixture.componentInstance.events).toEqual(['clear', 'cleared']);
+    expect(fixture.componentInstance.events).toEqual(['clear']);
   });
 
   it('sizes the clear icon to 16px like the React Button icon', () => {
@@ -298,14 +291,13 @@ describe('MznDropdownItemCard new API', () => {
 });
 
 describe('MznDropdownItem new API', () => {
-  it('emits hover with itemHovered', () => {
+  it('emits hover with the option index', () => {
     const fixture = TestBed.createComponent(ItemHost);
 
     fixture.detectChanges();
     cards(fixture.nativeElement)[1].dispatchEvent(new MouseEvent('mouseenter'));
 
     expect(fixture.componentInstance.hovers).toEqual([1]);
-    expect(fixture.componentInstance.itemHovers).toEqual([1]);
   });
 
   it('renders headerContent as the list header', () => {
@@ -317,6 +309,29 @@ describe('MznDropdownItem new API', () => {
     expect(
       fixture.nativeElement.querySelector('.custom-header')?.textContent,
     ).toBe('Header');
+  });
+
+  it('emits select once per picked option', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.detectChanges();
+    cards(fixture.nativeElement)[1].click();
+
+    expect(fixture.componentInstance.selected).toEqual(['b']);
+  });
+
+  // Selecting text in a field fires a bubbling native `select`.
+  it('keeps the native select of a header input away from (select)', () => {
+    const fixture = TestBed.createComponent(ItemHost);
+
+    fixture.componentInstance.useHeader.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement
+      .querySelector('.header-input')
+      .dispatchEvent(new Event('select', { bubbles: true }));
+
+    // A native event has no `id`, and toEqual([]) would accept [undefined].
+    expect(fixture.componentInstance.selected).toHaveLength(0);
   });
 
   it('emits toggleExpand and expands internally when expandedNodes is unset', () => {

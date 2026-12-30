@@ -83,8 +83,8 @@ export const Playground: Story = {
           [mode]="mode"
           [cancelText]="cancelText || undefined"
           [confirmText]="confirmText || undefined"
-          (cancelled)="onCancel()"
-          (confirmed)="onConfirm()"
+          (cancel)="onCancel()"
+          (confirm)="onConfirm()"
         ></div>
       </div>
     `,
@@ -124,7 +124,7 @@ export const withClearAction: Story = {
         <div mznDropdownAction
           [showActions]="true"
           mode="clear"
-          (cleared)="onClear()"
+          (clear)="onClear()"
         ></div>
       </div>
     `,
