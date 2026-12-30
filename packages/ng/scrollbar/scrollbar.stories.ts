@@ -106,7 +106,7 @@ export const HorizontalScroll: Story = {
                 mznTypography
                 variant="body"
                 style="margin-bottom: 12px; flex-shrink: 0;"
-                >{{ i }}. This is a very long line of text that will cause
+                ><ng-container>{{ i }}</ng-container>. This is a very long line of text that will cause
                 horizontal scrolling. Lorem ipsum dolor sit amet, consectetur
                 adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
                 dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
