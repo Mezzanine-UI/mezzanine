@@ -268,4 +268,43 @@ describe('<MznDateTimePicker />', () => {
       ).toEqual(['YYYY-MM-DD', 'HH:mm:ss']);
     });
   });
+
+  it('should report the hovered date and the pointer leaving the calendar', async () => {
+    const onHover = vi.fn();
+    const onLeave = vi.fn();
+    const wrapper = mountPicker({ referenceDate, onHover, onLeave });
+
+    await wrapper.get('input').trigger('focus');
+
+    const day = document.body.querySelector(
+      'button[aria-label^="Sunday, September 20, 2026"]',
+    )!;
+
+    day.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(onHover).toHaveBeenCalledTimes(1);
+
+    document.body
+      .querySelector('.mzn-calendar')!
+      .parentElement!.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not declare the props and emits it decides itself', () => {
+    const { emits, props } = MznDateTimePicker as unknown as {
+      emits: string[];
+      props: Record<string, unknown>;
+    };
+
+    for (const name of [
+      'forceShowClearable',
+      'hideSuffixWhenClearable',
+      'hoverValueLeft',
+    ]) {
+      expect(props).not.toHaveProperty(name);
+    }
+
+    expect(emits).toContain('change');
+    expect(emits).not.toContain('cancel');
+    expect(emits).not.toContain('confirm');
+  });
 });

@@ -63,7 +63,6 @@ const props = withDefaults(defineProps<DateTimePickerProps>(), {
   hideMinute: undefined,
   hideSecond: undefined,
   hourStep: undefined,
-  hoverValueLeft: undefined,
   inputLeftProps: undefined,
   inputRightProps: undefined,
   isDateDisabled: undefined,
@@ -88,10 +87,8 @@ const props = withDefaults(defineProps<DateTimePickerProps>(), {
 });
 
 const emit = defineEmits<{
-  cancel: [];
   change: [target?: DateType];
   clear: [event: MouseEvent];
-  confirm: [];
   hover: [date: DateType];
   leave: [];
   panelToggle: [open: boolean, focusedInput: DateTimePickerFocusedInput];
