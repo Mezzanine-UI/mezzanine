@@ -126,19 +126,21 @@ export interface DropdownActionProps {
         @if (mode() === 'default') {
           <button
             mznButton
+            type="button"
             variant="base-ghost"
             size="minor"
             (click)="cancel.emit()"
           >
             {{ resolvedCancelText() }}
           </button>
-          <button mznButton size="minor" (click)="confirm.emit()">
+          <button mznButton type="button" size="minor" (click)="confirm.emit()">
             {{ resolvedConfirmText() }}
           </button>
         }
         @if (mode() === 'clear') {
           <button
             mznButton
+            type="button"
             variant="base-ghost"
             size="minor"
             iconType="leading"
@@ -151,6 +153,7 @@ export interface DropdownActionProps {
         @if (mode() === 'custom') {
           <button
             mznButton
+            type="button"
             [variant]="customActionButtonProps()?.variant ?? 'base-ghost'"
             [size]="customActionButtonProps()?.size ?? 'minor'"
             [disabled]="customActionButtonProps()?.disabled ?? false"
