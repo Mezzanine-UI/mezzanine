@@ -4,40 +4,48 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,052（WP-10 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：866（WP-12 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
 每個工作包合併時加一列。「修掉」與「浮出」分開記（WP-42 的 7 筆是修正 harness 的量測時機，不是修元件）；「核可列／規則」是靠核可的 deviation 列或 harness 規則歸零的筆數，另外計數。
 
-| 日期       | 工作包                           | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
-| ---------- | -------------------------------- | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
-| 2026-12-28 | WP-00                            | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
-| 2026-12-28 | WP-29                            | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
-| 2026-12-28 | WP-27                            | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
-| 2026-12-28 | WP-28                            | 584 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
-| 2026-12-28 | WP-42                            | 584 | 7    | 0                  | 19               | 0        | 0    | 1,391 |
-| 2026-12-28 | WP-79                            | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
-| 2026-12-28 | WP-80                            | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
-| 2026-12-28 | upload 項目的 `id`（WP-42 浮出） | 584 | 6    | 0                  | 0                | 0        | 0    | 1,455 |
-| 2026-12-28 | WP-03                            | 585 | 39   | 0                  | 1                | 0        | 0    | 1,417 |
-| 2026-12-29 | WP-01                            | 586 | 66   | 0                  | 0                | 0        | 0    | 1,351 |
-| 2026-12-29 | WP-05                            | 587 | 38   | 0                  | 2                | 0        | 0    | 1,315 |
-| 2026-12-29 | WP-06                            | 588 | 31   | 0                  | 0                | 1        | 0    | 1,284 |
-| 2026-12-29 | WP-07                            | 588 | 30   | 0                  | 2                | 0        | 0    | 1,256 |
-| 2026-12-29 | WP-08                            | 588 | 29   | 0                  | 0                | 0        | 0    | 1,227 |
-| 2026-12-29 | WP-11                            | 589 | 13   | 0                  | 0                | 0        | 0    | 1,214 |
-| 2026-12-29 | WP-15                            | 589 | 5    | 0                  | 0                | 0        | 0    | 1,209 |
-| 2026-12-29 | WP-16                            | 589 | 2    | 0                  | 0                | 0        | 0    | 1,207 |
-| 2026-12-29 | WP-20                            | 589 | 34   | 0                  | 0                | 0        | 0    | 1,173 |
-| 2026-12-29 | WP-38                            | 589 | 8    | 1                  | 0                | 0        | 0    | 1,164 |
-| 2026-12-30 | WP-09                            | 590 | 20   | 0                  | 0                | 0        | 0    | 1,144 |
-| 2026-12-30 | WP-18                            | 591 | 66   | 0                  | 0                | 0        | 0    | 1,078 |
-| 2026-12-30 | WP-26                            | 592 | 12   | 0                  | 0                | 0        | 0    | 1,066 |
-| 2026-12-30 | O-48（harness 比對 `readonly`）  | 593 | 0    | 0                  | 0                | 0        | 0    | 1,066 |
-| 2026-12-30 | WP-10                            | 593 | 14   | 0                  | 0                | 0        | 0    | 1,052 |
-| 2026-12-30 | WP-87                            | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
-| 2026-12-30 | WP-86                            | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
+| 日期       | 工作包                                   | PR  | 修掉 | 靠核可列／規則歸零 | 浮出（解開遮蔽） | 路徑位移 | 回歸 | 總數  |
+| ---------- | ---------------------------------------- | --- | ---- | ------------------ | ---------------- | -------- | ---- | ----- |
+| 2026-12-28 | WP-00                                    | —   | 0    | 0                  | 0                | 0        | 0    | 1,373 |
+| 2026-12-28 | WP-29                                    | 582 | 0    | 2                  | 25               | 1        | 0    | 1,396 |
+| 2026-12-28 | WP-27                                    | 583 | 0    | 14                 | 0                | 4        | 0    | 1,382 |
+| 2026-12-28 | WP-28                                    | 584 | 0    | 3                  | 0                | 0        | 0    | 1,379 |
+| 2026-12-28 | WP-42                                    | 584 | 7    | 0                  | 19               | 0        | 0    | 1,391 |
+| 2026-12-28 | WP-79                                    | 584 | 0    | 0                  | 70               | 0        | 0    | 1,461 |
+| 2026-12-28 | WP-80                                    | 584 | 0    | 0                  | 0                | 0        | 0    | 1,461 |
+| 2026-12-28 | upload 項目的 `id`（WP-42 浮出）         | 584 | 6    | 0                  | 0                | 0        | 0    | 1,455 |
+| 2026-12-28 | WP-03                                    | 585 | 39   | 0                  | 1                | 0        | 0    | 1,417 |
+| 2026-12-29 | WP-01                                    | 586 | 66   | 0                  | 0                | 0        | 0    | 1,351 |
+| 2026-12-29 | WP-05                                    | 587 | 38   | 0                  | 2                | 0        | 0    | 1,315 |
+| 2026-12-29 | WP-06                                    | 588 | 31   | 0                  | 0                | 1        | 0    | 1,284 |
+| 2026-12-29 | WP-07                                    | 588 | 30   | 0                  | 2                | 0        | 0    | 1,256 |
+| 2026-12-29 | WP-08                                    | 588 | 29   | 0                  | 0                | 0        | 0    | 1,227 |
+| 2026-12-29 | WP-11                                    | 589 | 13   | 0                  | 0                | 0        | 0    | 1,214 |
+| 2026-12-29 | WP-15                                    | 589 | 5    | 0                  | 0                | 0        | 0    | 1,209 |
+| 2026-12-29 | WP-16                                    | 589 | 2    | 0                  | 0                | 0        | 0    | 1,207 |
+| 2026-12-29 | WP-20                                    | 589 | 34   | 0                  | 0                | 0        | 0    | 1,173 |
+| 2026-12-29 | WP-38                                    | 589 | 8    | 1                  | 0                | 0        | 0    | 1,164 |
+| 2026-12-30 | WP-09                                    | 590 | 20   | 0                  | 0                | 0        | 0    | 1,144 |
+| 2026-12-30 | WP-18                                    | 591 | 66   | 0                  | 0                | 0        | 0    | 1,078 |
+| 2026-12-30 | WP-26                                    | 592 | 12   | 0                  | 0                | 0        | 0    | 1,066 |
+| 2026-12-30 | O-48（harness 比對 `readonly`）          | 593 | 0    | 0                  | 0                | 0        | 0    | 1,066 |
+| 2026-12-30 | WP-10                                    | 593 | 14   | 0                  | 0                | 0        | 0    | 1,052 |
+| 2026-12-30 | WP-87                                    | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
+| 2026-12-30 | WP-86                                    | 593 | 0    | 0                  | 0                | 0        | 0    | 1,052 |
+| 2026-12-30 | WP-23                                    | 594 | 21   | 0                  | 0                | 0        | 0    | 1,031 |
+| 2026-12-30 | WP-21                                    | 594 | 34   | 0                  | 0                | 0        | 0    | 997   |
+| 2026-12-30 | WP-02（`breadcrumb-2`、`page-header-1`） | 594 | 16   | 0                  | 0                | 0        | 0    | 981   |
+| 2026-12-30 | WP-24（`text-field-1`）                  | 594 | 14   | 0                  | 0                | 0        | 0    | 967   |
+| 2026-12-30 | WP-17                                    | 594 | 85   | 0                  | 0                | 0        | 0    | 882   |
+| 2026-12-30 | WP-13                                    | 594 | 11   | 0                  | 0                | 0        | 0    | 871   |
+| 2026-12-30 | WP-12                                    | 594 | 11   | 0                  | 6                | 0        | 0    | 866   |
+| 2026-12-30 | D-44（TimeRangePicker 面板位置）         | 594 | 0    | 0                  | 0                | 0        | 0    | 866   |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -81,7 +89,7 @@
 | WP-79 | Harness：補上 anchor、form、group、notifier、transition 的 API 檔案對應                                                                                                                    | 階段 1 | 0    | M      | 部分可動工   | O-34（notifier、transition 要拿哪一對檔案比；anchor 浮出的成員怎麼收）；anchor、form、group 的檔案對應可直接動工                                                                                | WP-00                                                                                      | 已合併（PR 584）                 |
 | WP-80 | yarn parity:stories 擴充到 Angular，story 都補齊後加進 CI                                                                                                                                  | 階段 1 | 0    | M      | 部分可動工   | O-39（WithNextImageComponent 要不要進允許清單；其餘可直接動工）                                                                                                                                 | WP-12、WP-38、WP-64、WP-69、WP-75                                                          | 已合併（PR 584；CI 那一步未做）  |
 | WP-01 | Dropdown 家族：三個 story 檔對齊 React，加上 DropdownItemCard 與 DropdownAction 的三個內部小修正                                                                                           | 階段 2 | 66   | S      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 586）                 |
-| WP-02 | Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修                                                                          | 階段 2 | 51   | M      | 部分可動工   | 無                                                                                                                                                                                              | WP-68（D-22：breadcrumb-1 的 35 筆由 MznPopper 元件層修正帶走，只影響這一部分）            | 未開始                           |
+| WP-02 | Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修                                                                          | 階段 2 | 51   | M      | 部分可動工   | 無                                                                                                                                                                                              | WP-68（D-22：breadcrumb-1 的 35 筆由 MznPopper 元件層修正帶走，只影響這一部分）            | 部分合併（PR 594）               |
 | WP-03 | ContentHeader 不再渲染空的 back-button 與 utilities wrapper；page-header、content-header、description 三個 story 對齊                                                                      | 階段 2 | 39   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 585）                 |
 | WP-04 | MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走                                                                                       | 階段 2 | 40   | S      | 部分可動工   | 無                                                                                                                                                                                              | WP-41（D-25：群組內 MznTag 自己產生外層 span，multiple-date-picker-1 的 39 筆由它帶走）    | 未開始                           |
 | WP-05 | Transition 與 Popper 的 story 對齊（Slide、Translate、Rotate、With Middleware）                                                                                                            | 階段 2 | 38   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 587）                 |
@@ -90,25 +98,25 @@
 | WP-08 | Feedback 家族四個 story 對齊：AlertBanner 的 ButtonGroup、Empty 文案、Progress 的 <p>、Spin 的 span                                                                                        | 階段 2 | 29   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 588）                 |
 | WP-09 | 浮層 host 清理：Drawer 的 backdrop host 拿掉 class 與 role，Portal、Backdrop、Drawer、通知抽屜的 host 不佔版面                                                                             | 階段 2 | 20   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 590）                 |
 | WP-11 | Cards 與 Controls 的七個 story 對齊；CheckboxGroup default 模式的 level checkbox 補上 detached 與自己的 name                                                                               | 階段 2 | 13   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
-| WP-12 | Table：表頭 fixed class、全選 checkbox 的 aria-disabled、分頁外層 div、移植 LoadingWithRecordCallbacks story                                                                               | 階段 2 | 11   | M      | 部分可動工   | 量測：table-6 拿掉分頁外層後重跑 table 報告，確認浮出的 diff 數（附錄預測 8 筆，同一次 story 修正消掉 2 筆後剩 6 筆）                                                                           | 無                                                                                         | 未開始                           |
-| WP-13 | MznPopper 改用 transform: translate() 定位                                                                                                                                                 | 階段 2 | 11   | S      | 先量測       | 量測：改用 transform 後的矩陣值與 React 逐值比對，8 個使用 mznPopper 的元件都要看                                                                                                               | 無                                                                                         | 未開始                           |
+| WP-12 | Table：表頭 fixed class、全選 checkbox 的 aria-disabled、分頁外層 div、移植 LoadingWithRecordCallbacks story                                                                               | 階段 2 | 11   | M      | 部分可動工   | 量測：table-6 拿掉分頁外層後重跑 table 報告，確認浮出的 diff 數（附錄預測 8 筆，同一次 story 修正消掉 2 筆後剩 6 筆）                                                                           | 無                                                                                         | 已合併（PR 594）                 |
+| WP-13 | MznPopper 改用 transform: translate() 定位                                                                                                                                                 | 階段 2 | 11   | S      | 先量測       | 量測：改用 transform 後的矩陣值與 React 逐值比對，8 個使用 mznPopper 的元件都要看                                                                                                               | 無                                                                                         | 已合併（PR 594）                 |
 | WP-14 | 以加法補上 bundle input：ResultState 的 actions、NotificationCenter 的 cancelButtonProps／confirmButtonProps                                                                               | 階段 2 | 3    | M      | 動工前要問   | O-29（按鈕設定型別的名稱、欄位與放置位置）                                                                                                                                                      | 無                                                                                         | 未開始                           |
 | WP-15 | Layout 的兩個 story 對齊：拿掉 :host 邊框、補上 className="main-foo"                                                                                                                       | 階段 2 | 5    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-16 | Upload：host 上殘留的 id／name 屬性清掉，Id Name Binding story 對齊                                                                                                                        | 階段 2 | 2    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
-| WP-17 | MznContentHeaderResponsive 改成 directive 並對外匯出；移除 MznInput host 的 inline display: block                                                                                          | 階段 2 | 85   | M      | 先量測       | 量測：修改前後都在低於 1080px 的視窗確認 MznInput host 的 inline display 是否蓋過斷點 class                                                                                                     | WP-03（同一個元件與 story 檔，排在其後）                                                   | 未開始                           |
+| WP-17 | MznContentHeaderResponsive 改成 directive 並對外匯出；移除 MznInput host 的 inline display: block                                                                                          | 階段 2 | 85   | M      | 先量測       | 量測：修改前後都在低於 1080px 的視窗確認 MznInput host 的 inline display 是否蓋過斷點 class                                                                                                     | WP-03（同一個元件與 story 檔，排在其後）                                                   | 已合併（PR 594）                 |
 | WP-18 | NavigationHeader：品牌區有綁 brandClick 才是 button、沒有 logo 時不留空位、收合時卸載標題；Layout 四個 story 改用 title input                                                              | 階段 2 | 66   | M      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 591）                 |
 | WP-20 | Layout 側邊面板：關閉時隱藏 host、補上 aria-label、內層 aside 改 div                                                                                                                       | 階段 2 | 34   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-22 | UploadItem：錯誤訊息改插成 host 的兄弟節點                                                                                                                                                 | 階段 2 | 31   | M      | 先量測       | 量測：以 ViewContainerRef 插入兄弟節點的原型加 spec（建立、銷毀、@for 重排），再做真實瀏覽器驗證；行不通時停下來請擁有者改選                                                                    | 無                                                                                         | 未開始                           |
-| WP-23 | SelectionCard：不再設定 --selected class，新增 id input                                                                                                                                    | 階段 2 | 21   | S      | 部分可動工   | O-30（--focused 要不要一起移除；其餘 21 筆可先做）                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-24 | TextField：host 預設 role="textbox"；移除 cleared 與三個內部狀態 output                                                                                                                    | 階段 2 | 18   | M      | 部分可動工   | O-13（text-field-4、text-field-5 動工前）；O-31（MznTextFieldHost 的三個 output）；O-18（合併時；text-field-1 的 14 筆可先做）                                                                  | 無                                                                                         | 未開始                           |
+| WP-23 | SelectionCard：不再設定 --selected class，新增 id input                                                                                                                                    | 階段 2 | 21   | S      | 可直接動工   | 無（O-30 已回答，見 D-43）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 594）                 |
+| WP-24 | TextField：host 預設 role="textbox"；移除 cleared 與三個內部狀態 output                                                                                                                    | 階段 2 | 18   | M      | 部分可動工   | O-13（text-field-4、text-field-5 動工前）；O-31（MznTextFieldHost 的三個 output）；O-18（合併時；text-field-1 的 14 筆可先做）                                                                  | 無                                                                                         | 部分合併（PR 594）               |
 | WP-25 | Description 用 DI token 把 size 傳給直屬的 Badge 與 Button                                                                                                                                 | 階段 2 | 17   | M      | 動工前要問   | O-33（size token 的位置，WP-81 沿用）                                                                                                                                                           | WP-03（同一個 description story 檔的對齊先合併）                                           | 未開始                           |
-| WP-26 | 六個 picker 的 readOnly 改成可區分未設定與 false（輸出 aria-readonly="false"）                                                                                                             | 階段 2 | 12   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 進行中（PR 592）                 |
+| WP-26 | 六個 picker 的 readOnly 改成可區分未設定與 false（輸出 aria-readonly="false"）                                                                                                             | 階段 2 | 12   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 592）                 |
 | WP-38 | Angular 專屬 story：Tab／Pagination 的 4 個隱藏 story 改用 <ArgTypes of={元件 class}>，Tab All 對齊 React，Input「Form Binding」保留並記一列 extra                                         | 階段 2 | 9    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-39 | MznBackdrop 新增 className／style input 轉套到 .mzn-backdrop 根節點（Spin 的 pointer-events、Drawer 的 overlay class、Modal 的 backdrop class）                                            | 階段 2 | 3    | M      | 先量測       | 量測：名為 style 的 signal input 能否編譯並正確套到根節點                                                                                                                                       | WP-09                                                                                      | 未開始                           |
 | WP-40 | MznOverflowCounterTag 的 host 改成 button，class 與內容落在 button 本身                                                                                                                    | 階段 2 | 12   | M      | 要問且要量測 | 量測：原型確認 host 改 button 後 tooltip 佔位節點位置，重跑 overflow-tooltip 與 multiple-date-picker 報告；O-43（counter 外層的 span 由誰產生）                                                 | WP-04（同一份報告，story 修正先合併）                                                      | 未開始                           |
 | WP-41 | TagGroup：群組內的 MznTag 以 host 當外層 span、tag 畫在內層，transition="fade" 生效                                                                                                        | 階段 2 | 27   | M      | 先量測       | 量測：原型在兩套 Storybook 以真實瀏覽器量測群組與 tag 的盒子、display、min-\*、換行；O-43（與原型一起看）                                                                                       | WP-03                                                                                      | 未開始                           |
 | WP-81 | 父層 size 的 DI token：Section、PageHeader、FilterArea                                                                                                                                     | 階段 2 | 0    | L      | 可直接動工   | 無（token 位置沿用 WP-25 對 O-33 的答案）                                                                                                                                                       | WP-25、WP-06                                                                               | 未開始                           |
-| WP-87 | MznNavigationUserMenu 補上 inputPosition、isMatchInputValue 與四個 scrollbar\* input                                                                                                       | 階段 2 | 0    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-18 同一個家族，不同檔案）                                                        | 未開始                           |
+| WP-87 | MznNavigationUserMenu 補上 inputPosition、isMatchInputValue 與四個 scrollbar\* input                                                                                                       | 階段 2 | 0    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無（與 WP-18 同一個家族，不同檔案）                                                        | 已合併（PR 593）                 |
 | WP-61 | Transition directives：在 React 會卸載的時機隱藏 host，補上 lazyMount，讓 keepMount 與 appear 生效                                                                                         | 階段 3 | 2    | L      | 先量測       | 先量測：在 Angular Storybook 實際開關 Modal、Drawer、獨立 Backdrop，確認目前有沒有開關動畫                                                                                                      | WP-05                                                                                      | 未開始                           |
 | WP-62 | Backdrop：卸載判斷從 MznBackdrop 移到 Modal、Drawer、MediaPreviewModal                                                                                                                     | 階段 3 | 2    | L      | 先量測       | 先量測：沿用 WP-61 的動畫量測，WP-61 合併後再量一次                                                                                                                                             | WP-09、WP-39、WP-61                                                                        | 未開始                           |
 | WP-63 | Picker 面板套上 mznFade 並新增 fadeProps，刪除 date-time-picker 的 deviation 列                                                                                                            | 階段 3 | 5    | L      | 可直接動工   | 無                                                                                                                                                                                              | WP-61、WP-62、WP-68、WP-00                                                                 | 未開始                           |
@@ -123,7 +131,7 @@
 | WP-35 | Cascader 與 AutoComplete：移除舊名 output，searchChange 改為 search，新增 React payload 的 change 並移除 valueChange／selectionChange                                                      | 階段 4 | 10   | M      | 要問且要量測 | O-15；O-23（移除 selectionChange 的後果）；O-22；量測：樣板在內部 div[mznDropdown] 上綁的 (select) 是否收到原生 select 事件（單元測試）；O-18（合併時）                                         | 無                                                                                         | 未開始                           |
 | WP-36 | FilterArea 與 Input 的 output 對齊 React：submit／reset、change、select、clear                                                                                                             | 階段 4 | 9    | M      | 動工前要問   | O-15；O-21（MznInput change 的 payload）；O-22；O-18（合併時）                                                                                                                                  | WP-06                                                                                      | 未開始                           |
 | WP-37 | Slider、Pagination、Tab 的值變更 output 對齊 React：change 取代 valueChange／pageChanged，移除 pageSizeChanged／activeKeyChange                                                            | 階段 4 | 6    | M      | 動工前要問   | O-15；O-13（MznPaginationJumper pageChanged、MznPaginationPageSize pageSizeChanged）；O-22；O-18（合併時）                                                                                      | WP-07、WP-12                                                                               | 未開始                           |
-| WP-10 | Dropdown 內部元件（未對外匯出）的 API 對齊 React；SelectButton 與 Input 補上 closeOnSelect                                                                                                 | 階段 4 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-10 | Dropdown 內部元件（未對外匯出）的 API 對齊 React；SelectButton 與 Input 補上 closeOnSelect                                                                                                 | 階段 4 | 14   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 593）                 |
 | WP-44 | Picker 家族移除 Angular 自創的 input／output（DatePicker 3 個 flat、TimePanel cellHeight、MultipleDatePicker cancelText／confirmText／active；DateTimePicker 10 個 output 與 mode 待確認） | 階段 4 | 18   | M      | 部分可動工   | O-03（date-time-picker-1 的 10 個 output）；O-02（multiple-date-picker-6 的 mode）；O-13（MznDatePickerCalendar 的 3 個 flat）；O-18（合併時）                                                  | WP-32                                                                                      | 未開始                           |
 | WP-45 | AutoComplete：Search Text Control Ref story 對齊、方法改名為 reset()／setSearchText()、移除 active／clearable／onRemoveCreated，onInsert 記精確 deviation                                  | 階段 4 | 15   | M      | 部分可動工   | O-24（reset() 的語意）；O-18（合併時）                                                                                                                                                          | WP-35、WP-29（新增：onInsert 精確列）                                                      | 未開始                           |
 | WP-47 | PageFooter：actions 與 dropdownProps bundle input、空的 ButtonGroup、hostClass 改名為 className                                                                                            | 階段 4 | 9    | M      | 可直接動工   | O-18（合併時）                                                                                                                                                                                  | WP-14                                                                                      | 未開始                           |
@@ -136,7 +144,7 @@
 | WP-82 | 預設值對齊 React（其他工作包沒涵蓋的項目）                                                                                                                                                 | 階段 4 | 0    | M      | 部分可動工   | O-14（popper disablePortal、media-preview-modal disableCloseOnBackdropClick）；O-35（Tooltip tooltipDisablePortal；其餘 7 項可直接動工）                                                        | WP-45、WP-47、WP-43、WP-37                                                                 | 未開始                           |
 | WP-85 | 被粗粒度 deviation 列遮住的 API 差異（Input 以外）                                                                                                                                         | 階段 4 | 0    | L      | 部分可動工   | O-15（accordion expandedChange、textarea valueChange）；O-36（checkbox hint、detached、error）；O-37（textarea readonly）；O-38（description-title text）；精確列與修正兩類可直接動工           | WP-29、WP-27、WP-54、WP-31、WP-63                                                          | 未開始                           |
 | WP-19 | FilterArea：收合時第二行以後的 FilterLine 不留在 DOM                                                                                                                                       | 階段 5 | 56   | M      | 動工前要問   | O-09：收合行的欄位離開 DOM（原生 form 送出不再包含那些欄位）是否接受，以及採用哪一種元件內部寫法                                                                                                | WP-06（同一個 story 檔的參數對齊先合併）                                                   | 未開始                           |
-| WP-21 | CheckboxGroup 的 disabled 改成可區分未設定與 false；editableInput 有傳時不再併入預設值                                                                                                     | 階段 5 | 34   | S      | 部分可動工   | O-10：editableInput 有傳時不再自動補 placeholder 與 id／name（checkbox-1 的 15 筆等它；group-1 的 19 筆可先做）                                                                                 | 無                                                                                         | 未開始                           |
+| WP-21 | CheckboxGroup 的 disabled 改成可區分未設定與 false；editableInput 有傳時不再併入預設值                                                                                                     | 階段 5 | 34   | S      | 可直接動工   | 無（O-10 已回答，見 D-42）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 594）                 |
 | WP-55 | Table：拖曳改為只有把手圖示可拖，並支援鍵盤重排                                                                                                                                            | 階段 5 | 81   | L      | 動工前要問   | O-06                                                                                                                                                                                            | WP-12                                                                                      | 未開始                           |
 | WP-56 | Modal：新增與 React 同名的 header／footer input 與 cancel／confirm，ModalFooter 的 output 改成 React 名稱                                                                                  | 階段 5 | 28   | L      | 部分可動工   | O-44（header／footer input 的判斷規則；ModalFooter 的 input 與 output 改名可先做）；O-18（合併時）                                                                                              | WP-27、WP-14、WP-62                                                                        | 未開始                           |
 | WP-57 | Modal：extendedSplit 版面由元件自己渲染，兩側內容用同名的 TemplateRef input                                                                                                                | 階段 5 | 3    | M      | 可直接動工   | 無                                                                                                                                                                                              | WP-56                                                                                      | 未開始                           |
@@ -148,7 +156,7 @@
 | WP-66 | Table：resizable 時最後一個資料欄與 toggleable／collectable 欄也有調整把手                                                                                                                 | 階段 5 | 3    | M      | 動工前要問   | O-07                                                                                                                                                                                            | WP-12                                                                                      | 未開始                           |
 | WP-67 | ContentHeader：新增 actions／filter／utilities bundle input，投影保留為備援                                                                                                                | 階段 5 | 3    | L      | 部分可動工   | O-11（filter 與 utilities 的 bundle 試做後確定做不到完整對應時才問）                                                                                                                            | WP-14、WP-47、WP-17、WP-53、WP-29                                                          | 未開始                           |
 | WP-69 | Table：以 @tanstack/angular-virtual 實作 virtual scrolling                                                                                                                                 | 階段 5 | 2    | XL     | 可直接動工   | 無                                                                                                                                                                                              | WP-12                                                                                      | 未開始                           |
-| WP-86 | MznDropdown：關閉時按方向鍵會開啟清單                                                                                                                                                      | 階段 5 | 0    | M      | 可直接動工   | 無（O-47 已回答，見 D-36）                                                                                                                                                                      | 無                                                                                         | 未開始                           |
+| WP-86 | MznDropdown：關閉時按方向鍵會開啟清單                                                                                                                                                      | 階段 5 | 0    | M      | 可直接動工   | 無（O-47 已回答，見 D-36）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 593）                 |
 | WP-70 | React／Vue：Cascader 的輸入框補上 role="combobox" 與 aria-expanded                                                                                                                         | 階段 6 | 46   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-71 | React／Vue：非送出用途的 Button 補上 type="button"，並拿掉返回鈕 span 上的 type                                                                                                            | 階段 6 | 41   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
 | WP-72 | React／Vue：收窄 AutoComplete、DatePicker、TimePicker、DateTimeRangePicker 型別上從未使用的 prop                                                                                           | 階段 6 | 25   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -201,7 +209,9 @@
 
 ### WP-02　Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修
 
-- **狀態**：未開始
+- **狀態**：部分合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：breadcrumb −9、page-header −4、section −3，合計 −16，0 筆新增。元件修正與 story 對齊各佔一部分。
+  - **剩下的**：`breadcrumb-1`（35 筆）等 WP-68。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：51　**工作量**：M　**元件**：breadcrumb, page-header, section
 - **Cluster**：`breadcrumb-1`（35）、`breadcrumb-2`（9）、`page-header-1`（7）　**附錄**：`families/breadcrumb-slider-pagination-tab.md`（`breadcrumb-*`）、`families/page-chrome.md`（`page-header-1`）
@@ -351,7 +361,7 @@
 
 ### WP-10　Dropdown 內部元件（未對外匯出）的 API 對齊 React；SelectButton 與 Input 補上 `closeOnSelect`
 
-- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **狀態**：已合併（PR 593，2026-12-30）
 - **結果（2026-12-30，baseline `10088f2b`，1,066 筆；O-48、WP-10、WP-86、WP-87 共用一個 PR）**：整輪 1,066 → 1,052（−14），0 筆新增。dropdown-action −3、dropdown-item −5、input −2、select-button −4。
   - **歸零方式**：14 筆都是**修正**。沒有用到 deviation 列或 harness 規則。
   - **`closeOnSelect` 只管點選**：和 React、Vue 一樣，為 false 時按 Enter 選取仍會關閉。
@@ -389,7 +399,11 @@
 
 ### WP-12　Table：表頭 fixed class、全選 checkbox 的 `aria-disabled`、分頁外層 `div`、移植 LoadingWithRecordCallbacks story
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：table 105 → 100：−11，浮出 6 筆，與預測相同。
+  - **浮出的 6 筆（解開遮蔽）**：With Pagination、With Row Selection、With Bulk Actions 各 2 筆：每頁筆數選單的 `value="[object Object]"`（WP-74）、跳頁按鈕的 `type`（WP-71）。
+  - **新 story 帶出的缺口**：移植 `LoadingWithRecordCallbacks` 時多出 106 筆，來自三個元件缺陷，已在同一個 PR 修正：沒有設 `width` 的操作欄不參與寬度分配；載入中全選 checkbox 沒有換成 skeleton；載入中操作欄的格子不是空的。修正後這個 story 為 0。
+  - **Combined 的 `thead th[2]`**：沒有 `z-index`、`position`、`background-color` 的 diff。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：11　**工作量**：M　**元件**：table
 - **Cluster**：`table-3`（1）、`table-4`（4）、`table-6`（4）、`table-8`（2）　**附錄**：`families/table.md`
@@ -403,7 +417,11 @@
 
 ### WP-13　MznPopper 改用 `transform: translate()` 定位
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：overflow-tooltip −11，0 筆新增，都是**修正**。
+  - **量測**：8 個元件在真實瀏覽器各開啟一次。DatePicker、DateRangePicker、TimePicker、MultipleDatePicker 的位置與修改前相同；Breadcrumb、OverflowTooltip 的小數值取整。這 6 個的矩陣與 React 相同。
+  - **TimeRangePicker**：修改前就和 React 不同，停下來問擁有者，三個框架一起修正（D-44）；現在三邊相同。
+  - **NotificationCenter**：矩陣值與 React 不同，因為 Angular 的浮層沒有進 portal，座標以項目為基準。與時間文字的相對位置相同（下方 8px、x 相同），修改前後也相同。浮層高度不同是既有差異，記在 `beyond-the-report.md`。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：11　**工作量**：S　**元件**：popper, overflow-tooltip
 - **Cluster**：`overflow-tooltip-1`（11）　**附錄**：`families/feedback.md`
@@ -465,7 +483,10 @@
 
 ### WP-17　MznContentHeaderResponsive 改成 directive 並對外匯出；移除 MznInput host 的 inline `display: block`
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：content-header −85，0 筆新增；input 不變。元件修正與 story 對齊。
+  - **量測**：修改前，低於 1080px 時 inline 的 `display: block` 確實蓋過斷點 class。修改後在 1300、1000、600px，Sub Size 與 Main Size 的顯示與隱藏都和 React 相同。
+  - **剩下的**：Main Size 的 3 筆 `span@type`（WP-71）；API 4 筆歸 WP-67（3 筆）與 WP-53（1 筆）。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：85　**工作量**：M　**元件**：content-header, input
 - **Cluster**：`content-header-1`（85）　**附錄**：`families/content-header.md`
@@ -531,11 +552,12 @@
 
 ### WP-21　CheckboxGroup 的 `disabled` 改成可區分未設定與 false；`editableInput` 有傳時不再併入預設值
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：group −31、checkbox −3，合計 −34，0 筆新增，都是**修正**。`editableInput` 照 D-42。
 - **階段**：階段 5 功能補齊
 - **筆數**：34　**工作量**：S　**元件**：group, checkbox
 - **Cluster**：`group-1`（19）、`checkbox-1`（15）　**附錄**：`families/cards-controls.md`
-- **門檻**：可直接動工：`group-1`（19 筆）；動工前要問：O-10（`editableInput` 有傳但沒帶 placeholder、id、name 時，不再自動補「Please enter...」與自動產生的 id／name，擁有者是否接受），`checkbox-1`（15 筆）等它。
+- **門檻**：可直接動工（O-10 已回答，見 D-42）
 - **依賴**：無
 - **適用決策**：decisions.md 第五節「需要區分未設定與明確為 false 的 input」（`group-1`）、D-14（行為類，逐項問）與 O-10（`checkbox-1`）、P-04
 - **做法**：`group-1`：`packages/ng/checkbox/checkbox-group.component.ts` 的 `disabled` 由 `input(false)` 改成 `input<boolean | undefined>(undefined)`，`checkbox-group-context.ts` 的 `disabled` 型別放寬為 `Signal<boolean | undefined>`，`checkbox.component.ts` 的 `ariaDisabled` 改用「自己的值，沒有才用群組的值」：兩者都未設定時不輸出屬性，false 輸出 `"false"`；`resolvedDisabled` 與 `levelDisabledProp` 的 boolean 邏輯不變。先例是 `MznCheckbox.disabled`。`checkbox-1`：等 O-10。若擁有者同意照 React，`checkbox.component.ts` 的 `resolvedEditableInputConfig` 在 `editableInput()` 有值時原樣回傳，只有未設定時才建立三個預設值，並更新目前斷言「併入預設值」的 spec。兩個 cluster 各自成 commit，`group-1` 可以先合併。
@@ -559,11 +581,15 @@
 
 ### WP-23　SelectionCard：不再設定 `--selected` class，新增 `id` input
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：selection-card −21，0 筆新增，都是**修正**。
+  - **O-30**：`--focused` 一併移除（D-43）。
+  - **瀏覽器**：滑鼠點擊後沒有外框，用 Tab 移動時有，兩者都與 React 相同；checked 的卡片仍顯示選取樣式。
+  - **`for`**：使用端自己寫在 label 上的 `for` 會保留。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：21　**工作量**：S　**元件**：selection-card
 - **Cluster**：`selection-card-1`（20）、`selection-card-3`（1）　**附錄**：`families/cards-controls.md`
-- **門檻**：可直接動工：移除 `--selected` 與新增 `id` input（21 筆）；動工前要問：O-30（`--focused` class 與 `focused` signal 要不要一起移除：它沒有 diff，D-15 只列了 selected class，移除後滑鼠點擊時不再出現 focus ring）。
+- **門檻**：可直接動工（O-30 已回答，見 D-43）
 - **依賴**：無
 - **適用決策**：D-15（SelectionCard 不設 selected class：Angular 先照抄 React，readonly 且 checked 看起來未選取視為接受並列入後續議題）、D-14（`id` 由 host 的 label 移到內部 input，DOM 類已核可）、decisions.md 第五節「React 有 bundle 或 flat prop、Angular 缺少」、P-02、P-04
 - **做法**：`packages/ng/selection-card/selection-card.component.ts`：`hostClasses` 拿掉 `classes.selected`；選取外觀改由 core 既有的 `:has(input:checked)` 提供，與 React 相同。新增 `id = input<string>()`，`inputId`、`textId`、`supportingTextId` 改成由「`id()`，沒有才用自動產生的值」計算；host 加上 `'[attr.id]': 'null'`，否則 label 與 input 會共用同一個 id；label 的 `for` 改成綁計算後的 id，不再只在 constructor 設定一次。`--focused` 在擁有者回答前不動。
@@ -573,7 +599,9 @@
 
 ### WP-24　TextField：host 預設 `role="textbox"`；移除 `cleared` 與三個內部狀態 output
 
-- **狀態**：未開始
+- **狀態**：部分合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：text-field −14，0 筆新增，都是**修正**。套件內使用 `mznTextField` 的地方都已經寫了 `role="presentation"`，不受影響。
+  - **剩下的**：`text-field-4`、`text-field-5`（4 筆）是破壞性移除，等 O-13、O-18、O-31。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：18　**工作量**：M　**元件**：text-field
 - **Cluster**：`text-field-1`（14）、`text-field-4`（1）、`text-field-5`（3）　**附錄**：`families/filter-form-input.md`
@@ -1416,8 +1444,8 @@
 
 - **狀態**：部分合併（PR 584）：本機可跑的腳本已完成；「加進 CI」那一步等下列 story 補齊。O-39 已回答，見 D-34。
 - **結果（2026-12-28）**：`yarn parity:stories:ng`（`check-story-parity.mjs --target ng`）回報 9 個問題；原本的 `yarn parity:stories`（Vue，CI 在跑的那一個）仍是 0。
-  - **缺少（React 有、Angular 沒有）**：calendar `RangeCalendarDisabledInRange`；date-picker `NearViewportEdge`；date-range-picker `DisabledInRangeBehavior`、`HoverRangeSelection`（以上 WP-64）；table `LoadingWithRecordCallbacks`（WP-12）、`VirtualScrolling`（WP-69）。
-  - **多出（Angular 才有）**：pagination `PaginationItemPlayground`、`PaginationJumperPlayground`、tab `TabAPI`、`TabItemAPI`（WP-38）；table `VirtualScrollingInDevelopment`（WP-69）、`LoadingWithRowState`（WP-12）；transition `CollapseStory`（WP-75）；**textarea `Types`**（2026-12-23 的靜態比對沒有列到，**尚無工作包**）。
+  - **缺少（React 有、Angular 沒有）**：calendar `RangeCalendarDisabledInRange`；date-picker `NearViewportEdge`；date-range-picker `DisabledInRangeBehavior`、`HoverRangeSelection`（以上 WP-64）；table `VirtualScrolling`（WP-69）。
+  - **多出（Angular 才有）**：pagination `PaginationItemPlayground`、`PaginationJumperPlayground`、tab `TabAPI`、`TabItemAPI`（WP-38）；table `VirtualScrollingInDevelopment`（WP-69）；transition `CollapseStory`（WP-75）；**textarea `Types`**（2026-12-23 的靜態比對沒有列到，**尚無工作包**）。
   - **已處理**：AutoComplete 的 `CaseSensitivity` 移到 `ReadOnly` 之後，順序與 React 相同。`WithNextImageComponent` 由 `DEVIATIONS.md` 2026-04-18 那一列涵蓋，不回報。
   - **實作方式**：可測試的部分拆到 `tools/parity/story-parity.mjs`（`parseStories`、`compareStories`、`unportedStories`），`check-story-parity.mjs` 只剩 CLI。title 改成讀 default export 的 meta。允許清單只有 D-18 的兩項（`Internal/Picker` 整個 title、Input 的 `FormBinding`），寫在 CLI 的 `ANGULAR_ONLY`。Angular 目標不做 Vue 那一項「meta 要有 `component`」的檢查。
 - **階段**：階段 1 Harness 與規則
@@ -1503,7 +1531,7 @@
 
 ### WP-86　MznDropdown：關閉時按方向鍵會開啟清單
 
-- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **狀態**：已合併（PR 593，2026-12-30）
 - **結果（2026-12-30，與 WP-10 同一個 PR）**：0 筆，總數不變。套件內每一個使用 MznDropdown 的元件都接上了：AutoComplete、BaseCard、ThumbnailCardInfo、Drawer、Input 的 select 按鈕、NotificationCenter、Table（標題選單、列操作、批次操作）、每頁筆數下拉。每頁筆數下拉自己的 keydown 處理已移除。
   - **user menu 的 keydown 處理保留**：React 的 user menu 在 `disabled` 時方向鍵仍會開啟，MznDropdown 不會，收回會改變行為。
   - **stories**：dropdown、button、accordion、page-header、content-header 補上 `(visibilityChange)`。Section 的 story 把 `[open]` 固定為 false，點擊也打不開，不在這次處理。
@@ -1522,7 +1550,7 @@
 
 ### WP-87　MznNavigationUserMenu 補上 `inputPosition`、`isMatchInputValue` 與四個 `scrollbar*` input
 
-- **狀態**：進行中（PR 593，分支 `feat/ng-user-menu-dropdown-inputs`）
+- **狀態**：已合併（PR 593，2026-12-30）
 - **結果（2026-12-30，與 WP-10 同一個 PR）**：0 筆，總數不變。六個 input 都轉給 MznDropdown，預設值相同。
   - **`inputPosition="inside"`**：按鈕的位置與尺寸和 React 相同。對照時發現 React 在這個模式會弄丟焦點，三個框架一起修正（D-39），所以這個 PR 也動到 React 與 Vue。
   - **驗證**：Chromium 對照 React：`scrollbarDisabled` 的清單尺寸相同；`inside` 的 Tab、Enter、Space、方向鍵、Escape 結果相同。選取後 Angular 會關閉、React 保持開啟，是 D-28 的決定。

@@ -222,6 +222,17 @@ Vue-port-specific traps (P1–P19) live in
   and `aria-modal`. React: compose refs when a transition clones the child (`useComposeRefs`).
 - **PR:** #509.
 
+### F29 — `flip` remembers overflows measured against the old reference rect
+
+- **Symptom:** a middleware that swaps the reference rect mid-computation makes `flip` pick a
+  placement that does not fit, for example beside a field on a narrow screen.
+- **Cause:** a `reset` runs the chain again but keeps `middlewareData`, where `flip` stores
+  the overflow of every placement it has tried.
+- **Fix:** swap the rect only after `flip` has settled, and only for the sides that need it
+  (`alignToInput` of the TimeRangePicker). Guard with the middleware's own `data`.
+- **Also:** `useFloating` compares middleware functions by their source, so a new closure
+  alone does not count as a change. Put the value that varies in `options`.
+
 ---
 
 ## Vue-specific
