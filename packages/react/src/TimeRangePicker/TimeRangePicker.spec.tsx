@@ -15,6 +15,37 @@ import {
 import { CalendarConfigProvider } from '../Calendar';
 import TimeRangePicker, { TimeRangePickerProps, TimeRangePickerValue } from '.';
 
+/** Lays the field out as a browser does; jsdom reports every box as empty. */
+const mockLayout = (
+  field: () => Element | null,
+  { fieldTop = 50, viewportHeight = 900 } = {},
+): (() => void) => {
+  const box = (x: number, y: number, width: number, height: number): DOMRect =>
+    new DOMRect(x, y, width, height);
+  const root = document.documentElement;
+  const original = Element.prototype.getBoundingClientRect;
+
+  Object.defineProperties(root, {
+    clientHeight: { configurable: true, value: viewportHeight },
+    clientWidth: { configurable: true, value: 1280 },
+  });
+  Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+    const inputs = field()?.querySelectorAll('input') ?? [];
+
+    if (this === field()) return box(16, fieldTop, 438, 38);
+    if (this === inputs[0]) return box(27, fieldTop + 11, 184, 16);
+    if (this === inputs[1]) return box(237, fieldTop + 11, 184, 16);
+
+    return box(0, 0, 0, 0);
+  };
+
+  return () => {
+    Element.prototype.getBoundingClientRect = original;
+    Reflect.deleteProperty(root, 'clientHeight');
+    Reflect.deleteProperty(root, 'clientWidth');
+  };
+};
+
 describe('<TimeRangePicker />', () => {
   Element.prototype.scrollTo = () => {};
 
@@ -71,6 +102,62 @@ describe('<TimeRangePicker />', () => {
       });
 
       expect(document.querySelector('.mzn-time-panel')).toBe(null);
+    });
+  });
+
+  describe('panel position', () => {
+    it('should follow the focused input and stay below the field', async () => {
+      const { getHostHTMLElement } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <TimeRangePicker />
+        </CalendarConfigProvider>,
+      );
+      const element = getHostHTMLElement();
+      const [fromInput, toInput] = element.getElementsByTagName('input');
+      const restore = mockLayout(() => element);
+      const transform = () =>
+        document.querySelector<HTMLElement>('[data-popper-placement]')?.style
+          .transform;
+
+      try {
+        fireEvent.focus(fromInput);
+        await waitFor(() => {
+          expect(transform()).toBe('translate(27px, 92px)');
+        });
+
+        fireEvent.focus(toInput);
+        await waitFor(() => {
+          expect(transform()).toBe('translate(237px, 92px)');
+        });
+      } finally {
+        restore();
+      }
+    });
+
+    it('should open beside the whole field when neither side of it has room', async () => {
+      const { getHostHTMLElement } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          <TimeRangePicker />
+        </CalendarConfigProvider>,
+      );
+      const element = getHostHTMLElement();
+      const [fromInput] = element.getElementsByTagName('input');
+      const restore = mockLayout(() => element, {
+        fieldTop: 8,
+        viewportHeight: 55,
+      });
+
+      try {
+        fireEvent.focus(fromInput);
+        await waitFor(() => {
+          expect(
+            document.querySelector<HTMLElement>('[data-popper-placement]')
+              ?.style.transform,
+          ).toBe('translate(458px, 8px)');
+        });
+      } finally {
+        restore();
+      }
     });
   });
 
