@@ -201,6 +201,25 @@ describe('<Dropdown />', () => {
       },
     );
 
+    it('should scroll the active option into view', async () => {
+      const scrollIntoView = jest
+        .spyOn(Element.prototype, 'scrollIntoView')
+        .mockImplementation(() => {});
+      const user = userEvent.setup();
+
+      renderButton();
+      await user.tab();
+      await user.keyboard('{Enter}');
+      await settledTrigger('button');
+      await user.keyboard('{ArrowDown}');
+
+      await waitFor(() =>
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' }),
+      );
+      expect(scrollIntoView.mock.contexts[0]).toHaveTextContent('Option 1');
+      scrollIntoView.mockRestore();
+    });
+
     it('should keep the focus on the button after Escape', async () => {
       const user = userEvent.setup();
 

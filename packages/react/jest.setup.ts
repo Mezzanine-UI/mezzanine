@@ -51,3 +51,10 @@ global.ResizeObserver = class ResizeObserver {
     // Mock implementation
   }
 };
+
+// jsdom has no `scrollIntoView`. Dropdown calls it a frame after the active
+// option changes, so without a stub a slow test fails and a fast one does not.
+// Server-rendering specs run without a DOM.
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = function scrollIntoView(): void {};
+}

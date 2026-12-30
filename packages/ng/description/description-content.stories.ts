@@ -65,11 +65,11 @@ export const Playground: Story = {
         <div>
           <h3 mznTypography variant="h3">Tag</h3>
           <div mznTagGroup>
-            <span><span mznTag label="Tag" ></span></span>
-            <span><span mznTag label="Tag" ></span></span>
-            <span><span mznTag label="Tag" ></span></span>
-            <span><span mznTag label="Tag" ></span></span>
-            <span><span mznTag label="Tag" ></span></span>
+            <span mznTag label="Tag" ></span>
+            <span mznTag label="Tag" ></span>
+            <span mznTag label="Tag" ></span>
+            <span mznTag label="Tag" ></span>
+            <span mznTag label="Tag" ></span>
           </div>
         </div>
       </div>

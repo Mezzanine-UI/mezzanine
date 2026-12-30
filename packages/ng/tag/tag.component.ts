@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,7 @@ import { PlusIcon, CloseIcon, IconDefinition } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznBadge } from '@mezzanine-ui/ng/badge';
+import { MznTagGroup } from './tag-group.component';
 
 /**
  * 標籤元件，用於分類、篩選或標記內容。
@@ -27,6 +29,9 @@ import { MznBadge } from '@mezzanine-ui/ng/badge';
  * 因此消費端應把 `mznTag` 套在 `<button>` 上（`<button mznTag type="addable">`）以對齊
  * DOM；其餘型別則套在 `<span>` 上。若按鈕型標籤仍套在 `<span>` 上（例如 runtime 動態
  * `[type]`），元件會自動退回內層 `<button>` + `display: contents` 包裹以維持行為。
+ *
+ * Inside `[mznTagGroup]` it always goes on a `<span>`: the host is the plain wrapper the group
+ * has around every tag, and the tag with its classes is drawn inside, as in React's `TagGroup`.
  *
  * @example
  * ```html
@@ -43,7 +48,7 @@ import { MznBadge } from '@mezzanine-ui/ng/badge';
   selector: '[mznTag]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, MznBadge],
+  imports: [NgTemplateOutlet, MznIcon, MznBadge],
   host: {
     '[class]': 'hostClasses()',
     // When the consumer places `[mznTag]` directly on a `<button>` host for
@@ -59,8 +64,8 @@ import { MznBadge } from '@mezzanine-ui/ng/badge';
     // tag classes and the host span becomes `display: contents` so it's
     // transparent in layout. Preserves backward compatibility for any host
     // that can't switch element by type.
-    '[style.display]': "isButtonFallback() ? 'contents' : null",
-    '[attr.aria-disabled]': 'ariaDisabled()',
+    '[style.display]': "isButtonFallback() && !grouped ? 'contents' : null",
+    '[attr.aria-disabled]': 'grouped ? null : ariaDisabled()',
     '(click)': 'onHostClick($event)',
     '[attr.label]': 'null',
     '[attr.size]': 'null',
@@ -69,61 +74,48 @@ import { MznBadge } from '@mezzanine-ui/ng/badge';
     '[attr.readOnly]': 'null',
   },
   template: `
-    @switch (type()) {
-      @case ('overflow-counter') {
-        @if (isButtonHost()) {
-          <i mznIcon [class]="classes.icon" [icon]="plusIcon" [size]="16"></i>
-          <span [class]="classes.label">{{ count() }}</span>
-        } @else {
-          <button
-            type="button"
-            [class]="buttonHostClasses()"
-            [disabled]="disabled()"
-            (click)="tagClick.emit($event)"
-          >
-            <i mznIcon [class]="classes.icon" [icon]="plusIcon" [size]="16"></i>
-            <span [class]="classes.label">{{ count() }}</span>
-          </button>
-        }
-      }
-      @case ('addable') {
-        @if (isButtonHost()) {
-          <i mznIcon [class]="classes.icon" [icon]="plusIcon" [size]="16"></i>
-          <span [class]="classes.label">{{ label() }}</span>
-        } @else {
-          <button
-            type="button"
-            [class]="buttonHostClasses()"
-            [disabled]="disabled()"
-            (click)="tagClick.emit($event)"
-          >
-            <i mznIcon [class]="classes.icon" [icon]="plusIcon" [size]="16"></i>
-            <span [class]="classes.label">{{ label() }}</span>
-          </button>
-        }
-      }
-      @default {
-        <span [class]="classes.label">{{ label() }}</span>
-        @if (type() === 'counter') {
-          <div mznBadge variant="count-info" [count]="count() ?? 0"></div>
-        }
-        @if (type() === 'dismissable') {
-          <button
-            [class]="classes.closeButton"
-            type="button"
-            [disabled]="disabled()"
-            (click)="close.emit($event)"
-          >
-            <i
-              mznIcon
-              [class]="classes.icon"
-              [icon]="closeIcon"
-              [size]="16"
-            ></i>
-          </button>
-        }
-      }
+    @if (isButtonHost()) {
+      <ng-container [ngTemplateOutlet]="buttonContent" />
+    } @else if (isButtonType()) {
+      <button
+        type="button"
+        [class]="buttonHostClasses()"
+        [disabled]="disabled()"
+        (click)="tagClick.emit($event)"
+      >
+        <ng-container [ngTemplateOutlet]="buttonContent" />
+      </button>
+    } @else if (grouped) {
+      <span [class]="tagClasses()" [attr.aria-disabled]="ariaDisabled()">
+        <ng-container [ngTemplateOutlet]="spanContent" />
+      </span>
+    } @else {
+      <ng-container [ngTemplateOutlet]="spanContent" />
     }
+
+    <ng-template #buttonContent>
+      <i mznIcon [class]="classes.icon" [icon]="plusIcon" [size]="16"></i>
+      <span [class]="classes.label">{{
+        type() === 'addable' ? label() : count()
+      }}</span>
+    </ng-template>
+
+    <ng-template #spanContent>
+      <span [class]="classes.label">{{ label() }}</span>
+      @if (type() === 'counter') {
+        <div mznBadge variant="count-info" [count]="count() ?? 0"></div>
+      }
+      @if (type() === 'dismissable') {
+        <button
+          [class]="classes.closeButton"
+          type="button"
+          [disabled]="disabled()"
+          (click)="close.emit($event)"
+        >
+          <i mznIcon [class]="classes.icon" [icon]="closeIcon" [size]="16"></i>
+        </button>
+      }
+    </ng-template>
   `,
 })
 export class MznTag {
@@ -223,17 +215,26 @@ export class MznTag {
    */
   private readonly hostExtraClass: string;
 
+  /** Whether the host is the plain `<span>` React's `TagGroup` puts around
+   *  every tag, with the tag drawn inside it. `host: true` keeps this to tags
+   *  written in the same template as the group, so a tag inside another
+   *  component of the group (e.g. the overflow tooltip) is left alone. */
+  protected readonly grouped: boolean;
+
   constructor() {
     const el = inject(ElementRef<HTMLElement>).nativeElement;
 
     this.hostIsButton = el.tagName === 'BUTTON';
+    this.grouped =
+      !this.hostIsButton &&
+      inject(MznTagGroup, { host: true, optional: true }) !== null;
     this.hostExtraClass = Array.from(el.classList).join(' ');
   }
 
   /** Shared class composition used by whichever element actually owns
    *  the tag styling (host span/button for most cases, or the inner
    *  button for the button-typed span fallback). */
-  private readonly tagClasses = computed((): string =>
+  protected readonly tagClasses = computed((): string =>
     clsx(classes.host, classes.size(this.size()), classes.type(this.type()), {
       [classes.disabled]: !!this.disabled(),
       [classes.active]: this.active(),
@@ -242,7 +243,7 @@ export class MznTag {
   );
 
   protected readonly hostClasses = computed((): string =>
-    this.isButtonFallback() ? '' : this.tagClasses(),
+    this.grouped || this.isButtonFallback() ? '' : this.tagClasses(),
   );
 
   protected readonly buttonHostClasses = computed((): string =>

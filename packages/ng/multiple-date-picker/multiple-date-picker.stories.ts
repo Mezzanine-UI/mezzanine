@@ -256,19 +256,24 @@ export const States: Story = {
 export const CustomActions: Story = {
   parameters: { controls: { disable: true } },
   render: () => ({
-    props: { dates: [] as string[] },
+    props: {
+      actions: {
+        primaryButtonProps: { children: '確認' },
+        secondaryButtonProps: { children: '取消' },
+      },
+      dates: [] as string[],
+    },
     template: `
       <div style="margin: 0 0 24px 0;">
         <h3 mznTypography variant="h3" style="margin: 0 0 12px 0;">
           Custom Action Button Text
         </h3>
         <p mznTypography variant="body" style="margin: 0 0 12px 0;">
-          Override confirm/cancel button text via cancelText and confirmText inputs.
+          Override confirm/cancel button text via actions prop.
         </p>
         <div mznMultipleDatePicker
           [(ngModel)]="dates"
-          cancelText="取消"
-          confirmText="確認"
+          [actions]="actions"
           placeholder="選擇日期"
         ></div>
       </div>

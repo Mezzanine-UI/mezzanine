@@ -14,6 +14,7 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznPopper } from '@mezzanine-ui/ng/popper';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
+import { MznBreadcrumbDropdown } from './breadcrumb-dropdown.component';
 import { MznBreadcrumbOverflowMenuItem } from './breadcrumb-overflow-menu-item.component';
 import type { BreadcrumbItemData } from './breadcrumb.component';
 
@@ -22,8 +23,7 @@ import type { BreadcrumbItemData } from './breadcrumb.component';
  *
  * 由 `MznBreadcrumb` 於 `items` 數量過多或 `condensed` 模式時自動渲染。
  * 點擊按鈕展開 popper menu 列出被收合的 items，支援 click-away 關閉。
- * 目前僅支援 link / text 兩類 item，尚未移植 React 的 nested dropdown
- * item（對應 Angular `BreadcrumbItemData` 亦未支援 `options` 欄位）。
+ * An item with `options` opens a further list to its right.
  *
  * @internal
  */
@@ -31,7 +31,13 @@ import type { BreadcrumbItemData } from './breadcrumb.component';
   selector: '[mznBreadcrumbOverflowMenu]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, MznPopper, MznTranslate, MznBreadcrumbOverflowMenuItem],
+  imports: [
+    MznIcon,
+    MznPopper,
+    MznTranslate,
+    MznBreadcrumbDropdown,
+    MznBreadcrumbOverflowMenuItem,
+  ],
   host: {
     '[style.display]': "'contents'",
     '[attr.collapsed]': 'null',
@@ -58,13 +64,21 @@ import type { BreadcrumbItemData } from './breadcrumb.component';
       <span mznTranslate from="bottom" [in]="open()" [class]="menuClass">
         <span [class]="menuContentClass">
           @for (item of collapsed(); track item.id) {
-            <span
-              mznBreadcrumbOverflowMenuItem
-              [href]="item.href"
-              [name]="item.name"
-              [target]="item.target"
-              (itemClick)="handleItemClick(item)"
-            ></span>
+            @if (item.options) {
+              <span
+                mznBreadcrumbDropdown
+                [item]="item"
+                [overflow]="true"
+              ></span>
+            } @else {
+              <span
+                mznBreadcrumbOverflowMenuItem
+                [href]="item.href"
+                [name]="item.name"
+                [target]="item.target"
+                (itemClick)="handleItemClick(item)"
+              ></span>
+            }
           }
         </span>
       </span>
@@ -77,8 +91,9 @@ export class MznBreadcrumbOverflowMenu {
 
   private readonly triggerRef =
     viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
-  private readonly popperElRef =
-    viewChild.required<ElementRef<HTMLElement>>('popperEl');
+  private readonly popperElRef = viewChild.required('popperEl', {
+    read: ElementRef<HTMLElement>,
+  });
 
   protected readonly iconButtonClass = classes.iconButton;
   protected readonly menuClass = classes.menu;

@@ -17,7 +17,13 @@ import type { BreadcrumbItemProps } from './breadcrumb-item.types';
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<BreadcrumbItemProps>(), {
+  // Vue turns an absent boolean prop into `false`; `undefined` leaves the
+  // dropdown its own default.
+  globalPortal: undefined,
   open: undefined,
+  scrollbarDefer: undefined,
+  shift: undefined,
+  toggleCheckedOnClick: undefined,
 });
 
 const attrs = useAttrs();
@@ -29,28 +35,37 @@ const hostClasses = computed((): string =>
   clsx(classes.host, open.value && classes.expanded, attrs.class as string),
 );
 
+/**
+ * The list reports every opening and closing here, whether it keeps its own
+ * state or follows `open`.
+ */
+function handleVisibilityChange(nextOpen: boolean): void {
+  internalOpen.value = nextOpen;
+
+  if (nextOpen) (attrs.onClick as (() => void) | undefined)?.();
+
+  (attrs.onVisibilityChange as ((nextOpen: boolean) => void) | undefined)?.(
+    nextOpen,
+  );
+}
+
 const dropdownBindings = computed(() => {
   const {
     class: _class,
     current: _current,
     name: _name,
-    open: _open,
+    onClick: _onClick,
     ...rest
   } = { ...props, ...attrs } as Record<string, unknown>;
 
   return {
-    onClose: () => {
-      internalOpen.value = false;
-    },
-    onOpen: () => {
-      internalOpen.value = !open.value;
-      (attrs.onClick as (() => void) | undefined)?.();
-    },
     // Only reached when the item carries options — that is what makes it
     // a dropdown in the first place.
     options: props.options as DropdownOption[],
-    placement: 'right-start' as const,
     ...rest,
+    // An absent `placement` is `undefined` in `rest`.
+    placement: props.placement ?? 'right-start',
+    onVisibilityChange: handleVisibilityChange,
   };
 });
 

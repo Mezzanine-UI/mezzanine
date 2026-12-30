@@ -50,6 +50,31 @@ class PortalHostComponent {
   disablePortal = true;
 }
 
+@Component({
+  standalone: true,
+  imports: [MznPopper],
+  template: `
+    @for (id of ids; track id) {
+      <button #anchor>{{ id }}</button>
+      <div
+        mznPopper
+        [anchor]="anchor"
+        [container]="container"
+        [disablePortal]="disablePortal"
+        [open]="openId === id"
+      >
+        popper {{ id }}<input />
+      </div>
+    }
+  `,
+})
+class ListHostComponent {
+  container: HTMLElement | null = null;
+  disablePortal = true;
+  ids = ['a', 'b'];
+  openId: string | null = null;
+}
+
 function createFixture(
   overrides: Partial<
     Pick<TestHostComponent, 'open' | 'placement' | 'offsetOptions'>
@@ -76,14 +101,14 @@ function createFixture(
 describe('MznPopper', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [PortalHostComponent, TestHostComponent],
+      imports: [ListHostComponent, PortalHostComponent, TestHostComponent],
     });
   });
 
-  it('should be hidden when open is false', () => {
+  it('should not be in the document when open is false', () => {
     const { getPopperElement } = createFixture({ open: false });
 
-    expect(getPopperElement().style.display).toBe('none');
+    expect(getPopperElement()).toBeNull();
   });
 
   describe('position', () => {
@@ -150,7 +175,7 @@ describe('MznPopper', () => {
   it('should update when open changes', () => {
     const { fixture, host, getPopperElement } = createFixture({ open: false });
 
-    expect(getPopperElement().style.display).toBe('none');
+    expect(getPopperElement()).toBeNull();
 
     host.open = true;
     fixture.changeDetectorRef.markForCheck();
@@ -158,6 +183,114 @@ describe('MznPopper', () => {
     fixture.detectChanges();
 
     expect(getPopperElement().style.display).not.toBe('none');
+  });
+
+  describe('while closed', () => {
+    const setup = (): {
+      detect: () => void;
+      fixture: ReturnType<typeof TestBed.createComponent<ListHostComponent>>;
+      layout: () => string[];
+    } => {
+      const fixture = TestBed.createComponent(ListHostComponent);
+      const detect = (): void => {
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+      };
+
+      detect();
+
+      return {
+        detect,
+        fixture,
+        layout: () =>
+          Array.from(
+            (fixture.nativeElement as HTMLElement).children,
+            (el) => `${el.tagName.toLowerCase()}:${el.textContent?.trim()}`,
+          ),
+      };
+    };
+
+    it('should come back to its own place when opened again', () => {
+      const { detect, fixture, layout } = setup();
+
+      expect(layout()).toEqual(['button:a', 'button:b']);
+
+      fixture.componentInstance.openId = 'a';
+      detect();
+      expect(layout()).toEqual(['button:a', 'div:popper a', 'button:b']);
+
+      fixture.componentInstance.openId = null;
+      detect();
+      expect(layout()).toEqual(['button:a', 'button:b']);
+    });
+
+    it('should keep its projected content', () => {
+      const { detect, fixture } = setup();
+      const input = (): HTMLInputElement =>
+        fixture.nativeElement.querySelector('input');
+
+      fixture.componentInstance.openId = 'a';
+      detect();
+
+      const before = input();
+
+      before.value = 'typed';
+      fixture.componentInstance.openId = null;
+      detect();
+      fixture.componentInstance.openId = 'a';
+      detect();
+
+      expect(input()).toBe(before);
+      expect(input().value).toBe('typed');
+    });
+
+    it('should follow its trigger when the list is reordered', () => {
+      const { detect, fixture, layout } = setup();
+
+      fixture.componentInstance.ids = ['c', 'b', 'a'];
+      detect();
+      expect(layout()).toEqual(['button:c', 'button:b', 'button:a']);
+
+      fixture.componentInstance.openId = 'a';
+      detect();
+      expect(layout()).toEqual([
+        'button:c',
+        'button:b',
+        'button:a',
+        'div:popper a',
+      ]);
+    });
+
+    it('should keep a portalled popper there when its view moves', () => {
+      const { detect, fixture, layout } = setup();
+      const portal = document.createElement('div');
+
+      document.body.appendChild(portal);
+      fixture.componentInstance.container = portal;
+      fixture.componentInstance.disablePortal = false;
+      fixture.componentInstance.openId = 'b';
+      detect();
+      fixture.componentInstance.ids = ['b', 'a'];
+      detect();
+
+      expect(portal.textContent).toContain('popper b');
+      expect(layout()).toEqual(['button:b', 'button:a']);
+
+      fixture.componentInstance.disablePortal = true;
+      detect();
+      expect(layout()).toEqual(['button:b', 'div:popper b', 'button:a']);
+      portal.remove();
+    });
+
+    it('should leave nothing behind when destroyed', () => {
+      const { detect, fixture, layout } = setup();
+
+      fixture.componentInstance.ids = ['b'];
+      detect();
+
+      expect(layout()).toEqual(['button:b']);
+      expect(fixture.nativeElement.innerHTML).not.toContain('popper a');
+    });
   });
 
   it('should clean up on destroy', () => {

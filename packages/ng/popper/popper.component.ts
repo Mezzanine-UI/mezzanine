@@ -1,4 +1,5 @@
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -90,6 +91,11 @@ const SIDE_TO_STATIC: Record<string, { property: string; value: string }> = {
  * </div>
  * ```
  *
+ * While closed the host is not in the document. The projected content stays alive and keeps
+ * its state, and the host returns to its place on opening.
+ * So do not make a popper the first node of an `@for` item: inserting an item before it makes
+ * Angular throw `NotFoundError`. Write the trigger before the popper.
+ *
  * @see MznPortal
  */
 @Component({
@@ -142,8 +148,11 @@ export class MznPopper {
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
   private readonly portalRegistry = inject(MznPortalRegistry);
 
-  /** Marks the host's original place while it is portalled. */
-  private portalPlaceholder: Comment | null = null;
+  /** Marks the host's original place while it is closed or portalled. */
+  private placeholder: Comment | null = null;
+
+  /** Where the host is portalled to. */
+  private portalTarget: HTMLElement | null = null;
 
   protected readonly arrowWidth = ARROW_WIDTH;
   protected readonly arrowHeight = ARROW_HEIGHT;
@@ -197,7 +206,7 @@ export class MznPopper {
   readonly offsetOptions = input<PopperOffsetOptions>();
 
   /**
-   * 是否顯示 Popper。
+   * Whether the popper is shown. While closed the host is not in the document.
    * @default false
    */
   readonly open = input(false);
@@ -287,8 +296,14 @@ export class MznPopper {
     effect(() => {
       const containerRaw = this.container();
 
+      if (!this.open()) {
+        this.detach();
+
+        return;
+      }
+
       if (this.disablePortal()) {
-        this.restoreFromPortal();
+        this.restore();
 
         return;
       }
@@ -301,15 +316,17 @@ export class MznPopper {
       this.moveIntoPortal(target);
     });
 
-    this.destroyRef.onDestroy(() => {
-      // Only a portalled host is ours to remove (it no longer sits inside the
-      // view Angular tears down), together with the placeholder left at its
-      // original place. An in-place host is left to Angular, which may keep
-      // it for a leave animation.
-      if (!this.portalPlaceholder) return;
+    afterEveryRender({ write: () => this.followMovedView() });
 
-      this.portalPlaceholder.remove();
-      this.portalPlaceholder = null;
+    this.destroyRef.onDestroy(() => {
+      // Only a closed or portalled host is ours to remove (it no longer sits
+      // inside the view Angular tears down), together with the placeholder
+      // left at its original place. A host in its original place is left to
+      // Angular, which may keep it for a leave animation.
+      if (!this.placeholder) return;
+
+      this.placeholder.remove();
+      this.placeholder = null;
       this.hostElRef.nativeElement.remove();
     });
 
@@ -403,20 +420,60 @@ export class MznPopper {
     });
   }
 
+  /**
+   * Takes the closed host out of the document, as React unmounts a closed
+   * popper. The projected content stays alive, so it keeps its state.
+   */
+  private detach(): void {
+    if (this.leavePlaceholder()) this.hostElRef.nativeElement.remove();
+  }
+
+  /**
+   * Angular moves the host along with its view, e.g. when a `@for` reorders,
+   * which puts it back into the document. Its original place is there now.
+   */
+  private followMovedView(): void {
+    const { placeholder } = this;
+    const host = this.hostElRef.nativeElement;
+    const parent = this.open() ? this.portalTarget : null;
+
+    if (!placeholder || !host.parentNode || host.parentNode === parent) return;
+
+    host.parentNode.insertBefore(placeholder, host);
+
+    if (parent) {
+      parent.appendChild(host);
+    } else {
+      host.remove();
+    }
+  }
+
   private moveIntoPortal(target: HTMLElement): void {
     const host = this.hostElRef.nativeElement;
 
-    if (!this.portalPlaceholder) {
-      if (!host.parentNode) return;
-      this.portalPlaceholder = document.createComment('mzn-popper');
-      host.parentNode.insertBefore(this.portalPlaceholder, host);
-    }
+    this.portalTarget = target;
 
-    if (host.parentNode !== target) target.appendChild(host);
+    if (this.leavePlaceholder() && host.parentNode !== target) {
+      target.appendChild(host);
+    }
   }
 
-  private restoreFromPortal(): void {
-    const placeholder = this.portalPlaceholder;
+  /** @returns Whether the original place of the host is marked. */
+  private leavePlaceholder(): boolean {
+    if (this.placeholder) return true;
+
+    const host = this.hostElRef.nativeElement;
+
+    if (!host.parentNode) return false;
+
+    this.placeholder = document.createComment('mzn-popper');
+    host.parentNode.insertBefore(this.placeholder, host);
+
+    return true;
+  }
+
+  private restore(): void {
+    const { placeholder } = this;
 
     if (!placeholder) return;
 
@@ -425,7 +482,7 @@ export class MznPopper {
       placeholder,
     );
     placeholder.remove();
-    this.portalPlaceholder = null;
+    this.placeholder = null;
   }
 
   private getDpr(): number {

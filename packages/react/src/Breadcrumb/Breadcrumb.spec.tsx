@@ -1,7 +1,7 @@
-import { render } from '../../__test-utils__';
+import { act, fireEvent, render } from '../../__test-utils__';
 import Breadcrumb from './Breadcrumb';
 import BreadcrumbItem from './BreadcrumbItem';
-import { BreadcrumbProps } from './typings';
+import { BreadcrumbItemProps, BreadcrumbProps } from './typings';
 
 describe('<Breadcrumb />', () => {
   const mockItems: BreadcrumbProps['items'] = [
@@ -335,6 +335,112 @@ describe('<Breadcrumb />', () => {
       expect(element.textContent).toContain('Home');
       expect(element.textContent).toContain('L4');
       expect(element.textContent).not.toContain('L2');
+    });
+  });
+
+  describe('item with a dropdown', () => {
+    const options = [
+      { id: 'a', name: 'Alpha' },
+      { id: 'b', name: 'Beta' },
+    ];
+    const isListOpen = () => !!document.querySelector('.mzn-dropdown-list');
+
+    // The same item, in the breadcrumb and inside the overflow menu.
+    const places = [
+      ['in the breadcrumb', '.mzn-breadcrumb__item', false],
+      ['in the overflow menu', '.mzn-breadcrumb__overflow-menu-item', true],
+    ] as const;
+
+    describe.each(places)('%s', (_, itemSelector, collapsed) => {
+      const itemsWith = (props: object): BreadcrumbItemProps[] => {
+        const item = { name: 'Tab', options, ...props };
+
+        return collapsed
+          ? [item, { name: 'Parent' }, { name: 'Current' }]
+          : [{ name: 'Home' }, item];
+      };
+
+      const setup = async (props: object = {}) => {
+        const { getHostHTMLElement, rerender } = render(
+          <Breadcrumb condensed={collapsed} items={itemsWith(props)} />,
+        );
+        const element = getHostHTMLElement();
+
+        if (collapsed) {
+          await act(async () => {
+            fireEvent.click(element.querySelector('button')!);
+          });
+        }
+
+        const trigger = element.querySelector(
+          `${itemSelector} button`,
+        ) as HTMLButtonElement;
+
+        return {
+          click: () =>
+            act(async () => {
+              fireEvent.click(trigger);
+            }),
+          isExpanded: () =>
+            trigger
+              .closest(itemSelector)!
+              .classList.contains(`${itemSelector.slice(1)}--expanded`),
+          update: (next: object) =>
+            act(async () => {
+              rerender(
+                <Breadcrumb condensed={collapsed} items={itemsWith(next)} />,
+              );
+            }),
+        };
+      };
+
+      it('should keep its own state without `open`', async () => {
+        const { click, isExpanded } = await setup();
+
+        expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+        await click();
+        expect([isExpanded(), isListOpen()]).toEqual([true, true]);
+        await click();
+        expect(isExpanded()).toBe(false);
+      });
+
+      it('should open and close the list with `open`', async () => {
+        const { isExpanded, update } = await setup({ open: true });
+
+        expect([isExpanded(), isListOpen()]).toEqual([true, true]);
+        await update({ open: false });
+        expect(isExpanded()).toBe(false);
+      });
+
+      it('should only ask to open while `open` is false', async () => {
+        const onClick = jest.fn();
+        const onVisibilityChange = jest.fn();
+        const { click, isExpanded } = await setup({
+          onClick,
+          onVisibilityChange,
+          open: false,
+        });
+
+        await click();
+
+        expect([isExpanded(), isListOpen()]).toEqual([false, false]);
+        expect(onVisibilityChange.mock.calls).toEqual([[true]]);
+        expect(onClick).toHaveBeenCalledTimes(1);
+      });
+
+      it('should keep its own state when `onOpen` and `onClose` are given', async () => {
+        const onClose = jest.fn();
+        const onOpen = jest.fn();
+        const { click, isExpanded } = await setup({ onClose, onOpen });
+
+        await click();
+        expect(isExpanded()).toBe(true);
+        expect(onOpen).toHaveBeenCalledTimes(1);
+
+        await click();
+        expect(isExpanded()).toBe(false);
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

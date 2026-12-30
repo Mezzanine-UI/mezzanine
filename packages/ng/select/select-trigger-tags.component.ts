@@ -93,38 +93,34 @@ export interface SelectTriggerTagValue {
       <div #tagsContainer [class]="tagsContainerClasses()">
         <div mznTagGroup>
           @for (item of visibleItems(); track item.id) {
-            <span>
-              @if (readOnly()) {
-                <span
-                  mznTag
-                  type="static"
-                  [size]="size()"
-                  [label]="item.name"
-                  [readOnly]="true"
-                ></span>
-              } @else {
-                <span
-                  mznTag
-                  type="dismissable"
-                  [disabled]="disabled()"
-                  [label]="item.name"
-                  [size]="size()"
-                  (close)="onTagClose($event, item)"
-                ></span>
-              }
-            </span>
+            @if (readOnly()) {
+              <span
+                mznTag
+                type="static"
+                [size]="size()"
+                [label]="item.name"
+                [readOnly]="true"
+              ></span>
+            } @else {
+              <span
+                mznTag
+                type="dismissable"
+                [disabled]="disabled()"
+                [label]="item.name"
+                [size]="size()"
+                (close)="onTagClose($event, item)"
+              ></span>
+            }
           }
           @if (overflowCount() > 0) {
-            <span>
-              <button
-                mznTag
-                type="overflow-counter"
-                [count]="overflowCount()"
-                [disabled]="disabled()"
-                [size]="size()"
-                (tagClick)="$event.stopPropagation()"
-              ></button>
-            </span>
+            <span
+              mznTag
+              type="overflow-counter"
+              [count]="overflowCount()"
+              [disabled]="disabled()"
+              [size]="size()"
+              (tagClick)="$event.stopPropagation()"
+            ></span>
           }
         </div>
 

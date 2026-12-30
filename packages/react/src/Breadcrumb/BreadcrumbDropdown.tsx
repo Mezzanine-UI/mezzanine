@@ -17,6 +17,7 @@ function BreadcrumbDropdown({
     current,
     name,
     onClick,
+    onVisibilityChange,
     open: openProp,
     options,
     ...rest
@@ -25,9 +26,14 @@ function BreadcrumbDropdown({
   const [_open, setOpen] = useState(false);
   const open = openProp ?? _open;
 
-  const handleClick = () => {
-    setOpen(!open);
-    onClick?.();
+  // The list reports every opening and closing here, whether it keeps its own
+  // state or follows `open`.
+  const handleVisibilityChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+
+    if (nextOpen) onClick?.();
+
+    onVisibilityChange?.(nextOpen);
   };
 
   return (
@@ -41,11 +47,11 @@ function BreadcrumbDropdown({
       ref={ref}
     >
       <Dropdown
-        onClose={() => setOpen(false)}
-        onOpen={() => handleClick()}
-        options={options}
         placement="bottom-start"
         {...rest}
+        onVisibilityChange={handleVisibilityChange}
+        open={openProp}
+        options={options}
       >
         <button className={classes.trigger} type="button">
           {name && (

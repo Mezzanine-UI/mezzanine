@@ -9,13 +9,18 @@ import {
   input,
   output,
   signal,
+  TemplateRef,
+  untracked,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { overflowTooltipClasses as classes } from '@mezzanine-ui/core/overflow-tooltip';
-import { TagSize } from '@mezzanine-ui/core/tag';
+import { tagClasses, TagSize } from '@mezzanine-ui/core/tag';
+import { PlusIcon } from '@mezzanine-ui/icons';
 import { type Placement } from '@floating-ui/dom';
+import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
-import { MznTag } from '@mezzanine-ui/ng/tag';
 import clsx from 'clsx';
 import { MznOverflowTooltip } from './overflow-tooltip.component';
 
@@ -25,56 +30,81 @@ import { MznOverflowTooltip } from './overflow-tooltip.component';
  * 點擊計數標籤後展開 `MznOverflowTooltip`，點擊外部自動關閉。
  * 支援 disabled 與 readOnly 狀態控制。
  *
+ * On its own it goes on a `<button>`, which is the counter tag. Inside `[mznTagGroup]` it
+ * goes on a `<span>`: the plain wrapper the group has around every tag, with the button
+ * drawn inside, as for `MznTag`.
+ *
  * @example
  * ```html
  * import { MznOverflowCounterTag } from '@mezzanine-ui/ng/overflow-tooltip';
+ * import { MznTag, MznTagGroup } from '@mezzanine-ui/ng/tag';
  *
- * <span mznOverflowCounterTag
+ * <button mznOverflowCounterTag
  *   [tags]="overflowTags"
  *   placement="top-start"
  *   (tagDismiss)="onDismiss($event)"
- * ></span>
+ * ></button>
+ *
+ * <div mznTagGroup>
+ *   <span mznTag label="Tag 1"></span>
+ *   <span mznOverflowCounterTag [tags]="overflowTags"></span>
+ * </div>
  * ```
  *
  * @see MznOverflowTooltip
+ * @see MznTagGroup
  */
 @Component({
   selector: '[mznOverflowCounterTag]',
   standalone: true,
-  imports: [MznTag, MznOverflowTooltip],
+  imports: [NgTemplateOutlet, MznIcon, MznOverflowTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class]': 'hostClasses()',
+    '[class]': 'hostIsButton ? buttonClasses() : ""',
+    '[attr.type]': 'hostIsButton ? "button" : null',
     '[attr.className]': 'null',
-    '[attr.disabled]': 'null',
+    '[attr.disabled]': 'hostIsButton && disabled() ? "" : null',
     '[attr.placement]': 'null',
     '[attr.readOnly]': 'null',
     '[attr.tagSize]': 'null',
     '[attr.tags]': 'null',
+    '(click)': 'onHostClick()',
   },
   template: `
-    <span #triggerEl>
+    @if (hostIsButton) {
+      <ng-container [ngTemplateOutlet]="content" />
+    } @else {
       <button
-        mznTag
-        type="overflow-counter"
-        [count]="tags().length"
+        #innerButton
+        type="button"
+        [class]="buttonClasses()"
         [disabled]="disabled()"
+        (click)="toggle()"
+      >
+        <ng-container [ngTemplateOutlet]="content" />
+      </button>
+      <ng-container [ngTemplateOutlet]="tooltip" />
+    }
+
+    <ng-template #content>
+      <i mznIcon [class]="iconClass" [icon]="plusIcon" [size]="16"></i>
+      <span [class]="labelClass">{{ tags().length }}</span>
+    </ng-template>
+
+    <ng-template #tooltip>
+      <div
+        mznOverflowTooltip
+        style="display: contents"
+        [anchor]="triggerElement()!"
+        [className]="className()"
+        [open]="open()"
+        [placement]="placement()"
         [readOnly]="readOnly()"
-        [size]="tagSize()"
-        (tagClick)="toggle()"
-      ></button>
-    </span>
-    <div
-      mznOverflowTooltip
-      [anchor]="triggerElementRef()!"
-      [className]="className()"
-      [open]="open()"
-      [placement]="placement()"
-      [readOnly]="readOnly()"
-      [tagSize]="tagSize()"
-      [tags]="tags()"
-      (tagDismiss)="tagDismiss.emit($event)"
-    ></div>
+        [tagSize]="tagSize()"
+        [tags]="tags()"
+        (tagDismiss)="tagDismiss.emit($event)"
+      ></div>
+    </ng-template>
   `,
 })
 export class MznOverflowCounterTag {
@@ -82,8 +112,21 @@ export class MznOverflowCounterTag {
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
 
-  private readonly triggerElRef =
-    viewChild<ElementRef<HTMLElement>>('triggerEl');
+  private readonly viewContainerRef = inject(ViewContainerRef);
+
+  private readonly innerButtonRef =
+    viewChild<ElementRef<HTMLButtonElement>>('innerButton');
+
+  private readonly tooltipTemplate =
+    viewChild.required<TemplateRef<unknown>>('tooltip');
+
+  /** Whether the host is the counter itself, not the span around it. */
+  protected readonly hostIsButton =
+    this.hostElRef.nativeElement.tagName === 'BUTTON';
+
+  protected readonly iconClass = tagClasses.icon;
+  protected readonly labelClass = tagClasses.label;
+  protected readonly plusIcon = PlusIcon;
 
   private readonly tooltipRef = viewChild(MznOverflowTooltip);
 
@@ -137,16 +180,43 @@ export class MznOverflowCounterTag {
   readonly open = signal(false);
 
   /** 供 MznOverflowTooltip 使用的觸發元素。 */
-  protected readonly triggerElementRef = this.triggerElRef;
+  protected readonly triggerElement = computed((): HTMLElement | undefined =>
+    this.hostIsButton
+      ? this.hostElRef.nativeElement
+      : this.innerButtonRef()?.nativeElement,
+  );
 
-  protected readonly hostClasses = computed((): string =>
-    clsx(classes.counterTagHost, {
-      [classes.counterTagDisabled]: this.disabled(),
-      [classes.counterTagReadOnly]: this.readOnly(),
-    }),
+  protected readonly buttonClasses = computed((): string =>
+    clsx(
+      tagClasses.host,
+      tagClasses.size(this.tagSize()),
+      tagClasses.type('overflow-counter'),
+      {
+        [tagClasses.disabled]: this.disabled(),
+        [tagClasses.readOnly]: this.readOnly(),
+      },
+      classes.counterTagHost,
+      {
+        [classes.counterTagDisabled]: this.disabled(),
+        [classes.counterTagReadOnly]: this.readOnly(),
+      },
+    ),
   );
 
   constructor() {
+    // A button host holds nothing but the tag, so its tooltip goes next to it,
+    // as in React.
+    if (this.hostIsButton) {
+      effect(() => {
+        const template = this.tooltipTemplate();
+
+        untracked(() => {
+          this.viewContainerRef.clear();
+          this.viewContainerRef.createEmbeddedView(template);
+        });
+      });
+    }
+
     // Register click-away listener when open. The tooltip is portalled, so
     // clicks inside it (for example a tag's dismiss button) are not inside
     // the host; watch both, as React does with `triggerRef` + `tooltipRef`.
@@ -176,6 +246,10 @@ export class MznOverflowCounterTag {
       },
       { allowSignalWrites: true },
     );
+  }
+
+  protected onHostClick(): void {
+    if (this.hostIsButton) this.toggle();
   }
 
   toggle(): void {

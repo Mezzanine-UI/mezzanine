@@ -7,11 +7,16 @@ import {
 import { breadcrumbClasses as classes } from '@mezzanine-ui/core/breadcrumb';
 import { SlashIcon } from '@mezzanine-ui/icons';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import type { BreadcrumbDropdownData } from './breadcrumb-dropdown';
+import { MznBreadcrumbDropdown } from './breadcrumb-dropdown.component';
 import { MznBreadcrumbItem } from './breadcrumb-item.component';
 import { MznBreadcrumbOverflowMenu } from './breadcrumb-overflow-menu.component';
 
-/** 麵包屑資料項目介面。 */
-export interface BreadcrumbItemData {
+/**
+ * An entry of the breadcrumb. One with `options` is a dropdown; the other dropdown
+ * settings only apply to it.
+ */
+export interface BreadcrumbItemData extends BreadcrumbDropdownData {
   /** 是否為目前頁面。 */
   readonly current?: boolean;
   /** 連結目標。 */
@@ -20,7 +25,7 @@ export interface BreadcrumbItemData {
   readonly id?: string;
   /** 項目名稱。 */
   readonly name: string;
-  /** 點擊回呼。 */
+  /** The item is clicked. For a dropdown item: its trigger asks to open the list. */
   readonly onClick?: () => void;
   /** 連結 target 屬性。 */
   readonly target?: string;
@@ -60,13 +65,31 @@ type BreadcrumbSlot = BreadcrumbItemSlot | BreadcrumbOverflowSlot;
  * ]" ></nav>
  *
  * <nav mznBreadcrumb [condensed]="true" [items]="breadcrumbItems" ></nav>
+ *
+ * // An item with a dropdown
+ * items: BreadcrumbItemData[] = [
+ *   { name: 'Home', href: '/' },
+ *   {
+ *     name: 'Category',
+ *     options: [{ id: 'a', name: 'Category A' }, { id: 'b', name: 'Category B' }],
+ *     onSelect: (option) => this.go(option.id),
+ *   },
+ * ];
  * ```
+ *
+ * @see MznBreadcrumbItem
+ * @see MznDropdown
  */
 @Component({
   selector: '[mznBreadcrumb]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznIcon, MznBreadcrumbItem, MznBreadcrumbOverflowMenu],
+  imports: [
+    MznIcon,
+    MznBreadcrumbDropdown,
+    MznBreadcrumbItem,
+    MznBreadcrumbOverflowMenu,
+  ],
   host: {
     '[class]': 'hostClass',
     'aria-label': 'Breadcrumb',
@@ -78,7 +101,13 @@ type BreadcrumbSlot = BreadcrumbItemSlot | BreadcrumbOverflowSlot;
       @if (idx > 0) {
         <i mznIcon [icon]="slashIcon" [size]="14"></i>
       }
-      @if (slot.kind === 'item') {
+      @if (slot.kind === 'item' && slot.data.options) {
+        <span
+          mznBreadcrumbDropdown
+          [current]="slot.current"
+          [item]="slot.data"
+        ></span>
+      } @else if (slot.kind === 'item') {
         <span
           mznBreadcrumbItem
           [current]="slot.current"
@@ -88,7 +117,7 @@ type BreadcrumbSlot = BreadcrumbItemSlot | BreadcrumbOverflowSlot;
           [target]="slot.data.target"
           (itemClick)="slot.data.onClick?.()"
         ></span>
-      } @else {
+      } @else if (slot.kind === 'overflow') {
         <span mznBreadcrumbOverflowMenu [collapsed]="slot.collapsed"></span>
       }
     }

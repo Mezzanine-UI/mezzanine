@@ -341,13 +341,13 @@ const autocompleteOptions: ReadonlyArray<DropdownOption> = [
             (close)="removeSelection(id)"
           ></span>
         }
-        <button
+        <span
           mznTag
           type="addable"
           [label]="open() ? '收起選單' : '新增標籤'"
           (mousedown)="$event.stopPropagation()"
           (click)="$event.stopPropagation(); toggleOpen()"
-        ></button>
+        ></span>
       </div>
       <div
         mznAutocomplete

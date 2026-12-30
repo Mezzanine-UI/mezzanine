@@ -307,13 +307,13 @@ export const Placement: Story = {
                 size="main"
                 (close)="noop()"
               ></span>
-              <span
+              <button
                 mznOverflowCounterTag
                 [placement]="item.placement"
                 [tags]="tags"
                 tagSize="main"
                 (tagDismiss)="noop()"
-              ></span>
+              ></button>
             </div>
             <i
               mznIcon
@@ -495,14 +495,14 @@ export const OverflowCounterTagPlayground: Story = {
     props: args,
     template: `
       <div style="padding: 100px;">
-        <span mznOverflowCounterTag
+        <button mznOverflowCounterTag
           [className]="className"
           [disabled]="disabled"
           [placement]="placement"
           [readOnly]="readOnly"
           [tagSize]="tagSize"
           [tags]="tags"
-        ></span>
+        ></button>
       </div>
     `,
   }),

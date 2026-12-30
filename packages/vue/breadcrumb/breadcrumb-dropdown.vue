@@ -13,15 +13,22 @@ import type { BreadcrumbItemProps } from './breadcrumb-item.types';
 /**
  * 麵包屑中帶下拉選單的一節。
  *
- * 點擊觸發器會展開選單並轉動箭頭；沒有給 `open` 時由自己記住展開狀態。
+ * A click on the trigger opens the list and turns the arrow. Without `open` the item remembers
+ * its own state; with it, `open` controls the list.
  *
  * @see MznBreadcrumbItem 依 `options` 是否存在決定要不要用這一個
  */
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<BreadcrumbItemProps>(), {
+  // Vue turns an absent boolean prop into `false`; `undefined` leaves the
+  // dropdown its own default.
   current: undefined,
+  globalPortal: undefined,
   open: undefined,
+  scrollbarDefer: undefined,
+  shift: undefined,
+  toggleCheckedOnClick: undefined,
 });
 
 const emit = defineEmits<{
@@ -44,9 +51,16 @@ const attrs = useAttrs();
 const internalOpen = ref(false);
 const open = computed((): boolean => props.open ?? internalOpen.value);
 
-function handleClick(): void {
-  internalOpen.value = !open.value;
-  emit('click');
+/**
+ * The list reports every opening and closing here, whether it keeps its own
+ * state or follows `open`.
+ */
+function handleVisibilityChange(nextOpen: boolean): void {
+  internalOpen.value = nextOpen;
+
+  if (nextOpen) emit('click');
+
+  emit('visibilityChange', nextOpen);
 }
 
 const hostClasses = computed((): string =>
@@ -58,11 +72,6 @@ const hostClasses = computed((): string =>
   ),
 );
 
-/**
- * React spreads the rest of the item's props onto the Dropdown *after* its own
- * defaults, so a `placement` the consumer gave wins. A single object does the
- * same; two bindings would let the literal win instead.
- */
 const dropdownBindings = computed(() => {
   const {
     class: _class,
@@ -70,34 +79,28 @@ const dropdownBindings = computed(() => {
     current: _current,
     href: _href,
     name: _name,
-    open: _open,
     target: _target,
     ...rest
   } = { ...props, ...attrs } as Record<string, unknown>;
 
   return {
-    onClose: () => {
-      internalOpen.value = false;
-      emit('close');
-    },
-    onOpen: () => {
-      handleClick();
-      emit('open');
-    },
     // Only reached when the item carries options — that is what makes it
     // a dropdown in the first place.
     options: props.options as DropdownOption[],
-    placement: 'bottom-start' as const,
     ...rest,
+    // An absent `placement` is `undefined` in `rest`.
+    placement: props.placement ?? 'bottom-start',
     onActionCancel: () => emit('actionCancel'),
     onActionClear: () => emit('actionClear'),
     onActionConfirm: () => emit('actionConfirm'),
     onActionCustom: () => emit('actionCustom'),
+    onClose: () => emit('close'),
     onItemHover: (index: number) => emit('itemHover', index),
     onLeaveBottom: () => emit('leaveBottom'),
+    onOpen: () => emit('open'),
     onReachBottom: () => emit('reachBottom'),
     onSelect: (option: DropdownOption) => emit('select', option),
-    onVisibilityChange: (value: boolean) => emit('visibilityChange', value),
+    onVisibilityChange: handleVisibilityChange,
   };
 });
 

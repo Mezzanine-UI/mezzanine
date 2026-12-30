@@ -425,7 +425,10 @@ export const WithFlip: Story = {
   parameters: { controls: { disable: true } },
   render: () => ({
     props: {
-      options: simpleOptions,
+      options: Array.from({ length: 6 }, (_, i) => ({
+        id: String(i + 1),
+        name: `item${i + 1}`,
+      })),
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; min-height: calc(100vh - 48px); max-width: 300px;">
