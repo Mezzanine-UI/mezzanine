@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MznTooltip } from './tooltip.directive';
 
@@ -45,10 +45,40 @@ function createFixture(overrides: Partial<TestHostComponent> = {}): {
   };
 }
 
+@Component({
+  standalone: true,
+  imports: [MznTooltip],
+  template: `
+    <div #anchor class="anchor"></div>
+    <div #first class="first"></div>
+    <div #second class="second"></div>
+    <button
+      class="trigger"
+      mznTooltip="Tooltip text"
+      [tooltipAnchor]="useAnchor() ? anchor : undefined"
+      [tooltipContainer]="
+        container() === 'first'
+          ? first
+          : container() === 'second'
+            ? second
+            : undefined
+      "
+      [tooltipDisablePortal]="disablePortal()"
+      (tooltipPlacementChange)="placements.push($event)"
+    ></button>
+  `,
+})
+class AnchorHostComponent {
+  readonly container = signal<'first' | 'second' | undefined>(undefined);
+  readonly disablePortal = signal(false);
+  readonly placements: string[] = [];
+  readonly useAnchor = signal(false);
+}
+
 describe('MznTooltip', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TestHostComponent],
+      imports: [AnchorHostComponent, TestHostComponent],
     });
   });
 
@@ -313,6 +343,131 @@ describe('MznTooltip', () => {
       fixture.detectChanges();
 
       expect(isShown()).toBe(false);
+    });
+  });
+
+  describe('anchor, container and placement', () => {
+    const rect = (left: number, top: number): DOMRect =>
+      ({
+        bottom: top + 20,
+        height: 20,
+        left,
+        right: left + 100,
+        top,
+        width: 100,
+        x: left,
+        y: top,
+      }) as DOMRect;
+    // floating-ui positions in a promise.
+    const settle = (): Promise<void> =>
+      new Promise((resolve) => setTimeout(resolve));
+    const tooltip = (): HTMLElement =>
+      document.querySelector('.mzn-tooltip') as HTMLElement;
+
+    const setup = (): {
+      fixture: ReturnType<typeof TestBed.createComponent<AnchorHostComponent>>;
+      open: () => Promise<void>;
+      trigger: HTMLElement;
+    } => {
+      const fixture = TestBed.createComponent(AnchorHostComponent);
+
+      fixture.detectChanges();
+
+      const query = (selector: string): HTMLElement =>
+        fixture.nativeElement.querySelector(selector);
+      const trigger = query('.trigger');
+
+      trigger.getBoundingClientRect = (): DOMRect => rect(0, 100);
+      query('.anchor').getBoundingClientRect = (): DOMRect => rect(400, 300);
+
+      return {
+        fixture,
+        open: async () => {
+          trigger.dispatchEvent(new MouseEvent('mouseenter'));
+          await settle();
+        },
+        trigger,
+      };
+    };
+
+    it('should be placed against tooltipAnchor when it is given', async () => {
+      const { fixture, open } = setup();
+
+      await open();
+      const own = tooltip().style.top;
+
+      fixture.componentInstance.useAnchor.set(true);
+      fixture.detectChanges();
+      await settle();
+
+      expect(parseFloat(tooltip().style.top) - parseFloat(own)).toBe(200);
+    });
+
+    it('should be portalled into tooltipContainer, and follow it', async () => {
+      const { fixture, open } = setup();
+
+      await open();
+      expect(tooltip().parentElement).toBe(document.body);
+
+      for (const container of ['first', 'second'] as const) {
+        fixture.componentInstance.container.set(container);
+        fixture.detectChanges();
+        expect(tooltip().parentElement?.className).toBe(container);
+      }
+    });
+
+    it('should stay in its trigger with tooltipDisablePortal', async () => {
+      const { fixture, open, trigger } = setup();
+
+      fixture.componentInstance.container.set('first');
+      fixture.componentInstance.disablePortal.set(true);
+      fixture.detectChanges();
+      await open();
+
+      expect(tooltip().parentElement).toBe(trigger);
+    });
+
+    it('should emit the placement each time it opens and when it flips', async () => {
+      const { fixture, open, trigger } = setup();
+      const { placements } = fixture.componentInstance;
+      const { documentElement } = document;
+
+      // jsdom has no layout, so every placement would overflow.
+      jest.spyOn(documentElement, 'clientHeight', 'get').mockReturnValue(600);
+      jest.spyOn(documentElement, 'clientWidth', 'get').mockReturnValue(800);
+
+      await open();
+      window.dispatchEvent(new Event('resize'));
+      await settle();
+      expect(placements).toEqual(['top']);
+
+      // No room above: the tooltip flips.
+      trigger.getBoundingClientRect = (): DOMRect => rect(0, 0);
+      window.dispatchEvent(new Event('resize'));
+      await settle();
+      expect(placements).toEqual(['top', 'bottom']);
+
+      trigger.dispatchEvent(new MouseEvent('mouseleave'));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await open();
+      expect(placements).toEqual(['top', 'bottom', 'bottom']);
+
+      jest.restoreAllMocks();
+    });
+
+    it('should stop positioning when destroyed while open', async () => {
+      const { fixture, open, trigger } = setup();
+      const { placements } = fixture.componentInstance;
+
+      await open();
+      placements.length = 0;
+      fixture.destroy();
+      trigger.getBoundingClientRect = jest.fn(() => rect(0, 0));
+      window.dispatchEvent(new Event('resize'));
+      await settle();
+
+      expect(trigger.getBoundingClientRect).not.toHaveBeenCalled();
+      expect(placements).toEqual([]);
     });
   });
 });

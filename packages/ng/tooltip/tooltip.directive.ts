@@ -7,6 +7,7 @@ import {
   inject,
   input,
   OnInit,
+  output,
   signal,
   Renderer2,
   untracked,
@@ -43,6 +44,12 @@ const SIDE_TO_ROTATION: Record<string, number> = {
   left: -90,
 };
 
+function toElement(
+  value: HTMLElement | ElementRef<HTMLElement> | null | undefined,
+): HTMLElement | null | undefined {
+  return value instanceof ElementRef ? value.nativeElement : value;
+}
+
 /** Whether the browser would draw a focus ring, as it does for keyboard focus. */
 function isFocusVisible(element: Element): boolean {
   try {
@@ -59,12 +66,17 @@ function isFocusVisible(element: Element): boolean {
  * 使用 `@floating-ui/dom` 進行定位，支援自動翻轉與偏移。
  * 預設渲染箭頭指示器。預設透過 portal（`document.body`）掛載，
  * 可透過 `tooltipDisablePortal` 改為在原位渲染。
+ * `tooltipContainer` sets where it is mounted instead, and `tooltipAnchor` the element it is
+ * placed against instead of the trigger.
  *
  * @example
  * ```html
  * import { MznTooltip } from '@mezzanine-ui/ng/tooltip';
  *
  * <button [mznTooltip]="'提示文字'" tooltipPlacement="top">Hover me</button>
+ *
+ * <span #price>NT$ 100</span>
+ * <button mznTooltip="Tax included" [tooltipAnchor]="price">?</button>
  * ```
  */
 @Directive({
@@ -89,10 +101,27 @@ export class MznTooltip implements OnInit {
   private leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
+   * The element the tooltip is placed against, as React's `anchor`. Without it
+   * the tooltip follows its trigger. Hovering and focusing the trigger still
+   * open it.
+   */
+  readonly tooltipAnchor = input<
+    HTMLElement | ElementRef<HTMLElement> | null | undefined
+  >();
+
+  /**
    * 是否顯示箭頭。
    * @default true
    */
   readonly tooltipArrow = input(true);
+
+  /**
+   * The element the tooltip is portalled into, as React's `container`. Without
+   * it that is `document.body`. Has no effect with `tooltipDisablePortal`.
+   */
+  readonly tooltipContainer = input<
+    HTMLElement | ElementRef<HTMLElement> | null | undefined
+  >();
 
   /**
    * Whether the tooltip ignores the pointer. When `true` it takes no pointer
@@ -139,6 +168,14 @@ export class MznTooltip implements OnInit {
    */
   readonly tooltipPlacement = input<Placement>('top');
 
+  /**
+   * Emits the placement the tooltip ends up with, each time it opens and
+   * whenever it changes while open, e.g. when it flips to stay in view.
+   */
+  readonly tooltipPlacementChange = output<Placement>();
+
+  private lastPlacement: Placement | null = null;
+
   private readonly isHovered = signal(false);
   /** 鍵盤 focus 與 hover 並列為開啟來源。 */
   private readonly isFocused = signal(false);
@@ -181,6 +218,19 @@ export class MznTooltip implements OnInit {
       }
     });
 
+    // Move an open tooltip along with its anchor and container.
+    effect(() => {
+      this.tooltipAnchor();
+      this.tooltipContainer();
+
+      untracked(() => {
+        if (!this.cleanupAutoUpdate) return;
+
+        this.mountTooltipElement();
+        this.startPositioning();
+      });
+    });
+
     // Keep the modifier in step with the input while the element exists, so
     // the styling never disagrees with the hover behaviour, which reads the
     // input live.
@@ -210,7 +260,8 @@ export class MznTooltip implements OnInit {
 
     this.destroyRef.onDestroy(() => {
       document.removeEventListener('keydown', onKeyDown);
-      this.hideTooltip();
+      if (this.leaveTimer) clearTimeout(this.leaveTimer);
+      this.stopPositioning();
       this.removeTooltipElement();
     });
   }
@@ -302,6 +353,7 @@ export class MznTooltip implements OnInit {
     }
 
     tooltipEl.style.display = '';
+    this.mountTooltipElement();
     this.startPositioning();
   }
 
@@ -312,14 +364,17 @@ export class MznTooltip implements OnInit {
       return;
     }
 
-    if (this.cleanupAutoUpdate) {
-      this.cleanupAutoUpdate();
-      this.cleanupAutoUpdate = null;
-    }
+    this.stopPositioning();
 
     if (this.tooltipEl) {
       this.tooltipEl.style.display = 'none';
     }
+  }
+
+  private stopPositioning(): void {
+    this.cleanupAutoUpdate?.();
+    this.cleanupAutoUpdate = null;
+    this.lastPlacement = null;
   }
 
   private createTooltipElement(): void {
@@ -373,12 +428,18 @@ export class MznTooltip implements OnInit {
       this.arrowEl.appendChild(svg);
       this.tooltipEl.appendChild(this.arrowEl);
     }
+  }
 
-    if (this.tooltipDisablePortal()) {
-      this.elRef.nativeElement.appendChild(this.tooltipEl);
-    } else {
-      document.body.appendChild(this.tooltipEl);
-    }
+  private mountTooltipElement(): void {
+    const { tooltipEl } = this;
+
+    if (!tooltipEl) return;
+
+    const parent = this.tooltipDisablePortal()
+      ? this.elRef.nativeElement
+      : (toElement(this.tooltipContainer()) ?? document.body);
+
+    if (tooltipEl.parentNode !== parent) parent.appendChild(tooltipEl);
   }
 
   private removeTooltipElement(): void {
@@ -398,7 +459,8 @@ export class MznTooltip implements OnInit {
 
     if (!floating) return;
 
-    const reference = this.elRef.nativeElement;
+    const reference =
+      toElement(this.tooltipAnchor()) ?? this.elRef.nativeElement;
     const arrowElement = this.arrowEl;
     const placementVal = this.tooltipPlacement();
     const offsetVal = this.tooltipOffset();
@@ -459,6 +521,12 @@ export class MznTooltip implements OnInit {
         strategy: strategyVal,
         middleware: middlewares,
       }).then(({ x, y, placement, middlewareData }) => {
+        // The tooltip may have closed in the meantime.
+        if (this.cleanupAutoUpdate && placement !== this.lastPlacement) {
+          this.lastPlacement = placement;
+          this.tooltipPlacementChange.emit(placement);
+        }
+
         Object.assign(floating.style, {
           left: `${x}px`,
           top: `${y}px`,
