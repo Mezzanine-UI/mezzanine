@@ -309,7 +309,6 @@ export function resolveContentHeaderChild(
         icon: ChevronLeftIcon,
         iconType: 'icon-only',
         size: 'sub',
-        type: 'button',
         variant: 'base-tertiary',
       });
 
