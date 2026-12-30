@@ -18,8 +18,8 @@ import Slider from '../Slider';
 import Typography from '../Typography';
 import { cx } from '../utils/cx';
 import { getCSSVariableValue } from '../utils/get-css-variable-value';
-import { ComponentOverridableForwardRefComponentPropsFactory } from '../utils/jsx-types';
-import { CropArea, CropperElementComponent, CropperPropsBase } from './typings';
+import { NativeElementPropsWithoutKeyAndRef } from '../utils/jsx-types';
+import { CropArea, CropperElementPropsBase } from './typings';
 import {
   calculateInitialCropArea as calculateInitialCropAreaUtil,
   constrainImagePosition as constrainImagePositionUtil,
@@ -30,12 +30,11 @@ import {
   type ImagePosition,
 } from './utils/cropper-calculations';
 
-export type CropperElementProps<C extends CropperElementComponent = 'canvas'> =
-  ComponentOverridableForwardRefComponentPropsFactory<
-    CropperElementComponent,
-    C,
-    CropperPropsBase
-  >;
+export type CropperElementProps = Omit<
+  NativeElementPropsWithoutKeyAndRef<'canvas'>,
+  keyof CropperElementPropsBase
+> &
+  CropperElementPropsBase;
 
 interface CropHandle {
   x: number;
@@ -64,7 +63,6 @@ function CropperElement({
   const {
     children,
     className,
-    component: Component = 'canvas',
     size = 'main',
     imageSrc,
     onCropChange,
@@ -1187,7 +1185,7 @@ function CropperElement({
 
   return (
     <div className={classes.element} ref={elementRef}>
-      <Component
+      <canvas
         {...rest}
         className={cx(classes.host, classes.size(size), className)}
         onMouseDown={handleMouseDown}
@@ -1195,7 +1193,7 @@ function CropperElement({
         style={{ cursor: cursorStyle, width: '100%', ...rest.style }}
       >
         {children}
-      </Component>
+      </canvas>
       {cropArea && tagPosition && (
         <Typography
           className={classes.tag}
@@ -1206,8 +1204,7 @@ function CropperElement({
             top: tagPosition.top,
           }}
         >
-          {Math.round((tagCropArea || cropArea).width)} ×{' '}
-          {Math.round((tagCropArea || cropArea).height)} px
+          {`${Math.round((tagCropArea || cropArea).width)} × ${Math.round((tagCropArea || cropArea).height)} px`}
         </Typography>
       )}
       {/* Zoom Controls */}

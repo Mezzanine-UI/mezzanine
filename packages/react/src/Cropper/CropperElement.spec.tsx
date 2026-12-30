@@ -663,4 +663,15 @@ describe('<CropperElement />', () => {
       expect(onCropDragEnd).toBeDefined();
     });
   });
+
+  it('should write the crop size as one text node', async () => {
+    const { container } = render(<CropperElement imageSrc="test.jpg" />);
+
+    await waitFor(() => {
+      const tag = container.querySelector('.mzn-cropper__tag')!;
+
+      expect(tag.childNodes).toHaveLength(1);
+      expect(tag.textContent).toMatch(/^\d+ × \d+ px$/);
+    });
+  });
 });

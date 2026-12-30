@@ -2,7 +2,6 @@ import { CropperSize } from '@mezzanine-ui/core/cropper';
 import { ReactNode } from 'react';
 
 export type CropperComponent = 'div' | 'span';
-export type CropperElementComponent = 'canvas';
 
 export interface CropperPropsBase {
   /**
@@ -14,6 +13,9 @@ export interface CropperPropsBase {
    * The cropper content.
    */
   children?: ReactNode;
+}
+
+export interface CropperElementPropsBase extends CropperPropsBase {
   /**
    * The image source to crop.
    * Can be a URL string, File, or Blob.
@@ -70,4 +72,3 @@ export interface CropArea {
   width: number;
   height: number;
 }
-

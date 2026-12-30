@@ -9,7 +9,12 @@ import { createNotifier } from '../Notifier';
 import { cx } from '../utils/cx';
 import { ComponentOverridableForwardRefComponentPropsFactory } from '../utils/jsx-types';
 import CropperElement from './CropperElement';
-import { CropArea, CropperComponent, CropperPropsBase } from './typings';
+import {
+  CropArea,
+  CropperComponent,
+  CropperElementPropsBase,
+  CropperPropsBase,
+} from './typings';
 
 export type CropperModalProps = Omit<
   ModalProps,
@@ -43,7 +48,7 @@ export type CropperModalProps = Omit<
     /**
      * Props for the CropperElement component.
      */
-    cropperProps?: CropperPropsBase;
+    cropperProps?: CropperElementPropsBase;
     /**
      * Callback fired when the cancel button is clicked.
      */

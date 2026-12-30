@@ -54,6 +54,7 @@ export type {
 export { default as Cropper } from './Cropper';
 export type {
   CropperComponent,
+  CropperElementPropsBase,
   CropperProps,
   CropperPropsBase,
   CropperSize,

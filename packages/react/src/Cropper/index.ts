@@ -3,7 +3,7 @@ import Cropper, { CropperModal, CropperProps } from './Cropper';
 import {
   CropArea,
   CropperComponent,
-  CropperElementComponent,
+  CropperElementPropsBase,
   CropperPropsBase,
 } from './typings';
 
@@ -13,20 +13,19 @@ export type {
   CropperModalOpenOptions,
   CropperModalProps,
   CropperModalResult,
-  CropperModalType
+  CropperModalType,
 } from './Cropper';
 export { default as CropperElement } from './CropperElement';
 export type { CropperElementProps } from './CropperElement';
-export {
-  cropToBlob, cropToDataURL, cropToFile
-} from './tools';
+export { cropToBlob, cropToDataURL, cropToFile } from './tools';
 export type { CropToBlobOptions } from './tools';
 export { CropperModal };
 export type {
-  CropArea, CropperComponent,
-  CropperElementComponent,
+  CropArea,
+  CropperComponent,
+  CropperElementPropsBase,
   CropperProps,
-  CropperPropsBase
+  CropperPropsBase,
 };
 
 /**
@@ -38,4 +37,3 @@ type GenericCropper = <C extends CropperComponent = 'div'>(
 ) => ReactElement<any>;
 
 export default Cropper as GenericCropper;
-
