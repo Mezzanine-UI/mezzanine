@@ -9,6 +9,7 @@ import MznIcon from '../icon/icon.vue';
 import MznRangePickerTrigger from '../picker/range-picker-trigger.vue';
 import { usePickerDocumentEventClose } from '../picker/use-picker-document-event-close';
 import MznTimePickerPanel from '../time-picker/time-picker-panel.vue';
+import { alignToInput } from './align-to-input';
 import type { TimeRangePickerProps } from './time-range-picker.types';
 import {
   useTimeRangePickerValue,
@@ -183,9 +184,19 @@ const {
   value: () => props.value,
 });
 
-/** Dynamic anchor for panel - follows the focused input */
-const panelAnchor = (): HTMLElement | null =>
-  focusedInput.value === 'to' ? inputToRef.value : inputFromRef.value;
+/** The panel opens below the field, aligned to the focused input */
+const panelPopperProps = computed(() => ({
+  ...props.popperProps,
+  options: {
+    ...props.popperProps?.options,
+    middleware: [
+      alignToInput(focusedInput.value ?? 'from', (side) =>
+        side === 'to' ? inputToRef.value : inputFromRef.value,
+      ),
+      ...(props.popperProps?.options?.middleware ?? []),
+    ],
+  },
+}));
 
 /** Input focus handlers — initialize panel to current value or current time */
 function onFromFocusHandler(): void {
@@ -290,7 +301,7 @@ const suffixIcon = computed(() =>
   <MznTimePickerPanel
     v-if="focusedInput"
     ref="panel"
-    :anchor="panelAnchor"
+    :anchor="anchorRef"
     :fade-props="fadeProps"
     :hide-hour="hideHour"
     :hide-minute="hideMinute"
@@ -298,7 +309,7 @@ const suffixIcon = computed(() =>
     :hour-step="hourStep"
     :minute-step="minuteStep"
     :open="open"
-    :popper-props="popperProps"
+    :popper-props="panelPopperProps"
     :second-step="secondStep"
     :value="panelValue"
     @cancel="onCancel"

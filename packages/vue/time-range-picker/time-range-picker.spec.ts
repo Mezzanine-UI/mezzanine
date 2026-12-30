@@ -47,6 +47,37 @@ const displays = (wrapper: VueWrapper) =>
     .findAll(`.${pickerClasses.formattedInputDisplay}`)
     .map((display) => display.text());
 
+/** Lays the field out as a browser does; jsdom reports every box as empty. */
+const mockLayout = (
+  field: () => Element | null,
+  { fieldTop = 50, viewportHeight = 900 } = {},
+): (() => void) => {
+  const box = (x: number, y: number, width: number, height: number): DOMRect =>
+    new DOMRect(x, y, width, height);
+  const root = document.documentElement;
+  const original = Element.prototype.getBoundingClientRect;
+
+  Object.defineProperties(root, {
+    clientHeight: { configurable: true, value: viewportHeight },
+    clientWidth: { configurable: true, value: 1280 },
+  });
+  Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+    const inputs = field()?.querySelectorAll('input') ?? [];
+
+    if (this === field()) return box(16, fieldTop, 438, 38);
+    if (this === inputs[0]) return box(27, fieldTop + 11, 184, 16);
+    if (this === inputs[1]) return box(237, fieldTop + 11, 184, 16);
+
+    return box(0, 0, 0, 0);
+  };
+
+  return () => {
+    Element.prototype.getBoundingClientRect = original;
+    Reflect.deleteProperty(root, 'clientHeight');
+    Reflect.deleteProperty(root, 'clientWidth');
+  };
+};
+
 describe('<MznTimeRangePicker />', () => {
   beforeEach(() => {
     resetPortals();
@@ -86,6 +117,49 @@ describe('<MznTimeRangePicker />', () => {
   });
 
   describe('panel', () => {
+    it('should follow the focused input and stay below the field', async () => {
+      const wrapper = mountPicker();
+      const [from, to] = wrapper.findAll('input');
+      const restore = mockLayout(() => wrapper.get('.mzn-picker').element);
+      const transform = () =>
+        document.body.querySelector<HTMLElement>('[data-popper-placement]')
+          ?.style.transform;
+
+      try {
+        await from.trigger('focus');
+        await vi.waitFor(() => {
+          expect(transform()).toBe('translate(27px, 92px)');
+        });
+
+        await to.trigger('focus');
+        await vi.waitFor(() => {
+          expect(transform()).toBe('translate(237px, 92px)');
+        });
+      } finally {
+        restore();
+      }
+    });
+
+    it('should open beside the whole field when neither side of it has room', async () => {
+      const wrapper = mountPicker();
+      const restore = mockLayout(() => wrapper.get('.mzn-picker').element, {
+        fieldTop: 8,
+        viewportHeight: 55,
+      });
+
+      try {
+        await wrapper.findAll('input')[0].trigger('focus');
+        await vi.waitFor(() => {
+          expect(
+            document.body.querySelector<HTMLElement>('[data-popper-placement]')
+              ?.style.transform,
+          ).toBe('translate(458px, 8px)');
+        });
+      } finally {
+        restore();
+      }
+    });
+
     it('should open from either input and report the toggle', async () => {
       const onPanelToggle = vi.fn();
       const wrapper = mountPicker({ onPanelToggle });
