@@ -59,6 +59,12 @@ export interface UseDateInputFormatterProps {
    * (e.g., updating time field when date+time is pasted into date field).
    */
   onPasteIsoValue?: (isoValue: string) => void;
+  /**
+   * Whether the value is read-only. Typing, Backspace, pasting and the
+   * validation on blur then leave the value alone.
+   * @default false
+   */
+  readOnly?: boolean;
 }
 
 /**
@@ -79,6 +85,7 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
     onBlur: onBlurProp,
     validate,
     onPasteIsoValue,
+    readOnly = false,
   } = props;
 
   const { parseFormattedValue, isValid, locale, formatToString } =
@@ -214,6 +221,8 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
       setCaretRestore(null);
       onBlurProp?.(e);
 
+      if (readOnly) return;
+
       // If value is incomplete, clear it and notify parent
       if (!isValueComplete(internalValue)) {
         const templateValue = getTemplateWithoutBrackets(format);
@@ -250,6 +259,7 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
       onChange,
       onBlurProp,
       parseFormattedValue,
+      readOnly,
       validate,
       locale,
     ],
@@ -267,6 +277,8 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
         e.stopPropagation();
         return;
       }
+
+      if (readOnly) return;
 
       // Backspace
       if (key === 'Backspace') {
@@ -490,12 +502,14 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
         }
       }
     },
-    [format, internalValue, maskFormat, triggerChange],
+    [format, internalValue, maskFormat, readOnly, triggerChange],
   );
 
   const handlePaste: ClipboardEventHandler<HTMLInputElement> = useCallback(
     (e) => {
       e.preventDefault();
+
+      if (readOnly) return;
 
       const pasteData = e.clipboardData.getData('Text');
 
@@ -552,6 +566,7 @@ export function useDateInputFormatter(props: UseDateInputFormatterProps) {
       internalValue,
       maskFormat,
       onPasteIsoValue,
+      readOnly,
       triggerChange,
       isValid,
       format,

@@ -64,6 +64,7 @@ function FormattedInput({
     onFocus,
     onBlur,
     onPasteIsoValue,
+    readOnly,
     ...inputProps
   } = props;
 
@@ -88,6 +89,7 @@ function FormattedInput({
     onBlur,
     validate,
     onPasteIsoValue,
+    readOnly,
   });
 
   const segments = useRef(parseFormatSegments(format)).current;
@@ -178,6 +180,7 @@ function FormattedInput({
         type="text"
         value={value === getTemplateWithoutBrackets(format) ? '' : value}
         placeholder={renderPlaceholder()}
+        readOnly={readOnly}
         onChange={() => {}}
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}
