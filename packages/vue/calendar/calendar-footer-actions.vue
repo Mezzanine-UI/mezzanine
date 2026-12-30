@@ -53,7 +53,11 @@ function renderButton(
 ): VNode {
   const { children, ...rest } = button;
 
-  return h(MznButton, { size: 'minor', variant, ...rest }, () => children);
+  return h(
+    MznButton,
+    { size: 'minor', type: 'button', variant, ...rest },
+    () => children,
+  );
 }
 
 const Actions: FunctionalComponent = () => [
