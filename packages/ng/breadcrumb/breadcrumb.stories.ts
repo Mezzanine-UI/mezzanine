@@ -108,43 +108,43 @@ export const WithDropdown: Story = {
                are shown as plain non-linked breadcrumb items below. -->
 
           <nav mznBreadcrumb [items]="[
-            { id: 'home', name: 'Home', href: '/' },
-            { id: 'list', name: 'List', href: '/' },
-            { id: 'history', name: 'History', href: '/' },
-            { id: '01', name: '01' }
+            { name: 'Home', href: '/' },
+            { name: 'List', href: '/' },
+            { name: 'History', href: '/' },
+            { name: '01' }
           ]" ></nav>
 
           <nav mznBreadcrumb [items]="[
-            { id: 'home', name: 'Home', href: '/' },
-            { id: 'list', name: 'List', href: '/' },
-            { id: 'tab', name: 'Tab' },
-            { id: 'history', name: 'History' },
-            { id: '01', name: '01' }
+            { id: 'Home', name: 'Home', href: '/' },
+            { id: 'List', name: 'List', href: '/' },
+            { id: 'Tab', name: 'Tab' },
+            { name: 'History' },
+            { name: '01' }
           ]" ></nav>
 
           <nav mznBreadcrumb [items]="[
-            { id: 'home', name: '首頁', href: withDropdownHref },
-            { id: 'cms', name: '內容管理' },
-            { id: 'arch', name: '建築', href: withDropdownHref }
+            { name: '首頁', href: withDropdownHref },
+            { name: '內容管理' },
+            { name: '建築', href: withDropdownHref }
           ]" ></nav>
 
           <nav mznBreadcrumb [items]="[
-            { id: 'home', name: '首頁', href: withDropdownHref },
-            { id: 'cms', name: '內容管理', href: withDropdownHref },
-            { id: 'news', name: '相關新聞', href: withDropdownHref },
-            { id: 'project', name: '建案資訊', href: withDropdownHref },
-            { id: 'event', name: '活動新訊', href: withDropdownHref },
-            { id: 'article', name: '文章列表', href: withDropdownHref },
-            { id: 'arch', name: '建築', href: withDropdownHref }
+            { name: '首頁', href: withDropdownHref },
+            { name: '內容管理', href: withDropdownHref },
+            { name: '相關新聞', href: withDropdownHref },
+            { name: '建案資訊', href: withDropdownHref },
+            { name: '活動新訊', href: withDropdownHref },
+            { name: '文章列表', href: withDropdownHref },
+            { name: '建築', href: withDropdownHref }
           ]" ></nav>
 
           <h2 mznTypography variant="h2">Condensed</h2>
           <!-- NOTE: condensed=true shows last 2 items; overflow dropdown planned for future release. -->
           <nav mznBreadcrumb [condensed]="true" [items]="[
-            { id: 'home', name: '首頁', href: withDropdownHref },
-            { id: 'project', name: '建案管理' },
-            { id: 'category', name: '分類管理' },
-            { id: 'article', name: '文章列表', href: withDropdownHref }
+            { name: '首頁', href: withDropdownHref },
+            { name: '建案管理' },
+            { name: '分類管理' },
+            { name: '文章列表', href: withDropdownHref }
           ]" ></nav>
         </div>
       </div>

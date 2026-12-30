@@ -83,7 +83,7 @@ type BreadcrumbSlot = BreadcrumbItemSlot | BreadcrumbOverflowSlot;
           mznBreadcrumbItem
           [current]="slot.current"
           [href]="slot.data.href"
-          [itemId]="slot.id"
+          [itemId]="slot.data.id"
           [name]="slot.data.name"
           [target]="slot.data.target"
           (itemClick)="slot.data.onClick?.()"
@@ -119,6 +119,7 @@ export class MznBreadcrumb {
       return [];
     }
 
+    // Keys for `@for` only; the item host renders the given `id` alone.
     const withId = (
       item: BreadcrumbItemData,
     ): BreadcrumbItemData & {
@@ -132,12 +133,10 @@ export class MznBreadcrumb {
       item: BreadcrumbItemData,
       current: boolean,
     ): BreadcrumbItemSlot => {
-      const withIdItem = withId(item);
-
       return {
         kind: 'item',
-        data: withIdItem,
-        id: withIdItem.id,
+        data: item,
+        id: withId(item).id,
         current,
       };
     };

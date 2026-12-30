@@ -202,9 +202,9 @@ class StorySectionVertical {
   readonly filterDensity = FormFieldDensity.BASE;
   readonly filterLayout = FormFieldLayout.HORIZONTAL;
   readonly breadcrumbItems = [
-    { id: 'home', name: 'Home', href: '/' },
-    { id: 'page', name: 'Page', href: '/1' },
-    { id: 'history', name: 'History', href: '/' },
+    { name: 'Home', href: '/' },
+    { name: 'Page', href: '/1' },
+    { name: 'History', href: '/' },
   ];
 }
 

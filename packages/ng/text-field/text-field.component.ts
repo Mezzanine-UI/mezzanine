@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   output,
@@ -25,11 +26,15 @@ import { MznTextFieldHost } from './text-field-host.directive';
  * 對應 React `<TextField>` component,提供相同的 children / prefix / suffix /
  * clearable API。
  *
+ * The host gets `role="textbox"` unless it already has a role, as in React.
+ * Give it `role="presentation"` when it wraps a native `<input>` or
+ * `<textarea>`, so the role stays on the native control.
+ *
  * @example
  * ```html
  * import { MznTextField } from '@mezzanine-ui/ng/text-field';
  *
- * <div mznTextField>
+ * <div mznTextField role="presentation">
  *   <input placeholder="請輸入" />
  * </div>
  *
@@ -129,6 +134,15 @@ export class MznTextField {
   protected readonly classes = classes;
 
   private readonly host = inject(MznTextFieldHost);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    // React's default role. A role written on the host wins.
+    if (!host.hasAttribute('role')) {
+      host.setAttribute('role', 'textbox');
+    }
+  }
 
   /**
    * 是否顯示清除按鈕。

@@ -88,6 +88,33 @@ class TestNgModelComponent {
 })
 class TestEditableComponent {}
 
+@Component({
+  standalone: true,
+  imports: [MznCheckbox],
+  template: `<div
+    mznCheckbox
+    [checked]="true"
+    [editableInput]="{ value: 'Mango' }"
+    [withEditInput]="true"
+    >Other</div
+  >`,
+})
+class TestPartialEditableComponent {}
+
+@Component({
+  standalone: true,
+  imports: [MznCheckbox, MznCheckboxGroup],
+  template: `
+    <div mznCheckboxGroup name="fruits" [disabled]="groupDisabled">
+      <div mznCheckbox value="apple">Apple</div>
+      <div mznCheckbox value="banana" [disabled]="false">Banana</div>
+    </div>
+  `,
+})
+class TestGroupDisabledComponent {
+  groupDisabled: boolean | undefined = undefined;
+}
+
 function createFixture<T>(component: new () => T): {
   fixture: ReturnType<typeof TestBed.createComponent<T>>;
   host: T;
@@ -306,6 +333,30 @@ describe('MznCheckbox', () => {
       expect(editable.getAttribute('aria-disabled')).toBe('false');
       expect(editable.getAttribute('aria-multiline')).toBe('false');
     });
+
+    it('should name the editable input itself when editableInput is not set', () => {
+      const { fixture } = createFixture(TestEditableComponent);
+      const editable = fixture.nativeElement.querySelector(
+        '.mzn-text-field input',
+      ) as HTMLInputElement;
+      const id = input(fixture).id;
+
+      expect(editable.id).toBe(`${id}_input`);
+      expect(editable.name).toBe(`${id}_input`);
+      expect(editable.placeholder).toBe('Please enter...');
+    });
+
+    it('should use a given editableInput as it is', () => {
+      const { fixture } = createFixture(TestPartialEditableComponent);
+      const editable = fixture.nativeElement.querySelector(
+        '.mzn-text-field input',
+      ) as HTMLInputElement;
+
+      expect(editable.value).toBe('Mango');
+      expect(editable.hasAttribute('id')).toBe(false);
+      expect(editable.hasAttribute('name')).toBe(false);
+      expect(editable.hasAttribute('placeholder')).toBe(false);
+    });
   });
 });
 
@@ -328,6 +379,27 @@ describe('MznCheckboxGroup', () => {
 
     expect(checkboxes.length).toBe(3);
   });
+
+  it.each([
+    [undefined, null],
+    [false, 'false'],
+    [true, 'true'],
+  ])(
+    'should give its checkboxes aria-disabled for disabled=%s',
+    (groupDisabled, expected) => {
+      const fixture = TestBed.createComponent(TestGroupDisabledComponent);
+
+      fixture.componentInstance.groupDisabled = groupDisabled;
+      fixture.detectChanges();
+
+      const [apple, banana] = fixture.nativeElement.querySelectorAll(
+        'input[type="checkbox"]',
+      );
+
+      expect(apple.getAttribute('aria-disabled')).toBe(expected);
+      expect(banana.getAttribute('aria-disabled')).toBe('false');
+    },
+  );
 
   it('should reflect group value via ngModel', async () => {
     const { fixture } = createFixture(TestGroupComponent);

@@ -19,6 +19,7 @@ import {
 } from '../Picker';
 import Icon from '../Icon';
 import { useComposeRefs } from '../hooks/useComposeRefs';
+import { alignToInput } from './alignToInput';
 import {
   TimeRangePickerValue,
   useTimeRangePickerValue,
@@ -224,18 +225,22 @@ function TimeRangePicker({
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerComposedRef = useComposeRefs([anchorRef, ref]);
 
-  /** Dynamic anchor for panel - follows the focused input */
-  const panelAnchor = useMemo(() => {
-    if (focusedInput === 'from') {
-      return inputFromRef;
-    }
-
-    if (focusedInput === 'to') {
-      return inputToRef;
-    }
-
-    return inputFromRef;
-  }, [focusedInput]);
+  /** The panel opens below the field, aligned to the focused input */
+  const panelPopperProps = useMemo(
+    () => ({
+      ...popperProps,
+      options: {
+        ...popperProps?.options,
+        middleware: [
+          alignToInput(focusedInput ?? 'from', (side) =>
+            side === 'to' ? inputToRef.current : inputFromRef.current,
+          ),
+          ...(popperProps?.options?.middleware ?? []),
+        ],
+      },
+    }),
+    [focusedInput, popperProps],
+  );
 
   /** Input focus handlers — initialize panel to current value or current time */
   const onFromFocusHandler = useCallback(
@@ -372,7 +377,7 @@ function TimeRangePicker({
       />
       {focusedInput && (
         <TimePickerPanel
-          anchor={panelAnchor}
+          anchor={anchorRef}
           fadeProps={fadeProps}
           hideHour={hideHour}
           hideMinute={hideMinute}
@@ -383,7 +388,7 @@ function TimeRangePicker({
           onCancel={onCancel}
           onConfirm={onConfirm}
           open={open}
-          popperProps={popperProps}
+          popperProps={panelPopperProps}
           ref={panelRef}
           secondStep={secondStep}
           value={panelValue}

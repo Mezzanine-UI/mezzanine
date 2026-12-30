@@ -231,7 +231,7 @@
 - **決定**：版面與 DOM 類整批核可，可以直接動工，每個 PR 內文逐項列出畫面變化。行為類動工前逐項問。
 - **理由**：採建議。行為類會改變使用者的操作方式，各自也有做法要談。
 - **版面與 DOM 類（約 120 筆，已核可）**：關閉的 Layout 側欄不再佔 240px；沒有 logo 的 NavigationHeader 不留 28px 空位；ContentHeader 少掉空白間距；Slider 刻度文字移到軌道下方置中；Breadcrumb 不再自動補 id；非圖片的 minor 圖卡不渲染；以及同類的小幅位移（Section 標題位移 4px、PageFooter 多一個空 ButtonGroup、通知抽屜與 portal host 不佔版面、Drawer 的 class 移到 backdrop 根節點、Popper 改用 transform 定位）。
-- **行為類（約 160 筆，逐項問）**：見 O-06 到 O-10。
+- **行為類（約 160 筆，逐項問）**：見 O-06 到 O-09；Checkbox 的 `editableInput` 已回答，見 D-42。
 - **沒選**：整批核可；全部逐項問。
 
 ### D-15 React 的行為本身有疑慮時
@@ -455,6 +455,28 @@
   4. Vue 的 `search` 從 emit 改成 prop `onSearch`，才讀得到回傳的 Promise。模板的 `@search` 寫法不變。
 - **理由**：campaign 的目標是和 React 一致；React 的行為有缺陷時一起修正（擁有者在 D-39 的原則）。第 3 點擁有者起初認為不會發生，以一般打字速度重測 SingleModeAsyncSearch 後改為修正：打完字 0.1 到 1 秒內按 Enter 都會誤選。
 
+### D-42 Checkbox 的 `editableInput` 有傳就原樣使用（2026-12-30，原 O-10）
+
+- **決定**：和 React 相同。傳了 `editableInput` 就原樣使用；完全沒傳時才補 placeholder（`Please enter...`）與自動產生的 id、name。
+- **背景**：Angular 會把沒寫的 placeholder、id、name 補進使用端傳入的設定，造成 `checkbox-1` 的 15 筆。
+- **理由**：採建議。
+- **沒選**：繼續自動補（要另外核可 deviation 列）；這一批先不做。
+
+### D-43 SelectionCard 拿掉 `--focused`（2026-12-30，原 O-30）
+
+- **決定**：`--focused` class 與內部的 `focused` 狀態一起移除，和 React 相同。
+- **背景**：瀏覽器量測，滑鼠點擊後 Angular 有一圈外框，React 沒有；用 Tab 移動時兩邊都有外框，來自 core 的 `:has(input:focus-visible)`，不靠這個 class。
+- **理由**：採建議。
+- **沒選**：保留，列為已知差異。
+
+### D-44 TimeRangePicker 面板的位置（2026-12-30，做 WP-13 時發現）
+
+- **決定**：左右跟著正在編輯的輸入框，上下以整個欄位為準（間距 4px），面板不蓋住欄位。三個框架在同一個 PR 修正。
+- **背景**：React 與 Vue 的面板錨定在輸入框，蓋住欄位下緣 7px（欄位底部 y=88，面板頂部 y=81）；Angular 的面板不蓋住欄位，但一律從欄位最左邊開啟，編輯結束時間時也一樣。
+- **做法**：popper 錨定在整個欄位，由內部的 floating-ui middleware `alignToInput` 把水平位置與寬度換成輸入框的值。公開 API 不變。上下都放不下、面板改開在側邊時，以整個欄位為準，所以一樣不蓋住欄位。
+- **理由**：採建議。
+- **沒選**：Angular 照抄 React 現況；只記錄不修。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -472,7 +494,6 @@
 | O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                    | D-14 行為類    | 做 Table resize 把手前             |
 | O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                   | D-14 行為類    | 做 RangeCalendar 前                |
 | O-09 | FilterArea 收合行的欄位離開 DOM（原生 form 送出不再包含那些欄位）                                                                                               | D-14 行為類    | 做 FilterArea 前                   |
-| O-10 | Checkbox `editableInput` 不再自動補 placeholder 與 id／name                                                                                                     | D-14 行為類    | 做 CheckboxGroup／Checkbox 前      |
 | O-11 | ContentHeader 的 `filter` 或 `utilities` bundle 做不到完整對應時，要做子集還是記精確 deviation（`utilities` 裡 Dropdown 的觸發鈕是 children，沒有 bundle 形式） | D-10           | 試做之後、確定做不到時             |
 | O-12 | 公開的 MznDropdown 按鈕組是否改成依事件綁定判斷（目前依 `actionClearText`／`actionText`）                                                                       | D-05           | 做 DropdownAction 前               |
 | O-13 | harness 不比對的子元件（MznRangeCalendar、MznModalHeader、MznBreadcrumbItem 等）裡的非 React 名稱，要不要在同一批 rc 一併改名                                   | D-01、P-02     | 第一批破壞性 rc 動工前             |
@@ -489,7 +510,6 @@
 | O-26 | 公開的 MznDropdown 在 `inputPosition="inside"` 時，`customWidth` 照 React 修正後不再讓清單變窄                                                                  | D-02、D-14     | 做 WP-50 的 `dropdown-item-5` 前   |
 | O-27 | MznInput 的 `prefixIcon`／`prefixText`／`suffixText`（樣板沒有投影插槽，移除會失去功能）的去留，以及 React `inputProps` 在 Angular 的對應形式                   | D-02 (3)、D-06 | 做 WP-54 的這幾項前                |
 | O-29 | 共用按鈕設定型別的名稱、欄位與放置位置；ResultState 與 NotificationCenter 是否與 D-10 的三個元件共用同一個                                                      | D-10           | 做 WP-14 前                        |
-| O-30 | SelectionCard 的 `--focused` class 與 `focused` 狀態（React 沒有、也沒有 diff）要不要一起移除                                                                   | D-15、P-02     | 做 WP-23 前                        |
 | O-31 | 對外匯出的 MznTextFieldHost directive 自己宣告的 `hoveredChange`／`focusedChange`／`hasValueChange` 要不要連同 MznTextField 的轉出一起刪除                      | D-02 (2)       | 做 WP-24 的 `text-field-5` 前      |
 | O-33 | 父層 size 的 DI token 放在哪一個 entry、是否沿用或搬移既有且已對外匯出的 `MZN_DESCRIPTION_CONTEXT`                                                              | D-17           | 做 WP-25 前（WP-81 沿用）          |
 | O-35 | Tooltip 的 `tooltipDisablePortal` 預設（Angular false、React true）是否依 D-16 改成 true；牽涉 pitfall F10 的固定欄遮蓋                                         | D-16           | 做 WP-82 前，與 O-14 一起問        |
@@ -506,7 +526,7 @@
 
 ### O-21 起各題的選項與後果
 
-O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -551,11 +571,6 @@ O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；
 - (A) 新定一個共用型別並放在共用位置：欄位可以涵蓋 React 的 `ButtonProps` 常用部分；多一個公開型別，定名後再改就是破壞性變更。
 - (B) 擴充並搬移 `EmptyActionConfig`：不新增型別；名稱帶 Empty，用在 Modal、PageFooter 不貼切，已匯出型別的位置會變。
 - 另一題：ResultState 的 `actions` 與 NotificationCenter 的 `cancelButtonProps`／`confirmButtonProps` 是否與 Modal、PageFooter、ContentHeader 用同一個。React 的 NotificationCenter 收完整的 `ButtonProps`（`NotificationCenter.tsx:76、84`），`EmptyActionConfig` 原樣不夠用。
-
-**O-30 SelectionCard 的 `--focused`**（`selection-card.component.ts:253、268、372-377`）
-
-- (A) 一起移除：與 React 相同；滑鼠點擊後不再出現 focus 外觀。這一項沒有 diff，屬 P-02 定義的範圍外。
-- (B) 保留，列入 `beyond-the-report.md` 的另表：畫面不變；多一個 React 沒有、報告看不到的 class。
 
 **O-31 MznTextFieldHost 的三個 output**（`text-field-host.directive.ts:126-132`，從 `@mezzanine-ui/ng/text-field` 匯出）
 

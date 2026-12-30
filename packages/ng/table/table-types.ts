@@ -378,6 +378,15 @@ export interface TableRowSelectionCheckbox extends TableRowSelectionBase {
    * 對齊 React `TableRowSelectionCheckbox.bulkActions`。
    */
   readonly bulkActions?: TableBulkActions;
+  /**
+   * Overrides a row's checkbox state, for example to derive a parent row from
+   * its sub rows. A field left out keeps the state `selectedRowKeys` gives.
+   * Not called while `loading`.
+   */
+  readonly getCheckboxProps?: (record: TableDataSource) => {
+    readonly indeterminate?: boolean;
+    readonly selected?: boolean;
+  };
   /** 隱藏表頭的全選 checkbox。 */
   readonly hideSelectAll?: boolean;
   /**

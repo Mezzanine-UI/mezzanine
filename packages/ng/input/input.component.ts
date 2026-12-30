@@ -82,7 +82,6 @@ export type InputVariant =
   providers: [provideValueAccessor(MznInput)],
   host: {
     '[class]': 'containerClasses()',
-    '[style.display]': '"block"',
     '[attr.aria-describedby]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',

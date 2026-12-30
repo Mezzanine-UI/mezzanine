@@ -1,6 +1,6 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { MznContentHeader } from './content-header.component';
-import { MznContentHeaderResponsive } from './content-header-responsive.component';
+import { MznContentHeaderResponsive } from './content-header-responsive.directive';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import { MznDropdown } from '../dropdown/dropdown.component';
 import { MznButton } from '../button/button.directive';
@@ -118,15 +118,11 @@ export const MainSize: Story = {
           </a>
           <div mznInput contentHeaderFilter variant="search" placeholder="請輸入料號或產品名稱..."></div>
           <div mznButtonGroup contentHeaderActions>
-            <div mznContentHeaderResponsive breakpoint="above1080px">
-              <button mznButton variant="destructive-secondary">批次刪除</button>
-            </div>
+            <button mznButton mznContentHeaderResponsive breakpoint="above1080px" variant="destructive-secondary">批次刪除</button>
             <button mznButton>查詢料號</button>
           </div>
           <div contentHeaderUtilities style="display: contents">
-            <div mznContentHeaderResponsive breakpoint="above680px">
-              <button mznButton variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
-            </div>
+            <button mznButton mznContentHeaderResponsive breakpoint="above680px" variant="base-secondary" iconType="icon-only"><i mznIcon [icon]="PlusIcon" [size]="16"></i></button>
             <div mznDropdown [anchor]="mainMore3" [open]="open.mainMore3" [options]="mainOptions3" placement="bottom-end" (close)="open.mainMore3 = false" (select)="open.mainMore3 = false" (visibilityChange)="open.mainMore3 = $event">
               <button #mainMore3 mznButton variant="base-secondary" iconType="icon-only" (click)="open.mainMore3 = !open.mainMore3"><i mznIcon [icon]="DotHorizontalIcon" [size]="16"></i></button>
             </div>
@@ -213,9 +209,7 @@ export const SubSize: Story = {
           description="最後更新的資料會顯示在最上方"
           size="sub"
         >
-          <div mznContentHeaderResponsive contentHeaderFilter breakpoint="above1080px" style="display: contents">
-            <div mznInput variant="search" size="sub" placeholder="搜尋待辦事項..."></div>
-          </div>
+          <div mznInput mznContentHeaderResponsive contentHeaderFilter breakpoint="above1080px" variant="search" size="sub" placeholder="搜尋待辦事項..."></div>
           <div mznButtonGroup contentHeaderActions size="sub">
             <button mznButton>篩選查詢</button>
           </div>

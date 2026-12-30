@@ -5,7 +5,10 @@ import {
   ContentHeaderTitleComponent,
   MznContentHeader,
 } from './content-header.component';
-import { MznContentHeaderResponsive } from './content-header-responsive.component';
+import { ResponsiveBreakpoint } from '@mezzanine-ui/core/content-header';
+import { MznButton } from '../button/button.directive';
+import { MznInput } from '../input/input.component';
+import { MznContentHeaderResponsive } from './index';
 
 // ─── Test Host: MznContentHeader ───────────────────────────────────────────
 
@@ -106,14 +109,17 @@ function createFixture(
 
 @Component({
   standalone: true,
-  imports: [MznContentHeaderResponsive],
+  imports: [MznButton, MznContentHeaderResponsive, MznInput],
   template: `
-    <div mznContentHeaderResponsive breakpoint="above1080px">
-      <span>responsive content</span>
-    </div>
+    <button mznButton mznContentHeaderResponsive [breakpoint]="breakpoint"
+      >responsive content</button
+    >
+    <div mznInput mznContentHeaderResponsive breakpoint="above680px"></div>
   `,
 })
-class TestResponsiveHostComponent {}
+class TestResponsiveHostComponent {
+  breakpoint: ResponsiveBreakpoint = 'above1080px';
+}
 
 // ─── Test Suite ────────────────────────────────────────────────────────────
 
@@ -289,29 +295,40 @@ describe('MznContentHeaderResponsive', () => {
     }).compileComponents();
   });
 
-  it('should apply breakpoint class', () => {
+  it('should add the breakpoint class to the element it is on', () => {
     const fixture = TestBed.createComponent(TestResponsiveHostComponent);
 
     fixture.detectChanges();
 
-    const el = fixture.nativeElement.querySelector(
-      '[mznContentHeaderResponsive]',
-    ) as HTMLElement;
+    const button = fixture.nativeElement.querySelector('button') as HTMLElement;
 
-    expect(el.classList.contains('mzn-content-header--above1080px')).toBe(true);
+    expect(button.classList).toContain('mzn-button');
+    expect(button.classList).toContain('mzn-content-header--above1080px');
+    expect(button.textContent?.trim()).toBe('responsive content');
+
+    fixture.componentInstance.breakpoint = 'below680px';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(button.classList).toContain('mzn-button');
+    expect(button.classList).toContain('mzn-content-header--below680px');
+    expect(button.classList).not.toContain('mzn-content-header--above1080px');
   });
 
-  it('should render projected content', () => {
+  it('should be able to hide an input: no inline display beats its class', () => {
     const fixture = TestBed.createComponent(TestResponsiveHostComponent);
 
     fixture.detectChanges();
 
-    const el = fixture.nativeElement.querySelector(
-      '[mznContentHeaderResponsive]',
+    const field = fixture.nativeElement.querySelector(
+      '[mznInput]',
     ) as HTMLElement;
 
-    expect(el.textContent?.trim()).toBe('responsive content');
+    expect(field.classList).toContain('mzn-input-container');
+    expect(field.classList).toContain('mzn-content-header--above680px');
+    expect(field.style.display).toBe('');
   });
+
   describe('backButtonLabel', () => {
     it('should default the back button accessible name to "Back"', () => {
       const fixture = TestBed.createComponent(DefaultBackLabelHost);

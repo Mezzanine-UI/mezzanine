@@ -49,6 +49,37 @@ describe('MznBreadcrumb', () => {
     expect(getEl().classList.contains('mzn-breadcrumb')).toBe(true);
   });
 
+  it('should render only the ids its items were given', () => {
+    const { getEl } = createFixture({
+      items: [
+        { id: 'home', name: '首頁', href: '/' },
+        { name: '產品', href: '/products' },
+        { name: '目前頁面' },
+      ],
+    });
+    const ids = Array.from(
+      getEl().querySelectorAll('.mzn-breadcrumb__item'),
+      (item) => item.getAttribute('id'),
+    );
+
+    expect(ids).toEqual(['home', null, null]);
+  });
+
+  it('should list collapsed items that have no id', () => {
+    const { fixture, getEl } = createFixture({
+      items: ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ name })),
+    });
+
+    (getEl().querySelector('button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const text = document.body.textContent ?? '';
+
+    expect(text).toContain('C');
+    expect(text).toContain('D');
+    expect(getEl().querySelector('[id="C"]')).toBeNull();
+  });
+
   it('should have aria-label', () => {
     const { getEl } = createFixture();
 

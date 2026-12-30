@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { OverlayScrollbars, type PartialOptions } from 'overlayscrollbars';
 import { MznTable } from './table.component';
 import type {
@@ -846,5 +847,178 @@ describe('MznTable radio selection (as React)', () => {
       false,
       true,
     ]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [MznTable],
+  template: `
+    <div
+      mznTable
+      [actions]="actions()"
+      [columns]="columns"
+      [dataSource]="dataSource"
+      [expandable]="expandable"
+      [loading]="loading()"
+      [pagination]="pagination"
+      [rowSelection]="rowSelection"
+    ></div>
+  `,
+})
+class TestReactShapeComponent {
+  readonly actions = signal<TableActions>({
+    render: () => [{ key: 'edit', label: 'Edit' }],
+  });
+  readonly columns: readonly TableColumn[] = [
+    { key: 'name', title: 'Name', dataIndex: 'name' },
+  ];
+  readonly dataSource: readonly TableDataSource[] = [
+    { key: '1', name: 'All', sub: { picked: 2, total: 2 } },
+    { key: '2', name: 'Some', sub: { picked: 1, total: 2 } },
+    { key: '3', name: 'By key' },
+  ];
+  readonly expandable = { fixed: true };
+  readonly getCheckboxProps = jest.fn((record: TableDataSource) => {
+    const sub = record['sub'] as { picked: number; total: number } | undefined;
+
+    return sub
+      ? {
+          indeterminate: sub.picked < sub.total,
+          selected: sub.picked === sub.total,
+        }
+      : {};
+  });
+  readonly loading = signal(false);
+  readonly pagination = { current: 1, total: 3 };
+  readonly rowSelection: TableRowSelection = {
+    fixed: true,
+    getCheckboxProps: this.getCheckboxProps,
+    mode: 'checkbox',
+    onChange: jest.fn(),
+    selectedRowKeys: ['2', '3'],
+  };
+}
+
+describe('MznTable structure (as React)', () => {
+  const setup = (
+    loading = false,
+  ): ComponentFixture<TestReactShapeComponent> => {
+    const fixture = TestBed.createComponent(TestReactShapeComponent);
+
+    fixture.componentInstance.loading.set(loading);
+    fixture.detectChanges();
+
+    return fixture;
+  };
+
+  it('should not give the fixed selection and expand headers the class of a fixed column header', () => {
+    const root = setup().nativeElement as HTMLElement;
+
+    ['selection', 'expand'].forEach((name) => {
+      const header = root.querySelector(`thead .mzn-table__${name}-cell`)!;
+
+      expect(header.classList).toContain('mzn-table__cell--fixed');
+      expect(header.classList).not.toContain('mzn-table__header__cell--fixed');
+    });
+  });
+
+  it('should tell that the select-all checkbox is enabled', () => {
+    const root = setup().nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('thead input')!.getAttribute('aria-disabled'),
+    ).toBe('false');
+  });
+
+  it('should render the pagination as a direct child and measure it', () => {
+    const root = setup().nativeElement as HTMLElement;
+    const host = root.querySelector('[mznTable]') as HTMLElement;
+    const pagination = host.querySelector('nav')!;
+
+    expect(pagination.parentElement).toBe(host);
+    expect(host.style.getPropertyValue('--mzn-table-pagination-height')).toBe(
+      '0px',
+    );
+  });
+
+  it('should let getCheckboxProps override the state of a row', async () => {
+    const fixture = setup();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const rows = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr'),
+    );
+    const inputs = rows.map((row) => row.querySelector('input')!);
+
+    expect(inputs.map((input) => input.checked)).toEqual([true, false, true]);
+    expect(inputs.map((input) => input.indeterminate)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(rows.map((row) => row.getAttribute('aria-selected'))).toEqual([
+      'true',
+      'false',
+      'true',
+    ]);
+    expect(
+      rows.map((row) =>
+        row.classList.contains('mzn-table__body__row--selected'),
+      ),
+    ).toEqual([true, false, true]);
+  });
+
+  it('should show a skeleton for select-all and empty actions cells while loading', () => {
+    const fixture = setup(true);
+    const root = fixture.nativeElement as HTMLElement;
+    const selectAll = root.querySelector('thead .mzn-table__selection-cell')!;
+
+    expect(selectAll.querySelector('.mzn-skeleton')).not.toBeNull();
+    expect(selectAll.querySelector('input')).toBeNull();
+    expect(
+      root.querySelector('tbody tr')!.lastElementChild!.childElementCount,
+    ).toBe(0);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    expect(selectAll.querySelector('.mzn-skeleton')).toBeNull();
+    expect(selectAll.querySelector('input')).not.toBeNull();
+    expect(
+      root.querySelector('tbody tr')!.lastElementChild!.textContent,
+    ).toContain('Edit');
+  });
+
+  it('should share the free width with an actions column that has no width', () => {
+    const fixture = setup();
+    const table = fixture.debugElement.query(By.directive(MznTable));
+    const widths = (): string[] =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('col'),
+        (col) => col.style.width,
+      );
+
+    table.componentInstance.containerWidth.set(880);
+    fixture.detectChanges();
+
+    // Expand and selection take 40px each; the two flexible columns split 800px.
+    expect(widths()).toEqual(['40px', '40px', '400px', '400px']);
+
+    fixture.componentInstance.actions.set({ render: () => [], width: 120 });
+    fixture.detectChanges();
+
+    expect(widths()).toEqual(['40px', '40px', '680px', '120px']);
+  });
+
+  it('should not call getCheckboxProps for the rows shown while loading', () => {
+    const fixture = setup(true);
+
+    expect(
+      fixture.nativeElement.querySelectorAll('tbody tr').length,
+    ).toBeGreaterThan(0);
+    expect(fixture.componentInstance.getCheckboxProps).not.toHaveBeenCalled();
   });
 });
