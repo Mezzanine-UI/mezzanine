@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：1,144（WP-09 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：1,078（WP-18 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -32,6 +32,7 @@
 | 2026-12-29 | WP-20                            | 589 | 34   | 0                  | 0                | 0        | 0    | 1,173 |
 | 2026-12-29 | WP-38                            | 589 | 8    | 1                  | 0                | 0        | 0    | 1,164 |
 | 2026-12-30 | WP-09                            | 590 | 20   | 0                  | 0                | 0        | 0    | 1,144 |
+| 2026-12-30 | WP-18                            | 591 | 66   | 0                  | 0                | 0        | 0    | 1,078 |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -90,7 +91,7 @@
 | WP-15 | Layout 的兩個 story 對齊：拿掉 :host 邊框、補上 className="main-foo"                                                                                                                       | 階段 2 | 5    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-16 | Upload：host 上殘留的 id／name 屬性清掉，Id Name Binding story 對齊                                                                                                                        | 階段 2 | 2    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-17 | MznContentHeaderResponsive 改成 directive 並對外匯出；移除 MznInput host 的 inline display: block                                                                                          | 階段 2 | 85   | M      | 先量測       | 量測：修改前後都在低於 1080px 的視窗確認 MznInput host 的 inline display 是否蓋過斷點 class                                                                                                     | WP-03（同一個元件與 story 檔，排在其後）                                                   | 未開始                           |
-| WP-18 | NavigationHeader：品牌區有綁 brandClick 才是 button、沒有 logo 時不留空位、收合時卸載標題；Layout 四個 story 改用 title input                                                              | 階段 2 | 66   | M      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 未開始                           |
+| WP-18 | NavigationHeader：品牌區有綁 brandClick 才是 button、沒有 logo 時不留空位、收合時卸載標題；Layout 四個 story 改用 title input                                                              | 階段 2 | 66   | M      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | 無                                                                                         | 進行中（PR 591）                 |
 | WP-20 | Layout 側邊面板：關閉時隱藏 host、補上 aria-label、內層 aside 改 div                                                                                                                       | 階段 2 | 34   | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 589）                 |
 | WP-22 | UploadItem：錯誤訊息改插成 host 的兄弟節點                                                                                                                                                 | 階段 2 | 31   | M      | 先量測       | 量測：以 ViewContainerRef 插入兄弟節點的原型加 spec（建立、銷毀、@for 重排），再做真實瀏覽器驗證；行不通時停下來請擁有者改選                                                                    | 無                                                                                         | 未開始                           |
 | WP-23 | SelectionCard：不再設定 --selected class，新增 id input                                                                                                                                    | 階段 2 | 21   | S      | 部分可動工   | O-30（--focused 要不要一起移除；其餘 21 筆可先做）                                                                                                                                              | 無                                                                                         | 未開始                           |
@@ -468,7 +469,13 @@
 
 ### WP-18　NavigationHeader：品牌區有綁 `brandClick` 才是 button、沒有 logo 時不留空位、收合時卸載標題；Layout 四個 story 改用 `title` input
 
-- **狀態**：未開始
+- **狀態**：進行中（PR 591，分支 `fix/ng-navigation-header`，疊在 WP-09 的 PR 590 上）
+- **結果（2026-12-30，baseline `77b95e5e`，1,144 筆，錄在 PR 590 的分支上）**：navigation 28 → 2、layout 40 → 0，總數 1,144 → 1,078（−66）。只有這兩份報告用到 NavigationHeader，所以只重跑這兩份，總數由 baseline 推算。
+  - **歸零方式**：navigation 的 26 筆是**修正**（元件）；layout 的 40 筆是**修正加 story 對齊**，單做一邊不會消失。沒有用到 deviation 列或 harness 規則。
+  - **回歸、解開遮蔽、路徑位移**：都是 0。
+  - **剩下的**：navigation 的 2 筆是 API（`collapsedPlacement`、`items`），歸 WP-52。
+  - **驗證**：spec 新增 8 個，其中 4 個修正前失敗，另外 4 個是防回歸。Chromium 比對 navigation 與 layout 的 9 個 story：標頭的標籤、位置、文字與 React 相同；All 的三個標頭各收合、展開一次，終點狀態與 React 相同，標題淡出後才卸載。品牌區用 Tab 聚焦，Enter、Space、點擊各觸發一次（修正前 Tab 會跳過它）。
+  - **還與 React 不同**：有 logo 的標頭重新展開時，標題直接出現，React 會淡入。原因是 `mznFade` 以 `in=true` 建立時不跑進場動畫，歸 WP-61。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：66　**工作量**：M　**元件**：navigation, layout
 - **Cluster**：`navigation-1`（15）、`navigation-2`（10）、`navigation-3`（1）、`layout-1`（40）　**附錄**：`families/layout-navigation.md`
@@ -1117,6 +1124,7 @@
 
 - **狀態**：未開始
 - **量測（2026-12-30，WP-09 時做的，修改前後相同；Chromium 逐格取樣）**：與預期**部分不同**。Angular 的 Modal 與 MediaPreviewModal，面板**進場**有 opacity 與 scale 的動畫（約 250ms）。沒有動畫的是：Modal、Drawer、獨立 Backdrop 的遮罩（進場與離場），Drawer 面板的進場與離場，以及 Modal 面板的離場。React 這些全部都有。動工時依門檻先把這個結果回報給擁有者。
+- **補充（2026-12-30，WP-18）**：動工時一併確認 NavigationHeader 的標題，重新展開時應該淡入。
 - **階段**：階段 3 共用根因
 - **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，共 4）　**工作量**：L　**元件**：transition
 - **Cluster**：`transition-1`（2）　**附錄**：`families/overlay.md`

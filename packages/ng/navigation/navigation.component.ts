@@ -75,9 +75,7 @@ export type NavigationItemConfig =
  * import { MznNavigation, MznNavigationOption, MznNavigationHeader, MznNavigationFooter } from '@mezzanine-ui/ng/navigation';
  *
  * <nav mznNavigation [collapsed]="isCollapsed" (collapseChange)="isCollapsed = $event">
- *   <header mznNavigationHeader>
- *     <span title>My App</span>
- *   </header>
+ *   <header mznNavigationHeader title="My App"></header>
  *   <li mznNavigationOption title="首頁" href="/" [icon]="homeIcon"></li>
  *   <li mznNavigationOption title="設定" [icon]="settingsIcon" [hasChildren]="true">
  *     <ng-container>
