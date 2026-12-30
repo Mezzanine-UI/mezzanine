@@ -279,6 +279,7 @@ picker 共通（第 17 到 23 項）：
 | Popper 的箭頭尺寸固定為 12×6；arrow middleware 的順序與 React 不同；React 的 `controllerRef` 在 Angular 沒有對應（harness 略過 `Ref` 結尾的 prop）                                                                 | popper、overflow-tooltip    | `overlay.md` 觀察 8、`feedback.md` 觀察 7        | 不在這次範圍                                                                                          |
 | Spin 讓 `backdropProps.variant` 蓋過 React 強制的 `light`                                                                                                                                                          | spin                        | `feedback.md` 觀察 12                            | 不在這次範圍                                                                                          |
 | picker 面板瞬間出現與消失，沒有淡入淡出                                                                                                                                                                            | 6 個 picker                 | `pickers.md` 觀察 3、date-picker-2               | 已修正（WP-63，D-54、D-55）                                                                           |
+| MediaPreviewModal 開啟後焦點留在觸發的按鈕上，Tab 也不會被限制在對話框內。React 的焦點會移到裡面的關閉鈕；Angular 的 MznMediaPreviewModal 沒有用 `FocusTrapService`（MznModal 有）。瀏覽器確認（2026-12-30）       | media-preview-modal         | WP-62 的瀏覽器比對                               | 未排入                                                                                                |
 
 ### 訊息與通知
 
@@ -355,6 +356,8 @@ picker 共通（第 17 到 23 項）：
 | 側邊面板在 mouseup 多發一次 `widthChange`，每次 mousemove 都發，沒有節流                                                                                                                                              | layout             | 同上                   | 不在這次範圍                                                   |
 | 側邊面板用 `document.querySelector` 找 main，同一頁有兩個 Layout 時會對錯                                                                                                                                             | layout             | 同上                   | 不在這次範圍                                                   |
 | Narrow Viewport story 綁 flat 的 `[scrollbarMaxHeight]`，React 傳 `scrollbarProps={{ maxHeight }}`；`navigation.component.ts` 的 JSDoc 範例與 `navigation.component.spec.ts` 仍在 header 內用 `<span title>` 的舊寫法 | layout、navigation | 同上                   | 不在這次範圍（flat 的 `scrollbar*` 是子元件 API，改名見 O-13） |
+| 側欄收合後，NavigationOption 的標題仍留在版面上；React 用 Fade 包住標題，收合後是 `display: none`。瀏覽器確認（2026-12-30）                                                                                           | navigation         | WP-61 的瀏覽器比對     | 未排入                                                         |
+| 側欄重新展開時，NavigationHeader 的內容有一格畫面的 opacity 是 0，React 沒有。瀏覽器確認（2026-12-30），原因未查                                                                                                      | navigation         | WP-61 的瀏覽器比對     | 未排入                                                         |
 
 ### 頁面框架（PageHeader、Section、ContentHeader、PageFooter）
 
