@@ -216,4 +216,30 @@ describe('<TableHeader />', () => {
       expect(sortIcons).toBeInTheDocument();
     });
   });
+
+  it('should order the control columns like the body: expand, drag, select', () => {
+    const { getHostHTMLElement } = renderWithContext({
+      ...defaultContextValue,
+      draggable: { enabled: true, onDragEnd: () => {} },
+      expansion: {
+        config: {},
+        expandedRowKeys: [],
+        isRowExpanded: () => false,
+      },
+      selection: {
+        config: {},
+        isAllSelected: false,
+        isIndeterminate: false,
+        mode: 'checkbox',
+        toggleAll: () => {},
+      },
+    });
+    const cells = Array.from(getHostHTMLElement().querySelectorAll('th'));
+
+    expect(
+      ['expand-cell', 'drag-or-pin-handle-cell', 'selection-cell'].map((name) =>
+        cells.findIndex((cell) => cell.className.includes(name)),
+      ),
+    ).toEqual([0, 1, 2]);
+  });
 });

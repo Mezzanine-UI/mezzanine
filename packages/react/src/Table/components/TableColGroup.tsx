@@ -81,19 +81,6 @@ const TableColGroupInner = memo(function TableColGroup() {
   const renderCols = () => {
     const cols: React.ReactNode[] = [];
 
-    if (draggable?.enabled || pinnable?.enabled) {
-      cols.push(
-        <col
-          key={DRAG_OR_PIN_HANDLE_KEY}
-          style={{
-            maxWidth: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
-            minWidth: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
-            width: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
-          }}
-        />,
-      );
-    }
-
     if (expansion) {
       cols.push(
         <col
@@ -102,6 +89,19 @@ const TableColGroupInner = memo(function TableColGroup() {
             maxWidth: EXPANSION_COLUMN_WIDTH,
             minWidth: EXPANSION_COLUMN_WIDTH,
             width: EXPANSION_COLUMN_WIDTH,
+          }}
+        />,
+      );
+    }
+
+    if (draggable?.enabled || pinnable?.enabled) {
+      cols.push(
+        <col
+          key={DRAG_OR_PIN_HANDLE_KEY}
+          style={{
+            maxWidth: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
+            minWidth: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
+            width: DRAG_OR_PIN_HANDLE_COLUMN_WIDTH,
           }}
         />,
       );

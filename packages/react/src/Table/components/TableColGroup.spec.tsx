@@ -7,6 +7,14 @@ import {
   TableSuperContext,
 } from '../TableContext';
 
+// The three control columns share one width in core, which would hide their order.
+jest.mock('@mezzanine-ui/core/table', () => ({
+  ...jest.requireActual('@mezzanine-ui/core/table'),
+  DRAG_OR_PIN_HANDLE_COLUMN_WIDTH: 42,
+  EXPANSION_COLUMN_WIDTH: 41,
+  SELECTION_COLUMN_WIDTH: 43,
+}));
+
 interface TestDataType {
   key: string;
   name: string;
@@ -243,5 +251,31 @@ describe('<TableColGroup />', () => {
       expect((cols[0] as HTMLElement).style.maxWidth).toBe('200px');
       expect((cols[1] as HTMLElement).style.maxWidth).toBe('100px');
     });
+  });
+
+  it('should order the control columns like the body: expand, drag, select', () => {
+    const { getHostHTMLElement } = renderWithContext({
+      ...defaultContextValue,
+      draggable: { enabled: true, onDragEnd: () => {} },
+      expansion: {
+        config: {},
+        expandedRowKeys: [],
+        isRowExpanded: () => false,
+      },
+      selection: {
+        config: {},
+        isAllSelected: false,
+        isIndeterminate: false,
+        mode: 'checkbox',
+        toggleAll: () => {},
+      },
+    });
+
+    expect(
+      Array.from(
+        getHostHTMLElement().querySelectorAll('col'),
+        (col) => col.style.width,
+      ).slice(0, 3),
+    ).toEqual(['41px', '42px', '43px']);
   });
 });
