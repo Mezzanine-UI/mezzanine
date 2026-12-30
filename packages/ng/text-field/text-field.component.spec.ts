@@ -61,6 +61,19 @@ class TestHostComponent {
 })
 class TestOverlaySuffixHostComponent {}
 
+@Component({
+  standalone: true,
+  imports: [MznTextField],
+  template: `
+    <div class="default" mznTextField><input /></div>
+    <div class="static" mznTextField role="presentation"><input /></div>
+    <div class="bound" mznTextField [attr.role]="role"><input /></div>
+  `,
+})
+class TestRolesHostComponent {
+  readonly role = 'group';
+}
+
 function createFixture(overrides: Partial<TestHostComponent> = {}): {
   fixture: ComponentFixture<TestHostComponent>;
   host: TestHostComponent;
@@ -97,6 +110,19 @@ describe('MznTextField', () => {
     const { getEl } = createFixture();
 
     expect(getEl().classList.contains('mzn-text-field')).toBe(true);
+  });
+
+  it('should default the host role to textbox and keep a consumer role', () => {
+    const fixture = TestBed.createComponent(TestRolesHostComponent);
+
+    fixture.detectChanges();
+
+    const role = (name: string): string | null =>
+      fixture.nativeElement.querySelector(`.${name}`).getAttribute('role');
+
+    expect(role('default')).toBe('textbox');
+    expect(role('static')).toBe('presentation');
+    expect(role('bound')).toBe('group');
   });
 
   it('should apply main size class', () => {
