@@ -50,7 +50,6 @@ const props = withDefaults(defineProps<TimePickerProps>(), {
   hideMinute: undefined,
   hideSecond: undefined,
   hourStep: undefined,
-  hoverValue: undefined,
   inputProps: undefined,
   minuteStep: undefined,
   placeholder: undefined,
@@ -58,7 +57,6 @@ const props = withDefaults(defineProps<TimePickerProps>(), {
   readOnly: undefined,
   required: false,
   secondStep: undefined,
-  validate: undefined,
   value: undefined,
 });
 
