@@ -649,4 +649,25 @@ describe('<MznTable />', () => {
       classes.sub,
     );
   });
+
+  it('should order the control columns of the header like the body', () => {
+    const wrapper = render({
+      draggable: { enabled: true, onDragEnd: () => {} },
+      expandable: { expandedRowRender: () => 'more' },
+      rowSelection: {
+        mode: 'checkbox',
+        onChange: () => {},
+        selectedRowKeys: [],
+      },
+    } as never);
+    const order = (cells: ReturnType<typeof wrapper.findAll>) =>
+      [
+        classes.expandCell,
+        classes.dragOrPinHandleCell,
+        classes.selectionCell,
+      ].map((name) => cells.findIndex((cell) => cell.classes().includes(name)));
+
+    expect(order(wrapper.findAll('thead th'))).toEqual([0, 1, 2]);
+    expect(order(bodyRows(wrapper)[0].findAll('td'))).toEqual([0, 1, 2]);
+  });
 });

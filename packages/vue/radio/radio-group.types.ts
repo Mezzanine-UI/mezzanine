@@ -20,7 +20,8 @@ export interface RadioGroupOption
  * The `radio` and `segment` variants React expresses as a union, flattened into
  * one interface — `options` accepts either shape here.
  */
-export interface RadioGroupProps extends InputCheckGroupProps {
+export interface RadioGroupProps
+  extends Omit<InputCheckGroupProps, 'segmentedStyle'> {
   /**
    * The default value of radio group.
    */

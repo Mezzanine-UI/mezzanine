@@ -267,8 +267,8 @@ const TableHeaderInner = function TableHeader({
   return (
     <thead className={cx(classes.header)} ref={ref}>
       <tr>
-        {renderDragOrPinHandleHeader()}
         {renderExpandHeader()}
+        {renderDragOrPinHandleHeader()}
         {renderSelectionHeader()}
         {renderHeaderCells()}
       </tr>

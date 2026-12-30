@@ -10,7 +10,8 @@ import type { BaseInputProps } from '../input/input.types';
  * `defineProps` cannot resolve a union discriminated on a literal. What is lost
  * is the compile-time guarantee that, say, `hint` cannot reach a segment.
  */
-export interface RadioProps extends Omit<InputCheckProps, 'control'> {
+export interface RadioProps
+  extends Omit<InputCheckProps, 'control' | 'segmentedStyle'> {
   /**
    * Whether the radio is checked.
    */
@@ -46,6 +47,11 @@ export interface RadioProps extends Omit<InputCheckProps, 'control'> {
     | 'value'
     | `aria-${'disabled' | 'checked'}`
   >;
+  /**
+   * The name of input in radio.
+   * Takes precedence over `inputProps.name` and the name of the radio group.
+   */
+  name?: string;
   /**
    * The size of radio.
    * @default 'main'

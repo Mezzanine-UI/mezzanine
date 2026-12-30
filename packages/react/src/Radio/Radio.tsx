@@ -21,7 +21,7 @@ import Icon from '../Icon';
 import { NativeElementPropsWithoutKeyAndRef } from '../utils/jsx-types';
 
 export interface RadioBaseProps
-  extends Omit<InputCheckProps, 'control' | 'htmlFor'> {
+  extends Omit<InputCheckProps, 'control' | 'htmlFor' | 'segmentedStyle'> {
   /**
    * Whether the radio is checked.
    */
@@ -51,6 +51,11 @@ export interface RadioBaseProps
     | 'value'
     | `aria-${'disabled' | 'checked'}`
   >;
+  /**
+   * The name of input in radio.
+   * Takes precedence over `inputProps.name` and the name of the radio group.
+   */
+  name?: string;
   /**
    * The change event handler of input in radio.
    */
@@ -119,14 +124,14 @@ export type RadioProps = RadioNormalProps | RadioSegmentProps;
  * import Radio from '@mezzanine-ui/react/Radio';
  *
  * // 基本用法（非受控）
- * <Radio value="male" inputProps={{ name: 'gender' }}>男性</Radio>
+ * <Radio name="gender" value="male">男性</Radio>
  *
  * // 受控用法
  * const [value, setValue] = useState('a');
  * <Radio
  *   checked={value === 'a'}
+ *   name="option"
  *   value="a"
- *   inputProps={{ name: 'option' }}
  *   onChange={() => setValue('a')}
  * >
  *   選項 A
@@ -158,6 +163,7 @@ function Radio({ ref, ...props }: RadioProps & RefAttributes<HTMLDivElement>) {
     icon,
     hint,
     inputProps,
+    name: nameProp,
     onChange: onChangeProp,
     size: sizeProp,
     type = typeFromGroup || 'radio',
@@ -167,9 +173,10 @@ function Radio({ ref, ...props }: RadioProps & RefAttributes<HTMLDivElement>) {
   } = props;
   const {
     id: inputId,
-    name = nameFromGroup,
+    name: nameFromInputProps,
     ...restInputProps
   } = inputProps || {};
+  const name = nameProp ?? nameFromInputProps ?? nameFromGroup;
   const [checked, onChange] = useRadioControlValue({
     checked: checkedProp,
     defaultChecked,

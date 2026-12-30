@@ -317,4 +317,15 @@ describe('<MznCascader />', () => {
 
     expect(panels()[0].style.maxHeight).toBe('200px');
   });
+
+  it('should expose the input as a combobox that reports whether the menu is open', async () => {
+    const wrapper = render();
+    const input = wrapper.get('input');
+
+    expect(input.attributes('role')).toBe('combobox');
+    expect(input.attributes('aria-expanded')).toBe('false');
+
+    await openIt(wrapper);
+    expect(input.attributes('aria-expanded')).toBe('true');
+  });
 });

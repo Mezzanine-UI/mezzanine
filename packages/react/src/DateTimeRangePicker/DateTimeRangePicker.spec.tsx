@@ -1,5 +1,6 @@
 /* global document, requestAnimationFrame */
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
+import moment from 'moment';
 import { act, cleanup, render, fireEvent, waitFor } from '../../__test-utils__';
 import {
   describeForwardRefToHTMLElement,
@@ -423,5 +424,43 @@ describe('<DateTimeRangePicker />', () => {
         'bad time',
       ]);
     });
+  });
+
+  it('should report the hovered date and the pointer leaving the calendar', async () => {
+    const onHover = jest.fn();
+    const onLeave = jest.fn();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { getHostHTMLElement } = render(
+      <CalendarConfigProvider methods={CalendarMethodsMoment}>
+        <DateTimeRangePicker
+          onHover={onHover}
+          onLeave={onLeave}
+          referenceDate="2026-09-15"
+        />
+      </CalendarConfigProvider>,
+    );
+
+    await act(async () => {
+      fireEvent.focus(getHostHTMLElement().querySelector('input')!);
+    });
+
+    const day = document.querySelector(
+      'button[aria-label^="Sunday, September 20, 2026"]',
+    )!;
+
+    fireEvent.mouseEnter(day);
+    expect(onHover).toHaveBeenCalledTimes(1);
+    expect(moment(onHover.mock.calls[0][0]).format('YYYY-MM-DD')).toBe(
+      '2026-09-20',
+    );
+
+    fireEvent.mouseLeave(
+      document.querySelector('.mzn-calendar')!.parentElement!,
+    );
+    expect(onLeave).toHaveBeenCalledTimes(1);
+
+    // Neither handler reaches the DOM.
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });

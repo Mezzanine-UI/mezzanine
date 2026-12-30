@@ -14,7 +14,13 @@ export interface DateTimePickerProps
     Omit<TimePickerPanelProps, 'anchor' | 'open' | 'popperProps' | 'value'>,
     Omit<
       PickerTriggerWithSeparatorProps,
-      'formatLeft' | 'formatRight' | 'valueLeft' | 'valueRight'
+      | 'forceShowClearable'
+      | 'formatLeft'
+      | 'formatRight'
+      | 'hideSuffixWhenClearable'
+      | 'hoverValueLeft'
+      | 'valueLeft'
+      | 'valueRight'
     > {
   /**
    * Default value for date-time picker.

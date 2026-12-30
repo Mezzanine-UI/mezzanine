@@ -90,11 +90,6 @@ export interface DropdownItemProps<
    */
   options: DropdownOptionsByType<T>;
   /**
-   * Whether to set the same width as its anchor element.
-   * @default false
-   */
-  sameWidth?: boolean;
-  /**
    * Whether to defer the initialization of OverlayScrollbars.
    * This can improve initial render performance.
    * @default true

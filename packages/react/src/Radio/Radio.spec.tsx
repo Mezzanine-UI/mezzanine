@@ -230,4 +230,39 @@ describe('<Radio />', () => {
       expect(inputElement.checked).toBeTruthy();
     });
   });
+
+  describe('prop: name', () => {
+    const nameOf = (element: HTMLElement) =>
+      element.querySelector('input')!.getAttribute('name');
+
+    it('should name the native input', () => {
+      expect(nameOf(render(<Radio name="own" />).getHostHTMLElement())).toBe(
+        'own',
+      );
+    });
+
+    it('should win over inputProps.name, which wins over the group', () => {
+      const { getHostHTMLElement, rerender } = render(
+        <RadioGroup name="group">
+          <Radio inputProps={{ name: 'inner' }} name="own" />
+        </RadioGroup>,
+      );
+
+      expect(nameOf(getHostHTMLElement())).toBe('own');
+
+      rerender(
+        <RadioGroup name="group">
+          <Radio inputProps={{ name: 'inner' }} />
+        </RadioGroup>,
+      );
+      expect(nameOf(getHostHTMLElement())).toBe('inner');
+
+      rerender(
+        <RadioGroup name="group">
+          <Radio />
+        </RadioGroup>,
+      );
+      expect(nameOf(getHostHTMLElement())).toBe('group');
+    });
+  });
 });

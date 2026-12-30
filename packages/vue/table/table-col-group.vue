@@ -126,12 +126,12 @@ const SELECTION_STYLE = fixedColStyle(SELECTION_COLUMN_WIDTH);
 
 <template>
   <colgroup>
+    <col v-if="table.expansion" :key="EXPANSION_KEY" :style="EXPANSION_STYLE" />
     <col
       v-if="hasDragOrPinHandle"
       :key="DRAG_OR_PIN_HANDLE_KEY"
       :style="DRAG_OR_PIN_HANDLE_STYLE"
     />
-    <col v-if="table.expansion" :key="EXPANSION_KEY" :style="EXPANSION_STYLE" />
     <col v-if="table.selection" :key="SELECTION_KEY" :style="SELECTION_STYLE" />
     <col
       v-for="column in data.columns"

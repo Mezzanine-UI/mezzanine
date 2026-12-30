@@ -228,7 +228,9 @@ function SliderComponent(props: SliderComponentProps) {
               index === activeHandleIndex && classes.handlerActive,
             )}
             aria-disabled={disabled}
-            aria-label={`Slider Handler ${index}`}
+            aria-label={
+              index < 0 ? 'Slider Handler' : `Slider Handler ${index}`
+            }
             aria-valuemax={max}
             aria-valuemin={min}
             aria-valuenow={handlerValue}

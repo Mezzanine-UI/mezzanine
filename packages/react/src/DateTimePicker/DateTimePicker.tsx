@@ -35,12 +35,21 @@ export interface DateTimePickerProps
     >,
     Omit<
       TimePickerPanelProps,
-      'anchor' | 'onChange' | 'open' | 'popperProps' | 'value'
+      | 'anchor'
+      | 'onCancel'
+      | 'onChange'
+      | 'onConfirm'
+      | 'open'
+      | 'popperProps'
+      | 'value'
     >,
     Omit<
       PickerTriggerWithSeparatorProps,
+      | 'forceShowClearable'
       | 'formatLeft'
       | 'formatRight'
+      | 'hideSuffixWhenClearable'
+      | 'hoverValueLeft'
       | 'inputLeftRef'
       | 'inputRightRef'
       | 'onBlurLeft'
@@ -155,6 +164,8 @@ function DateTimePicker({
     fullWidth = false,
     onClear: onClearProp,
     onChange: onChangeProp,
+    onHover: onHoverProp,
+    onLeave: onLeaveProp,
     onPanelToggle: onPanelToggleProp,
     placeholderLeft = formatDate,
     placeholderRight = formatTime,
@@ -566,8 +577,14 @@ function DateTimePicker({
         isYearDisabled={isYearDisabled}
         mode={mode}
         onChange={onCalendarChange}
-        onHover={setHoverDate}
-        onLeave={() => setHoverDate(undefined)}
+        onHover={(date) => {
+          setHoverDate(date);
+          onHoverProp?.(date);
+        }}
+        onLeave={() => {
+          setHoverDate(undefined);
+          onLeaveProp?.();
+        }}
         open={openCalendar}
         popperProps={popperProps}
         referenceDate={referenceDate}

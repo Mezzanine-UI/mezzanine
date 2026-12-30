@@ -91,6 +91,7 @@ export default function DropdownAction(props: DropdownActionProps) {
           <div className={classes.actionTools}>
             {hasCancel && (
               <Button
+                type="button"
                 variant="base-ghost"
                 size={actionButtonSize}
                 onClick={onCancel}
@@ -100,6 +101,7 @@ export default function DropdownAction(props: DropdownActionProps) {
             )}
             {hasConfirm && (
               <Button
+                type="button"
                 size={actionButtonSize}
                 style={hasCancel ? undefined : { marginLeft: 'auto' }}
                 onClick={onConfirm}
@@ -109,6 +111,7 @@ export default function DropdownAction(props: DropdownActionProps) {
             )}
             {isCustomMode && (
               <Button
+                type="button"
                 size={actionButtonSize}
                 variant="base-ghost"
                 {...customActionButtonProps}
@@ -120,6 +123,7 @@ export default function DropdownAction(props: DropdownActionProps) {
             )}
             {isClearMode && (
               <Button
+                type="button"
                 size={actionButtonSize}
                 variant="base-ghost"
                 iconType="leading"

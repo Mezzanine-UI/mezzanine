@@ -27,7 +27,7 @@ import type { RadioProps } from './radio.types';
  * <\/script>
  *
  * <template>
- *   <MznRadio value="male" :input-props="{ name: 'gender' }">男性</MznRadio>
+ *   <MznRadio name="gender" value="male">男性</MznRadio>
  *   <MznRadio type="segment" :icon="ListIcon" value="list">列表</MznRadio>
  * </template>
  * ```
@@ -46,7 +46,7 @@ const props = withDefaults(defineProps<RadioProps>(), {
   hint: undefined,
   icon: undefined,
   inputProps: undefined,
-  segmentedStyle: undefined,
+  name: undefined,
   size: undefined,
   type: undefined,
   value: undefined,
@@ -79,7 +79,8 @@ const size = computed(
 
 const inputId = computed((): string | undefined => props.inputProps?.id);
 const name = computed(
-  (): string | undefined => props.inputProps?.name ?? radioGroup?.value.name,
+  (): string | undefined =>
+    props.name ?? props.inputProps?.name ?? radioGroup?.value.name,
 );
 
 const restInputProps = computed(() => {

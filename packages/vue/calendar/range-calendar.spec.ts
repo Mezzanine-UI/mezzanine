@@ -5,6 +5,8 @@ import { calendarClasses as classes } from '@mezzanine-ui/core/calendar';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import moment from 'moment';
 import MznCalendarConfigProvider from './calendar-config-provider.vue';
+import MznCalendarFooterActions from './calendar-footer-actions.vue';
+import MznCalendarFooterControl from './calendar-footer-control.vue';
 import MznRangeCalendar from './range-calendar.vue';
 
 function mountRangeCalendar(props: Record<string, unknown> = {}): VueWrapper {
@@ -260,5 +262,25 @@ describe('<MznRangeCalendar />', () => {
           .classes(),
       ).toContain(classes.mode('day'));
     });
+  });
+
+  it('should not submit a surrounding form from the footer, unless its props say so', () => {
+    const types = (primaryButtonProps: Record<string, unknown>) =>
+      mount(MznCalendarFooterActions, {
+        props: {
+          actions: {
+            primaryButtonProps: { children: 'Ok', ...primaryButtonProps },
+            secondaryButtonProps: { children: 'Cancel' },
+          },
+        },
+      })
+        .findAll('button')
+        .map((button) => button.attributes('type'));
+
+    expect(types({})).toEqual(['button', 'button']);
+    expect(types({ type: 'submit' })).toEqual(['button', 'submit']);
+    expect(
+      mount(MznCalendarFooterControl).get('button').attributes('type'),
+    ).toBe('button');
   });
 });

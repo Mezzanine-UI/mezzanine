@@ -130,6 +130,7 @@ function getStartOfDay(date: Date): number {
           @if (showCancelButton() && cancelButtonText()) {
             <button
               mznButton
+              type="button"
               variant="base-secondary"
               size="minor"
               (click)="onCancelClick()"
@@ -138,7 +139,12 @@ function getStartOfDay(date: Date): number {
             </button>
           }
           @if (showConfirmButton() && confirmButtonText()) {
-            <button mznButton size="minor" (click)="onConfirmClick()">
+            <button
+              mznButton
+              type="button"
+              size="minor"
+              (click)="onConfirmClick()"
+            >
               {{ confirmButtonText() }}
             </button>
           }
@@ -187,6 +193,7 @@ function getStartOfDay(date: Date): number {
         <button
           #dotTrigger
           mznButton
+          type="button"
           variant="base-ghost"
           [class]="dotIconButtonClass"
           (click)="onDotButtonClick()"

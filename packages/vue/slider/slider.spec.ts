@@ -35,7 +35,7 @@ describe('<MznSlider />', () => {
     expect(wrapper.find(`.${classes.track}`).exists()).toBe(true);
     expect(wrapper.findAll(`.${classes.handler}`)).toHaveLength(1);
     expect(wrapper.get(`.${classes.handler}`).attributes('aria-label')).toBe(
-      'Slider Handler -1',
+      'Slider Handler',
     );
   });
 

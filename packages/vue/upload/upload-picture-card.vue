@@ -309,6 +309,7 @@ function onZoomIn(event: MouseEvent): void {
                 :icon="ZoomInIcon"
                 icon-type="icon-only"
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 @click="onZoomIn"
               />
@@ -318,6 +319,7 @@ function onZoomIn(event: MouseEvent): void {
                 :icon="DownloadIcon"
                 icon-type="icon-only"
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 @click="onDownload"
               />
@@ -326,6 +328,7 @@ function onZoomIn(event: MouseEvent): void {
                 :icon="TrashIcon"
                 icon-type="icon-only"
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 @click="onDelete"
               />
@@ -343,6 +346,7 @@ function onZoomIn(event: MouseEvent): void {
                 :icon="ResetIcon"
                 icon-type="icon-only"
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 @click="emit('reload', $event)"
               />
@@ -351,6 +355,7 @@ function onZoomIn(event: MouseEvent): void {
                 :icon="TrashIcon"
                 icon-type="icon-only"
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 @click="emit('delete', $event)"
               />

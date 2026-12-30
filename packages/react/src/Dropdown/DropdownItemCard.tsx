@@ -293,6 +293,7 @@ export default function DropdownItemCard(props: DropdownItemCardProps) {
       <li
         {...(labelId ? { 'aria-labelledby': labelId } : {})}
         {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
+        aria-disabled={disabled || undefined}
         aria-selected={isChecked}
         className={cx(
           classes.card,

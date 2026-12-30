@@ -56,6 +56,7 @@ const forwardedAttrs = computed(() => {
     <MznButton
       :disabled="disabled"
       size="minor"
+      type="button"
       variant="base-ghost"
       @click="emit('click')"
     >

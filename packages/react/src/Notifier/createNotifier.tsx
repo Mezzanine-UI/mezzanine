@@ -1,6 +1,6 @@
 'use client';
 
-import { createRef } from 'react';
+import { Key } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import NotifierManager, {
   NotifierController,
@@ -60,7 +60,14 @@ export function createNotifier<
   } = props;
   let container: HTMLDivElement | null = null;
   let root: Root | null = null;
-  const controllerRef = createRef<NotifierController<N>>();
+  let controller: NotifierController<N> | null = null;
+  /** Changes with every `destroy`, so that the next manager starts empty. */
+  let managerId = 0;
+  /**
+   * Notifiers added while React has not mounted the manager yet. `root.render`
+   * only schedules the mount, so several calls can land before it.
+   */
+  let pendingNotifiers: (N & { key: Key })[] = [];
   let currentConfig = {
     duration,
     maxCount,
@@ -91,6 +98,17 @@ export function createNotifier<
     root = createRoot(container);
   }
 
+  function handleController(next: NotifierController<N> | null) {
+    controller = next;
+
+    if (!next) return;
+
+    const notifiers = pendingNotifiers;
+
+    pendingNotifiers = [];
+    notifiers.forEach((notifier) => next.add(notifier));
+  }
+
   return {
     add(notifier) {
       ensureInitialized();
@@ -109,13 +127,14 @@ export function createNotifier<
         instanceKey: key,
       };
 
-      if (controllerRef.current) {
-        controllerRef.current.add(resolvedNotifier);
+      if (controller) {
+        controller.add(resolvedNotifier);
       } else {
+        pendingNotifiers.push(resolvedNotifier);
         root?.render(
           <NotifierManager<N>
-            controllerRef={controllerRef}
-            defaultNotifiers={[resolvedNotifier]}
+            key={managerId}
+            controllerRef={handleController}
             maxCount={currentConfig.maxCount}
             render={renderNotifier}
             renderContainer={renderContainer}
@@ -127,12 +146,17 @@ export function createNotifier<
       return resolvedNotifier.key;
     },
     remove(key) {
-      if (controllerRef.current) {
-        controllerRef.current.remove(key);
-      }
+      pendingNotifiers = pendingNotifiers.filter(
+        (notifier) => notifier.key !== key,
+      );
+      controller?.remove(key);
     },
     destroy() {
       if (container === null) return;
+
+      controller = null;
+      managerId += 1;
+      pendingNotifiers = [];
 
       // when useEffect(() => () => { root.unmount() }, []), will be show "Rendered more hooks than during the previous render." issue.
       root?.render(null);

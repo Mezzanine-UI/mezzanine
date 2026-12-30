@@ -502,4 +502,57 @@ describe('NotificationCenter API', () => {
       });
     });
   });
+
+  it('should not submit a surrounding form from its buttons', () => {
+    const props = {
+      onCancel: () => {},
+      onConfirm: () => {},
+      reference: 'test',
+    };
+    const types = (type: 'drawer' | 'notification') => {
+      const { container } = render(
+        <NotificationCenter {...props} type={type} />,
+      );
+      const result = Array.from(
+        container.querySelectorAll('button'),
+        (button) => button.type,
+      );
+
+      cleanup();
+
+      return result;
+    };
+
+    expect(types('notification')).toEqual(['button', 'button']);
+    expect(types('drawer')).toEqual(['button']);
+  });
+
+  it('should let confirmButtonProps override the type', () => {
+    const { container } = render(
+      <NotificationCenter
+        confirmButtonProps={{ type: 'submit' }}
+        onConfirm={() => {}}
+        reference="test"
+      />,
+    );
+
+    expect(container.querySelector('button[type="submit"]')).not.toBeNull();
+  });
+
+  it('should not submit a surrounding form from the view-all button', () => {
+    act(() => {
+      NotificationCenter.add({ maxVisibleNotifications: 1, title: 'A' });
+      NotificationCenter.add({ maxVisibleNotifications: 1, title: 'B' });
+    });
+
+    const button = Array.from(document.querySelectorAll('button')).find(
+      (element) => element.textContent === '查看更多',
+    );
+
+    expect(button?.type).toBe('button');
+
+    act(() => {
+      NotificationCenter.destroy();
+    });
+  });
 });

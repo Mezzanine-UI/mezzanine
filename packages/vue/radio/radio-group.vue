@@ -33,7 +33,6 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
   name: undefined,
   options: () => [],
   orientation: undefined,
-  segmentedStyle: undefined,
   size: undefined,
   type: undefined,
   value: undefined,

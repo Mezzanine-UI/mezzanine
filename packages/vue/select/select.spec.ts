@@ -434,4 +434,19 @@ describe('<MznSelect />', () => {
       expect(wrapper.get('input').attributes('aria-label')).toBe('Inner');
     });
   });
+
+  it('should not leak the selection to the root element', () => {
+    const triggerOf = (props: Record<string, unknown>) =>
+      mountSelect(props).get(`.${selectClasses.trigger}`);
+
+    expect(
+      triggerOf({ value: { id: '1', name: 'item1' } }).attributes(),
+    ).not.toHaveProperty('value');
+    expect(
+      triggerOf({
+        mode: 'multiple',
+        value: [{ id: '1', name: 'item1' }],
+      }).attributes(),
+    ).not.toHaveProperty('value');
+  });
 });

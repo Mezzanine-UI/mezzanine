@@ -87,4 +87,23 @@ describe('<CalendarFooterActions />', () => {
       expect(actions.secondaryButtonProps.onClick).not.toHaveBeenCalled();
     });
   });
+
+  it('should not submit a surrounding form, unless its props say so', () => {
+    const { getByText, rerender } = render(
+      <CalendarFooterActions actions={mockActions} />,
+    );
+
+    expect(getByText('Cancel').getAttribute('type')).toBe('button');
+    expect(getByText('Confirm').getAttribute('type')).toBe('button');
+
+    rerender(
+      <CalendarFooterActions
+        actions={{
+          ...mockActions,
+          primaryButtonProps: { children: 'Confirm', type: 'submit' },
+        }}
+      />,
+    );
+    expect(getByText('Confirm').getAttribute('type')).toBe('submit');
+  });
 });

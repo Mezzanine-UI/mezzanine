@@ -50,13 +50,15 @@ function SelectTriggerComponent(props: SelectTriggerComponentProps) {
   const renderValueProp =
     'renderValue' in props ? props.renderValue : undefined;
 
-  // Exclude renderValue to avoid leaking unknown props to DOM.
+  // Exclude renderValue and value to avoid leaking them to the root element.
   const sanitizedTextFieldProps = (() => {
-    if ('renderValue' in restTextFieldProps) {
-      const { renderValue: _removed, ...rest } = restTextFieldProps;
+    const { value: _value, ...withoutValue } = restTextFieldProps;
+
+    if ('renderValue' in withoutValue) {
+      const { renderValue: _removed, ...rest } = withoutValue;
       return rest;
     }
-    return restTextFieldProps;
+    return withoutValue;
   })();
 
   // The native <input> is the combobox: aria-* / role (from the caller or

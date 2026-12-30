@@ -557,7 +557,11 @@ const trackClass = classes.track;
             <div
               :ref="tooltipProps.ref"
               :aria-disabled="disabled"
-              :aria-label="`Slider Handler ${handle.index}`"
+              :aria-label="
+                handle.index < 0
+                  ? 'Slider Handler'
+                  : `Slider Handler ${handle.index}`
+              "
               :aria-valuemax="max"
               :aria-valuemin="min"
               :aria-valuenow="handle.value"

@@ -184,16 +184,13 @@ export interface MznDateTimePickerPopperProps {
     '[attr.error]': 'null',
     '[attr.errorMessagesLeft]': 'null',
     '[attr.errorMessagesRight]': 'null',
-    '[attr.forceShowClearable]': 'null',
     '[attr.formatDate]': 'null',
     '[attr.formatTime]': 'null',
     '[attr.fullWidth]': 'null',
     '[attr.hideHour]': 'null',
     '[attr.hideMinute]': 'null',
     '[attr.hideSecond]': 'null',
-    '[attr.hideSuffixWhenClearable]': 'null',
     '[attr.hourStep]': 'null',
-    '[attr.hoverValueLeft]': 'null',
     '[attr.inputLeftProps]': 'null',
     '[attr.inputRightProps]': 'null',
     '[attr.isDateDisabled]': 'null',
@@ -231,7 +228,7 @@ export interface MznDateTimePickerPopperProps {
           [disabled]="disabled()"
           [errorMessages]="resolvedLeftErrorMessages()"
           [format]="formatDateResolved()"
-          [hoverValue]="resolvedHoverValueLeft()"
+          [hoverValue]="hoverValueLeft()"
           [placeholder]="resolvedLeftPlaceholder()"
           [readOnly]="!!readOnly()"
           [validate]="resolvedLeftValidate()"
@@ -402,9 +399,6 @@ export class MznDateTimePicker
     undefined,
   );
 
-  /** 強制顯示清除按鈕（忽略 value 檢查）。 @default false */
-  readonly forceShowClearable = input(false);
-
   /** 日期部分顯示格式（左側輸入框）。未設定時使用 config.defaultDateFormat。 */
   readonly formatDate = input<string | undefined>(undefined);
 
@@ -423,14 +417,8 @@ export class MznDateTimePicker
   /** 是否隱藏秒鐘欄。 @default false */
   readonly hideSecond = input(false);
 
-  /** 有 clearable 時隱藏 suffix。 @default false */
-  readonly hideSuffixWhenClearable = input(false);
-
   /** 小時步長。 @default 1 */
   readonly hourStep = input(1);
-
-  /** 左側輸入框 hover 預覽值（覆寫內部 hover 計算，通常無需使用）。 */
-  readonly hoverValueLeft = input<string | undefined>(undefined);
 
   /** 自訂單日期禁用判斷。 */
   readonly isDateDisabled = input<((date: DateType) => boolean) | undefined>(
@@ -554,9 +542,6 @@ export class MznDateTimePicker
   /** 右側輸入框失焦。 */
   readonly blurRight = output<FocusEvent>();
 
-  /** 時間面板取消事件。 */
-  readonly cancel = output<void>();
-
   /** 左側輸入框值變更（typed input）。 */
   readonly changeLeft = output<string>();
 
@@ -565,9 +550,6 @@ export class MznDateTimePicker
 
   /** 清除事件。 */
   readonly clear = output<MouseEvent>();
-
-  /** 時間面板確認事件。 */
-  readonly confirm = output<void>();
 
   /** 左側輸入框聚焦。 */
   readonly focusLeft = output<FocusEvent>();
@@ -812,8 +794,8 @@ export class MznDateTimePicker
     );
   });
 
-  /** 內部計算的 hover preview（沒傳 `hoverValueLeft` 時使用）。 */
-  private readonly internalHoverValueLeft = computed((): string | undefined => {
+  /** The hovered date previewed in the empty left input. */
+  protected readonly hoverValueLeft = computed((): string | undefined => {
     const hover = this.hoverDate();
     if (!this.openCalendar() || !hover) return undefined;
     if (this.displayDateValue()) return undefined;
@@ -825,12 +807,6 @@ export class MznDateTimePicker
       ) ?? undefined
     );
   });
-
-  /** 左側輸入 hover preview — flat `hoverValueLeft` 覆寫內部計算。 */
-  protected readonly resolvedHoverValueLeft = computed(
-    (): string | undefined =>
-      this.hoverValueLeft() ?? this.internalHoverValueLeft(),
-  );
 
   // ---------------------------------------------------------------------------
   // Computed — host classes
@@ -874,9 +850,6 @@ export class MznDateTimePicker
   private readonly shouldShowClearable = computed((): boolean => {
     if (this.readOnly() || !this.clearable()) return false;
     if (this.disabled()) return false;
-    if (this.forceShowClearable()) {
-      return this.isHovered() || this.focusedInput() !== null;
-    }
     const hasValue = !!(this.dateValueSig() || this.timeValueSig());
     return hasValue && (this.isHovered() || this.focusedInput() !== null);
   });
@@ -1194,13 +1167,11 @@ export class MznDateTimePicker
     this.pendingTimeValueSig.set(undefined);
     this.closeAllPanels();
     this._onTouched?.();
-    this.confirm.emit();
   }
 
   protected onTimeCancel(): void {
     this.pendingTimeValueSig.set(undefined);
     this.closeAllPanels();
-    this.cancel.emit();
   }
 
   // ---------------------------------------------------------------------------

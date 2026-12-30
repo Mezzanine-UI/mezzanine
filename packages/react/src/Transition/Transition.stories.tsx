@@ -10,12 +10,20 @@ import { ChevronUpIcon } from '@mezzanine-ui/icons';
 import Icon from '../Icon';
 import Toggle from '../Toggle';
 import Button from '../Button';
-import { Fade, Rotate, Scale, TranslateFrom, Translate, Slide } from '.';
+import {
+  Collapse,
+  Fade,
+  Rotate,
+  Scale,
+  TranslateFrom,
+  Translate,
+  Slide,
+} from '.';
 import Transition from './Transition';
 
 export default {
   component: Transition,
-  subcomponents: { Fade, Rotate, Scale, Slide, Translate },
+  subcomponents: { Collapse, Fade, Rotate, Scale, Slide, Translate },
   title: 'Motion/Transition',
 } as Meta;
 
@@ -158,6 +166,47 @@ export const ScaleStory: StoryObj<
 };
 
 ScaleStory.storyName = 'Scale';
+
+export const CollapseStory: StoryObj<{ collapsedHeight: string | number }> = {
+  render: function CollapseRender({ collapsedHeight }) {
+    const [checked, setChecked] = useState(false);
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Toggle
+          checked={checked}
+          onChange={() => setChecked((prev) => !prev)}
+          size="main"
+        />
+        <Collapse in={checked} collapsedHeight={collapsedHeight}>
+          <div
+            style={{
+              padding: 16,
+              background: 'var(--mzn-color-background-brand)',
+              color: 'white',
+            }}
+          >
+            <p>This content can be collapsed and expanded.</p>
+            <p>It measures its height automatically and animates smoothly.</p>
+            <p>The duration is auto-calculated based on content height.</p>
+          </div>
+        </Collapse>
+      </div>
+    );
+  },
+  args: {
+    collapsedHeight: 0,
+  },
+  argTypes: {
+    collapsedHeight: {
+      control: { type: 'text' as const },
+      description:
+        'The height of the container while collapsed. Set to a non-zero value (e.g. "48px") to keep partial content visible.',
+    },
+  },
+};
+
+CollapseStory.storyName = 'Collapse';
 
 const translateFrom: TranslateFrom[] = ['top', 'bottom', 'left', 'right'];
 

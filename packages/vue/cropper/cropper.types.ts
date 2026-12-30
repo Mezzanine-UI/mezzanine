@@ -6,12 +6,6 @@ import type { CropperSize } from '@mezzanine-ui/core/cropper';
 export type CropperComponent = 'div' | 'span';
 
 /**
- * What a CropperElement host may be rendered as. The drawing surface is always
- * a canvas, so the list has exactly one member — React's does too.
- */
-export type CropperElementComponent = 'canvas';
-
-/**
  * A rectangle in the coordinate space of whatever produced it: the canvas while
  * the crop is being dragged, the source image once it has been emitted.
  */
@@ -26,15 +20,24 @@ export interface CropArea {
   y: number;
 }
 
+/** The props both cropper hosts share. */
+export interface CropperPropsBase {
+  /**
+   * The size of cropper.
+   * @default 'main'
+   */
+  size?: CropperSize;
+}
+
 /**
- * The props both cropper hosts share.
+ * The props of the drawing surface.
  *
  * The callbacks stay props rather than becoming emits because MznCropperModal
  * takes the whole object as its `cropperProps`, exactly as React's does — a
  * config object cannot carry emits. Consumers may still write them as
  * listeners (`@crop-change`): Vue turns those into the very same props.
  */
-export interface CropperPropsBase {
+export interface CropperElementPropsBase extends CropperPropsBase {
   /**
    * Aspect ratio for the crop area (width / height).
    * If not provided, free aspect ratio is allowed.
@@ -83,11 +86,6 @@ export interface CropperPropsBase {
    * Callback fired when scale (zoom) changes.
    */
   onScaleChange?: (scale: number) => void;
-  /**
-   * The size of cropper.
-   * @default 'main'
-   */
-  size?: CropperSize;
 }
 
 export interface CropperProps extends CropperPropsBase {

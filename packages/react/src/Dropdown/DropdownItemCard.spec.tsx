@@ -367,4 +367,13 @@ describe('DropdownItemCard', () => {
       expect(onMouseEnter).toHaveBeenCalled();
     });
   });
+
+  it('should set aria-disabled only when disabled', () => {
+    const { rerender } = render(<DropdownItemCard {...defaultProps} />);
+
+    expect(screen.getByRole('option')).not.toHaveAttribute('aria-disabled');
+
+    rerender(<DropdownItemCard {...defaultProps} disabled />);
+    expect(screen.getByRole('option')).toHaveAttribute('aria-disabled', 'true');
+  });
 });

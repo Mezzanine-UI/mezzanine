@@ -11,7 +11,16 @@ export interface DatePickerProps
       | 'open'
       | 'referenceDate'
     >,
-    Omit<PickerTriggerProps, 'defaultValue' | 'format' | 'value'> {
+    Omit<
+      PickerTriggerProps,
+      | 'defaultValue'
+      | 'forceShowClearable'
+      | 'format'
+      | 'hideSuffixWhenClearable'
+      | 'hoverValue'
+      | 'validate'
+      | 'value'
+    > {
   /**
    * Default value for date picker.
    */

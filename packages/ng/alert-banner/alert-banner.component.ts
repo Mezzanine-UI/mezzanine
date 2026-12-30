@@ -84,6 +84,7 @@ export interface AlertBannerAction {
                   @for (action of displayActions(); track $index) {
                     <button
                       mznButton
+                      type="button"
                       variant="inverse"
                       size="minor"
                       (click)="action.onClick($event)"

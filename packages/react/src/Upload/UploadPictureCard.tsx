@@ -377,6 +377,7 @@ function UploadPictureCard({
                 <div className={classes.toolsContent}>
                   {onZoomIn && (
                     <Button
+                      type="button"
                       variant="base-secondary"
                       size="minor"
                       icon={ZoomInIcon}
@@ -387,6 +388,7 @@ function UploadPictureCard({
                   )}
                   {onDownload && (
                     <Button
+                      type="button"
                       variant="base-secondary"
                       size="minor"
                       iconType="icon-only"
@@ -396,6 +398,7 @@ function UploadPictureCard({
                     />
                   )}
                   <Button
+                    type="button"
                     variant="base-secondary"
                     size="minor"
                     iconType="icon-only"
@@ -417,6 +420,7 @@ function UploadPictureCard({
               <div className={classes.tools}>
                 <div className={classes.toolsContent}>
                   <Button
+                    type="button"
                     variant="base-secondary"
                     size="minor"
                     iconType="icon-only"
@@ -425,6 +429,7 @@ function UploadPictureCard({
                     aria-label={labels.reload}
                   />
                   <Button
+                    type="button"
                     variant="base-secondary"
                     size="minor"
                     iconType="icon-only"

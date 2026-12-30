@@ -69,6 +69,7 @@ const DEFAULT_MAX_VISIBLE_NOTIFICATIONS = 3;
       <div [class]="viewAllButtonClass">
         <button
           mznButton
+          type="button"
           variant="base-secondary"
           size="main"
           [class]="viewAllButtonTextClass"

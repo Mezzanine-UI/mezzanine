@@ -18,9 +18,3 @@ export type {
   TransitionImplementationProps,
   TransitionMode,
 } from './transition.types';
-
-/**
- * `Collapse` has no story of its own on either side, so the DOM harness cannot
- * verify it — its unit tests are the gate, as they are for the transition
- * family's own styles.
- */

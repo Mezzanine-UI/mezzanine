@@ -283,7 +283,7 @@ export class MznRadio implements ControlValueAccessor, OnInit {
   /**
    * Extra attributes for the native radio `<input>` (e.g. `aria-*`,
    * `data-*`). `id` is set on the input and mirrored to the label's `for`;
-   * `name` wins over the group's and the `name` input, as in React.
+   * `name` wins over the group's, but not over the `name` input, as in React.
    * `false` / `null` removes an attribute; attributes the radio manages itself
    * are ignored. Mirrors React `inputProps`; event handlers are not
    * supported, use Angular event bindings instead.
@@ -296,7 +296,10 @@ export class MznRadio implements ControlValueAccessor, OnInit {
    */
   readonly withInputConfig = input<RadioWithInputConfig | undefined>(undefined);
 
-  /** input name。 */
+  /**
+   * The name of input in radio.
+   * Takes precedence over `inputProps.name` and the name of the radio group.
+   */
   readonly name = input<string>();
 
   /** 尺寸。 */
@@ -340,11 +343,15 @@ export class MznRadio implements ControlValueAccessor, OnInit {
   );
 
   readonly resolvedName = computed((): string => {
+    const name = this.name();
+
+    if (name !== undefined) return name;
+
     const fromProps = this.inputProps()?.['name'];
 
     if (fromProps != null && fromProps !== false) return String(fromProps);
 
-    return this.group?.name() ?? this.name() ?? '';
+    return this.group?.name() ?? '';
   });
 
   /** `inputProps.id`, set on the input and the label's `for`. */

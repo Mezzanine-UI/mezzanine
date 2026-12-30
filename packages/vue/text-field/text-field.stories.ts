@@ -279,6 +279,7 @@ export const ComponentsExample: Story = {
               aria-controls="select-listbox"
               :active="selectOpen"
               @click="selectOpen = !selectOpen"
+              :tabindex="0"
               @keydown.enter.prevent="selectOpen = !selectOpen"
               @keydown.space.prevent="selectOpen = !selectOpen"
             >

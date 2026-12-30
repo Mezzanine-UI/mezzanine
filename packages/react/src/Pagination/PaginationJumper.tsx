@@ -124,7 +124,12 @@ const PaginationJumper = ({
         }}
         value={value}
       />
-      <Button size="sub" disabled={disabled} onClick={handleClick}>
+      <Button
+        size="sub"
+        disabled={disabled}
+        onClick={handleClick}
+        type="button"
+      >
         {buttonText}
       </Button>
     </div>

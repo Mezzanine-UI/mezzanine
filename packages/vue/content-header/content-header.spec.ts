@@ -266,4 +266,14 @@ describe('<MznContentHeader />', () => {
       classes.breakpoint('above1080px'),
     );
   });
+
+  it('should not put a type on the back button, which is a span', () => {
+    const wrapper = render({}, () => h('a', { href: '/previous' }));
+    const backButton = wrapper.get(
+      `a[href="/previous"] .${buttonClasses.host}`,
+    );
+
+    expect(backButton.element.tagName).toBe('SPAN');
+    expect(backButton.attributes()).not.toHaveProperty('type');
+  });
 });

@@ -39,7 +39,16 @@ export interface TimePickerProps
     >,
     Omit<
       PickerTriggerProps,
-      'format' | 'inputRef' | 'onChange' | 'onClear' | 'suffix' | 'value'
+      | 'forceShowClearable'
+      | 'format'
+      | 'hideSuffixWhenClearable'
+      | 'hoverValue'
+      | 'inputRef'
+      | 'onChange'
+      | 'onClear'
+      | 'suffix'
+      | 'validate'
+      | 'value'
     > {
   /**
    * Default value for time picker.

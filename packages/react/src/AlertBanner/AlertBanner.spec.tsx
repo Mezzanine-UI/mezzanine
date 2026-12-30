@@ -666,4 +666,18 @@ describe('<AlertBanner />', () => {
       ).toBe('Info 1');
     });
   });
+
+  it('should not submit a surrounding form from an action', () => {
+    const { container } = render(
+      <AlertBannerComponent
+        actions={[{ content: 'A', onClick: () => {} }]}
+        closable={false}
+        disablePortal
+        message="foo"
+        severity="info"
+      />,
+    );
+
+    expect(container.querySelector('button')?.type).toBe('button');
+  });
 });

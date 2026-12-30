@@ -1,5 +1,5 @@
 import type { ModalProps } from '../modal/modal.types';
-import type { CropArea, CropperPropsBase } from './cropper.types';
+import type { CropArea, CropperElementPropsBase } from './cropper.types';
 
 /**
  * What the confirm callback is handed: the canvas that was drawn on, the crop
@@ -53,7 +53,7 @@ export interface CropperModalProps
   /**
    * Props for the CropperElement component.
    */
-  cropperProps?: CropperPropsBase;
+  cropperProps?: CropperElementPropsBase;
   /**
    * Callback fired when the backdrop is clicked.
    */

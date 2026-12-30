@@ -44,13 +44,17 @@ export interface DatePickerProps
     Omit<
       PickerTriggerProps,
       | 'defaultValue'
+      | 'forceShowClearable'
       | 'format'
+      | 'hideSuffixWhenClearable'
+      | 'hoverValue'
       | 'inputRef'
       | 'onChange'
       | 'onClear'
       | 'onClick'
       | 'onIconClick'
       | 'onKeyDown'
+      | 'validate'
       | 'value'
     > {
   /**
@@ -157,6 +161,8 @@ function DatePicker({
     mode = 'day',
     onCalendarToggle: onCalendarToggleProp,
     onChange: onChangeProp,
+    onHover: onHoverProp,
+    onLeave: onLeaveProp,
     placeholder,
     popperProps,
     prefix,
@@ -436,8 +442,14 @@ function DatePicker({
         isHalfYearDisabled={isHalfYearDisabled}
         mode={mode}
         onChange={onCalendarChange}
-        onHover={setHoverDate}
-        onLeave={() => setHoverDate(undefined)}
+        onHover={(date) => {
+          setHoverDate(date);
+          onHoverProp?.(date);
+        }}
+        onLeave={() => {
+          setHoverDate(undefined);
+          onLeaveProp?.();
+        }}
         open={open}
         popperProps={popperProps}
         referenceDate={referenceDate}

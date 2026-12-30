@@ -269,6 +269,13 @@ describe('<MznCropperElement />', () => {
       await settle();
 
       expect(wrapper.find(`.${classes.tag}`).text()).toBe('1200 × 1200 px');
+      // One text node, so the browser shapes the text as one run.
+      expect(
+        Array.from(
+          wrapper.get(`.${classes.tag}`).element.childNodes,
+          (node) => node.textContent,
+        ).filter(Boolean),
+      ).toEqual(['1200 × 1200 px']);
     });
 
     it('should fall back to the canvas area when nobody listens', async () => {

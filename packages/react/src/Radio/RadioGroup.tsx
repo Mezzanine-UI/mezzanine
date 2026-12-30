@@ -31,7 +31,7 @@ export interface RadioGroupSegmentOption
 }
 
 export interface RadioGroupBaseProps
-  extends Omit<InputCheckGroupProps, 'onChange' | 'type'> {
+  extends Omit<InputCheckGroupProps, 'onChange' | 'segmentedStyle' | 'type'> {
   /**
    * The radios in radio group.
    */

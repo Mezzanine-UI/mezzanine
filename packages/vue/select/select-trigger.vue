@@ -171,11 +171,6 @@ const triggerClasses = computed((): unknown[] => [
  * The native input is the combobox (mirrors React): aria-* / role — from
  * the caller or injected by the Dropdown (`aria-expanded`, `aria-controls`) —
  * go onto it, while the TextField root is forced to `role="presentation"`.
- *
- * `value` is bound on purpose: React never pulls it out of the props it
- * forwards, so the selection lands on the trigger's root `div` as a
- * stringified `value` attribute. It is a leak rather than a feature — Angular
- * took a deviation for it — but Vue can reproduce it, and the diff is the spec.
  */
 const splitAttrs = computed(() => {
   const { class: _class, ...rest } = attrs;
@@ -211,7 +206,6 @@ const inputAttrs = computed(() => {
     :full-width="fullWidth"
     :hide-suffix-when-clearable="hideSuffixWhenClearable"
     :size="size"
-    :value="value"
     :warning="warning"
     @clear="emit('clear', $event)"
   >

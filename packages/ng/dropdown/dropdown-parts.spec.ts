@@ -163,6 +163,28 @@ describe('MznDropdownAction React-named outputs', () => {
     expect(icon.classList).toContain('mzn-icon--size');
     expect(icon.style.getPropertyValue('--mzn-icon-size')).toBe('16px');
   });
+
+  it.each([
+    ['default', 2],
+    ['clear', 1],
+    ['custom', 1],
+  ] as const)(
+    'should not submit a surrounding form from a %s action',
+    (mode, count) => {
+      const fixture = TestBed.createComponent(ActionHost);
+
+      fixture.componentInstance.mode.set(mode);
+      fixture.detectChanges();
+
+      const buttons: HTMLButtonElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('button'),
+      );
+
+      expect(buttons.map((button) => button.type)).toEqual(
+        Array(count).fill('button'),
+      );
+    },
+  );
 });
 
 describe('MznDropdownItemCard content (as React)', () => {

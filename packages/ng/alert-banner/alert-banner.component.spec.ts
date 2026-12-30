@@ -151,4 +151,13 @@ describe('MznAlertBanner', () => {
       jest.useRealTimers();
     }
   });
+
+  it('should not submit a surrounding form from an action', () => {
+    const { getHostElement } = createFixture({
+      actions: [{ content: 'A', onClick: (): void => {} }],
+      closable: false,
+    });
+
+    expect(getHostElement().querySelector('button')?.type).toBe('button');
+  });
 });

@@ -443,6 +443,7 @@ const timeStampPopperOptions = {
           <MznButton
             v-if="showCancelButton"
             size="minor"
+            type="button"
             variant="base-secondary"
             v-bind="cancelButtonProps"
             @click="onCancel ? onCancel() : onClose()"
@@ -452,6 +453,7 @@ const timeStampPopperOptions = {
           <MznButton
             v-if="showConfirmButton"
             size="minor"
+            type="button"
             v-bind="confirmButtonProps"
             @click="onConfirm?.()"
           >
@@ -496,6 +498,7 @@ const timeStampPopperOptions = {
           <MznButton
             v-bind="trigger"
             :class="classes.dotIconButton"
+            type="button"
             variant="base-ghost"
             @click="onClose"
           >

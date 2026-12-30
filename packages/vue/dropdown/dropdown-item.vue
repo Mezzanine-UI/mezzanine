@@ -129,7 +129,6 @@ const props = withDefaults(defineProps<DropdownItemProps>(), {
   maxHeight: undefined,
   minWidth: undefined,
   mode: 'single',
-  sameWidth: false,
   scrollbarDefer: true,
   scrollbarDisabled: false,
   scrollbarMaxWidth: undefined,

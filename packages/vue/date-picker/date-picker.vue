@@ -59,7 +59,6 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   fadeProps: undefined,
   format: undefined,
   fullWidth: false,
-  hoverValue: undefined,
   inputProps: undefined,
   isDateDisabled: undefined,
   isHalfYearDisabled: undefined,
@@ -73,7 +72,6 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   readOnly: undefined,
   referenceDate: undefined,
   required: false,
-  validate: undefined,
   value: undefined,
 });
 
@@ -188,11 +186,15 @@ const referenceDate = ref<DateType>(
   props.referenceDate || props.defaultValue || calendar.value.getNow(),
 );
 
-watch(internalValue, (value) => {
-  if (value) {
-    referenceDate.value = value;
-  }
-});
+watch(
+  internalValue,
+  (value) => {
+    if (value) {
+      referenceDate.value = value;
+    }
+  },
+  { immediate: true },
+);
 
 /** Resolve input props */
 const inputSize = computed(

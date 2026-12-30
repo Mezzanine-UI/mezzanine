@@ -702,4 +702,18 @@ describe('<Slider />', () => {
       expect(handler?.getAttribute('tabIndex')).toBe('0');
     });
   });
+
+  it('should number the handler labels only for a range', () => {
+    const labels = (value: number | [number, number]) =>
+      Array.from(
+        render(<Slider value={value as number} />)
+          .getHostHTMLElement()
+          .querySelectorAll('.mzn-slider__handler'),
+        (handler) => handler.getAttribute('aria-label'),
+      );
+
+    expect(labels(50)).toEqual(['Slider Handler']);
+    cleanup();
+    expect(labels([20, 80])).toEqual(['Slider Handler 0', 'Slider Handler 1']);
+  });
 });

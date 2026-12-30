@@ -315,9 +315,12 @@ describe('MznNotificationCenterContainer outputs', () => {
     const fixture = TestBed.createComponent(ContainerHostComponent);
 
     fixture.detectChanges();
-    (
-      fixture.nativeElement.querySelector('button') as HTMLButtonElement
-    ).click();
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button');
+
+    expect(button.type).toBe('button');
+    button.click();
 
     expect(fixture.componentInstance.events).toEqual([
       'viewAll',
@@ -338,4 +341,27 @@ describe('MznNotificationCenterDrawer', () => {
 
     expect(drawerHost.style.display).toBe('contents');
   });
+});
+
+describe('MznNotificationCenter buttons', () => {
+  it.each([
+    ['notification', 2],
+    ['drawer', 1],
+  ] as const)(
+    'should not submit a surrounding form from a %s',
+    (type, count) => {
+      const fixture = TestBed.createComponent(OutputsHostComponent);
+
+      fixture.componentInstance.type = type;
+      fixture.detectChanges();
+
+      const buttons: HTMLButtonElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('button'),
+      );
+
+      expect(buttons.map((button) => button.type)).toEqual(
+        Array(count).fill('button'),
+      );
+    },
+  );
 });

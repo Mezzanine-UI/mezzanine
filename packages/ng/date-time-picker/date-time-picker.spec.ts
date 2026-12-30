@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, reflectComponentType, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
@@ -11,6 +11,26 @@ import { MznDateTimePicker } from './date-time-picker.component';
 describe('DateTimePicker', () => {
   it('should export MznDateTimePicker', () => {
     expect(MznDateTimePicker).toBeDefined();
+  });
+
+  it('should not declare the members React decides itself', () => {
+    const mirror = reflectComponentType(MznDateTimePicker);
+    const members = [...(mirror?.inputs ?? []), ...(mirror?.outputs ?? [])].map(
+      ({ propName }) => propName,
+    );
+
+    expect(members).toEqual(
+      expect.arrayContaining(['change', 'hover', 'leave']),
+    );
+    for (const name of [
+      'cancel',
+      'confirm',
+      'forceShowClearable',
+      'hideSuffixWhenClearable',
+      'hoverValueLeft',
+    ]) {
+      expect(members).not.toContain(name);
+    }
   });
 });
 

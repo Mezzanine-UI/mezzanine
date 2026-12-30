@@ -326,6 +326,7 @@ const NotificationCenterContainer: FC<PropsWithChildren> = ({ children }) => {
           <Button
             onClick={handleViewAll}
             size="main"
+            type="button"
             variant="base-secondary"
             className={classes.viewAllButtonText}
           >
@@ -621,6 +622,7 @@ const NotificationCenterFC: FC<PropsWithChildren<NotificationData>> = (
               <Button
                 onClick={onCancel || onClose}
                 size="minor"
+                type="button"
                 variant="base-secondary"
                 {...cancelButtonProps}
               >
@@ -628,7 +630,12 @@ const NotificationCenterFC: FC<PropsWithChildren<NotificationData>> = (
               </Button>
             ) : null}
             {showConfirmButton ? (
-              <Button onClick={onConfirm} size="minor" {...confirmButtonProps}>
+              <Button
+                onClick={onConfirm}
+                size="minor"
+                type="button"
+                {...confirmButtonProps}
+              >
                 {confirmButtonText}
               </Button>
             ) : null}
@@ -681,6 +688,7 @@ const NotificationCenterFC: FC<PropsWithChildren<NotificationData>> = (
           zIndex={'var(--mzn-z-index-popover)'}
         >
           <Button
+            type="button"
             variant="base-ghost"
             onClick={onClose}
             className={classes.dotIconButton}

@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：866（WP-12 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：689（WP-78 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -46,6 +46,14 @@
 | 2026-12-30 | WP-13                                    | 594 | 11   | 0                  | 0                | 0        | 0    | 871   |
 | 2026-12-30 | WP-12                                    | 594 | 11   | 0                  | 6                | 0        | 0    | 866   |
 | 2026-12-30 | D-44（TimeRangePicker 面板位置）         | 594 | 0    | 0                  | 0                | 0        | 0    | 866   |
+| 2026-12-30 | WP-70                                    | 595 | 46   | 0                  | 0                | 0        | 0    | 820   |
+| 2026-12-30 | WP-71                                    | 595 | 51   | 0                  | 0                | 0        | 0    | 769   |
+| 2026-12-30 | WP-72                                    | 595 | 25   | 0                  | 0                | 0        | 0    | 744   |
+| 2026-12-30 | WP-73                                    | 595 | 17   | 0                  | 0                | 0        | 0    | 727   |
+| 2026-12-30 | WP-74                                    | 595 | 16   | 0                  | 0                | 0        | 0    | 711   |
+| 2026-12-30 | WP-75                                    | 595 | 10   | 0                  | 2                | 0        | 0    | 703   |
+| 2026-12-30 | WP-76                                    | 595 | 9    | 0                  | 0                | 0        | 0    | 694   |
+| 2026-12-30 | WP-78                                    | 595 | 5    | 0                  | 0                | 0        | 0    | 689   |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -157,16 +165,16 @@
 | WP-67 | ContentHeader：新增 actions／filter／utilities bundle input，投影保留為備援                                                                                                                | 階段 5 | 3    | L      | 部分可動工   | O-11（filter 與 utilities 的 bundle 試做後確定做不到完整對應時才問）                                                                                                                            | WP-14、WP-47、WP-17、WP-53、WP-29                                                          | 未開始                           |
 | WP-69 | Table：以 @tanstack/angular-virtual 實作 virtual scrolling                                                                                                                                 | 階段 5 | 2    | XL     | 可直接動工   | 無                                                                                                                                                                                              | WP-12                                                                                      | 未開始                           |
 | WP-86 | MznDropdown：關閉時按方向鍵會開啟清單                                                                                                                                                      | 階段 5 | 0    | M      | 可直接動工   | 無（O-47 已回答，見 D-36）                                                                                                                                                                      | 無                                                                                         | 已合併（PR 593）                 |
-| WP-70 | React／Vue：Cascader 的輸入框補上 role="combobox" 與 aria-expanded                                                                                                                         | 階段 6 | 46   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-71 | React／Vue：非送出用途的 Button 補上 type="button"，並拿掉返回鈕 span 上的 type                                                                                                            | 階段 6 | 41   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-72 | React／Vue：收窄 AutoComplete、DatePicker、TimePicker、DateTimeRangePicker 型別上從未使用的 prop                                                                                           | 階段 6 | 25   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-73 | React／Vue：小型型別修正（Cropper、Radio segmentedStyle、DropdownItem sameWidth、AlertBanner），以及 Radio 的 name                                                                         | 階段 6 | 17   | M      | 部分可動工   | O-05（只擋 radio-2 的 1 筆，Radio 的 commit 動工前問；其餘 15 筆可直接動工）                                                                                                                    | 無                                                                                         | 未開始                           |
-| WP-74 | React：SelectTrigger 不再把 value 物件洩漏到 div；Vue 拿掉刻意重現的綁定，刪除 5 列 deviation                                                                                              | 階段 6 | 13   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-75 | React／Vue：DropdownItemCard 的 aria-disabled、Table 表頭欄位順序、TextField story 的 tabIndex、Transition 的 Collapse story                                                               | 階段 6 | 10   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
-| WP-76 | React／Vue：單值 Slider 把手的 aria-label 不再帶「-1」                                                                                                                                     | 階段 6 | 7    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 未開始                           |
+| WP-70 | React／Vue：Cascader 的輸入框補上 role="combobox" 與 aria-expanded                                                                                                                         | 階段 6 | 46   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
+| WP-71 | React／Vue：非送出用途的 Button 補上 type="button"，並拿掉返回鈕 span 上的 type                                                                                                            | 階段 6 | 41   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
+| WP-72 | React／Vue：收窄 AutoComplete、DatePicker、TimePicker、DateTimeRangePicker 型別上從未使用的 prop                                                                                           | 階段 6 | 25   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
+| WP-73 | React／Vue：小型型別修正（Cropper、Radio segmentedStyle、DropdownItem sameWidth、AlertBanner），以及 Radio 的 name                                                                         | 階段 6 | 17   | M      | 部分可動工   | O-05（只擋 radio-2 的 1 筆，Radio 的 commit 動工前問；其餘 15 筆可直接動工）                                                                                                                    | 無                                                                                         | 已合併（PR 595）                 |
+| WP-74 | React：SelectTrigger 不再把 value 物件洩漏到 div；Vue 拿掉刻意重現的綁定，刪除 5 列 deviation                                                                                              | 階段 6 | 13   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
+| WP-75 | React／Vue：DropdownItemCard 的 aria-disabled、Table 表頭欄位順序、TextField story 的 tabIndex、Transition 的 Collapse story                                                               | 階段 6 | 10   | M      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
+| WP-76 | React／Vue：單值 Slider 把手的 aria-label 不再帶「-1」                                                                                                                                     | 階段 6 | 7    | S      | 可直接動工   | 無                                                                                                                                                                                              | 無                                                                                         | 已合併（PR 595）                 |
 | WP-43 | MznTooltip：維持 tooltip 前綴並記 8 列精確 deviation，新增 tooltipAnchor／tooltipContainer／tooltipPlacementChange 並各記一列                                                              | 階段 7 | 19   | M      | 可直接動工   | 無（O-17 已回答，見 D-35）                                                                                                                                                                      | WP-29（新增：精確列需要成員名稱比對）                                                      | 未開始                           |
 | WP-77 | 平台限制的精確 deviation 列（Section、TextField、Slider、Icon、Button、Checkbox），以及 TextField noPadding 改由 host 偵測                                                                 | 階段 7 | 11   | S      | 可直接動工   | 無                                                                                                                                                                                              | WP-29、WP-31                                                                               | 未開始                           |
-| WP-78 | 次像素寬度差：CropperElement 的尺寸文字（修 React／Vue）與 Scrollbar 的一行文字（先量測）                                                                                                  | 階段 7 | 5    | S      | 先量測       | 先量測：裁切尺寸文字 1 個與 5 個 text node 的寬度；先量測：Scrollbar Horizontal Scroll 第 7 行在兩套 Storybook 的 childNodes 數與寬度                                                           | 無                                                                                         | 未開始                           |
+| WP-78 | 次像素寬度差：CropperElement 的尺寸文字（修 React／Vue）與 Scrollbar 的一行文字（先量測）                                                                                                  | 階段 7 | 5    | S      | 先量測       | 先量測：裁切尺寸文字 1 個與 5 個 text node 的寬度；先量測：Scrollbar Horizontal Scroll 第 7 行在兩套 Storybook 的 childNodes 數與寬度                                                           | 無                                                                                         | 已合併（PR 595）                 |
 | WP-83 | 開啟狀態的瀏覽器檢查表                                                                                                                                                                     | 階段 7 | 0    | L      | 可直接動工   | 無                                                                                                                                                                                              | 每張檢查表依賴該元件的最後一個工作包；總檢查依賴其餘全部工作包                             | 未開始                           |
 | WP-84 | 規則文件更新：SKILL、CLAUDE.md、DEVIATIONS.md 檔頭、pitfalls                                                                                                                               | 階段 7 | 0    | M      | 部分可動工   | O-40（根目錄 CLAUDE.md 第 45、76 行）                                                                                                                                                           | WP-29、WP-27、WP-28、WP-30、WP-53、WP-59、WP-63、WP-80、WP-66、WP-72、WP-25、WP-81、WP-77  | 未開始                           |
 
@@ -1169,7 +1177,7 @@
 - **量測（2026-12-30，WP-09 時做的，修改前後相同；Chromium 逐格取樣）**：與預期**部分不同**。Angular 的 Modal 與 MediaPreviewModal，面板**進場**有 opacity 與 scale 的動畫（約 250ms）。沒有動畫的是：Modal、Drawer、獨立 Backdrop 的遮罩（進場與離場），Drawer 面板的進場與離場，以及 Modal 面板的離場。React 這些全部都有。動工時依門檻先把這個結果回報給擁有者。
 - **補充（2026-12-30，WP-18）**：動工時一併確認 NavigationHeader 的標題，重新展開時應該淡入。
 - **階段**：階段 3 共用根因
-- **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，共 4）　**工作量**：L　**元件**：transition
+- **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，WP-75 之後另有 Collapse 2 筆，共 6）　**工作量**：L　**元件**：transition
 - **Cluster**：`transition-1`（2）　**附錄**：`families/overlay.md`
 - **門檻**：先量測：在 Angular Storybook 把 Modal、Drawer、獨立的 Backdrop 各實際開關一次，確認目前有沒有開關動畫（讀程式碼的預期是沒有；結果與預期不同時停下來回報）
 - **依賴**：WP-05（Slide、Translate、Rotate 的 story 先對齊）
@@ -1293,7 +1301,8 @@
 
 ### WP-70　React／Vue：Cascader 的輸入框補上 `role="combobox"` 與 `aria-expanded`
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。React 與 Vue 的 `inputProps` 補上兩個屬性。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：46　**工作量**：M　**元件**：cascader
 - **Cluster**：`cascader-1`（46）　**附錄**：`families/cascader-autocomplete.md`
@@ -1307,7 +1316,8 @@
 
 ### WP-71　React／Vue：非送出用途的 Button 補上 `type="button"`，並拿掉返回鈕 span 上的 `type`
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。比預估多 10 筆，是 page-header、table 與 upload 浮出的同一類 `@type`。另依 D-48 補了 DropdownAction、AlertBanner、NotificationCenter 的按鈕（三個框架），這部分沒有對應的 diff。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：41　**工作量**：M　**元件**：calendar、time-panel、upload-picture-card、pagination、content-header、page-header、table
 - **Cluster**：`calendar-1`（14）、`upload-picture-card-1`（22）、`pagination-2`（2）、`content-header-2`（3）　**附錄**：`families/pickers.md`、`families/upload-cropper.md`、`families/breadcrumb-slider-pagination-tab.md`、`families/content-header.md`
@@ -1321,7 +1331,8 @@
 
 ### WP-72　React／Vue：收窄 AutoComplete、DatePicker、TimePicker、DateTimeRangePicker 型別上從未使用的 prop
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。`onHover`、`onLeave` 沒有移除，改成三個框架都生效（D-46）；DateTimePicker 一併收窄（D-47）。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：25　**工作量**：M　**元件**：auto-complete、date-picker、time-picker、date-time-range-picker
 - **Cluster**：`auto-complete-2`（10）、`date-picker-3`（8）、`date-time-range-picker-1`（7）　**附錄**：`families/cascader-autocomplete.md`、`families/pickers.md`
@@ -1335,7 +1346,8 @@
 
 ### WP-73　React／Vue：小型型別修正（Cropper、Radio `segmentedStyle`、DropdownItem `sameWidth`、AlertBanner），以及 Radio 的 `name`
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。Radio 的 `name` 依 D-45 補到 React 與 Vue。`RadioGroup` 的 `segmentedStyle` 同樣沒有作用，一併移除；`CropperElementComponent` 型別不保留。`cropper-1` 的 11 個成員移到新匯出的 `CropperElementPropsBase`。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：17（原 16；加上 D-32 移來的 cropper-element `component` 1 筆）　**工作量**：M　**元件**：cropper、cropper-element、radio、dropdown-item、alert-banner
 - **Cluster**：`cropper-1`（11）、`cropper-2`（1，cropper-element 的 `component`）、`radio-1`（1）、`radio-2`（1）、`dropdown-item-6`（1）、`alert-banner-3`（2）　**附錄**：`families/upload-cropper.md`、`families/cards-controls.md`、`families/dropdown.md`、`families/feedback.md`
@@ -1350,7 +1362,8 @@
 
 ### WP-74　React：SelectTrigger 不再把 value 物件洩漏到 div；Vue 拿掉刻意重現的綁定，刪除 5 列 deviation
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。Table 的 3 筆（分頁裡的 Select）一起歸零。DEVIATIONS.md 的 5 列已刪除，刪除後沒有浮出其他屬性差異。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：13　**工作量**：M　**元件**：cascader、pagination、select、auto-complete、table
 - **Cluster**：`cascader-2`（11）、`pagination-1`（2）　**附錄**：`families/cascader-autocomplete.md`、`families/breadcrumb-slider-pagination-tab.md`
@@ -1364,7 +1377,8 @@
 
 ### WP-75　React／Vue：DropdownItemCard 的 `aria-disabled`、Table 表頭欄位順序、TextField story 的 `tabIndex`、Transition 的 Collapse story
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正與 story 對齊。三個控制欄在 core 都是 40px，所以 colgroup 的順序在畫面上看不出來，測試用不同寬度的 mock 才驗得到。Collapse story 第一次被比到，浮出 2 筆（React 關閉時不渲染，MznCollapse 保留 host），由 WP-61 接手。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：10　**工作量**：M　**元件**：dropdown-item-card、table、text-field、transition
 - **Cluster**：`dropdown-item-card-3`（6）、`table-2`（2）、`text-field-2`（1）、`transition-4`（1）　**附錄**：`families/dropdown.md`、`families/table.md`、`families/filter-form-input.md`、`families/overlay.md`
@@ -1378,7 +1392,8 @@
 
 ### WP-76　React／Vue：單值 Slider 把手的 aria-label 不再帶「-1」
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正。比預估多 2 筆（With Icon、With Icon Custom Click）。
 - **階段**：階段 6 React／Vue 修正線
 - **筆數**：7　**工作量**：S　**元件**：slider、table、cropper-element
 - **Cluster**：`slider-2`（4）、`table-7`（1）、`cropper-element-2`（2）　**附錄**：`families/breadcrumb-slider-pagination-tab.md`、`families/table.md`、`families/upload-cropper.md`
@@ -1406,7 +1421,8 @@
 
 ### WP-78　次像素寬度差：CropperElement 的尺寸文字（修 React／Vue）與 Scrollbar 的一行文字（先量測）
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 595）
+- **結果（2026-12-30）**：修正與 story 對齊。**量測（2026-12-30，Chromium）**：裁切尺寸文字 React 五個 text node 寬 78.8359px，合併成一個後 78.8125px，等於 Angular；Scrollbar 第 7 行 React 兩個 text node 寬 1974.8047px，Angular 一個 1974.7969px，合併或拆開後數字互換。兩個假設都成立。
 - **階段**：階段 7 精確 deviation 列與收尾
 - **筆數**：5　**工作量**：S　**元件**：cropper-element、scrollbar
 - **Cluster**：`cropper-element-1`（4）、`scrollbar-1`（1）　**附錄**：`families/upload-cropper.md`、`families/cards-controls.md`

@@ -166,14 +166,6 @@ function handleSortKeydown(event: KeyboardEvent, column: TableColumn): void {
 <template>
   <thead :class="classes.header">
     <tr>
-      <MznTableDragOrPinHandleCell
-        v-if="hasDragOrPinHandle"
-        :fixed="dragOrPinHandle.fixed"
-        :fixed-offset="dragOrPinHandle.fixedOffset"
-        is-header
-        :mode="dragOrPinHandle.mode"
-        :show-shadow="dragOrPinHandle.showShadow"
-      />
       <MznTableExpandCell
         v-if="table.expansion"
         :expanded="false"
@@ -181,6 +173,14 @@ function handleSortKeydown(event: KeyboardEvent, column: TableColumn): void {
         :fixed-offset="expandHeader.fixedOffset"
         is-header
         :show-shadow="expandHeader.showShadow"
+      />
+      <MznTableDragOrPinHandleCell
+        v-if="hasDragOrPinHandle"
+        :fixed="dragOrPinHandle.fixed"
+        :fixed-offset="dragOrPinHandle.fixedOffset"
+        is-header
+        :mode="dragOrPinHandle.mode"
+        :show-shadow="dragOrPinHandle.showShadow"
       />
       <MznTableSelectionCell
         v-if="table.selection"
