@@ -5,6 +5,7 @@ import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import { pickerClasses as classes } from '@mezzanine-ui/core/picker';
 import { textFieldClasses } from '@mezzanine-ui/core/text-field';
 import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue';
+import MznPickerTriggerWithSeparator from './picker-trigger-with-separator.vue';
 import MznPickerTrigger from './picker-trigger.vue';
 import MznRangePickerTrigger from './range-picker-trigger.vue';
 
@@ -158,4 +159,38 @@ describe('<MznRangePickerTrigger />', () => {
     expect(onInputFromChange).toHaveBeenCalledTimes(1);
     expect(onInputFromChange.mock.calls[0][1]).toBe('20260915');
   });
+});
+
+describe('picker triggers readOnly', () => {
+  it.each([
+    ['MznPickerTrigger', MznPickerTrigger, { format: 'YYYY-MM-DD' }, 1],
+    [
+      'MznRangePickerTrigger',
+      MznRangePickerTrigger,
+      { format: 'YYYY-MM-DD' },
+      2,
+    ],
+    [
+      'MznPickerTriggerWithSeparator',
+      MznPickerTriggerWithSeparator,
+      { formatLeft: 'YYYY-MM-DD', formatRight: 'HH:mm:ss' },
+      2,
+    ],
+  ] as const)(
+    '%s should make every native input read-only',
+    (_name, component, props, count) => {
+      const mountWith = (readOnly: boolean): boolean[] =>
+        mount(MznCalendarConfigProvider, {
+          props: { locale: 'en-US', methods: CalendarMethodsMoment },
+          slots: {
+            default: () => h(component as never, { ...props, readOnly }),
+          },
+        })
+          .findAll('input')
+          .map((el) => el.element.readOnly);
+
+      expect(mountWith(true)).toEqual(Array(count).fill(true));
+      expect(mountWith(false)).toEqual(Array(count).fill(false));
+    },
+  );
 });
