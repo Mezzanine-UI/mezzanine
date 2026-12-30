@@ -263,6 +263,27 @@ Vue-port-specific traps (P1–P19) live in
 - **Also:** `useFloating` compares middleware functions by their source, so a new closure
   alone does not count as a change. Put the value that varies in `options`.
 
+### F33 — Angular puts a node you took out of the document back
+
+- **Symptom:** a closed or portalled popper reappears in its original place after a `@for`
+  reorders. If it is the first node of the repeated view, inserting an item before it throws
+  `NotFoundError`.
+- **Cause:** Angular moves a view by re-inserting each of its root nodes, wherever they are
+  now, and uses the first one as the reference for an item inserted before the view.
+- **Fix:** in `afterEveryRender`, move the placeholder to where Angular put the node and take
+  the node out again (`MznPopper.followMovedView`). The throw has no public-API fix: keep
+  such a node from being the first one, e.g. write the trigger before it.
+- **Test:** reorder a `@for` with the overlay closed, and again with it portalled.
+
+### F34 — `viewChild` on a component's element returns the component
+
+- **Symptom:** clicks inside an overlay count as clicks outside and close it.
+- **Cause:** `viewChild<ElementRef>('ref')` on an element that carries a component returns the
+  component instance; the type argument hides it and `nativeElement` is `undefined`.
+- **Fix:** `viewChild.required('ref', { read: ElementRef<HTMLElement> })`.
+- **Why tests missed it:** `ClickAwayService` listens from the next frame on. Await one frame
+  before clicking.
+
 ---
 
 ## Vue-specific
@@ -279,6 +300,17 @@ Vue-port-specific traps (P1–P19) live in
 - **Symptom:** an attribute React puts on the host is missing in Vue (parity diff).
 - **Cause:** React left the prop in `...rest`; declaring it in Vue removes it from `$attrs`.
 - **Fix:** bind it back explicitly on the host.
+
+### F35 — An absent boolean prop is `false`, not the inner component's default
+
+- **Symptom:** a wrapper that spreads its props onto an inner component turns off settings the
+  inner component has on by default (Breadcrumb's `shift` and `globalPortal`), or makes an
+  optional controlled prop such as `open` permanently controlled.
+- **Cause:** Vue casts an absent boolean prop to `false`.
+- **Fix:** default it to `undefined` in `withDefaults`, in every component along the chain.
+  An absent prop of any type is also an `undefined` key: spread after a literal, it erases
+  the literal. Write `placement: props.placement ?? 'right-start'` after the spread.
+- **Test:** assert the props the inner component receives, not only the rendered output.
 
 ### F17 — TS syntax in a story `template` string
 

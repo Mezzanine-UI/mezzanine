@@ -4,7 +4,7 @@
 
 **正式起點（WP-00，2026-12-28）**：main `5d267da6`，`yarn parity:all --save-baseline` 得 **1,373 筆、72 個非零元件**（91 份報告，19 份為 0），與估計值一致，各工作包的筆數不用調整。同一個 commit 的 `yarn parity:vue:all` 為 **0 筆**（91 個元件全為 0），是之後動到 React、core 或 harness 時的 Vue 比較基準。
 
-**目前總數**：689（WP-78 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
+**目前總數**：519（WP-65 之後；見下方「進度紀錄」）。比 PR 584 之前多的 76 筆是 harness 第一次比到的既有差異，不是回歸。
 
 ## 進度紀錄
 
@@ -54,6 +54,14 @@
 | 2026-12-30 | WP-75                                    | 595 | 10   | 0                  | 2                | 0        | 0    | 703   |
 | 2026-12-30 | WP-76                                    | 595 | 9    | 0                  | 0                | 0        | 0    | 694   |
 | 2026-12-30 | WP-78                                    | 595 | 5    | 0                  | 0                | 0        | 0    | 689   |
+| 2026-12-30 | WP-68                                    | 596 | 2    | 0                  | 0                | 0        | 0    | 687   |
+| 2026-12-30 | WP-02（`breadcrumb-1`）                  | 596 | 35   | 0                  | 0                | 0        | 0    | 652   |
+| 2026-12-30 | WP-41                                    | 596 | 27   | 0                  | 0                | 0        | 0    | 625   |
+| 2026-12-30 | WP-04                                    | 596 | 40   | 0                  | 0                | 0        | 0    | 585   |
+| 2026-12-30 | WP-40                                    | 596 | 12   | 0                  | 0                | 0        | 0    | 573   |
+| 2026-12-30 | WP-22                                    | 596 | 31   | 0                  | 0                | 0        | 0    | 542   |
+| 2026-12-30 | WP-43                                    | 596 | 0    | 19                 | 0                | 0        | 0    | 523   |
+| 2026-12-30 | WP-65                                    | 596 | 4    | 0                  | 0                | 0        | 0    | 519   |
 
 狀態：未開始／進行中／已合併（PR 編號）／等待中（等哪一題）。合併時在卡片上註明歸零方式：修正、story 對齊、核可的 deviation 列、核可的 harness 規則。
 
@@ -217,9 +225,9 @@
 
 ### WP-02　Breadcrumb：item 不再自動補 id（含 page-header、section 連帶）；關閉的 overflow popper 改由 WP-68 在 MznPopper 修
 
-- **狀態**：部分合併（PR 594，2026-12-30；WP-02、WP-12、WP-13、WP-17、WP-21、WP-23、WP-24 共用）
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：`breadcrumb-1` −35，由 WP-68 的修正帶走。
 - **結果（2026-12-30，baseline `88ed7662`，1,052 筆）**：breadcrumb −9、page-header −4、section −3，合計 −16，0 筆新增。元件修正與 story 對齊各佔一部分。
-  - **剩下的**：`breadcrumb-1`（35 筆）等 WP-68。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：51　**工作量**：M　**元件**：breadcrumb, page-header, section
 - **Cluster**：`breadcrumb-1`（35）、`breadcrumb-2`（9）、`page-header-1`（7）　**附錄**：`families/breadcrumb-slider-pagination-tab.md`（`breadcrumb-*`）、`families/page-chrome.md`（`page-header-1`）
@@ -255,7 +263,8 @@
 
 ### WP-04　MultipleDatePicker：Custom Actions story 對齊；tag 的 per-child span 由 WP-41 的 MznTag 結構修正帶走
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：multiple-date-picker −40：39 筆由 WP-41 的結構修正帶走，1 筆是 story 對齊。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：40　**工作量**：S　**元件**：multiple-date-picker
 - **Cluster**：`multiple-date-picker-1`（39）、`multiple-date-picker-3`（1）　**附錄**：`families/pickers.md`
@@ -575,7 +584,8 @@
 
 ### WP-22　UploadItem：錯誤訊息改插成 host 的兄弟節點
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：upload-item −31，都是**修正**。訊息移到正確位置後，文字節點第一次被比到（Angular 是 `<p>`、React 是 `<span>`，6 筆），在同一個 PR 改掉，沒有留下。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：31　**工作量**：M　**元件**：upload-item
 - **Cluster**：`upload-item-1`（31）　**附錄**：`families/upload-cropper.md`
@@ -866,7 +876,10 @@
 
 ### WP-40　MznOverflowCounterTag 的 host 改成 button，class 與內容落在 button 本身
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：overflow-tooltip −7（歸零）、multiple-date-picker −5。0 筆新增，都是**修正**。
+  - **結構**：O-43 的回答見 D-49。host 是 `<button>` 時就是計數標籤，tooltip 以 `ViewContainerRef` 放在它後面；host 是 `<span>` 時是群組的外層 span，按鈕畫在裡面。
+  - **瀏覽器**：6 個 placement 的 tooltip 位置、MultipleDatePicker 內的計數 tooltip、唯讀時的游標都和 React 相同。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：12　**工作量**：M　**元件**：overflow-tooltip, multiple-date-picker
 - **Cluster**：`multiple-date-picker-2`（5）、`overflow-tooltip-2`（7）　**附錄**：`families/pickers.md`、`families/feedback.md`
@@ -880,7 +893,11 @@
 
 ### WP-41　TagGroup：群組內的 MznTag 以 host 當外層 span、tag 畫在內層，`transition="fade"` 生效
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：tag −18、description −9；multiple-date-picker 的 39 筆記在 WP-04。0 筆新增，都是**修正**。
+  - **判斷是否在群組內**：以 `inject(MznTagGroup, { host: true, optional: true })`，只算和群組寫在同一個樣板的 tag（包含 `@for`、`@if` 裡的），群組內其他元件自己的 tag 不受影響。`<button mznTag>` 放在群組內時維持原樣（host 就是 tag），不會多出外層 span。
+  - **`transition="fade"`**：以 MutationObserver 看群組的子節點；移除的節點放回原位淡出後再拿掉。沒有用 `animate.leave`，因為寫在 MznTag 上會讓群組外的 tag 也延後移除。Chromium 逐格取樣，時間曲線與 React 相同（首次渲染、新增、移除都是 150ms，重排不觸發）。
+  - **量測**：兩套 Storybook 的 Tag Group 在 1280px 與 260px 寬，每個 tag 與外層的位置、大小、換行都相同。
 - **階段**：階段 2 不必再問的 Angular 修正
 - **筆數**：27　**工作量**：M　**元件**：tag, description, multiple-date-picker
 - **Cluster**：`tag-1`（18）、`description-3`（9）　**附錄**：`families/cards-controls.md`、`families/page-chrome.md`
@@ -921,7 +938,10 @@
 
 ### WP-43　MznTooltip：維持 `tooltip` 前綴並記 8 列精確 deviation，新增 `tooltipAnchor`／`tooltipContainer`／`tooltipPlacementChange` 並各記一列
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：tooltip −19（歸零），全部靠 11 列**核可的 deviation**（D-23）。
+  - **新增的三個成員**：`tooltipAnchor`、`tooltipContainer` 在提示開啟時改變也會跟著移動；`tooltipPlacementChange` 在每次開啟與翻轉時各發一次。
+  - **一起修正**：提示開啟時元件被銷毀，floating-ui 的監聽沒有停掉。
 - **階段**：階段 7 精確 deviation 列與收尾
 - **筆數**：19　**工作量**：M　**元件**：tooltip, DEVIATIONS.md
 - **Cluster**：`tooltip-1`（16）、`tooltip-2`（3）　**附錄**：`families/feedback.md`
@@ -1178,6 +1198,7 @@
 - **補充（2026-12-30，WP-18）**：動工時一併確認 NavigationHeader 的標題，重新展開時應該淡入。
 - **階段**：階段 3 共用根因
 - **筆數**：2（WP-05 之後另有 Slide、Translate 各 1 筆，WP-75 之後另有 Collapse 2 筆，共 6）　**工作量**：L　**元件**：transition
+- **待排入（2026-12-30）**：transition 目前 65 筆，其中 52 筆是帶 `on` 前綴的 output（`onEntered` 等），改名屬破壞性變更，還沒有工作包。是否併入本包見 O-51。
 - **Cluster**：`transition-1`（2）　**附錄**：`families/overlay.md`
 - **門檻**：先量測：在 Angular Storybook 把 Modal、Drawer、獨立的 Backdrop 各實際開關一次，確認目前有沒有開關動畫（讀程式碼的預期是沒有；結果與預期不同時停下來回報）
 - **依賴**：WP-05（Slide、Translate、Rotate 的 story 先對齊）
@@ -1231,7 +1252,12 @@
 
 ### WP-65　Breadcrumb：資料驅動的下拉項目（`options`）
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：breadcrumb −4（連同 WP-68 歸零）。WP-68 之後浮出的 6 筆（觸發鈕與寬度）由這包一起解決，沒有留下。元件功能補齊加上 story 對齊。
+  - **`open`**：React 與 Vue 的 `open` 只改外觀，不控制清單。擁有者決定三個框架一起修（D-50）。
+  - **設定範圍**：Dropdown 的設定全部支援，`inputPosition` 除外（D-51）。
+  - **一起修正**：Angular 的溢位選單把選單內的點擊當成點在外面，會讓巢狀下拉一開就關；Vue 把沒傳的 `shift`、`globalPortal`、`scrollbarDefer`、`toggleCheckedOnClick` 當成 `false`，溢位選單裡的巢狀清單也因為沒傳的 `placement` 蓋掉預設值而開在下方，不是右側。
+  - **瀏覽器**：清單位置、箭頭、方向鍵、Enter、Escape、溢位選單內的巢狀下拉與點擊外部關閉，都和 React 相同。
 - **階段**：階段 5 功能補齊
 - **筆數**：4　**工作量**：L　**元件**：breadcrumb
 - **Cluster**：`breadcrumb-3`（4）　**附錄**：`families/breadcrumb-slider-pagination-tab.md`
@@ -1273,7 +1299,11 @@
 
 ### WP-68　MznPopper：關閉時把 host 移出 DOM
 
-- **狀態**：未開始
+- **狀態**：已合併（PR 596，2026-12-30；WP-02、WP-04、WP-22、WP-40、WP-41、WP-43、WP-65、WP-68 共用）
+- **結果（2026-12-30，baseline `db59951f`，689 筆）**：popper −2；`breadcrumb-1` 的 35 筆記在 WP-02。0 筆新增，都是**修正**。
+  - **原型發現的限制**：popper 是 `@for` 每一項的第一個節點時，在它前面插入項目，Angular 會拋 `NotFoundError`。擁有者決定照 D-22 移出 DOM，把限制寫進元件文件（見 D-22 的補充）。
+  - **一起修正**：`@for` 重排時，Angular 會把被搬動的 host 放回 DOM。關閉中的 popper 會再被取出，portal 出去的會回到 container，佔位節點跟著換到新位置。portal 的部分是既有問題。
+  - **瀏覽器**：Breadcrumb、OverflowTooltip、MultipleDatePicker 的計數 tooltip 與 Popper story 的開啟位置和 React 相同。
 - **階段**：階段 3 共用根因
 - **筆數**：2　**工作量**：M　**元件**：popper
 - **Cluster**：`popper-3`（2）　**附錄**：`families/overlay.md`
