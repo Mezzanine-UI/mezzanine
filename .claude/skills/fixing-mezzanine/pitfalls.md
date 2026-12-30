@@ -35,6 +35,9 @@ Vue-port-specific traps (P1–P19) live in
   `sharedProps` and drops the rest.
 - **Fix:** forward explicitly, declare the prop on the interface with JSDoc stating where it
   goes. List other un-forwarded props as out of scope.
+- **When not to forward:** the component decides the value itself (`forceShowClearable` on a
+  picker, `segmentedStyle` on Radio). Then `Omit` it from the type in React and Vue. Ask the
+  owner first if Angular already makes the prop work.
 - **PR:** #531 (`DateTimeRangePicker` `inputLeftProps` / `inputRightProps`).
 
 ### F4 — A default the caller cannot override
@@ -43,6 +46,24 @@ Vue-port-specific traps (P1–P19) live in
 - **Cause:** default placed after `{...rest}` / `v-bind="$attrs"`.
 - **Fix:** put defaults before the spread, with a comment explaining the ordering.
 - **PRs:** #509 (`role` / `aria-modal` / `tabIndex` before `{...rest}`), #530.
+
+### F30 — A built-in button submits the consumer's form
+
+- **Symptom:** a component placed in a `<form>` submits it when its own button is pressed
+  (calendar footer, page jumper, notification, dropdown action).
+- **Cause:** `Button` renders a native `<button>` without a `type`, and the native default is
+  `submit`. In React and Vue `Button` sets no default either.
+- **Fix:** `type="button"` at the call site, before the spread of the caller's button props so
+  that `type="submit"` still wins. A `Button` rendered as a `span` takes no `type`.
+- **Leave alone:** buttons that may be the form's submit button (ModalFooter, PageFooter,
+  Empty, ResultState).
+
+### F31 — An order that no test can see
+
+- **Symptom:** a test for the column order of a `<colgroup>` passes on the old, wrong order.
+- **Cause:** the columns share one width constant, so every order renders the same markup.
+- **Fix:** mock the constants with distinct values, and always run the new test against the
+  old source once.
 
 ---
 

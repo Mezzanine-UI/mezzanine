@@ -118,7 +118,7 @@
 - **理由**：採建議。(3) 每一項都是拿掉使用者現在做得到的事。
 - **(1) 的範圍**：Navigation `collapsedPlacement`；AutoComplete、MultipleDatePicker、BaseCard 的 `active`。TimePanel `cellHeight` 當時也列在這一類，但它其實有作用，見 D-29。
 - **(2) 的範圍**：Table `emptyText` 與 `selectedRowKeys`／`sortChange` 等簡寫；DatePicker `quickSelect` 等 3 個 flat（React 走 `calendarProps`）；MultipleDatePicker `cancelText`／`confirmText`；`hostClass`／`extraClass`（改為 `className`）；InlineMessage、ButtonGroup 的 `role`；Popper 5 個 flat（React 是 `options` bundle）；Uploader `fillWidth`；TextField `hoveredChange` 等內部狀態 output。
-- **(3) 的範圍**：見 O-01 到 O-05。
+- **(3) 的範圍**：見 O-01 到 O-04；Radio 的 `name`（原 O-05）見 D-45。
 - **後果**：相關綁定編譯失敗；沒設 `emptyProps` 的空表格改顯示 Empty 元件；獨立使用的 dropzone Uploader 變滿寬；Popper 內部 8 個元件 18 處綁定要改寫。
 - **沒選**：三類全部移除；只移除 (1)，其餘記 deviation。
 
@@ -218,6 +218,7 @@
 - **後果**：穩定版 React 的型別變嚴，傳了這些無效 prop 的專案升級後出現 TypeScript 錯誤；Cropper 匯出的 `CropperPropsBase` 會縮小。
 - **注意**：這與 pitfall F3、F4「讓它生效」的既有方向相反，而且 Angular 的 MznDateTimePicker 已讓 `forceShowClearable`、`hoverValueLeft` 真的生效。若實作時發現某個 prop 在 Angular 已經生效，停下來問，不要自行決定哪一邊改。
 - **沒選**：三套都改成真的生效；拆開處理；Angular 補同名無作用 input。
+- **2026-12-30 修訂**：DateTimeRangePicker 的 `onHover`、`onLeave` 改成真的生效（D-46），不從型別移除；DateTimePicker 納入收窄範圍（D-47）。
 
 ### D-13 `value="[object Object]"` 洩漏
 
@@ -477,6 +478,34 @@
 - **理由**：採建議。
 - **沒選**：Angular 照抄 React 現況；只記錄不修。
 
+### D-45 Radio 的 `name`（2026-12-30，原 O-05）
+
+- **決定**：React 與 Vue 補上 flat 的 `name`，和 Checkbox 相同。三個框架的優先順序都是：自己的 `name` → `inputProps.name` → 群組的 `name`。
+- **背景**：Angular 原本在群組內忽略 Radio 自己的 `name`。
+- **理由**：採建議。
+- **沒選**：移除 Angular 的 `name`。
+
+### D-46 三個 picker 的 `onHover`／`onLeave`（2026-12-30，做 WP-72 時發現）
+
+- **決定**：DatePicker、DateTimePicker、DateTimeRangePicker 的 `onHover`、`onLeave` 在三個框架都生效。這兩個 prop 不照 D-12 移除。
+- **背景**：React 的 DatePicker 與 DateTimePicker 接受這兩個 prop 卻從不呼叫，還把它們傳到 DOM，console 出現「Unknown event handler property」。Vue 與 Angular 的 DatePicker、DateTimePicker 會發出事件；Angular 的 DateTimeRangePicker 沒有這兩個 output。
+- **理由**：採建議。
+- **沒選**：照 D-12 從型別移除。
+
+### D-47 DateTimePicker 自己決定的 prop（2026-12-30，原 O-46）
+
+- **決定**：`forceShowClearable`、`hideSuffixWhenClearable`、`hoverValueLeft`、`onCancel`、`onConfirm` 在三個框架都移除。在 Angular 是破壞性變更。
+- **背景**：React 忽略或覆寫這五個；Angular 的 `forceShowClearable`、`hoverValueLeft` 原本會生效。
+- **理由**：採建議。
+- **沒選**：三個框架都改成生效；維持現狀並列為已知差異。
+
+### D-48 沒有 `type` 的內建按鈕（2026-12-30，做 WP-71 時發現）
+
+- **決定**：除了 D-11 列的按鈕，DropdownAction（取消、確認、清除、自訂）、AlertBanner 的 actions、NotificationCenter 的按鈕也補上 `type="button"`，三個框架一起。呼叫端傳入的按鈕 props 仍可覆寫。
+- **不動**：ModalFooter、PageFooter、Empty、ResultState 的按鈕。它們可能就是用來送出表單的。
+- **理由**：採建議。
+- **沒選**：只做 D-11 的範圍。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -489,7 +518,6 @@
 | O-02 | MultipleDatePicker 的 `mode`：有沒有專案用非 day 模式的多選                                                                                                     | D-02 (3)       | 做 picker 家族的 API 收斂前        |
 | O-03 | DateTimePicker 左右輸入框各自的 10 個 output 要不要移除                                                                                                         | D-02 (3)       | 同上                               |
 | O-04 | UploadItem 的 `fileName`／`thumbnailUrl`（連同 `UploadFile.name`／`thumbnailUrl`）要不要移除                                                                    | D-02 (3)       | 做 Upload 的 API 收斂前            |
-| O-05 | Radio 的 `name`：移除，還是改在 React 與 Vue 補上 flat `name`（Checkbox 已有）                                                                                  | D-02 (3)       | 做 Radio 前                        |
 | O-06 | Table 拖曳改成只有圖示可拖並支援鍵盤排序：做法與把手範圍                                                                                                        | D-14 行為類    | 做 Table 鍵盤拖曳前                |
 | O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                    | D-14 行為類    | 做 Table resize 把手前             |
 | O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                   | D-14 行為類    | 做 RangeCalendar 前                |
@@ -520,13 +548,12 @@
 | O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                           | D-21           | 做 WP-58 前                        |
 | O-43 | MznTagGroup 內 `<button mznOverflowCounterTag>` 外面那一層 `<span>` 由誰產生                                                                                    | D-25           | 做 WP-40 前，與 WP-41 的原型一起看 |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                        | D-10           | 做 WP-56 前                        |
-| O-46 | MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft` 在 Angular 已經生效，React 忽略；D-12 收窄型別的範圍沒有列 DateTimePicker，哪一邊改                 | D-12           | 做 WP-72 時提出（不擋該包）        |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
 ### O-21 起各題的選項與後果
 
-O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-05 與 O-46 在 2026-12-30 回答，移到 D-45 與 D-47；O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -628,12 +655,6 @@ O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30
 - (B) 任何一個 header／footer input 有值。
 - (C) `showModalHeader`／`showModalFooter` 為真且沒有投影內容。
 - 三者在「設了 `showModalHeader` 又投影自訂 header」時結果不同；(C) 等於投影優先，與 D-10 的「input 優先」相反。
-
-**O-46 MznDateTimePicker 的 `forceShowClearable`、`hoverValueLeft`**（`date-time-picker.component.ts:824、869` 會讀取這兩個 input；這一項沒有 diff）
-
-- (A) React 與 Vue 的 DateTimePicker 也收窄型別，Angular 移除這兩個 input：三套一致，屬破壞性，Angular 失去現有功能。
-- (B) React 與 Vue 改成真的生效：與 D-12「沒選」的方向相同，要重開 D-12。
-- (C) 維持現狀，列入 `beyond-the-report.md` 的另表：Angular 多出 React 沒有作用的功能，報告看不到。
 
 ---
 
