@@ -4,6 +4,7 @@ import { badgeClasses } from '@mezzanine-ui/core/badge';
 import { emptyClasses } from '@mezzanine-ui/core/empty';
 import { notificationClasses as classes } from '@mezzanine-ui/core/notification-center';
 import { initializePortals, resetPortals } from '../portal/portal-registry';
+import MznNotificationCenterContainer from './notification-center-container';
 import MznNotificationCenterDrawer from './notification-center-drawer.vue';
 import MznNotificationCenter from './notification-center.vue';
 import type { NotificationCenterDrawerProps } from './notification-center-drawer.types';
@@ -410,5 +411,35 @@ describe('<MznNotificationCenterDrawer />', () => {
     await nextTick();
 
     expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('should not submit a surrounding form from its buttons, unless their props say so', () => {
+    const types = (props: NotificationData) =>
+      render({ onCancel: () => {}, onConfirm: () => {}, ...props })
+        .findAll('button')
+        .map((button) => button.attributes('type'));
+
+    expect(types({ type: 'notification' })).toEqual(['button', 'button']);
+    expect(types({ type: 'drawer' })).toEqual(['button']);
+    expect(types({ confirmButtonProps: { type: 'submit' } as never })).toEqual([
+      'button',
+      'submit',
+    ]);
+  });
+
+  it('should not submit a surrounding form from the view-all button', () => {
+    const wrapper = mount(MznNotificationCenterContainer, {
+      props: {
+        destroy: () => {},
+        items: ['A', 'B'].map((title) =>
+          h(MznNotificationCenter, { maxVisibleNotifications: 1, title }),
+        ),
+      },
+    });
+    const button = wrapper
+      .findAll('button')
+      .find((element) => element.text() === '查看更多');
+
+    expect(button?.attributes('type')).toBe('button');
   });
 });

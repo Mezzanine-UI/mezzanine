@@ -49,6 +49,7 @@ export default defineComponent({
                 onViewAll?.();
               },
               size: 'main',
+              type: 'button',
               variant: 'base-secondary',
             },
             () => first?.viewAllButtonText ?? '查看更多',
