@@ -9,6 +9,7 @@ import { ChevronUpIcon } from '@mezzanine-ui/icons';
 import MznButton from '../button/button.vue';
 import MznIcon from '../icon/icon.vue';
 import MznToggle from '../toggle/toggle.vue';
+import MznCollapse from './collapse.vue';
 import MznFade from './fade.vue';
 import MznRotate from './rotate.vue';
 import MznScale from './scale.vue';
@@ -20,7 +21,7 @@ export default {
   // Vue has no base Transition component to document: the first concrete
   // transition stands in, and the rest are listed beside it.
   component: MznFade,
-  subcomponents: { MznRotate, MznScale, MznSlide, MznTranslate },
+  subcomponents: { MznCollapse, MznRotate, MznScale, MznSlide, MznTranslate },
   title: 'Motion/Transition',
 } as Meta;
 
@@ -133,6 +134,36 @@ export const ScaleStory: StoryObj<
     transformOrigin: 'initial',
   },
   argTypes: defaultArgTypes,
+};
+
+export const CollapseStory: StoryObj<{ collapsedHeight: number | string }> = {
+  name: 'Collapse',
+  render: (args) => ({
+    components: { MznCollapse, MznToggle },
+    setup: () => ({ args, checked: ref(false) }),
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        ${toggle}
+        <MznCollapse :in="checked" :collapsed-height="args.collapsedHeight">
+          <div style="padding: 16px; background: var(--mzn-color-background-brand); color: white">
+            <p>This content can be collapsed and expanded.</p>
+            <p>It measures its height automatically and animates smoothly.</p>
+            <p>The duration is auto-calculated based on content height.</p>
+          </div>
+        </MznCollapse>
+      </div>
+    `,
+  }),
+  args: {
+    collapsedHeight: 0,
+  },
+  argTypes: {
+    collapsedHeight: {
+      control: { type: 'text' as const },
+      description:
+        'The height of the container while collapsed. Set to a non-zero value (e.g. "48px") to keep partial content visible.',
+    },
+  },
 };
 
 const translateFrom: TranslateFrom[] = ['top', 'bottom', 'left', 'right'];
