@@ -11,8 +11,8 @@ test('the allowlist holds exactly the host-is-root components', () => {
   for (const component of ['Button', 'Typography', 'Cropper']) {
     assert.ok(isHostPolymorphicRoot(component), component);
   }
-  // FloatingButton gets a real `component` input instead. CropperElement's
-  // host is the wrapper around the polymorphic node, not that node.
+  // FloatingButton gets a real `component` input instead. CropperElement
+  // always draws on a `<canvas>`, so React has no such prop there.
   for (const component of ['FloatingButton', 'CropperElement', 'Modal']) {
     assert.ok(!isHostPolymorphicRoot(component), component);
   }
@@ -25,17 +25,19 @@ test('Angular: allowlisted components do not report `component`', () => {
 });
 
 test('Angular: the rule hides nothing but `component`', () => {
-  // Typography has no other API diff, so it must come out clean. Button and
-  // Cropper keep theirs.
+  // Typography has no other API diff, so it must come out clean. Button keeps
+  // its own.
   assert.deepEqual(names('Typography', 'ng'), []);
   assert.ok(names('Button', 'ng').includes('input.tooltipText'));
-  assert.ok(names('Cropper', 'ng').includes('input.aspectRatio'));
 });
 
 test('Angular: components off the allowlist still report `component`', () => {
-  for (const component of ['FloatingButton', 'CropperElement']) {
-    assert.ok(names(component, 'ng').includes('input.component'), component);
-  }
+  assert.ok(names('FloatingButton', 'ng').includes('input.component'));
+});
+
+test('CropperElement has no `component` on any side', () => {
+  assert.ok(!names('CropperElement', 'ng').includes('input.component'));
+  assert.ok(!names('CropperElement', 'vue').includes('input.component'));
 });
 
 test('Vue: `component` is still compared', async () => {
@@ -45,7 +47,6 @@ test('Vue: `component` is still compared', async () => {
     'Button',
     'Typography',
     'Cropper',
-    'CropperElement',
     'FloatingButton',
   ]) {
     const reactFile = locateReactFile(component);
