@@ -422,12 +422,14 @@ const triggerClasses = computed((): string =>
 
 const inputProps = computed(
   (): SelectTriggerInputProps => ({
+    'aria-expanded': open.value,
     onKeydown: (event: KeyboardEvent) => {
       if (!open.value && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault();
         handleOpen();
       }
     },
+    role: 'combobox',
     title: shouldCollapse.value ? displayString.value : undefined,
   }),
 );
