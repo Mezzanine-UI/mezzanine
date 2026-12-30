@@ -78,11 +78,8 @@ const defaultArgTypes = {
       [in]="checked"
       [duration]="{ enter: enterDuration, exit: exitDuration }"
       [easing]="{ enter: enterEasing, exit: exitEasing }"
-    >
-      <div
-        style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
-      ></div>
-    </div>
+      style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
+    ></div>
   `,
 })
 class FadeStoryComponent implements OnChanges {
@@ -120,11 +117,8 @@ class FadeStoryComponent implements OnChanges {
       [easing]="{ enter: enterEasing, exit: exitEasing }"
       [transformOrigin]="transformOrigin"
       [keepMount]="true"
-    >
-      <div
-        style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
-      ></div>
-    </div>
+      style="width: 200px; height: 200px; background: var(--mzn-color-background-brand);"
+    ></div>
   `,
 })
 class ScaleStoryComponent implements OnChanges {
@@ -336,6 +330,14 @@ export default {
       table: {
         type: { summary: 'boolean' },
         defaultValue: { summary: 'false' },
+      },
+      control: false,
+    },
+    lazyMount: {
+      description: 'Whether to mount the child at the first time entering.',
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'true' },
       },
       control: false,
     },

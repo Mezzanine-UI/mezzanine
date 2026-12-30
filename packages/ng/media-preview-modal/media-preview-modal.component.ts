@@ -20,7 +20,6 @@ import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznScale, MznFade } from '@mezzanine-ui/ng/transition';
 import { EscapeKeyService } from '@mezzanine-ui/ng/services';
 import { TopStackService } from '@mezzanine-ui/ng/services';
-import { ScrollLockService } from '@mezzanine-ui/ng/services';
 
 /** A single media item: image URL string or a TemplateRef for custom content. */
 export type MediaPreviewItem = string | TemplateRef<unknown>;
@@ -90,109 +89,114 @@ export type MediaPreviewItem = string | TemplateRef<unknown>;
     '[attr.disableScrollLock]': 'null',
   },
   template: `
-    <div
-      mznBackdrop
-      [open]="open()"
-      [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
-      [disablePortal]="disablePortal()"
-      [disableScrollLock]="disableScrollLock()"
-      (backdropClick)="backdropClick.emit()"
-      (closed)="onBackdropClose()"
-    >
-      <div mznScale [in]="open()" class="mzn-modal__content-wrapper">
-        <div [class]="dialogClasses()" role="dialog">
-          <div class="mzn-modal__media-preview-content">
-            <div class="mzn-modal__media-preview-media-container">
-              @for (idx of displayedIndices(); track idx) {
-                @let item = mediaItems()[idx];
-                @if (isStringItem(item)) {
-                  <img
-                    mznFade
-                    [in]="idx === activeIndex()"
-                    [duration]="fadeDuration"
-                    [easing]="fadeEasing"
-                    class="mzn-modal__media-preview-image"
-                    [src]="item"
-                    [alt]="'Media ' + (idx + 1)"
-                  />
-                } @else if (isTemplateItem(item)) {
-                  <div
-                    mznFade
-                    [in]="idx === activeIndex()"
-                    [duration]="fadeDuration"
-                    [easing]="fadeEasing"
-                    class="mzn-modal__media-preview-image"
-                  >
-                    <ng-container [ngTemplateOutlet]="item"></ng-container>
-                  </div>
+    @if (mounted()) {
+      <div
+        mznBackdrop
+        [open]="open()"
+        [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
+        [disablePortal]="disablePortal()"
+        [disableScrollLock]="disableScrollLock()"
+        (backdropClick)="backdropClick.emit()"
+        (close)="onBackdropClose()"
+      >
+        <div
+          mznScale
+          [in]="open()"
+          class="mzn-modal__content-wrapper"
+          (entered)="exited.set(false)"
+          (exited)="exited.set(true)"
+        >
+          <div [class]="dialogClasses()" role="dialog">
+            <div class="mzn-modal__media-preview-content">
+              <div class="mzn-modal__media-preview-media-container">
+                @for (idx of displayedIndices(); track idx) {
+                  @let item = mediaItems()[idx];
+                  @if (isStringItem(item)) {
+                    <img
+                      mznFade
+                      [in]="idx === activeIndex()"
+                      [duration]="fadeDuration"
+                      [easing]="fadeEasing"
+                      class="mzn-modal__media-preview-image"
+                      [src]="item"
+                      [alt]="'Media ' + (idx + 1)"
+                    />
+                  } @else if (isTemplateItem(item)) {
+                    <div
+                      mznFade
+                      [in]="idx === activeIndex()"
+                      [duration]="fadeDuration"
+                      [easing]="fadeEasing"
+                      class="mzn-modal__media-preview-image"
+                    >
+                      <ng-container [ngTemplateOutlet]="item"></ng-container>
+                    </div>
+                  }
                 }
-              }
+              </div>
             </div>
           </div>
+          <button
+            mznClearActions
+            class="mzn-modal__media-preview-close-button"
+            type="embedded"
+            variant="contrast"
+            ariaLabel="Close"
+            (clicked)="emitClose()"
+          ></button>
+
+          @if (hasMultipleItems()) {
+            <button
+              type="button"
+              class="mzn-modal__media-preview-nav-button mzn-modal__media-preview-nav-button--prev"
+              [attr.aria-disabled]="isPrevDisabled()"
+              aria-label="Previous media"
+              [disabled]="isPrevDisabled()"
+              (click)="onPrev()"
+            >
+              <i
+                mznIcon
+                [icon]="chevronLeftIcon"
+                [size]="16"
+                color="fixed-light"
+              ></i>
+            </button>
+
+            <button
+              type="button"
+              class="mzn-modal__media-preview-nav-button mzn-modal__media-preview-nav-button--next"
+              [attr.aria-disabled]="isNextDisabled()"
+              aria-label="Next media"
+              [disabled]="isNextDisabled()"
+              (click)="onNext()"
+            >
+              <i
+                mznIcon
+                [icon]="chevronRightIcon"
+                [size]="16"
+                color="fixed-light"
+              ></i>
+            </button>
+          }
+
+          @if (showPaginationIndicator() && hasMultipleItems()) {
+            <div
+              class="mzn-modal__media-preview-pagination-indicator"
+              [attr.aria-label]="
+                'Page ' + (resolvedIndex() + 1) + ' of ' + mediaItems().length
+              "
+            >
+              {{ resolvedIndex() + 1 }}/{{ mediaItems().length }}
+            </div>
+          }
         </div>
       </div>
-      @if (open()) {
-        <button
-          mznClearActions
-          class="mzn-modal__media-preview-close-button"
-          type="embedded"
-          variant="contrast"
-          ariaLabel="Close"
-          (clicked)="emitClose()"
-        ></button>
-
-        @if (hasMultipleItems()) {
-          <button
-            type="button"
-            class="mzn-modal__media-preview-nav-button mzn-modal__media-preview-nav-button--prev"
-            [attr.aria-disabled]="isPrevDisabled()"
-            aria-label="Previous media"
-            [disabled]="isPrevDisabled()"
-            (click)="onPrev()"
-          >
-            <i
-              mznIcon
-              [icon]="chevronLeftIcon"
-              [size]="16"
-              color="fixed-light"
-            ></i>
-          </button>
-
-          <button
-            type="button"
-            class="mzn-modal__media-preview-nav-button mzn-modal__media-preview-nav-button--next"
-            [attr.aria-disabled]="isNextDisabled()"
-            aria-label="Next media"
-            [disabled]="isNextDisabled()"
-            (click)="onNext()"
-          >
-            <i
-              mznIcon
-              [icon]="chevronRightIcon"
-              [size]="16"
-              color="fixed-light"
-            ></i>
-          </button>
-        }
-
-        @if (showPaginationIndicator() && hasMultipleItems()) {
-          <div
-            class="mzn-modal__media-preview-pagination-indicator"
-            [attr.aria-label]="
-              'Page ' + (resolvedIndex() + 1) + ' of ' + mediaItems().length
-            "
-          >
-            {{ resolvedIndex() + 1 }}/{{ mediaItems().length }}
-          </div>
-        }
-      }
-    </div>
+    }
   `,
 })
 export class MznMediaPreviewModal {
   private readonly escapeKey = inject(EscapeKeyService);
   private readonly topStack = inject(TopStackService);
-  private readonly scrollLock = inject(ScrollLockService);
 
   protected readonly chevronLeftIcon = ChevronLeftIcon;
   protected readonly chevronRightIcon = ChevronRightIcon;
@@ -287,6 +291,14 @@ export class MznMediaPreviewModal {
 
   // ─── Internal state ─────────────────────────────────────────────
 
+  /** Whether the exit transition has finished, or it never opened. */
+  protected readonly exited = signal(true);
+
+  /** The overlay leaves nothing behind once closed, as in React. */
+  protected readonly mounted = computed(
+    (): boolean => this.open() || !this.exited(),
+  );
+
   private readonly _internalIndex = signal(0);
   private readonly _displayedIndices = signal<number[]>([]);
   /** Currently visible image index (template consumes via `activeIndex()`). */
@@ -332,8 +344,6 @@ export class MznMediaPreviewModal {
       const isOpen = this.open();
 
       if (isOpen) {
-        this.scrollLock.lock();
-
         const entry = this.topStack.register();
 
         const escapeCleanup = this.escapeKey.listen(() => {
@@ -345,7 +355,6 @@ export class MznMediaPreviewModal {
         onCleanup(() => {
           escapeCleanup();
           entry.unregister();
-          this.scrollLock.unlock();
         });
       }
     });

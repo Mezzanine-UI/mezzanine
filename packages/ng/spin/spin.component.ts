@@ -73,14 +73,14 @@ export interface SpinBackdropProps {
       <div
         mznBackdrop
         [open]="loading()"
-        [class]="backdropProps().class"
+        [className]="backdropProps().class"
         [disableCloseOnBackdropClick]="
           backdropProps().disableCloseOnBackdropClick ?? true
         "
         [disablePortal]="true"
         [disableScrollLock]="backdropProps().disableScrollLock ?? true"
         [variant]="backdropProps().variant ?? 'light'"
-        style="pointer-events: none;"
+        [style]="backdropStyle"
       >
         @if (loading()) {
           <div [class]="spinClasses()">
@@ -131,6 +131,8 @@ export class MznSpin implements AfterContentInit {
    * light variant is used — matching React's nested Spin behaviour.
    */
   readonly backdropProps = input<SpinBackdropProps>({});
+
+  protected readonly backdropStyle = { 'pointer-events': 'none' };
 
   /**
    * 自訂弧線動畫色彩。

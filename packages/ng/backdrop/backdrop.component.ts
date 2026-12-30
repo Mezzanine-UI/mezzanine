@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -14,6 +13,7 @@ import {
   backdropClasses as classes,
   BackdropVariant,
 } from '@mezzanine-ui/core/backdrop';
+import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import clsx from 'clsx';
 import { MznPortal } from '@mezzanine-ui/ng/portal';
 import { MznFade } from '@mezzanine-ui/ng/transition';
@@ -24,13 +24,16 @@ import { ScrollLockService } from '@mezzanine-ui/ng/services';
  *
  * 支援深色/淺色變體，自動鎖定 body 捲軸，並透過 Portal 渲染至全域容器。
  * 點擊遮罩區域時觸發 `backdropClick` 事件，可選擇禁用關閉行為。
+ * 關閉時只有遮罩層會卸載，投影的內容仍留在 DOM；需要卸載內容時請自行加上 `@if`。
  *
  * @example
  * ```html
  * import { MznBackdrop } from '@mezzanine-ui/ng/backdrop';
  *
- * <div mznBackdrop [open]="isOpen" (closed)="onClose()">
- *   <div>Modal content</div>
+ * <div mznBackdrop [open]="isOpen" (close)="onClose()">
+ *   @if (isOpen) {
+ *     <div>Modal content</div>
+ *   }
  * </div>
  * ```
  *
@@ -43,6 +46,7 @@ import { ScrollLockService } from '@mezzanine-ui/ng/services';
     // root owns the box. It holds that root when `disablePortal` is set, so it
     // cannot be `display: none`.
     '[style.display]': "'contents'",
+    '[attr.className]': 'null',
     '[attr.container]': 'null',
     '[attr.open]': 'null',
     '[attr.variant]': 'null',
@@ -59,46 +63,55 @@ import { ScrollLockService } from '@mezzanine-ui/ng/services';
       [container]="resolvedContainer()"
       [disablePortal]="disablePortal()"
     >
-      <!--
-        Unmount once closed and the exit transition has finished, rather than
-        leaving the whole overlay in the DOM behind aria-hidden. Mirrors React
-        useModalContainer's early return of null when closed and exited, so a closed
-        Modal/Drawer leaves nothing behind for assistive tech or hit-testing.
-      -->
-      @if (open() || !exited()) {
-        <div
-          [class]="hostClasses()"
-          role="presentation"
-          [attr.aria-hidden]="!open()"
-        >
-          <div [class]="mainClass">
+      <div
+        [class]="hostClasses()"
+        [style]="style()"
+        role="presentation"
+        [attr.aria-hidden]="!open()"
+      >
+        <div [class]="mainClass">
+          @if (open() || !exited()) {
             <div
               mznFade
               [in]="open()"
               [class]="backdropClasses()"
+              [duration]="fadeDuration"
+              [easing]="fadeEasing"
               aria-hidden="true"
-              (onEntered)="exited.set(false)"
-              (onExited)="exited.set(true)"
+              (exited)="exited.set(true)"
+              (enter)="exited.set(false)"
               (click)="onBackdropClick()"
             ></div>
-            <div [class]="contentClass">
-              <ng-content />
-            </div>
+          }
+          <div [class]="contentClass">
+            <ng-content />
           </div>
         </div>
-      }
+      </div>
     </div>
   `,
 })
 export class MznBackdrop {
-  /**
-   * `true` 直到首次開啟，以及每次退場動畫結束後。與 `open()` 一起決定要不要
-   * 掛載內容，對齊 React `useModalContainer` 的 `exited` state。
-   */
+  /** Whether the overlay's fade-out has finished, or it never opened. */
   protected readonly exited = signal(true);
 
+  /** Same timing as React's `<Backdrop>`. */
+  protected readonly fadeDuration = {
+    enter: MOTION_DURATION.fast,
+    exit: MOTION_DURATION.fast,
+  };
+
+  protected readonly fadeEasing = {
+    enter: MOTION_EASING.standard,
+    exit: MOTION_EASING.standard,
+  };
+
   private readonly scrollLock = inject(ScrollLockService);
-  private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Class of the `.mzn-backdrop` root. A class on the host does not reach it.
+   */
+  readonly className = input<string>();
 
   /**
    * 是否開啟遮罩。
@@ -141,6 +154,12 @@ export class MznBackdrop {
     null,
   );
 
+  /**
+   * Inline style of the `.mzn-backdrop` root. A style on the host does not
+   * reach it.
+   */
+  readonly style = input<string | Record<string, string | number>>();
+
   /** 遮罩被點擊時觸發。 */
   readonly backdropClick = output<void>();
 
@@ -157,9 +176,14 @@ export class MznBackdrop {
   readonly closed = output<void>();
 
   protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, classes.hostAbsolute, {
-      [classes.hostOpen]: this.open(),
-    }),
+    clsx(
+      classes.host,
+      classes.hostAbsolute,
+      {
+        [classes.hostOpen]: this.open(),
+      },
+      this.className(),
+    ),
   );
 
   protected readonly backdropClasses = computed((): string =>
@@ -185,19 +209,11 @@ export class MznBackdrop {
   protected readonly contentClass = classes.content;
 
   constructor() {
-    effect(() => {
-      const isOpen = this.open();
-      const disableScroll = this.disableScrollLock();
+    effect((onCleanup) => {
+      if (!this.open() || this.disableScrollLock()) return;
 
-      if (isOpen && !disableScroll) {
-        this.scrollLock.lock();
-      } else {
-        this.scrollLock.unlock();
-      }
-    });
-
-    this.destroyRef.onDestroy(() => {
-      this.scrollLock.unlock();
+      this.scrollLock.lock();
+      onCleanup(() => this.scrollLock.unlock());
     });
   }
 

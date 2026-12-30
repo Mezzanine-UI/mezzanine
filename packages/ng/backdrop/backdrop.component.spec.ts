@@ -73,12 +73,41 @@ describe('MznBackdrop', () => {
     );
   });
 
-  it('should not render anything while closed', () => {
+  it('should only leave out the overlay while closed', () => {
     const { getHostElement } = createFixture({ open: false });
+    const root = getHostElement();
 
-    // Matches React's useModalContainer, which returns null while closed and
-    // exited rather than leaving the overlay mounted behind aria-hidden.
-    expect(getHostElement()).toBeNull();
+    expect(root.getAttribute('aria-hidden')).toBe('true');
+    expect(root.classList.contains('mzn-backdrop--open')).toBe(false);
+    expect(root.querySelector('.mzn-backdrop__backdrop')).toBeNull();
+    expect(
+      root.querySelector('.mzn-backdrop__content .backdrop-content'),
+    ).not.toBeNull();
+  });
+
+  it('should unmount the overlay once it has faded out', () => {
+    jest.useFakeTimers();
+
+    const { fixture, host, getHostElement } = createFixture({ open: true });
+    const getOverlay = (): Element | null =>
+      getHostElement().querySelector('.mzn-backdrop__backdrop');
+    const settle = (ms: number): void => {
+      jest.advanceTimersByTime(ms);
+      fixture.detectChanges();
+    };
+
+    settle(1000);
+    host.open = false;
+    fixture.changeDetectorRef.markForCheck();
+    settle(50);
+
+    expect(getOverlay()).not.toBeNull();
+
+    settle(1000);
+
+    expect(getOverlay()).toBeNull();
+
+    jest.useRealTimers();
   });
 
   it('should render backdrop overlay when open', () => {
@@ -150,5 +179,49 @@ describe('MznBackdrop', () => {
     expect(host.onBackdropClick).toHaveBeenCalledTimes(1);
     expect(host.onClose).not.toHaveBeenCalled();
     expect(host.onClosed).not.toHaveBeenCalled();
+  });
+
+  it('should put className and style on the root, not on the host', () => {
+    @Component({
+      imports: [MznBackdrop],
+      template: `
+        <div
+          mznBackdrop
+          className="custom"
+          [disablePortal]="true"
+          [style]="{ 'pointer-events': 'none' }"
+        ></div>
+      `,
+    })
+    class StyledHostComponent {}
+
+    const fixture = TestBed.createComponent(StyledHostComponent);
+
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement.querySelector('[mznBackdrop]');
+    const root = host.querySelector('.mzn-backdrop');
+
+    expect(root.classList.contains('custom')).toBe(true);
+    expect(root.style.pointerEvents).toBe('none');
+    expect(host.classList.contains('custom')).toBe(false);
+    expect(host.style.pointerEvents).toBe('');
+    expect(host.style.display).toBe('contents');
+  });
+
+  it('should keep the page locked while another backdrop is still open', () => {
+    const first = createFixture({ disableScrollLock: false, open: true });
+    const second = createFixture({ disableScrollLock: false, open: true });
+
+    second.host.open = false;
+    second.fixture.changeDetectorRef.markForCheck();
+    second.fixture.detectChanges();
+    second.fixture.destroy();
+
+    expect(document.body.style.overflow).toBe('hidden');
+
+    first.fixture.destroy();
+
+    expect(document.body.style.overflow).toBe('');
   });
 });

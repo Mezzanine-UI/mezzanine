@@ -161,7 +161,7 @@ let dropdownListboxSeq = 0;
           mznTranslate
           [in]="open()"
           [from]="translateFrom()"
-          (onExited)="onTranslateExited()"
+          (exited)="onTranslateExited()"
         >
           <div
             mznDropdownItem
@@ -233,7 +233,7 @@ let dropdownListboxSeq = 0;
             mznTranslate
             [in]="open()"
             [from]="translateFrom()"
-            (onExited)="onTranslateExited()"
+            (exited)="onTranslateExited()"
           >
             <div
               mznDropdownItem

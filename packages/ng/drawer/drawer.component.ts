@@ -23,6 +23,7 @@ import {
 } from '@mezzanine-ui/core/drawer';
 import { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import { DotHorizontalIcon, IconDefinition } from '@mezzanine-ui/icons';
+import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import clsx from 'clsx';
 import { MznBackdrop } from '@mezzanine-ui/ng/backdrop';
 import { MznButton } from '@mezzanine-ui/ng/button';
@@ -131,199 +132,227 @@ import {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      mznBackdrop
-      [container]="container() ?? null"
-      [open]="open()"
-      [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
-      [disablePortal]="disablePortal()"
-      (closed)="emitClose()"
-      (backdropClick)="backdropClick.emit()"
-    >
+    @if (mounted()) {
       <div
-        #panel
-        mznSlide
-        [in]="open()"
-        from="right"
-        [class]="hostClasses()"
-        role="dialog"
-        [attr.aria-modal]="open() ? 'true' : null"
-        tabindex="-1"
+        mznBackdrop
+        [className]="overlayClass"
+        [container]="container() ?? null"
+        [open]="open()"
+        [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
+        [disablePortal]="disablePortal()"
+        (close)="emitClose()"
+        (backdropClick)="backdropClick.emit()"
       >
-        @if (isHeaderDisplay()) {
-          <div [class]="headerClass">
-            {{ headerTitle() }}
-            <button mznClearActions (clicked)="emitClose()"></button>
-          </div>
-        }
+        <div
+          #panel
+          mznSlide
+          [in]="open()"
+          from="right"
+          [duration]="slideDuration"
+          [easing]="slideEasing"
+          [class]="hostClasses()"
+          role="dialog"
+          [attr.aria-modal]="open() ? 'true' : null"
+          tabindex="-1"
+          (entered)="exited.set(false)"
+          (exited)="exited.set(true)"
+        >
+          @if (isHeaderDisplay()) {
+            <div [class]="headerClass">
+              {{ headerTitle() }}
+              <button mznClearActions (clicked)="emitClose()"></button>
+            </div>
+          }
 
-        @if (shouldRenderFilterArea()) {
-          <div [class]="filterAreaClass()">
-            @if (hasFilterRadios()) {
-              <div
-                mznRadioGroup
-                size="minor"
-                type="segment"
-                [ngModel]="resolvedFilterValue()"
-                (valueChange)="filterAreaRadioChange.emit($event)"
-              >
-                @if (filterAreaAllRadioLabel()) {
-                  <div mznRadio type="segment" value="all">{{
-                    filterAreaAllRadioLabel()
-                  }}</div>
-                }
-                @if (filterAreaReadRadioLabel()) {
-                  <div mznRadio type="segment" value="read">{{
-                    filterAreaReadRadioLabel()
-                  }}</div>
-                }
-                @if (
-                  filterAreaShowUnreadButton() && filterAreaUnreadRadioLabel()
-                ) {
-                  <div mznRadio type="segment" value="unread">{{
-                    filterAreaUnreadRadioLabel()
-                  }}</div>
-                }
-              </div>
-            }
-            @if (hasFilterButton()) {
-              @if ((filterAreaOptions()?.length ?? 0) > 0) {
+          @if (shouldRenderFilterArea()) {
+            <div [class]="filterAreaClass()">
+              @if (hasFilterRadios()) {
                 <div
-                  mznDropdown
-                  [anchor]="filterDropdownAnchor"
-                  [open]="filterDropdownOpen()"
-                  [options]="filterAreaOptions()!"
-                  placement="bottom-end"
-                  zIndex="var(--mzn-z-index-popover)"
-                  (select)="onFilterOptionSelected($event)"
-                  (close)="filterDropdownOpen.set(false)"
-                  (visibilityChange)="filterDropdownOpen.set($event)"
+                  mznRadioGroup
+                  size="minor"
+                  type="segment"
+                  [ngModel]="resolvedFilterValue()"
+                  (valueChange)="filterAreaRadioChange.emit($event)"
                 >
+                  @if (filterAreaAllRadioLabel()) {
+                    <div mznRadio type="segment" value="all">{{
+                      filterAreaAllRadioLabel()
+                    }}</div>
+                  }
+                  @if (filterAreaReadRadioLabel()) {
+                    <div mznRadio type="segment" value="read">{{
+                      filterAreaReadRadioLabel()
+                    }}</div>
+                  }
+                  @if (
+                    filterAreaShowUnreadButton() && filterAreaUnreadRadioLabel()
+                  ) {
+                    <div mznRadio type="segment" value="unread">{{
+                      filterAreaUnreadRadioLabel()
+                    }}</div>
+                  }
+                </div>
+              }
+              @if (hasFilterButton()) {
+                @if ((filterAreaOptions()?.length ?? 0) > 0) {
+                  <div
+                    mznDropdown
+                    [anchor]="filterDropdownAnchor"
+                    [open]="filterDropdownOpen()"
+                    [options]="filterAreaOptions()!"
+                    placement="bottom-end"
+                    zIndex="var(--mzn-z-index-popover)"
+                    (select)="onFilterOptionSelected($event)"
+                    (close)="filterDropdownOpen.set(false)"
+                    (visibilityChange)="filterDropdownOpen.set($event)"
+                  >
+                    <button
+                      #filterDropdownAnchor
+                      mznButton
+                      variant="base-ghost"
+                      size="minor"
+                      type="button"
+                      iconType="icon-only"
+                      (click)="filterDropdownOpen.set(!filterDropdownOpen())"
+                    >
+                      <i mznIcon [icon]="dotHorizontalIcon"></i>
+                    </button>
+                  </div>
+                } @else {
                   <button
-                    #filterDropdownAnchor
                     mznButton
                     variant="base-ghost"
                     size="minor"
                     type="button"
-                    iconType="icon-only"
-                    (click)="filterDropdownOpen.set(!filterDropdownOpen())"
+                    [disabled]="filterAreaIsEmpty()"
+                    (click)="filterAreaCustomButtonClick.emit()"
                   >
-                    <i mznIcon [icon]="dotHorizontalIcon"></i>
+                    {{ filterAreaCustomButtonLabel() }}
                   </button>
-                </div>
-              } @else {
-                <button
-                  mznButton
-                  variant="base-ghost"
-                  size="minor"
-                  type="button"
-                  [disabled]="filterAreaIsEmpty()"
-                  (click)="filterAreaCustomButtonClick.emit()"
-                >
-                  {{ filterAreaCustomButtonLabel() }}
-                </button>
-              }
-            }
-          </div>
-        }
-
-        @for (instance of contentInstances(); track instance) {
-          <div [class]="contentClass">
-            <ng-content />
-          </div>
-        }
-
-        @if (isBottomDisplay()) {
-          <div [class]="bottomClass">
-            <div>
-              @if (bottomGhostActionText()) {
-                <button
-                  mznButton
-                  type="button"
-                  [variant]="bottomGhostActionVariant()"
-                  [size]="bottomGhostActionSize()"
-                  [disabled]="bottomGhostActionDisabled()"
-                  [loading]="bottomGhostActionLoading()"
-                  (click)="bottomGhostActionClick.emit()"
-                >
-                  @if (
-                    bottomGhostActionIcon() &&
-                    bottomGhostActionIconType() === 'leading'
-                  ) {
-                    <i mznIcon [icon]="bottomGhostActionIcon()!"></i>
-                  }
-                  {{ bottomGhostActionText() }}
-                  @if (
-                    bottomGhostActionIcon() &&
-                    bottomGhostActionIconType() === 'trailing'
-                  ) {
-                    <i mznIcon [icon]="bottomGhostActionIcon()!"></i>
-                  }
-                </button>
+                }
               }
             </div>
-            <div [class]="bottomActionsClass">
-              @if (bottomSecondaryActionText()) {
-                <button
-                  mznButton
-                  type="button"
-                  [variant]="bottomSecondaryActionVariant()"
-                  [size]="bottomSecondaryActionSize()"
-                  [disabled]="bottomSecondaryActionDisabled()"
-                  [loading]="bottomSecondaryActionLoading()"
-                  (click)="bottomSecondaryActionClick.emit()"
-                >
-                  @if (
-                    bottomSecondaryActionIcon() &&
-                    bottomSecondaryActionIconType() === 'leading'
-                  ) {
-                    <i mznIcon [icon]="bottomSecondaryActionIcon()!"></i>
-                  }
-                  {{ bottomSecondaryActionText() }}
-                  @if (
-                    bottomSecondaryActionIcon() &&
-                    bottomSecondaryActionIconType() === 'trailing'
-                  ) {
-                    <i mznIcon [icon]="bottomSecondaryActionIcon()!"></i>
-                  }
-                </button>
-              }
-              @if (bottomPrimaryActionText()) {
-                <button
-                  mznButton
-                  type="button"
-                  [variant]="bottomPrimaryActionVariant()"
-                  [size]="bottomPrimaryActionSize()"
-                  [disabled]="bottomPrimaryActionDisabled()"
-                  [loading]="bottomPrimaryActionLoading()"
-                  (click)="bottomPrimaryActionClick.emit()"
-                >
-                  @if (
-                    bottomPrimaryActionIcon() &&
-                    bottomPrimaryActionIconType() === 'leading'
-                  ) {
-                    <i mznIcon [icon]="bottomPrimaryActionIcon()!"></i>
-                  }
-                  {{ bottomPrimaryActionText() }}
-                  @if (
-                    bottomPrimaryActionIcon() &&
-                    bottomPrimaryActionIconType() === 'trailing'
-                  ) {
-                    <i mznIcon [icon]="bottomPrimaryActionIcon()!"></i>
-                  }
-                </button>
-              }
+          }
+
+          @for (instance of contentInstances(); track instance) {
+            <div [class]="contentClass">
+              <ng-content />
             </div>
-          </div>
-        }
+          }
+
+          @if (isBottomDisplay()) {
+            <div [class]="bottomClass">
+              <div>
+                @if (bottomGhostActionText()) {
+                  <button
+                    mznButton
+                    type="button"
+                    [variant]="bottomGhostActionVariant()"
+                    [size]="bottomGhostActionSize()"
+                    [disabled]="bottomGhostActionDisabled()"
+                    [loading]="bottomGhostActionLoading()"
+                    (click)="bottomGhostActionClick.emit()"
+                  >
+                    @if (
+                      bottomGhostActionIcon() &&
+                      bottomGhostActionIconType() === 'leading'
+                    ) {
+                      <i mznIcon [icon]="bottomGhostActionIcon()!"></i>
+                    }
+                    {{ bottomGhostActionText() }}
+                    @if (
+                      bottomGhostActionIcon() &&
+                      bottomGhostActionIconType() === 'trailing'
+                    ) {
+                      <i mznIcon [icon]="bottomGhostActionIcon()!"></i>
+                    }
+                  </button>
+                }
+              </div>
+              <div [class]="bottomActionsClass">
+                @if (bottomSecondaryActionText()) {
+                  <button
+                    mznButton
+                    type="button"
+                    [variant]="bottomSecondaryActionVariant()"
+                    [size]="bottomSecondaryActionSize()"
+                    [disabled]="bottomSecondaryActionDisabled()"
+                    [loading]="bottomSecondaryActionLoading()"
+                    (click)="bottomSecondaryActionClick.emit()"
+                  >
+                    @if (
+                      bottomSecondaryActionIcon() &&
+                      bottomSecondaryActionIconType() === 'leading'
+                    ) {
+                      <i mznIcon [icon]="bottomSecondaryActionIcon()!"></i>
+                    }
+                    {{ bottomSecondaryActionText() }}
+                    @if (
+                      bottomSecondaryActionIcon() &&
+                      bottomSecondaryActionIconType() === 'trailing'
+                    ) {
+                      <i mznIcon [icon]="bottomSecondaryActionIcon()!"></i>
+                    }
+                  </button>
+                }
+                @if (bottomPrimaryActionText()) {
+                  <button
+                    mznButton
+                    type="button"
+                    [variant]="bottomPrimaryActionVariant()"
+                    [size]="bottomPrimaryActionSize()"
+                    [disabled]="bottomPrimaryActionDisabled()"
+                    [loading]="bottomPrimaryActionLoading()"
+                    (click)="bottomPrimaryActionClick.emit()"
+                  >
+                    @if (
+                      bottomPrimaryActionIcon() &&
+                      bottomPrimaryActionIconType() === 'leading'
+                    ) {
+                      <i mznIcon [icon]="bottomPrimaryActionIcon()!"></i>
+                    }
+                    {{ bottomPrimaryActionText() }}
+                    @if (
+                      bottomPrimaryActionIcon() &&
+                      bottomPrimaryActionIconType() === 'trailing'
+                    ) {
+                      <i mznIcon [icon]="bottomPrimaryActionIcon()!"></i>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
       </div>
-    </div>
+    }
   `,
 })
 export class MznDrawer {
   private readonly escapeKey = inject(EscapeKeyService);
   private readonly focusTrap = inject(FocusTrapService);
   private readonly topStack = inject(TopStackService);
+
+  /** Whether the exit transition has finished, or it never opened. */
+  protected readonly exited = signal(true);
+
+  /** The overlay leaves nothing behind once closed, as in React. */
+  protected readonly mounted = computed(
+    (): boolean => this.open() || !this.exited(),
+  );
+
+  protected readonly overlayClass = classes.overlay;
+
+  /** Same timing as React's `<Drawer>`. */
+  protected readonly slideDuration = {
+    enter: MOTION_DURATION.moderate,
+    exit: MOTION_DURATION.moderate,
+  };
+
+  protected readonly slideEasing = {
+    enter: MOTION_EASING.entrance,
+    exit: MOTION_EASING.exit,
+  };
 
   /** 焦點陷阱的容器；開啟後才存在，故以 signal viewChild 取得。 */
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');

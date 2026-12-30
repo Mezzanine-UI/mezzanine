@@ -211,9 +211,12 @@ describe('MznAccordion content transition (as React)', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
+    // As in a browser, nothing inside a hidden element has a height.
     jest
       .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
-      .mockReturnValue(400);
+      .mockImplementation(function (this: HTMLElement) {
+        return this.closest('[style*="display: none"]') ? 0 : 400;
+      });
     TestBed.configureTestingModule({ imports: [TestHostComponent] });
   });
 

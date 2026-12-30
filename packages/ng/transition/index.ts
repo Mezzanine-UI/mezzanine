@@ -14,7 +14,7 @@ export {
 
 // Directive/Component wrappers (full lifecycle support, configurable inputs)
 export { MznCollapse } from './collapse.directive';
-export { MznFade } from './fade.directive';
+export { type FadeProps, MznFade } from './fade.directive';
 export { MznRotate } from './rotate.directive';
 export { MznScale } from './scale.directive';
 export { MznSlide, type SlideFrom } from './slide.directive';

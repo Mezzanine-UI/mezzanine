@@ -18,7 +18,10 @@ Angular 動畫元件與 trigger 集合，對應 React 版的 `Collapse`、`Fade`
 
 ## Fade
 
-淡入/淡出動畫。使用 `<mzn-fade [in]="boolean">` 控制進出。
+淡入/淡出動畫。把 `mznFade` 放在要動畫的元素上，用 `[in]` 控制進出。
+
+離場後元素會是 `display: none`，不佔版面；設定 `[keepMount]="true"` 可保留位置。
+Scale、Translate、Slide 也相同。
 
 <ArgTypes of={AnimationsStories.FadeStory} />
 
@@ -31,9 +34,10 @@ Angular 動畫元件與 trigger 集合，對應 React 版的 `Collapse`、`Fade`
 ## Collapse
 
 高度摺疊動畫。使用 `<div mznCollapse [in]="boolean">` 控制展開與收合，
-自動測量內容高度並平滑動畫，動畫直接套用在該元素上。支援 `collapsedHeight` 保持部分內容可見。
+自動測量內容高度並平滑動畫，動畫直接套用在該元素上。支援 `collapsedHeight` 保持部分內容可見；
+若第一次展開前就要看到這部分，請同時設定 `[lazyMount]="false"`。
 
-內容預設會一直保留在 DOM。若要在收合後移除，請以 `@if` 包住，並在 `(onExited)` 時才設為 `false`。
+收合後內容會隱藏，但仍留在 DOM。若要在收合後移除，請以 `@if` 包住，並在 `(exited)` 時才設為 `false`。
 
 <ArgTypes of={AnimationsStories.CollapseStory} />
 

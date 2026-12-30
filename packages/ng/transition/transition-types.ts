@@ -37,17 +37,11 @@ export type TransitionDelay =
   | number
   | { readonly [mode in TransitionMode]?: number };
 
-/**
- * Callback fired during enter transitions.
- * In Angular, wired via `(@trigger.start)` / `(@trigger.done)` events.
- */
+/** Callback of an enter transition; `isAppearing` marks the first mount. */
 export type TransitionEnterHandler = (
   element: HTMLElement,
   isAppearing: boolean,
 ) => void;
 
-/**
- * Callback fired during exit transitions.
- * In Angular, wired via `(@trigger.start)` / `(@trigger.done)` events.
- */
+/** Callback of an exit transition. */
 export type TransitionExitHandler = (element: HTMLElement) => void;
