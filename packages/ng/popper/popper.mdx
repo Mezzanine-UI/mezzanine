@@ -11,6 +11,17 @@ import * as PopperStories from './popper.stories';
 支援自動翻轉（`flip`）、偏移（`offset`）、箭頭（`arrow`），
 以及 anchor 隱藏時自動隱藏。
 
+關閉時 host 不在 document 裡，開啟時放回原位；投影內容保留，狀態不會重置。
+因此不要把 popper 寫成 `@for` 每一項的第一個節點，否則在它前面插入項目時 Angular 會拋 `NotFoundError`。
+把觸發元素寫在 popper 前面即可：
+
+```html
+@for (item of items(); track item.id) {
+<button #anchor mznButton>{{ item.name }}</button>
+<div mznPopper [anchor]="anchor" [open]="openId() === item.id">…</div>
+}
+```
+
 [Source Code](https://github.com/Mezzanine-UI/mezzanine/blob/main/packages/ng/popper/popper.component.ts)
 
 <ArgTypes of={PopperStories.Basic} />
