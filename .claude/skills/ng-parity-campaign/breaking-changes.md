@@ -425,13 +425,14 @@ D-12 的注意事項：若實作時發現某個 prop 在 Angular 已經真的生
 
 ### 9g. Radio 的 `name`、picker 的 `onHover`／`onLeave`（D-45、D-46）
 
-| 元件                                                     | 現在（Before）                                      | 之後（After）                                           | 使用端要做什麼                                                             |
-| -------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Radio（React、Vue）                                      | 沒有 `name` prop。                                  | 新增 `name`，優先於 `inputProps.name` 與群組的 `name`。 | 無。                                                                       |
-| MznRadio（Angular）                                      | 在群組內，自己的 `name` 不生效。                    | 自己的 `name` 優先。                                    | 群組內的 Radio 若設了和群組不同的 `name`，瀏覽器會把它當成另一組；刪掉它。 |
-| DatePicker、DateTimePicker、DateTimeRangePicker（React） | `onHover`、`onLeave` 不會被呼叫，console 出現警告。 | 滑鼠移到日期、離開日曆時呼叫。                          | 無。                                                                       |
-| MznDateTimeRangePicker（Angular）                        | 沒有 `hover`、`leave`。                             | 新增這兩個 output。                                     | 無。                                                                       |
-| DatePicker、DateRangePicker、DateTimePicker（Vue）       | 一開始就有 `value` 時，日曆開在今天的月份。         | 開在值的月份，和 React 相同。                           | 無。                                                                       |
+| 元件                                                            | 現在（Before）                                                                              | 之後（After）                                           | 使用端要做什麼                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Radio（React、Vue）                                             | 沒有 `name` prop。                                                                          | 新增 `name`，優先於 `inputProps.name` 與群組的 `name`。 | 無。                                                                       |
+| MznRadio（Angular）                                             | 在群組內，自己的 `name` 不生效。                                                            | 自己的 `name` 優先。                                    | 群組內的 Radio 若設了和群組不同的 `name`，瀏覽器會把它當成另一組；刪掉它。 |
+| DatePicker、DateTimePicker、DateTimeRangePicker（React）        | `onHover`、`onLeave` 不會被呼叫，console 出現警告。                                         | 滑鼠移到日期、離開日曆時呼叫。                          | 無。                                                                       |
+| MznDateTimeRangePicker（Angular）                               | 沒有 `hover`、`leave`。                                                                     | 新增這兩個 output。                                     | 無。                                                                       |
+| DatePicker、DateRangePicker、DateTimePicker（Vue）              | 一開始就有 `value` 時，日曆開在今天的月份。                                                 | 開在值的月份，和 React 相同。                           | 無。                                                                       |
+| Message、AlertBanner、NotificationCenter、CropperModal（React） | 第一則還沒掛載時連續呼叫，只留最後一則；`remove` 無效；`destroy()` 後立刻呼叫的那則不出現。 | 每一則都依呼叫順序出現，`maxCount` 照常排隊。           | 無。                                                                       |
 
 ---
 

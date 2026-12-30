@@ -65,6 +65,15 @@ Vue-port-specific traps (P1–P19) live in
 - **Fix:** mock the constants with distinct values, and always run the new test against the
   old source once.
 
+### F32 — An imperative call that lands before React has mounted
+
+- **Symptom:** of two `NotificationCenter.add()` calls in one click handler, only the second
+  shows. A test with one call per `act` passes.
+- **Cause:** `root.render()` only schedules the mount, so a controller ref is still `null` (or,
+  after `render(null)`, still the old one) when the next call reads it.
+- **Fix:** keep the calls until the controller attaches and hand them over in its ref callback.
+  Test several calls inside **one** `act`, and reproduce in a browser with a real click.
+
 ---
 
 ## Input / Picker
