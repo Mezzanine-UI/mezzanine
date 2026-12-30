@@ -75,13 +75,10 @@ const props = withDefaults(defineProps<AutoCompleteProps>(), {
   dropdownZIndex: undefined,
   emptyText: '沒有符合的項目',
   error: undefined,
-  forceShowClearable: undefined,
   globalPortal: true,
-  hideSuffixWhenClearable: undefined,
   id: undefined,
   inputPosition: 'outside',
   inputProps: undefined,
-  isForceClearable: undefined,
   loading: false,
   loadingPosition: 'bottom',
   loadingText: '載入中...',
@@ -96,16 +93,10 @@ const props = withDefaults(defineProps<AutoCompleteProps>(), {
   readOnly: false,
   required: undefined,
   searchDebounceTime: 300,
-  searchText: undefined,
-  selector: undefined,
-  showTextInputAfterTags: undefined,
   size: undefined,
   stepByStepBulkCreate: false,
-  suffixAction: undefined,
   trimOnCreate: true,
-  type: undefined,
   value: undefined,
-  warning: undefined,
 });
 
 const emit = defineEmits<{
@@ -124,8 +115,6 @@ const emit = defineEmits<{
   removeCreated: [cleanedOptions: SelectValue[]];
   /** Fired on every input change (no debounce). */
   searchTextChange: [text: string];
-  /** The click handler for the cross icon on tags. */
-  tagClose: [target: SelectValue];
   /** Fired when the dropdown visibility changes. */
   visibilityChange: [open: boolean];
 }>();

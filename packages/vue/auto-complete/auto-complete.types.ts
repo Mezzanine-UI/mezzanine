@@ -1,4 +1,3 @@
-import type { AutoCompleteSelector } from '@mezzanine-ui/core/autocomplete';
 import type {
   DropdownInputPosition,
   DropdownLoadingPosition,
@@ -21,11 +20,19 @@ export interface AutoCompleteProps
     | 'active'
     | 'clearable'
     | 'forceHideSuffixActionIcon'
+    | 'forceShowClearable'
     | 'fullWidth'
+    | 'hideSuffixWhenClearable'
     | 'inputProps'
+    | 'isForceClearable'
     | 'renderValue'
+    | 'searchText'
+    | 'showTextInputAfterTags'
+    | 'suffixAction'
     | 'suffixActionIcon'
+    | 'type'
     | 'value'
+    | 'warning'
   > {
   /**
    * Set to true when options can be added dynamically
@@ -194,11 +201,6 @@ export interface AutoCompleteProps
    * @default 300
    */
   searchDebounceTime?: number;
-  /**
-   * The selector of input.
-   * @default 'input'
-   */
-  selector?: AutoCompleteSelector;
   /**
    * When true, pasted bulk text is kept in the input and user creates one item at a time
    * (create button shows only the first pending item; after create, input updates to remaining).
