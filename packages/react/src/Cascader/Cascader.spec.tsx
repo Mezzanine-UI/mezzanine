@@ -1439,4 +1439,15 @@ describe('<Cascader />', () => {
       expect(clearButton).toBeNull();
     });
   });
+
+  it('should expose the input as a combobox that reports whether the menu is open', async () => {
+    const { getHostHTMLElement } = render(<Cascader options={options} />);
+    const input = getHostHTMLElement().querySelector('input')!;
+
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    await clickTrigger(getHostHTMLElement());
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
 });

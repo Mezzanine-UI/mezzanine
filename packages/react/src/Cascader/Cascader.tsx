@@ -410,12 +410,14 @@ function Cascader({
               disabled={disabled}
               fullWidth={fullWidth}
               inputProps={{
+                'aria-expanded': open,
                 onKeyDown: (e) => {
                   if (!open && (e.key === ' ' || e.key === 'Enter')) {
                     e.preventDefault();
                     handleOpen();
                   }
                 },
+                role: 'combobox',
                 title: shouldCollapse ? displayString : undefined,
               }}
               isForceClearable={
