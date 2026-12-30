@@ -18,9 +18,7 @@ describe('DropdownAction', () => {
     });
 
     it('should not render when showActions is true but no events provided', () => {
-      const { container } = render(
-        <DropdownAction showActions={true} />,
-      );
+      const { container } = render(<DropdownAction showActions={true} />);
 
       expect(container.firstChild).toBeNull();
     });
@@ -91,10 +89,7 @@ describe('DropdownAction', () => {
 
     it('should align Confirm button to right when Cancel is not present', () => {
       const { container } = render(
-        <DropdownAction
-          showActions={true}
-          onConfirm={jest.fn()}
-        />,
+        <DropdownAction showActions={true} onConfirm={jest.fn()} />,
       );
 
       const toolsDiv = container.querySelector('.mzn-dropdown-action-tools');
@@ -126,12 +121,7 @@ describe('DropdownAction', () => {
 
   describe('custom mode (onClick)', () => {
     it('should render custom action button when onClick is provided', () => {
-      render(
-        <DropdownAction
-          showActions={true}
-          onClick={jest.fn()}
-        />,
-      );
+      render(<DropdownAction showActions={true} onClick={jest.fn()} />);
 
       expect(screen.getByText('Custom Action')).toBeInTheDocument();
       expect(screen.queryByText('Cancel')).not.toBeInTheDocument();
@@ -142,12 +132,7 @@ describe('DropdownAction', () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
 
-      render(
-        <DropdownAction
-          showActions={true}
-          onClick={onClick}
-        />,
-      );
+      render(<DropdownAction showActions={true} onClick={onClick} />);
 
       const customButton = screen.getByText('Custom Action');
       await user.click(customButton);
@@ -186,12 +171,7 @@ describe('DropdownAction', () => {
 
   describe('clear mode (onClear)', () => {
     it('should render clear button when onClear is provided', () => {
-      render(
-        <DropdownAction
-          showActions={true}
-          onClear={jest.fn()}
-        />,
-      );
+      render(<DropdownAction showActions={true} onClear={jest.fn()} />);
 
       expect(screen.getByText('Clear Options')).toBeInTheDocument();
       expect(screen.queryByText('Cancel')).not.toBeInTheDocument();
@@ -202,12 +182,7 @@ describe('DropdownAction', () => {
       const user = userEvent.setup();
       const onClear = jest.fn();
 
-      render(
-        <DropdownAction
-          showActions={true}
-          onClear={onClear}
-        />,
-      );
+      render(<DropdownAction showActions={true} onClear={onClear} />);
 
       const clearButton = screen.getByText('Clear Options');
       await user.click(clearButton);
@@ -344,5 +319,27 @@ describe('DropdownAction', () => {
       expect(toolsDiv).toBeInTheDocument();
     });
   });
-});
 
+  it('should not submit a surrounding form', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event) => event.preventDefault());
+
+    render(
+      <form onSubmit={onSubmit}>
+        <DropdownAction
+          showActions
+          onCancel={jest.fn()}
+          onConfirm={jest.fn()}
+        />
+        <DropdownAction showActions onClear={jest.fn()} />
+        <DropdownAction showActions onClick={jest.fn()} />
+      </form>,
+    );
+
+    const buttons = screen.getAllByRole('button');
+
+    expect(buttons).toHaveLength(4);
+    for (const button of buttons) await user.click(button);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

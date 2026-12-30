@@ -102,11 +102,6 @@ export interface DropdownItemProps<
    */
   minWidth?: number | string;
   /**
-   * Whether to set the same width as its anchor element.
-   * @default false
-   */
-  sameWidth?: boolean;
-  /**
    * Callback when hovering option index changes.
    */
   onHover?: (index: number) => void;
