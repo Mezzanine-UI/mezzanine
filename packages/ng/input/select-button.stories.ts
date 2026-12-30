@@ -23,7 +23,7 @@ const options: ReadonlyArray<DropdownOption> = [
             size="main"
             [options]="options"
             [value]="selectedValue"
-            (selected)="selectedValue = $event.id"
+            (select)="selectedValue = $event"
           ></div>
         </div>
       </div>
@@ -35,7 +35,7 @@ const options: ReadonlyArray<DropdownOption> = [
             size="sub"
             [options]="options"
             [value]="selectedValue"
-            (selected)="selectedValue = $event.id"
+            (select)="selectedValue = $event"
           ></div>
         </div>
       </div>
