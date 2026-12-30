@@ -153,6 +153,17 @@ Vue-port-specific traps (P1–P19) live in
   browser. Scroll the trigger into view first, or the pointer never reaches it.
 - **Issue:** #569.
 
+### F23 — An Angular host left in place still takes up layout space
+
+- **Symptom:** a closed Drawer, or a trigger next to a portaled AlertBanner, has one extra
+  `gap` in a flex or grid parent. React leaves nothing there.
+- **Cause:** a portal moves the content, not the host element. The empty host is still a
+  flex or grid item.
+- **Fix:** `display: none` on a host that never holds content (`MznPortal`);
+  `display: contents` on one that can (`MznBackdrop` holds its root with `disablePortal`).
+  Keep `class` and `role` off such a host: they belong on the rendered root.
+- **Why tests missed it:** layout; jsdom has none.
+
 ### F14 — Dialog-like overlay without a focus model
 
 - **Symptom:** Tab escapes to the page behind a Drawer.

@@ -72,6 +72,8 @@ import {
 @Component({
   selector: '[mznDrawer]',
   host: {
+    // The host only marks the place in the caller's tree; the panel owns the box.
+    '[style.display]': "'contents'",
     '[attr.bottomGhostActionDisabled]': 'null',
     '[attr.bottomGhostActionIcon]': 'null',
     '[attr.bottomGhostActionIconType]': 'null',
@@ -131,12 +133,10 @@ import {
   template: `
     <div
       mznBackdrop
-      [class]="overlayClass"
       [container]="container() ?? null"
       [open]="open()"
       [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
       [disablePortal]="disablePortal()"
-      role="presentation"
       (closed)="emitClose()"
       (backdropClick)="backdropClick.emit()"
     >
@@ -570,7 +570,6 @@ export class MznDrawer {
 
   // ─── Computed ────────────────────────────────────────────────────────────
 
-  protected readonly overlayClass = classes.overlay;
   protected readonly headerClass = classes.header;
   protected readonly contentClass = classes.content;
   protected readonly bottomClass = classes.bottom;

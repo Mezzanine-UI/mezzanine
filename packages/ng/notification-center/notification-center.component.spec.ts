@@ -6,6 +6,7 @@ import type { NotificationType } from '@mezzanine-ui/core/notification-center';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznNotificationCenter } from './notification-center.component';
 import { MznNotificationCenterContainer } from './notification-center-container.component';
+import { MznNotificationCenterDrawer } from './notification-center-drawer.component';
 
 @Component({
   standalone: true,
@@ -107,6 +108,13 @@ function createFixture(overrides: Partial<TestHostComponent> = {}): {
         ?.textContent?.trim(),
   };
 }
+
+@Component({
+  standalone: true,
+  imports: [MznNotificationCenterDrawer],
+  template: `<div mznNotificationCenterDrawer [open]="false"></div>`,
+})
+class DrawerHostComponent {}
 
 describe('MznNotificationCenter', () => {
   beforeEach(() => {
@@ -315,5 +323,19 @@ describe('MznNotificationCenterContainer outputs', () => {
       'viewAll',
       'viewAllClicked',
     ]);
+  });
+});
+
+describe('MznNotificationCenterDrawer', () => {
+  it('should not generate a box for its host', () => {
+    const fixture = TestBed.createComponent(DrawerHostComponent);
+
+    fixture.detectChanges();
+
+    const drawerHost = fixture.nativeElement.querySelector(
+      '[mznNotificationCenterDrawer]',
+    ) as HTMLElement;
+
+    expect(drawerHost.style.display).toBe('contents');
   });
 });

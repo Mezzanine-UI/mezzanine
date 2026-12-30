@@ -35,6 +35,9 @@ import { MznPortalRegistry, PortalLayer } from './portal-registry.service';
 @Component({
   selector: '[mznPortal]',
   host: {
+    // The content is inserted next to the host or moved to the container, never
+    // inside it, so the host is always empty and must not take up layout space.
+    '[style.display]': "'none'",
     '[attr.container]': 'null',
     '[attr.disablePortal]': 'null',
     '[attr.layer]': 'null',

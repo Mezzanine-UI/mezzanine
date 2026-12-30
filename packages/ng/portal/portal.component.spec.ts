@@ -72,6 +72,30 @@ describe('MznPortal', () => {
     expect(fixture.nativeElement.querySelector('.portal-content')).toBeTruthy();
   });
 
+  it('should hide its own host when the content is portaled', () => {
+    const { fixture } = createFixture();
+    const portalHost = fixture.nativeElement.querySelector(
+      '[mznPortal]',
+    ) as HTMLElement;
+
+    expect(portalHost.style.display).toBe('none');
+    expect(portalHost.childElementCount).toBe(0);
+  });
+
+  it('should render in-place content next to the hidden host, not inside it', () => {
+    const { fixture } = createFixture({ disablePortal: true });
+    const portalHost = fixture.nativeElement.querySelector(
+      '[mznPortal]',
+    ) as HTMLElement;
+    const content = fixture.nativeElement.querySelector(
+      '.portal-content',
+    ) as HTMLElement;
+
+    expect(portalHost.style.display).toBe('none');
+    expect(portalHost.contains(content)).toBe(false);
+    expect(content.parentElement).toBe(portalHost.parentElement);
+  });
+
   it('should portal to a custom container', () => {
     const customContainer = document.createElement('div');
 

@@ -88,6 +88,8 @@ function getTimeGroup(
   imports: [MznDrawer, MznEmpty, MznNotificationCenter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    // The host only marks the place in the caller's tree; the panel owns the box.
+    '[style.display]': "'contents'",
     '[attr.open]': 'null',
     '[attr.drawerSize]': 'null',
     '[attr.earlierLabel]': 'null',

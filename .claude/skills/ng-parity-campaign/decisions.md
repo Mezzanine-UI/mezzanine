@@ -586,19 +586,19 @@ O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36
 
 這些項目的做法已決定，但前提還沒在瀏覽器驗證。驗證結果與預期不同時，停下來回報。
 
-| 項目                                                          | 要量測什麼                                             | 相關決策                          |
-| ------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- |
-| Modal／Drawer／Backdrop 是否已經沒有開關動畫                  | 在 Angular Storybook 實際開關一次                      | D-22                              |
-| MznInput host 的 inline display 是否蓋過斷點 class            | 低於 1080px 的視窗                                     | D-24                              |
-| UploadItem 以 ViewContainerRef 插入兄弟節點                   | 原型加 spec（建立、銷毀、`@for` 重排）                 | D-25                              |
-| TagGroup 內 MznTag 自己產生外層 span                          | 原型加真實瀏覽器量測                                   | D-25                              |
-| OverflowCounterTag host 改成 button 後 tooltip 佔位節點的位置 | 重跑 overflow-tooltip 與 multiple-date-picker 兩份報告 | D-25                              |
-| MznPopper 改用 transform 後的矩陣值                           | 與 React 逐值比對；8 個使用 mznPopper 的元件都要看     | D-14                              |
-| 名為 `style` 的 signal input 是否可用                         | 編譯並在瀏覽器確認                                     | Backdrop 的 className／style 轉傳 |
-| Scrollbar 0.01px 的文字寬度差                                 | 真實瀏覽器量文字寬度；成因未證實                       | D-26                              |
-| 裁切尺寸文字的 1/64px 差                                      | 確認是 text node 切分造成                              | D-11                              |
-| Table 拿掉分頁外層後會浮出的 diff 數                          | 重跑 table 報告                                        | P-04                              |
-| MznAutocomplete 的 `(select)` 是否會收到原生 select 事件      | 單元測試                                               | D-03                              |
+| 項目                                                          | 要量測什麼                                                                             | 相關決策                          |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------- |
+| Modal／Drawer／Backdrop 是否已經沒有開關動畫                  | 在 Angular Storybook 實際開關一次。已量測（2026-12-30）：部分沒有，結果見 WP-61 的卡片 | D-22                              |
+| MznInput host 的 inline display 是否蓋過斷點 class            | 低於 1080px 的視窗                                                                     | D-24                              |
+| UploadItem 以 ViewContainerRef 插入兄弟節點                   | 原型加 spec（建立、銷毀、`@for` 重排）                                                 | D-25                              |
+| TagGroup 內 MznTag 自己產生外層 span                          | 原型加真實瀏覽器量測                                                                   | D-25                              |
+| OverflowCounterTag host 改成 button 後 tooltip 佔位節點的位置 | 重跑 overflow-tooltip 與 multiple-date-picker 兩份報告                                 | D-25                              |
+| MznPopper 改用 transform 後的矩陣值                           | 與 React 逐值比對；8 個使用 mznPopper 的元件都要看                                     | D-14                              |
+| 名為 `style` 的 signal input 是否可用                         | 編譯並在瀏覽器確認                                                                     | Backdrop 的 className／style 轉傳 |
+| Scrollbar 0.01px 的文字寬度差                                 | 真實瀏覽器量文字寬度；成因未證實                                                       | D-26                              |
+| 裁切尺寸文字的 1/64px 差                                      | 確認是 text node 切分造成                                                              | D-11                              |
+| Table 拿掉分頁外層後會浮出的 diff 數                          | 重跑 table 報告                                                                        | P-04                              |
+| MznAutocomplete 的 `(select)` 是否會收到原生 select 事件      | 單元測試                                                                               | D-03                              |
 
 ---
 

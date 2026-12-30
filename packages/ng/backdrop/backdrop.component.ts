@@ -39,6 +39,10 @@ import { ScrollLockService } from '@mezzanine-ui/ng/services';
 @Component({
   selector: '[mznBackdrop]',
   host: {
+    // The host only marks the place in the caller's tree; the `.mzn-backdrop`
+    // root owns the box. It holds that root when `disablePortal` is set, so it
+    // cannot be `display: none`.
+    '[style.display]': "'contents'",
     '[attr.container]': 'null',
     '[attr.open]': 'null',
     '[attr.variant]': 'null',
