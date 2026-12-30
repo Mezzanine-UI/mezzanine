@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { computed, Directive, input } from '@angular/core';
 import {
   contentHeaderClasses as classes,
   ResponsiveBreakpoint,
@@ -12,24 +7,28 @@ import {
 export type { ResponsiveBreakpoint };
 
 /**
- * 響應式內容區塊標題包裝元件。
+ * Shows or hides a child of `MznContentHeader` by viewport width.
  *
- * 等效於 React 版 `ContentHeaderResponsive`。
- * 透過 `breakpoint` input 套用對應的顯示/隱藏 CSS class，
- * 讓包裹的子元件在指定斷點下才顯示。
+ * The counterpart of React's `ContentHeaderResponsive`. Put it on the child
+ * itself, for example on the same element as `mznButton` or `mznInput`: it adds
+ * the breakpoint class to that element and renders nothing of its own.
  *
- * @experimental 此元件仍在測試中，API 可能頻繁變更。
+ * @experimental The API may still change frequently.
  *
  * @example
  * ```html
  * import { MznContentHeaderResponsive } from '@mezzanine-ui/ng/content-header';
  *
  * <header mznContentHeader title="標題">
- *   <div contentHeaderActions>
- *     <!-- 僅在 1080px 以上顯示批次刪除按鈕 -->
- *     <div mznContentHeaderResponsive breakpoint="above1080px">
- *       <button mznButton variant="destructive-secondary">批次刪除</button>
- *     </div>
+ *   <div mznButtonGroup contentHeaderActions>
+ *     <!-- Shown from 1080px up only -->
+ *     <button
+ *       mznButton
+ *       mznContentHeaderResponsive
+ *       breakpoint="above1080px"
+ *       variant="destructive-secondary"
+ *       >批次刪除</button
+ *     >
  *     <button mznButton variant="base-primary">查詢</button>
  *   </div>
  * </header>
@@ -37,15 +36,13 @@ export type { ResponsiveBreakpoint };
  *
  * @see MznContentHeader
  */
-@Component({
+@Directive({
   selector: '[mznContentHeaderResponsive]',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass()',
     '[attr.breakpoint]': 'null',
   },
-  template: `<ng-content />`,
 })
 export class MznContentHeaderResponsive {
   /**
