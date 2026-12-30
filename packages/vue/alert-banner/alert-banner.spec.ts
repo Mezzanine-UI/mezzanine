@@ -325,4 +325,13 @@ describe('alertBanner', () => {
 
     expect(messages()).toEqual(['second']);
   });
+
+  it('should not submit a surrounding form from an action', () => {
+    const wrapper = mountBanner({
+      actions: [{ content: 'A', onClick: () => {} }],
+      closable: false,
+    });
+
+    expect(wrapper.get('button').attributes('type')).toBe('button');
+  });
 });

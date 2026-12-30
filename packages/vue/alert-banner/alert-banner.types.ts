@@ -21,8 +21,7 @@ export interface AlertBannerAction extends Omit<ButtonProps, 'children'> {
 export type AlertBannerConfigProps = NotifierConfig;
 
 export interface AlertBannerData
-  extends Omit<NotifierData, 'onClose'>,
-    AlertBannerConfigProps {
+  extends Omit<NotifierData, 'duration' | 'onClose'> {
   /**
    * The action buttons to be rendered on the right side of the banner.
    * Maximum 2 actions, minimum 0 (will not display if empty).

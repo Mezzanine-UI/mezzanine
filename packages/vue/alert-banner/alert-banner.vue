@@ -177,6 +177,7 @@ const closeClass = classes.close;
               v-for="(action, index) in validActions"
               :key="index"
               size="minor"
+              type="button"
               variant="inverse"
               v-bind="action.buttonProps"
               @click="action.onClick"
