@@ -9,6 +9,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -44,6 +45,8 @@ import { getElementRef, ReactElementWithRef } from '../utils/getElementRef';
 
 import { IconDefinition } from '@mezzanine-ui/icons';
 import DropdownItem from './DropdownItem';
+
+const TEXT_FIELD_SELECTOR = 'input:not([type="hidden"]), textarea';
 
 type TriggerElementProps = Partial<ButtonProps & InputProps> & {
   ref?: Ref<HTMLElement>;
@@ -460,6 +463,9 @@ export default function Dropdown(props: DropdownProps) {
       ? keyboardActiveIndexProp
       : uncontrolledActiveIndex;
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // The latest inline trigger: opening and closing each mount a new one.
+  const inlineTriggerRef = useRef<HTMLElement | null>(null);
+  const prevIsInlineOpenRef = useRef(false);
 
   // Expansion state for tree type (lifted here so keyboard nav can track visible options)
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
@@ -951,7 +957,13 @@ export default function Dropdown(props: DropdownProps) {
     >;
     const childProps = childWithRef.props;
     const childRef = getElementRef(childWithRef);
-    const composedRef = composeRefs<HTMLElement>([childRef]);
+    const composedRef = composeRefs<HTMLElement>([
+      (element: HTMLElement | null) => {
+        // The leaving trigger detaches after the new one has attached.
+        if (element) inlineTriggerRef.current = element;
+      },
+      childRef,
+    ]);
     const originalOnBlur = childProps.onBlur as
       | React.FocusEventHandler<HTMLElement>
       | undefined;
@@ -1001,6 +1013,10 @@ export default function Dropdown(props: DropdownProps) {
         originalOnFocus?.(event);
         if (event?.defaultPrevented) return;
 
+        // A text field opens to be typed in. A button waits for a click or a
+        // key, as it does outside.
+        if (isButtonTrigger || isOpen) return;
+
         setOpen(true);
       },
       onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
@@ -1013,10 +1029,35 @@ export default function Dropdown(props: DropdownProps) {
     children,
     getComboboxProps,
     handleBuiltinKeyDown,
+    isButtonTrigger,
     isInline,
+    isOpen,
     isOpenControlled,
     setOpen,
   ]);
+
+  // Move the focus along with the inline trigger. The trigger it was on is
+  // still in the DOM here, playing its exit transition.
+  useLayoutEffect(() => {
+    const isInlineOpen = isInline && isOpen;
+
+    if (prevIsInlineOpenRef.current === isInlineOpen) return;
+
+    prevIsInlineOpenRef.current = isInlineOpen;
+
+    // A text field opens on focus, so focusing it here would reopen the list.
+    if (!isInline || (!isOpen && !isButtonTrigger)) return;
+    if (!containerRef.current?.contains(document.activeElement)) return;
+
+    const trigger = inlineTriggerRef.current;
+    const focusable = isButtonTrigger
+      ? trigger
+      : trigger?.matches(TEXT_FIELD_SELECTOR)
+        ? trigger
+        : trigger?.querySelector<HTMLElement>(TEXT_FIELD_SELECTOR);
+
+    focusable?.focus();
+  }, [isButtonTrigger, isInline, isOpen]);
 
   useDocumentEvents(() => {
     if (!isOpen) {
