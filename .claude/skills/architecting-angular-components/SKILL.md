@@ -134,6 +134,27 @@ Angular output 名稱必須跟 React 對齊（去掉 `on` 前綴、lowerCamelCas
 | `onPasteIsoValueLeft` | `pasteIsoValueLeft` |
 | `onPanelToggle`       | `panelToggle`       |
 
+### React 依「有沒有傳 callback」決定畫面時
+
+`output()` 看不出有沒有人綁定。這種 output 改用 decorator 寫法，樣板讀 `.observed`，不要另外加布林 input：
+
+```ts
+@Output() readonly brandClick = new EventEmitter<void>();
+```
+
+```html
+@if (brandClick.observed) {
+<button type="button" (click)="brandClick.emit()">…</button>
+} @else {
+<span>…</span>
+}
+```
+
+- `.observed` 在渲染時讀取，樣板裡寫了事件綁定就是 true。渲染之後才用程式 `subscribe()` 不會改變畫面。
+- 使用端要在執行期切換，只能用 `@if` 分出有綁定與沒綁定的兩個分支。
+- 兩個分支共用的內容放進一個 `<ng-template>`，因為 `<ng-content>` 不能重複。
+- 參考實作：`MznNavigationHeader.brandClick`、`MznDescriptionContent.clickIcon`。
+
 ## 例外：不對應為 Angular input 的 React props
 
 ### 1. `prefix` / `suffix`（React `ReactNode`）→ content projection

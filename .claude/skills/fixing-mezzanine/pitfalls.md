@@ -164,6 +164,17 @@ Vue-port-specific traps (P1–P19) live in
   Keep `class` and `role` off such a host: they belong on the rendered root.
 - **Why tests missed it:** layout; jsdom has none.
 
+### F24 — Angular cannot tell an empty projection from a logo inside a false `@if`
+
+- **Symptom:** a NavigationHeader whose logo sits in an `@if` that is false keeps the 28px
+  logo space. React does not render the wrapper then.
+- **Cause:** projected content is only known after render, by looking at the wrapper's
+  `childNodes`. An `@if` leaves a comment node, which must count as content: it may add
+  the logo later.
+- **Fix:** none; it is the accepted limit of this detection (`MznEmpty`,
+  `MznNavigationHeader`). Cover it with a spec, so the logo still appears when the
+  condition turns true.
+
 ### F14 — Dialog-like overlay without a focus model
 
 - **Symptom:** Tab escapes to the page behind a Drawer.
