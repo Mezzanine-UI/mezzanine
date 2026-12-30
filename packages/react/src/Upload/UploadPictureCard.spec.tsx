@@ -630,4 +630,29 @@ describe('<UploadPictureCard />', () => {
       expect(img?.alt).toBe('test.jpg');
     });
   });
+
+  it('should give every tool button type="button"', () => {
+    const file = createMockFile('test.jpg', 'image/jpeg');
+    const types = (status: 'done' | 'error') => {
+      const { container } = render(
+        <UploadPictureCard
+          file={file}
+          onDownload={() => {}}
+          onZoomIn={() => {}}
+          status={status}
+        />,
+      );
+      const result = Array.from(
+        container.querySelectorAll('button'),
+        (button) => button.getAttribute('type'),
+      );
+
+      cleanup();
+
+      return result;
+    };
+
+    expect(types('done')).toEqual(['button', 'button', 'button']);
+    expect(types('error')).toEqual(['button', 'button']);
+  });
 });
