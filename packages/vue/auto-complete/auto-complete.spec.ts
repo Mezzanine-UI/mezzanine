@@ -100,17 +100,18 @@ describe('<MznAutoComplete />', () => {
   it('should report every keystroke and search after the debounce', async () => {
     vi.useFakeTimers();
 
-    const wrapper = mountAutoComplete({ searchDebounceTime: 300 });
+    const onSearch = vi.fn();
+    const wrapper = mountAutoComplete({ onSearch, searchDebounceTime: 300 });
 
     await wrapper.get('input').trigger('focus');
     await type(wrapper, 'ap');
 
     expect(wrapper.emitted('searchTextChange')?.[0]).toEqual(['ap']);
-    expect(wrapper.emitted('search')).toBeUndefined();
+    expect(onSearch).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(300);
 
-    expect(wrapper.emitted('search')?.at(-1)).toEqual(['ap']);
+    expect(onSearch).toHaveBeenLastCalledWith('ap');
 
     vi.useRealTimers();
   });
@@ -490,6 +491,149 @@ describe('<MznAutoComplete />', () => {
     await nextTick();
 
     expect(listbox()?.textContent).toContain('沒有符合的項目');
+  });
+
+  describe('Enter picks what the list shows', () => {
+    const open = async (
+      props: Record<string, unknown> = {},
+    ): Promise<VueWrapper> => {
+      const wrapper = mountAutoComplete(props);
+
+      await wrapper.get('input').trigger('focus');
+      await nextTick();
+
+      return wrapper;
+    };
+    const press = async (wrapper: VueWrapper, key: string): Promise<void> => {
+      await wrapper.get('input').trigger('keydown', { key });
+      await nextTick();
+    };
+    const hover = async (index: number): Promise<void> => {
+      items()[index]!.dispatchEvent(new MouseEvent('mouseenter'));
+      await nextTick();
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should pick the first option after the pointer passed another one', async () => {
+      const wrapper = await open();
+
+      await hover(2);
+
+      expect(
+        wrapper.get('input').attributes('aria-activedescendant'),
+      ).toBeUndefined();
+
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')?.[0]).toEqual([options[0]]);
+    });
+
+    it('should start the arrow keys from the top whatever the pointer passed', async () => {
+      const wrapper = await open();
+
+      await hover(1);
+      await press(wrapper, 'ArrowDown');
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')?.[0]).toEqual([options[0]]);
+    });
+
+    it('should forget the highlighted option once the list closes', async () => {
+      const wrapper = await open();
+
+      await press(wrapper, 'ArrowDown');
+      await press(wrapper, 'ArrowDown');
+      await press(wrapper, 'Enter');
+
+      expect(
+        wrapper.get('input').attributes('aria-activedescendant'),
+      ).toBeUndefined();
+    });
+
+    it('should load and pick nothing until the search promise resolves', async () => {
+      let finish: () => void = () => {};
+      const onSearch = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      );
+      const wrapper = await open({
+        asyncData: true,
+        disabledOptionsFilter: true,
+        loadingText: 'Loading',
+        onSearch,
+        searchDebounceTime: 50,
+      });
+
+      await type(wrapper, '10');
+      await press(wrapper, 'Enter');
+
+      expect(onSearch).not.toHaveBeenCalled();
+      expect(wrapper.emitted('change')).toBeUndefined();
+
+      vi.advanceTimersByTime(50);
+      await nextTick();
+
+      expect(onSearch).toHaveBeenCalledWith('10');
+      expect(listbox()?.textContent).toContain('Loading');
+
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')).toBeUndefined();
+      expect(listbox()).not.toBeNull();
+
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      await nextTick();
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')?.[0]).toEqual([options[0]]);
+    });
+
+    it('should not pick a highlighted option while the loading list hides it', async () => {
+      const wrapper = await open({ asyncData: true });
+
+      await press(wrapper, 'ArrowDown');
+      await wrapper.setProps({ loading: true });
+      await press(wrapper, 'Enter');
+
+      expect(items()).toHaveLength(0);
+      expect(wrapper.emitted('change')).toBeUndefined();
+    });
+
+    it('should pick nothing while a search replacing the options is due', async () => {
+      const wrapper = await open({
+        disabledOptionsFilter: true,
+        searchDebounceTime: 50,
+      });
+
+      await type(wrapper, '10');
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')).toBeUndefined();
+
+      vi.advanceTimersByTime(50);
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')?.[0]).toEqual([options[0]]);
+    });
+
+    it('should pick a match at once when the options are filtered locally', async () => {
+      const wrapper = await open({ searchDebounceTime: 1000 });
+
+      await type(wrapper, 'ban');
+      await press(wrapper, 'Enter');
+
+      expect(wrapper.emitted('change')?.[0]).toEqual([options[1]]);
+    });
   });
 
   describe('exposed control', () => {

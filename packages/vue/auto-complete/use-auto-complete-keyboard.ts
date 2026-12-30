@@ -12,9 +12,12 @@ export interface UseAutoCompleteKeyboardOptions {
   handleActionCustom: () => void;
   handleBulkCreate: (texts: string[]) => void;
   handleDropdownSelect: (option: DropdownOption) => void;
+  /** Whether the options on screen are about to be replaced by a search. */
+  hasOutdatedOptions: () => boolean;
   inputPropsOnKeyDown?: (event: KeyboardEvent) => void;
   inputRef: Ref<HTMLInputElement | null>;
-  keyboardActiveIndex: Ref<number | null>;
+  /** Whether the loading status hides the options. */
+  isListHidden: () => boolean;
   mode: () => 'multiple' | 'single';
   open: () => boolean;
   processBulkCreate: (text: string) => string[];
@@ -67,9 +70,10 @@ export function useAutoCompleteKeyboard(
     handleActionCustom,
     handleBulkCreate,
     handleDropdownSelect,
+    hasOutdatedOptions,
     inputPropsOnKeyDown,
     inputRef,
-    keyboardActiveIndex,
+    isListHidden,
     mode,
     open,
     processBulkCreate,
@@ -86,12 +90,10 @@ export function useAutoCompleteKeyboard(
 
   const handleKeyDown = createDropdownKeydownHandler({
     activeIndex,
-    keyboardActiveIndex,
     onEnterSelect: handleDropdownSelect,
     onEscape: () => {
       toggleOpen(false);
       activeIndex.value = null;
-      keyboardActiveIndex.value = null;
       setListboxHasVisualFocus(false);
       inputRef.value?.blur();
     },
@@ -149,6 +151,16 @@ export function useAutoCompleteKeyboard(
 
         return true;
       }
+    }
+
+    if (
+      isListHidden() ||
+      (activeIndex.value === null && hasOutdatedOptions())
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      return true;
     }
 
     if (activeIndex.value === null && dropdownOptions().length > 0) {
