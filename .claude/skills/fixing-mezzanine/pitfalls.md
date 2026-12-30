@@ -284,6 +284,15 @@ Vue-port-specific traps (P1–P19) live in
 - **Why tests missed it:** `ClickAwayService` listens from the next frame on. Await one frame
   before clicking.
 
+### F36 — A CDK overlay does not exist yet when its owner's effect runs
+
+- **Symptom:** a list closes on the first click inside it, but only the first time it opens.
+- **Cause:** the owner's effect reads the overlay element before the directive that creates the
+  overlay has run. The overlay is kept after closing, so later openings find it.
+- **Fix:** look the element up in the click handler, not when registering it.
+- **Also:** the overlay pane is a flex row. Its child needs `width: 100%` to fill it.
+- **Test:** pick two options in the first opening, after awaiting one frame (see F34).
+
 ---
 
 ## Vue-specific
