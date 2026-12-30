@@ -887,3 +887,339 @@ describe('MznAutocomplete React-named API', () => {
     expect(input.hasAttribute('id')).toBe(false);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [MznAutocomplete],
+  template: `
+    <div
+      mznAutocomplete
+      [addable]="addable()"
+      [asyncData]="asyncData()"
+      [disabledOptionsFilter]="disabledOptionsFilter()"
+      [inputPosition]="inputPosition()"
+      [loading]="loading()"
+      [mode]="mode()"
+      [onInsert]="onInsert"
+      [options]="options()"
+      [searchDebounceTime]="searchDebounceTime()"
+      [stepByStepBulkCreate]="stepByStepBulkCreate()"
+      (searchChange)="searches.push($event)"
+      (selectionChange)="picked.push($event.id)"
+      (visibilityChange)="visibility.push($event)"
+    ></div>
+  `,
+})
+class KeyboardHost {
+  readonly addable = signal(false);
+  readonly asyncData = signal(false);
+  readonly disabledOptionsFilter = signal(false);
+  readonly inputPosition = signal<'inside' | 'outside'>('outside');
+  readonly loading = signal(false);
+  readonly mode = signal<'multiple' | 'single'>('single');
+  readonly options = signal(MOCK_OPTIONS);
+  readonly searchDebounceTime = signal(0);
+  readonly stepByStepBulkCreate = signal(false);
+  readonly onInsert = (
+    text: string,
+    current: ReadonlyArray<DropdownOption>,
+  ): ReadonlyArray<DropdownOption> => [...current, { id: text, name: text }];
+
+  readonly picked: string[] = [];
+  readonly searches: string[] = [];
+  readonly visibility: boolean[] = [];
+}
+
+describe('MznAutocomplete keyboard (as React)', () => {
+  let fixture: ReturnType<typeof TestBed.createComponent<KeyboardHost>>;
+  let host: KeyboardHost;
+
+  const input = (): HTMLInputElement => {
+    const inputs = document.querySelectorAll<HTMLInputElement>(
+      'input[role="combobox"]',
+    );
+
+    return inputs[inputs.length - 1];
+  };
+  const optionEls = (): HTMLElement[] =>
+    Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+  const isOpen = (): boolean =>
+    input().getAttribute('aria-expanded') === 'true';
+  const highlighted = (): string | undefined => {
+    const id = input().getAttribute('aria-activedescendant');
+
+    return id ? document.getElementById(id)?.textContent?.trim() : undefined;
+  };
+  const settle = (): void => {
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+  };
+  const press = (key: string): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key,
+    });
+
+    input().dispatchEvent(event);
+    settle();
+
+    return event;
+  };
+  const search = (text: string): void => {
+    input().value = text;
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    settle();
+  };
+  const open = (): void => {
+    input().focus();
+    settle();
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule, KeyboardHost],
+    });
+    fixture = TestBed.createComponent(KeyboardHost);
+    host = fixture.componentInstance;
+    document.body.appendChild(fixture.nativeElement);
+    settle();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    jest.useRealTimers();
+  });
+
+  it.each([
+    { expected: 'Apple', key: 'ArrowDown' },
+    { expected: 'Cherry', key: 'ArrowUp' },
+  ])('should highlight $expected when $key opens the list', (testCase) => {
+    open();
+    press('Enter');
+
+    expect(isOpen()).toBe(false);
+
+    press(testCase.key);
+
+    expect(isOpen()).toBe(true);
+    expect(highlighted()).toBe(testCase.expected);
+  });
+
+  it('should move through the options and wrap around', () => {
+    open();
+
+    expect(highlighted()).toBeUndefined();
+
+    press('ArrowDown');
+    expect(highlighted()).toBe('Apple');
+
+    press('ArrowUp');
+    expect(highlighted()).toBe('Cherry');
+
+    press('ArrowDown');
+    expect(highlighted()).toBe('Apple');
+  });
+
+  it('should scroll the highlighted option into view', () => {
+    const scrollIntoView = jest.fn();
+
+    open();
+    optionEls()[0].scrollIntoView = scrollIntoView;
+    press('ArrowDown');
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+
+  it('should pick the highlighted option on Enter', () => {
+    open();
+    press('ArrowDown');
+    press('ArrowDown');
+    press('Enter');
+
+    expect(host.picked).toEqual(['banana']);
+    expect(isOpen()).toBe(false);
+  });
+
+  it.each(['single', 'multiple'] as const)(
+    'should pick the first option on Enter with none highlighted in %s mode',
+    (mode) => {
+      host.mode.set(mode);
+      settle();
+      open();
+
+      const event = press('Enter');
+
+      expect(host.picked).toEqual(['apple']);
+      expect(event.defaultPrevented).toBe(true);
+      expect(isOpen()).toBe(mode === 'multiple');
+    },
+  );
+
+  it('should pick the first match of the typed text on Enter', () => {
+    open();
+    search('an');
+    press('Enter');
+
+    expect(host.picked).toEqual(['banana']);
+  });
+
+  it('should leave Enter alone while the list is closed or empty', () => {
+    open();
+    press('Enter');
+    host.picked.length = 0;
+
+    expect(press('Enter').defaultPrevented).toBe(false);
+
+    search('zzz');
+
+    expect(press('Enter').defaultPrevented).toBe(false);
+    expect(host.picked).toEqual([]);
+  });
+
+  it('should ignore the pointer when picking with Enter', () => {
+    open();
+    optionEls()[2].dispatchEvent(new MouseEvent('mouseenter'));
+    settle();
+    press('Enter');
+
+    expect(host.picked).toEqual(['apple']);
+  });
+
+  it.each(['Home', 'End', 'ArrowLeft', 'ArrowRight'])(
+    'should clear the highlight on %s and leave the key to the caret',
+    (key) => {
+      open();
+      press('ArrowDown');
+
+      const event = press(key);
+
+      expect(highlighted()).toBeUndefined();
+      expect(event.defaultPrevented).toBe(false);
+    },
+  );
+
+  it('should not open an empty list on the arrow keys', () => {
+    host.options.set([]);
+    settle();
+    host.visibility.length = 0;
+    press('ArrowDown');
+
+    expect(isOpen()).toBe(false);
+    expect(host.visibility).toEqual([]);
+  });
+
+  it('should forget the highlight once the list closes', () => {
+    open();
+    press('ArrowDown');
+    press('ArrowDown');
+    press('Enter');
+    input().click();
+    settle();
+
+    expect(isOpen()).toBe(true);
+    expect(highlighted()).toBeUndefined();
+  });
+
+  it('should keep the highlight within the options', () => {
+    open();
+    press('ArrowUp');
+    search('an');
+
+    expect(highlighted()).toBe('Banana');
+  });
+
+  it.each(['outside', 'inside'] as const)(
+    'should close and leave the input on Escape with the input %s',
+    (inputPosition) => {
+      const onDocument = jest.fn();
+
+      document.addEventListener('keydown', onDocument);
+      host.inputPosition.set(inputPosition);
+      settle();
+      open();
+
+      expect(document.activeElement).toBe(input());
+
+      press('Escape');
+      document.removeEventListener('keydown', onDocument);
+
+      expect(isOpen()).toBe(false);
+      expect(document.activeElement).not.toBe(input());
+      expect(onDocument).not.toHaveBeenCalled();
+    },
+  );
+
+  it('should pick nothing on Enter until an async search has returned', () => {
+    jest.useFakeTimers();
+    host.asyncData.set(true);
+    host.disabledOptionsFilter.set(true);
+    host.searchDebounceTime.set(50);
+    settle();
+    open();
+    search('10');
+    press('Enter');
+
+    expect(host.searches).toEqual([]);
+
+    jest.advanceTimersByTime(50);
+    host.loading.set(true);
+    settle();
+    press('Enter');
+
+    expect(host.searches).toEqual(['10']);
+    expect(host.picked).toEqual([]);
+    expect(isOpen()).toBe(true);
+
+    host.loading.set(false);
+    host.options.set([{ id: 'ten', name: '10' }]);
+    settle();
+    press('Enter');
+
+    expect(host.picked).toEqual(['ten']);
+  });
+
+  it('should pick nothing on Enter while a search replacing the options is due', () => {
+    jest.useFakeTimers();
+    host.disabledOptionsFilter.set(true);
+    host.searchDebounceTime.set(50);
+    settle();
+    open();
+    search('10');
+    press('Enter');
+
+    expect(host.picked).toEqual([]);
+
+    jest.advanceTimersByTime(50);
+    press('Enter');
+
+    expect(host.picked).toEqual(['apple']);
+  });
+
+  it.each(['single', 'multiple'] as const)(
+    'should only close in single mode when Enter creates an option (%s)',
+    (mode) => {
+      host.addable.set(true);
+      host.mode.set(mode);
+      settle();
+      open();
+      search('Durian');
+      press('Enter');
+
+      expect(isOpen()).toBe(mode === 'multiple');
+    },
+  );
+
+  it('should pick an existing option on Enter when creating step by step', () => {
+    host.addable.set(true);
+    host.mode.set('multiple');
+    host.stepByStepBulkCreate.set(true);
+    settle();
+    open();
+    search('Banana');
+    press('Enter');
+
+    expect(host.picked).toEqual(['banana']);
+  });
+});
