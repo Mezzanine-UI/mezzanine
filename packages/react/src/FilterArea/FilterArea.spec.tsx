@@ -507,5 +507,74 @@ describe('<FilterArea />', () => {
       expect(actions).toBeTruthy();
       expect(row?.contains(actions)).toBe(true);
     });
+
+    const renderLines = (count = 2) => {
+      const result = render(
+        <form>
+          <FilterArea>
+            {Array.from({ length: count }, (_, index) => (
+              <FilterLine key={index}>
+                <Filter>
+                  <FormField label="Label" name={`field-${index}`}>
+                    <Input name={`field-${index}`} />
+                  </FormField>
+                </Filter>
+              </FilterLine>
+            ))}
+          </FilterArea>
+        </form>,
+      );
+      const form = result.container.querySelector('form') as HTMLFormElement;
+
+      return {
+        field: (index: number) =>
+          form.querySelector(
+            `input[name="field-${index}"]`,
+          ) as HTMLInputElement,
+        form,
+        row: () => form.querySelector('.mzn-filter-area__row') as HTMLElement,
+        toggle: () =>
+          fireEvent.click(
+            form.querySelector('button[aria-expanded]') as HTMLElement,
+          ),
+      };
+    };
+
+    it('should keep every line in the row and mark whether it is collapsed', () => {
+      const { form, row, toggle } = renderLines(3);
+
+      expect(row().querySelectorAll('.mzn-filter-area__line')).toHaveLength(3);
+      expect(row().classList).toContain('mzn-filter-area__row--collapsed');
+      expect(row().classList).not.toContain('mzn-filter-area__row--expanded');
+
+      toggle();
+
+      expect(form.querySelectorAll('.mzn-filter-area__row')).toHaveLength(1);
+      expect(row().querySelectorAll('.mzn-filter-area__line')).toHaveLength(3);
+      expect(row().classList).toContain('mzn-filter-area__row--expanded');
+      expect(row().classList).not.toContain('mzn-filter-area__row--collapsed');
+    });
+
+    it('should not mark a single line as collapsed', () => {
+      const { row } = renderLines(1);
+
+      expect(row().classList).not.toContain('mzn-filter-area__row--collapsed');
+      expect(row().classList).not.toContain('mzn-filter-area__row--expanded');
+    });
+
+    it('should keep what was typed into uncontrolled fields when toggled', () => {
+      const { field, form, toggle } = renderLines();
+      const [first, second] = [field(0), field(1)];
+      const values = () => Object.fromEntries(new FormData(form).entries());
+
+      fireEvent.change(first, { target: { value: 'one' } });
+      toggle();
+      fireEvent.change(field(1), { target: { value: 'two' } });
+      toggle();
+
+      expect(field(0)).toBe(first);
+      expect(field(1)).toBe(second);
+      expect(values()).toEqual({ 'field-0': 'one', 'field-1': 'two' });
+    });
   });
 });

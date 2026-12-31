@@ -114,6 +114,11 @@ export interface FilterAreaProps
  * 透過 `loading` 讓送出按鈕在等待查詢結果時顯示 loading 並忽略點擊，
  * 其餘按鈕設定可透過 `submitButtonProps` / `resetButtonProps` 傳入。
  *
+ * Collapsed lines are hidden but stay in the DOM, so their fields keep what was
+ * typed and are part of a native `<form>` submit. Avoid the native `required`
+ * attribute past the first line: the browser blocks the submit on a hidden
+ * field without showing why.
+ *
  * @example
  * ```tsx
  * import { Filter, FilterArea, FilterLine } from '@mezzanine-ui/react';
@@ -224,8 +229,6 @@ function FilterArea({
     );
   };
 
-  const firstLine = filterLines[0];
-
   return (
     <FilterAreaContext value={contextValue}>
       <div
@@ -235,22 +238,16 @@ function FilterArea({
           [classes.size(size)]: size,
         })}
       >
-        {expanded ? (
-          <>
+        {(expanded || filterLines.length > 0) && (
+          <div
+            className={cx(classes.row, classes.rowAlign(rowAlign), {
+              [classes.rowCollapsed]: hasMultipleLines && !expanded,
+              [classes.rowExpanded]: expanded,
+            })}
+          >
             {filterLines}
-            <div className={cx(classes.row, classes.rowAlign(rowAlign))}>
-              {renderAction()}
-            </div>
-          </>
-        ) : (
-          <>
-            {firstLine && (
-              <div className={cx(classes.row, classes.rowAlign(rowAlign))}>
-                {firstLine}
-                {renderAction()}
-              </div>
-            )}
-          </>
+            {renderAction()}
+          </div>
         )}
       </div>
     </FilterAreaContext>
