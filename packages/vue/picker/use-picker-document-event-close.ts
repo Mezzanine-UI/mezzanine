@@ -1,3 +1,4 @@
+import { overflowTooltipClasses } from '@mezzanine-ui/core/overflow-tooltip';
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
@@ -86,7 +87,11 @@ export function usePickerDocumentEventClose({
     enabled: isOpen,
     isInside: (target) =>
       Boolean(
-        anchorRef.value?.contains(target) || popperRef.value?.contains(target),
+        anchorRef.value?.contains(target) ||
+          popperRef.value?.contains(target) ||
+          // The tooltip of the trigger's overflow counter is portalled.
+          (target instanceof Element &&
+            target.closest(`.${overflowTooltipClasses.host}`)),
       ),
     onClickAway: (event) => {
       // A click that began before the popper opened cannot be a click away

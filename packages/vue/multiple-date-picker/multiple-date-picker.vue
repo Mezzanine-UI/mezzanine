@@ -215,12 +215,12 @@ function isDateDisabled(date: DateType): boolean {
 
 /** Refs for popper positioning */
 const trigger = ref<ComponentPublicInstance | null>(null);
-const popper = ref<ComponentPublicInstance | null>(null);
+const popper = ref<InstanceType<typeof MznInputTriggerPopper> | null>(null);
 const anchorRef = computed((): HTMLElement | null =>
   resolveElement(trigger.value),
 );
-const calendarRef = computed((): HTMLElement | null =>
-  resolveElement(popper.value),
+const calendarRef = computed(
+  (): HTMLElement | null => popper.value?.element ?? null,
 );
 
 function onClose(): void {

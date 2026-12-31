@@ -1,11 +1,21 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
-import type { Component } from 'vue';
+import type { Component, VNode } from 'vue';
+import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import MznAutoComplete from '../auto-complete/auto-complete.vue';
+import MznCalendarConfigProvider from '../calendar/calendar-config-provider.vue';
 import MznCascader from '../cascader/cascader.vue';
+import MznDatePicker from '../date-picker/date-picker.vue';
+import MznDateRangePicker from '../date-range-picker/date-range-picker.vue';
+import MznDateTimePicker from '../date-time-picker/date-time-picker.vue';
+import MznDateTimeRangePicker from '../date-time-range-picker/date-time-range-picker.vue';
 import MznInput from '../input/input.vue';
+import MznMultipleDatePicker from '../multiple-date-picker/multiple-date-picker.vue';
+import MznOverflowTooltip from '../overflow-tooltip/overflow-tooltip.vue';
 import { resetPortals } from '../portal/portal-registry';
 import MznSelect from '../select/select.vue';
+import MznTimePicker from '../time-picker/time-picker.vue';
+import MznTimeRangePicker from '../time-range-picker/time-range-picker.vue';
 import { useOverlayClickAway } from './use-overlay-click-away';
 
 const Overlay = defineComponent({
@@ -123,4 +133,61 @@ describe('useOverlayClickAway', () => {
       expect(option()).toBeUndefined();
     },
   );
+
+  const withCalendar = (render: () => VNode[]): ReturnType<typeof mount> =>
+    mount(
+      () =>
+        h(
+          MznCalendarConfigProvider,
+          { methods: CalendarMethodsMoment },
+          render,
+        ),
+      { attachTo: document.body },
+    );
+
+  const panel = (): Element | null =>
+    document.querySelector('.mzn-input-trigger-popper:not([inert])');
+
+  it.each<[string, Component]>([
+    ['DatePicker', MznDatePicker],
+    ['DateRangePicker', MznDateRangePicker],
+    ['DateTimePicker', MznDateTimePicker],
+    ['DateTimeRangePicker', MznDateTimeRangePicker],
+    ['MultipleDatePicker', MznMultipleDatePicker],
+    ['TimePicker', MznTimePicker],
+    ['TimeRangePicker', MznTimeRangePicker],
+  ])(
+    'should keep %s open on clicks in its panel, each time it opens',
+    async (_name, component) => {
+      wrapper = withCalendar(() => [h(component)]);
+      const input = document.querySelector('input')!;
+
+      for (let time = 0; time < 2; time += 1) {
+        input.focus();
+        await click(input);
+        expect(panel()).not.toBeNull();
+
+        await click(panel()!.firstElementChild!);
+        expect(panel()).not.toBeNull();
+
+        input.blur();
+        await click(document.body);
+        vi.advanceTimersByTime(1000);
+        await flushPromises();
+        expect(panel()).toBeNull();
+      }
+    },
+  );
+
+  it('should keep a picker open when a tag is dismissed in an overflow tooltip', async () => {
+    wrapper = withCalendar(() => [
+      h(MznMultipleDatePicker),
+      h(MznOverflowTooltip, { anchor: null, open: true, tags: ['2026-11-02'] }),
+    ]);
+
+    await click(document.querySelector('input')!);
+    await click(document.querySelector('.mzn-overflow-tooltip button')!);
+
+    expect(panel()).not.toBeNull();
+  });
 });
