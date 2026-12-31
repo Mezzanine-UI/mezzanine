@@ -8,6 +8,8 @@ import type {
   TableBulkActions,
   TableColumn,
   TableDataSource,
+  TableEmptyProps,
+  TableExpandable,
   TableRowSelection,
   TableSize,
 } from './table-types';
@@ -20,17 +22,13 @@ import type {
       mznTable
       [columns]="columns()"
       [dataSource]="dataSource()"
-      [emptyText]="emptyText()"
+      [emptyProps]="emptyProps()"
       [expandable]="expandable()"
       [loading]="loading()"
       [rowSelection]="rowSelection()"
-      [selectedRowKeys]="selectedRowKeys()"
       [size]="size()"
       [sticky]="sticky()"
       [zebraStriping]="zebraStriping()"
-      (expandedRowKeysChange)="onExpandedRowKeysChange($event)"
-      (selectedRowKeysChange)="onSelectedRowKeysChange($event)"
-      (sortChange)="onSortChange($event)"
     ></div>
   `,
 })
@@ -46,18 +44,27 @@ class TestHostComponent {
     { key: '3', name: 'Charlie', age: 35 },
   ]);
 
-  readonly emptyText = signal('No data');
-  readonly expandable = signal(false);
+  readonly emptyProps = signal<TableEmptyProps | undefined>(undefined);
+  readonly expandable = signal<TableExpandable | undefined>(undefined);
   readonly loading = signal(false);
-  readonly rowSelection = signal(false);
-  readonly selectedRowKeys = signal<readonly string[]>([]);
+  readonly rowSelection = signal<TableRowSelection | undefined>(undefined);
   readonly size = signal<TableSize>('main');
   readonly sticky = signal(false);
   readonly zebraStriping = signal(false);
 
-  readonly onExpandedRowKeysChange = jest.fn();
-  readonly onSelectedRowKeysChange = jest.fn();
-  readonly onSortChange = jest.fn();
+  readonly onExpandedRowsChange = jest.fn();
+  readonly onSelectionChange = jest.fn((keys: readonly string[]) =>
+    this.select(keys),
+  );
+
+  /** Turns on checkbox selection with the given keys, updated by the table. */
+  select(selectedRowKeys: readonly string[] = []): void {
+    this.rowSelection.set({
+      mode: 'checkbox',
+      onChange: this.onSelectionChange,
+      selectedRowKeys,
+    });
+  }
 }
 
 function createFixture(): {
@@ -102,8 +109,7 @@ describe('MznTable', () => {
   it('should expose row position, selection and focus on body rows', () => {
     const { fixture, host, el } = createFixture();
 
-    host.rowSelection.set(true);
-    host.selectedRowKeys.set(['2']);
+    host.select(['2']);
     fixture.detectChanges();
 
     const rows = Array.from(
@@ -146,8 +152,7 @@ describe('MznTable', () => {
   it('should not let loading placeholders collide with record keys', () => {
     const { fixture, host, el } = createFixture();
 
-    host.rowSelection.set(true);
-    host.selectedRowKeys.set(['0', '1']);
+    host.select(['0', '1']);
     host.loading.set(true);
     fixture.detectChanges();
 
@@ -166,7 +171,7 @@ describe('MznTable', () => {
   it('should mark expanded rows with the parent row key', () => {
     const { fixture, host, el } = createFixture();
 
-    host.expandable.set(true);
+    host.expandable.set({});
     fixture.detectChanges();
 
     (el.querySelector('tbody .mzn-table__expand-icon') as HTMLElement).click();
@@ -203,22 +208,27 @@ describe('MznTable', () => {
     expect(rows).toHaveLength(3);
   });
 
-  it('should show empty text when no data', () => {
+  it('should show an Empty of the table size when there is no data', () => {
     const { fixture, host, el } = createFixture();
 
     host.dataSource.set([]);
     fixture.detectChanges();
 
-    const emptyCell = el.querySelector('.mzn-table__empty');
+    const empty = el.querySelector('.mzn-table__empty .mzn-empty')!;
 
-    expect(emptyCell).toBeTruthy();
-    expect(emptyCell!.textContent).toContain('No data');
+    expect(empty.classList).toContain('mzn-empty--main');
+    expect(el.querySelector('.mzn-table__empty')!.textContent!.trim()).toBe('');
+
+    host.size.set('sub');
+    fixture.detectChanges();
+
+    expect(empty.classList).toContain('mzn-empty--sub');
   });
 
   it('should render selection checkboxes when rowSelection enabled', () => {
     const { fixture, host, el } = createFixture();
 
-    host.rowSelection.set(true);
+    host.select();
     fixture.detectChanges();
 
     const checkboxes = el.querySelectorAll('.mzn-table__selection-checkbox');
@@ -230,7 +240,7 @@ describe('MznTable', () => {
   it('should toggle row selection', () => {
     const { fixture, host, el } = createFixture();
 
-    host.rowSelection.set(true);
+    host.select();
     fixture.detectChanges();
 
     const rowCheckboxes = el.querySelectorAll(
@@ -240,7 +250,11 @@ describe('MznTable', () => {
     (rowCheckboxes[0] as HTMLInputElement).click();
     fixture.detectChanges();
 
-    expect(host.onSelectedRowKeysChange).toHaveBeenCalledWith(['1']);
+    expect(host.onSelectionChange).toHaveBeenCalledWith(
+      ['1'],
+      host.dataSource()[0],
+      [host.dataSource()[0]],
+    );
 
     const selectedRows = el.querySelectorAll('.mzn-table__body__row--selected');
 
@@ -250,7 +264,7 @@ describe('MznTable', () => {
   it('should select/deselect all', () => {
     const { fixture, host, el } = createFixture();
 
-    host.rowSelection.set(true);
+    host.select();
     fixture.detectChanges();
 
     const headerCheckbox = el.querySelector(
@@ -261,15 +275,17 @@ describe('MznTable', () => {
     headerCheckbox.click();
     fixture.detectChanges();
 
-    expect(host.onSelectedRowKeysChange).toHaveBeenCalledWith(
-      expect.arrayContaining(['1', '2', '3']),
+    expect(host.onSelectionChange).toHaveBeenCalledWith(
+      ['1', '2', '3'],
+      null,
+      host.dataSource(),
     );
 
     // Deselect all
     headerCheckbox.click();
     fixture.detectChanges();
 
-    expect(host.onSelectedRowKeysChange).toHaveBeenLastCalledWith([]);
+    expect(host.onSelectionChange).toHaveBeenLastCalledWith([], null, []);
   });
 
   it('should render sort icons when sortOrder defined', () => {
@@ -292,8 +308,9 @@ describe('MznTable', () => {
     expect(sortIcons).toHaveLength(1);
   });
 
-  it('should emit sortChange on sort click', () => {
+  it('should call onSort of the column on sort click', () => {
     const { fixture, host, el } = createFixture();
+    const onSort = jest.fn();
 
     host.columns.set([
       {
@@ -301,26 +318,20 @@ describe('MznTable', () => {
         title: 'Name',
         dataIndex: 'name',
         sortOrder: null,
-        onSort: (): void => {},
+        onSort,
       },
     ]);
     fixture.detectChanges();
 
-    const sortIcon = el.querySelector('.mzn-table__sort-icons') as HTMLElement;
+    el.querySelector<HTMLElement>('.mzn-table__sort-icons')!.click();
 
-    sortIcon.click();
-    fixture.detectChanges();
-
-    expect(host.onSortChange).toHaveBeenCalledWith({
-      key: 'name',
-      order: 'ascend',
-    });
+    expect(onSort).toHaveBeenCalledWith('name', 'ascend');
   });
 
   it('should render expand cells when expandable', () => {
     const { fixture, host, el } = createFixture();
 
-    host.expandable.set(true);
+    host.expandable.set({});
     fixture.detectChanges();
 
     const expandCells = el.querySelectorAll('.mzn-table__expand-cell');
@@ -332,7 +343,7 @@ describe('MznTable', () => {
   it('should toggle row expansion', () => {
     const { fixture, host, el } = createFixture();
 
-    host.expandable.set(true);
+    host.expandable.set({ onExpandedRowsChange: host.onExpandedRowsChange });
     fixture.detectChanges();
 
     const expandIcons = el.querySelectorAll('tbody .mzn-table__expand-icon');
@@ -340,11 +351,38 @@ describe('MznTable', () => {
     (expandIcons[0] as HTMLElement).click();
     fixture.detectChanges();
 
-    expect(host.onExpandedRowKeysChange).toHaveBeenCalledWith(['1']);
+    expect(host.onExpandedRowsChange).toHaveBeenCalledWith(['1']);
 
     const expandedRows = el.querySelectorAll('.mzn-table__expanded-row');
 
     expect(expandedRows).toHaveLength(1);
+  });
+
+  it('should leave the expanded rows to a controlled expandedRowKeys', () => {
+    const { fixture, host, el } = createFixture();
+    const expandedKeys = (): (string | null)[] =>
+      Array.from(el.querySelectorAll('.mzn-table__expanded-row'), (row) =>
+        row.getAttribute('data-row-key'),
+      );
+
+    host.expandable.set({
+      expandedRowKeys: ['2'],
+      onExpandedRowsChange: host.onExpandedRowsChange,
+    });
+    fixture.detectChanges();
+
+    expect(expandedKeys()).toEqual(['2-expanded']);
+
+    el.querySelector<HTMLElement>('tbody .mzn-table__expand-icon')!.click();
+    fixture.detectChanges();
+
+    expect(host.onExpandedRowsChange).toHaveBeenCalledWith(['2', '1']);
+    expect(expandedKeys()).toEqual(['2-expanded']);
+
+    host.expandable.set({ expandedRowKeys: [] });
+    fixture.detectChanges();
+
+    expect(expandedKeys()).toEqual([]);
   });
 
   it('should apply zebra striping', () => {
@@ -380,16 +418,31 @@ describe('MznTable', () => {
     expect(el.querySelector('.mzn-table--sticky')).toBeTruthy();
   });
 
-  it('should display custom empty text', () => {
+  it('should hand every field of emptyProps to the Empty', () => {
     const { fixture, host, el } = createFixture();
+    const onClick = jest.fn();
 
     host.dataSource.set([]);
-    host.emptyText.set('Nothing here');
+    host.emptyProps.set({
+      actions: { children: 'Reload', onClick },
+      description: 'Try again later',
+      height: 200,
+      size: 'sub',
+      title: 'Nothing here',
+      type: 'result',
+    });
     fixture.detectChanges();
 
-    const emptyCell = el.querySelector('.mzn-table__empty');
+    const cell = el.querySelector<HTMLElement>('.mzn-table__empty')!;
 
-    expect(emptyCell!.textContent).toContain('Nothing here');
+    expect(cell.style.height).toBe('200px');
+    expect(cell.textContent).toContain('Nothing here');
+    expect(cell.textContent).toContain('Try again later');
+    expect(cell.querySelector('.mzn-empty--sub')).not.toBeNull();
+
+    cell.querySelector('button')!.click();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 

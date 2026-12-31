@@ -110,7 +110,7 @@
 - **理由**：採建議。`@mezzanine-ui/ng` 還在 rc（1.0.0-rc.32），每個舊名都有等價的 React 名稱。
 - **後果**：使用端綁舊名的樣板會編譯失敗（機械式改名）；release note 要附新舊對照表，來源是 `breaking-changes.md`。這推翻了 2026-12-03 三個 commit（96e0c1d2、94315083、8ca599ec）「新增 React 名稱、舊名照發」的過渡期，當時為舊名寫的測試要一併刪除。
 - **沒選**：保留到指定版本；harness 略過 `@deprecated`；逐元件寫 deviation。
-- **待確認**：每一批 rc 的切法與版本號見 O-18。
+- **每一批的切法**：見 D-64。
 
 ### D-02 Angular 自創、React 沒有的 input／output
 
@@ -232,7 +232,7 @@
 - **決定**：版面與 DOM 類整批核可，可以直接動工，每個 PR 內文逐項列出畫面變化。行為類動工前逐項問。
 - **理由**：採建議。行為類會改變使用者的操作方式，各自也有做法要談。
 - **版面與 DOM 類（約 120 筆，已核可）**：關閉的 Layout 側欄不再佔 240px；沒有 logo 的 NavigationHeader 不留 28px 空位；ContentHeader 少掉空白間距；Slider 刻度文字移到軌道下方置中；Breadcrumb 不再自動補 id；非圖片的 minor 圖卡不渲染；以及同類的小幅位移（Section 標題位移 4px、PageFooter 多一個空 ButtonGroup、通知抽屜與 portal host 不佔版面、Drawer 的 class 移到 backdrop 根節點、Popper 改用 transform 定位）。
-- **行為類（約 160 筆，逐項問）**：見 O-06 到 O-08；Checkbox 的 `editableInput` 已回答，見 D-42；FilterArea 收合的行已回答，見 D-58。
+- **行為類（約 160 筆，逐項問）**：見 O-08；Table 的拖曳與調整把手已回答，見 D-61、D-62；Checkbox 的 `editableInput` 已回答，見 D-42；FilterArea 收合的行已回答，見 D-58。
 - **沒選**：整批核可；全部逐項問。
 
 ### D-15 React 的行為本身有疑慮時
@@ -597,6 +597,44 @@
 - **範圍**：token 會到達所有後代，所以由父層用 host 的父子關係判斷是不是直屬。父層可以用 `only` 指定對象，被指定的子元件自己的 size 會被取代（D-30）；沒有 `only` 時，子元件自己的 size 優先（D-17）。FilterArea 的 size 經過 FormField 再交給欄位，和 React 的 `Filter.tsx` 相同。
 - **沒選**：搬移並擴充 `MZN_DESCRIPTION_CONTEXT`；每個父層各一個 token。
 
+### D-61 Table 拖曳把手的範圍與鍵盤排序（2026-12-31，原 O-06）
+
+- **決定**：三個框架都從整個把手儲存格開始拖曳。Angular 補上和 React 相同的鍵盤排序：把手可聚焦（每列多一個 tab stop），Space 拿起與放下、上下鍵移動、Escape 取消，並以英文朗讀。
+- **理由**：採建議。只有 14px 的圖示太難按中。
+- **範圍**：由 core 的 CSS 擴大把手的點擊區，三個框架的 DOM 都不變；釘選按鈕不受影響。
+- **後果**：React、Vue 原本只有圖示能拖。
+- **沒選**：Angular 改成只有圖示；維持不同。
+
+### D-62 Table 右側控制欄的調整把手（2026-12-31，原 O-07）
+
+- **決定**：最後一個資料欄與 toggleable、collectable 欄都有調整把手，和 React 相同。
+- **理由**：採建議。
+- **後果**：`columnWidthsChange` 可能回報保留 key：`__mzn-toggleable__`、`__mzn-collectable__`、`__mzn-table-actions__`。
+- **沒選**：維持沒有把手並記 deviation。
+
+### D-63 Table `draggable` 的 `fixedRowKeys`（2026-12-31，做 WP-49 時確認）
+
+- **決定**：補上 React 的 `draggable.fixed`，移除 Angular 自創的 `fixedRowKeys`，沒有替代寫法。
+- **理由**：採建議。React 沒有「固定某幾列不能拖」的功能。
+- **沒選**：兩個都留。
+
+### D-64 破壞性變更的出貨方式（2026-12-31，原 O-18）
+
+- **決定**：每個破壞性 PR 做完就合進 main，跟著下一個 rc 出貨。對照表累積在 `breaking-changes.md`，發版時整理成 release note。
+- **理由**：採建議。不必維護長期分支。
+- **沒選**：集中在另一個分支，湊成一批再合併。
+
+### D-65 做 Table 時找到的 React、Vue 缺陷（2026-12-31）
+
+- **決定**：下列缺陷都在 WP-55 的 PR 一起修，三個框架行為一致。每一項都先在真實瀏覽器確認存在。
+  - React、Vue：開關欄與收藏欄都固定時，拖寬收藏欄會蓋住開關欄。改成以調整後的寬度計算位移。
+  - Vue：用鍵盤拿起一列後，點別處、滾動或按 Tab，那一列會一直懸著。改成點擊、滾動、改變視窗大小時取消，Tab 不離開。
+  - Vue：往上移再放下時焦點遺失，移到畫面外時不會捲動。兩項都改成和 React 相同。
+  - Vue：拿掉 Enter 拿起與放下，只留 Space，和 React 相同。
+  - 三個框架：拖曳時按 Escape 只取消拖曳，不關閉外層的 Modal 或 Drawer。沒有在拖曳時照舊關閉。
+- **理由**：採建議。
+- **沒選**：先記錄，之後再修；Enter 三個框架都支援。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -609,8 +647,6 @@
 | O-02 | MultipleDatePicker 的 `mode`：有沒有專案用非 day 模式的多選                                                                                                                     | D-02 (3)       | 做 picker 家族的 API 收斂前       |
 | O-03 | DateTimePicker 左右輸入框各自的 10 個 output 要不要移除                                                                                                                         | D-02 (3)       | 同上                              |
 | O-04 | UploadItem 的 `fileName`／`thumbnailUrl`（連同 `UploadFile.name`／`thumbnailUrl`）要不要移除                                                                                    | D-02 (3)       | 做 Upload 的 API 收斂前           |
-| O-06 | Table 拖曳改成只有圖示可拖並支援鍵盤排序：做法與把手範圍                                                                                                                        | D-14 行為類    | 做 Table 鍵盤拖曳前               |
-| O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                                    | D-14 行為類    | 做 Table resize 把手前            |
 | O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                                   | D-14 行為類    | 做 RangeCalendar 前               |
 | O-11 | ContentHeader 的 `filter` 或 `utilities` bundle 做不到完整對應時，要做子集還是記精確 deviation（`utilities` 裡 Dropdown 的觸發鈕是 children，沒有 bundle 形式）                 | D-10           | 試做之後、確定做不到時            |
 | O-12 | 公開的 MznDropdown 按鈕組是否改成依事件綁定判斷（目前依 `actionClearText`／`actionText`）                                                                                       | D-05           | 做 DropdownAction 前              |
@@ -618,7 +654,6 @@
 | O-14 | 先前核可保留的兩個預設值（popper `disablePortal`、media-preview-modal `disableCloseOnBackdropClick`）是否也改成 React 的預設                                                    | D-16           | 做預設值對齊前                    |
 | O-15 | accordion `expandedChange`、textarea `valueChange` 這兩列已核可的 deviation，是否依 D-03 一併改名                                                                               | D-03           | 做值變更類 output 改名前          |
 | O-16 | 共用根因都合併之後，要不要對彼此獨立的元件併行                                                                                                                                  | P-08           | 共用根因都合併時                  |
-| O-18 | 破壞性變更每一批 rc 的切法與版本號                                                                                                                                              | D-01           | 第一批破壞性 PR 準備合併時        |
 | O-19 | 擴充 harness 的後續提案（預設開啟的 story、子元件 API 比對、Angular argTypes 比對）要不要做                                                                                     | P-02           | 報告接近歸零時逐項問              |
 | O-21 | MznInput `change` 的 payload：字串還是原生事件（含 formatter／parser 時 React 送自組事件的情況）                                                                                | D-03           | 做 WP-36 前                       |
 | O-22 | 名為 `change`／`select` 的 output，原生事件擋在哪一層：host 層（Tabs 的寫法）還是樣板內層的 input                                                                               | D-03           | 做 WP-31 前（第一個用到的工作包） |
@@ -642,7 +677,7 @@
 
 ### O-21 起各題的選項與後果
 
-O-09、O-29、O-33 在 2026-12-31 回答，移到 D-58、D-59、D-60；O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答，移到 D-45 與 D-47；O-43 與 O-50 在 2026-12-30 回答，移到 D-49 與 D-52；O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-06、O-07、O-18 在 2026-12-31 回答，移到 D-61、D-62、D-64；O-09、O-29、O-33 在 2026-12-31 回答，移到 D-58、D-59、D-60；O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答，移到 D-45 與 D-47；O-43 與 O-50 在 2026-12-30 回答，移到 D-49 與 D-52；O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 

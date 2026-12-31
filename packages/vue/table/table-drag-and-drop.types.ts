@@ -26,4 +26,6 @@ export interface TableDroppableProvided {
   innerRef: (element: HTMLElement | null) => void;
   /** Whether the placeholder row should be rendered. */
   placeholder: boolean;
+  /** Keeps the height of the lifted row in the table. Unset at rest. */
+  placeholderStyle?: CSSProperties;
 }

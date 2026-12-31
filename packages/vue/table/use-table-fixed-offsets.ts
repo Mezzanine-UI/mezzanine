@@ -62,8 +62,8 @@ const parseFixed = (fixed: FixedType | undefined): 'end' | 'start' | null => {
 /**
  * 算出每個被固定（fixed）的欄位要黏在容器的哪個位置，以及什麼時候該畫出陰影。
  *
- * 起始側的欄位由左往右累加寬度，結束側由右往左；寬度依「量測值 → 使用者拖曳過的
- * 寬度 → 欄位自己宣告的 width → 0」的順序取得。陰影只在該欄真的黏住、而且與相鄰的
+ * 起始側的欄位由左往右累加寬度，結束側由右往左；寬度依「使用者拖曳過的寬度 →
+ * 固定寬度 → 欄位自己宣告的 width → 0」的順序取得。陰影只在該欄真的黏住、而且與相鄰的
  * 固定欄之間還有縫隙時才出現，所以連續黏住的兩欄之間不會有多餘的陰影。
  *
  * @example
@@ -131,20 +131,20 @@ export function useTableFixedOffsets(
     return innerMap;
   });
 
-  // Get width for a column (prioritize measured, then computed, then defined, then fallback)
+  // Get width for a column (prioritize resized, then static, then defined, then fallback)
   const getWidth = (key: string, fallback = 0): number => {
-    // Get static widths first
+    // A resized control column is wider or narrower than its static width
+    const resized = props.getResizedColumnWidth?.(key);
+
+    if (resized !== undefined) {
+      return resized;
+    }
+
+    // Then the static width of the control columns
     const measured = measuredWidths.value.get(key);
 
     if (measured !== undefined && measured > 0) {
       return measured;
-    }
-
-    // get resized column width
-    const computedWidth = props.getResizedColumnWidth?.(key);
-
-    if (computedWidth !== undefined) {
-      return computedWidth;
     }
 
     // Then try to find column definition width

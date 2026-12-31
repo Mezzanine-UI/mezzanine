@@ -585,7 +585,13 @@ const handleScrollbarViewportReady = (viewport: HTMLDivElement): void => {
         <MznTableColGroup />
         <MznTableHeader v-if="showHeader" />
         <MznTableBody />
-        <tbody v-if="!nested && droppable.placeholder" />
+        <tbody v-if="!nested && droppable.placeholder">
+          <component
+            :is="'div'"
+            v-if="droppable.placeholderStyle"
+            :style="droppable.placeholderStyle"
+          />
+        </tbody>
       </table>
     </MznScrollbar>
     <svg

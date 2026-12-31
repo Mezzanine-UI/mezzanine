@@ -82,6 +82,41 @@ afterAll(() => {
 describe('<Table resizable />', () => {
   afterEach(cleanup);
 
+  it('should move the fixed columns along when the control column beside them is resized', () => {
+    const { container } = render(
+      <Table<TestDataType>
+        collectable={{
+          collectedRowKeys: [],
+          enabled: true,
+          fixed: true,
+          onCollectChange: () => {},
+        }}
+        columns={columns}
+        dataSource={dataSource}
+        fullWidth
+        resizable
+        resizeStrategy="grow-table"
+        toggleable={{
+          enabled: true,
+          fixed: true,
+          onToggleChange: () => {},
+          toggledRowKeys: [],
+        }}
+      />,
+    );
+    const toggleableOffset = () =>
+      Array.from(container.querySelectorAll<HTMLElement>('thead th'))
+        .at(-2)
+        ?.style.getPropertyValue('--fixed-end-offset');
+
+    expect(toggleableOffset()).toBe('80px');
+
+    // Three data columns, the toggleable column, then the collectable column.
+    dragHandle(container, 4, 100);
+
+    expect(toggleableOffset()).toBe('180px');
+  });
+
   it('should report resized widths through onColumnWidthsChange on mouseup', () => {
     const onColumnWidthsChange = jest.fn();
     const { container } = render(

@@ -2,11 +2,16 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MznTable } from './table.component';
 import type {
+  TableActions,
+  TableCollectable,
   TableColumn,
   TableDataSource,
   TableDraggable,
+  TableExpandable,
   TablePinnable,
   TableResizeStrategy,
+  TableRowSelection,
+  TableToggleable,
 } from './table-types';
 
 const columns: readonly TableColumn[] = [
@@ -25,6 +30,12 @@ const dataSource: readonly TableDataSource[] = [
   { address: 'Taipei', age: 32, key: '1', name: 'John' },
 ];
 
+const rowSelection: TableRowSelection = {
+  mode: 'checkbox',
+  onChange: () => {},
+  selectedRowKeys: [],
+};
+
 @Component({
   standalone: true,
   imports: [MznTable],
@@ -32,6 +43,8 @@ const dataSource: readonly TableDataSource[] = [
     @if (mounted()) {
       <div
         mznTable
+        [actions]="actions()"
+        [collectable]="collectable()"
         [columnWidths]="columnWidths()"
         [columns]="columns()"
         [dataSource]="dataSource"
@@ -41,22 +54,26 @@ const dataSource: readonly TableDataSource[] = [
         [resizable]="true"
         [resizeStrategy]="resizeStrategy()"
         [rowSelection]="rowSelection()"
+        [toggleable]="toggleable()"
         (columnWidthsChange)="onColumnWidthsChange($event)"
       ></div>
     }
   `,
 })
 class ResizeHostComponent {
+  readonly actions = signal<TableActions | undefined>(undefined);
+  readonly collectable = signal<TableCollectable | undefined>(undefined);
   readonly columnWidths = signal<Record<string, number> | undefined>(undefined);
   readonly columns = signal<readonly TableColumn[]>(columns);
   readonly dataSource = dataSource;
   readonly draggable = signal<TableDraggable | undefined>(undefined);
-  readonly expandable = signal(false);
+  readonly expandable = signal<TableExpandable | undefined>(undefined);
   readonly mounted = signal(true);
   readonly onColumnWidthsChange = jest.fn<void, [Record<string, number>]>();
   readonly pinnable = signal<TablePinnable | undefined>(undefined);
   readonly resizeStrategy = signal<TableResizeStrategy>('preserve-table-width');
-  readonly rowSelection = signal(false);
+  readonly rowSelection = signal<TableRowSelection | undefined>(undefined);
+  readonly toggleable = signal<TableToggleable | undefined>(undefined);
 }
 
 type Fixture = ComponentFixture<ResizeHostComponent>;
@@ -264,8 +281,8 @@ describe('MznTable resizable', () => {
           }),
       ],
       ['draggable', (host) => host.draggable.set({ enabled: true })],
-      ['rowSelection', (host) => host.rowSelection.set(true)],
-      ['expandable', (host) => host.expandable.set(true)],
+      ['rowSelection', (host) => host.rowSelection.set(rowSelection)],
+      ['expandable', (host) => host.expandable.set({})],
     ])('should resize the right column when %s adds a column', (_, setup) => {
       const fixture = render(setup);
 
@@ -281,9 +298,9 @@ describe('MznTable resizable', () => {
 
     it('should skip every leading action column', () => {
       const fixture = render((host) => {
-        host.expandable.set(true);
+        host.expandable.set({});
         host.pinnable.set({ enabled: true, pinnedRowKeys: [] });
-        host.rowSelection.set(true);
+        host.rowSelection.set(rowSelection);
       });
 
       dragHandle(fixture, 1, -20);
@@ -292,6 +309,141 @@ describe('MznTable resizable', () => {
         '160px',
         '80px',
         '420px',
+      ]);
+    });
+  });
+
+  // As React, which merges these columns into the list it resizes.
+  describe('with toggleable, collectable and actions columns', () => {
+    const TOGGLEABLE = '__mzn-toggleable__';
+    const COLLECTABLE = '__mzn-collectable__';
+    const ACTIONS = '__mzn-table-actions__';
+
+    const withRightControls = (host: ResizeHostComponent): void => {
+      host.actions.set({ minWidth: 100, render: () => [], width: 200 });
+      host.collectable.set({ enabled: true, fixed: true, minWidth: 90 });
+      host.toggleable.set({ enabled: true, fixed: true });
+    };
+
+    /** For every header cell, whether it has a resize handle. */
+    const handles = (fixture: Fixture): boolean[] =>
+      Array.from(
+        getHostEl(fixture).querySelectorAll('thead th'),
+        (th) => th.querySelector('.mzn-table__resize-handle') !== null,
+      );
+
+    it('should give every column but the last a resize handle', () => {
+      const fixture = render(withRightControls);
+
+      expect(handles(fixture)).toEqual([true, true, true, true, true, false]);
+
+      fixture.componentInstance.actions.set(undefined);
+      fixture.detectChanges();
+
+      expect(handles(fixture)).toEqual([true, true, true, true, false]);
+    });
+
+    it('should give the last column a handle too when the table grows', () => {
+      const fixture = render((host) => {
+        withRightControls(host);
+        host.resizeStrategy.set('grow-table');
+      });
+
+      expect(handles(fixture)).toEqual(new Array(6).fill(true));
+    });
+
+    it('should borrow the width of the last data column from the actions', () => {
+      const fixture = render(withRightControls);
+
+      dragHandle(fixture, 2, 60);
+
+      expect(getColWidths(fixture)).toEqual([
+        '160px',
+        '100px',
+        '460px',
+        '80px',
+        '90px',
+        '140px',
+      ]);
+      expect(
+        fixture.componentInstance.onColumnWidthsChange,
+      ).toHaveBeenCalledWith({
+        address: 460,
+        [ACTIONS]: 140,
+        [TOGGLEABLE]: 80,
+      });
+    });
+
+    it('should widen the toggleable and collectable columns but not narrow them', () => {
+      const fixture = render(withRightControls);
+
+      dragHandle(fixture, 3, 20);
+      dragHandle(fixture, 4, 10);
+
+      expect(getColWidths(fixture).slice(3)).toEqual([
+        '100px',
+        '100px',
+        '170px',
+      ]);
+
+      dragHandle(fixture, 3, -40);
+      dragHandle(fixture, 4, -40);
+
+      expect(getColWidths(fixture).slice(3)).toEqual([
+        '100px',
+        '100px',
+        '170px',
+      ]);
+    });
+
+    it('should keep the fixed columns next to each other after a resize', () => {
+      const fixture = render(withRightControls);
+      const offset = (index: number): string =>
+        Array.from(getHostEl(fixture).querySelectorAll<HTMLElement>('thead th'))
+          .at(index)
+          ?.style.getPropertyValue('--fixed-end-offset') ?? '';
+
+      expect(offset(3)).toBe('90px');
+
+      dragHandle(fixture, 4, 30);
+
+      expect(offset(3)).toBe('120px');
+      expect(offset(4)).toBe('0px');
+    });
+
+    it('should grow only the dragged column when the table grows', () => {
+      const fixture = render((host) => {
+        withRightControls(host);
+        host.resizeStrategy.set('grow-table');
+      });
+
+      dragHandle(fixture, 3, 20);
+
+      expect(
+        fixture.componentInstance.onColumnWidthsChange,
+      ).toHaveBeenLastCalledWith({ [TOGGLEABLE]: 100 });
+
+      dragHandle(fixture, 5, -50);
+
+      expect(
+        fixture.componentInstance.onColumnWidthsChange,
+      ).toHaveBeenLastCalledWith({ [ACTIONS]: 150, [TOGGLEABLE]: 100 });
+    });
+
+    it('should take controlled widths for the control columns, within their limits', () => {
+      const fixture = render((host) => {
+        withRightControls(host);
+        host.columnWidths.set({
+          [ACTIONS]: 300,
+          [COLLECTABLE]: 20,
+          [TOGGLEABLE]: 110,
+        });
+      });
+
+      expect(getColWidths(fixture).slice(3)).toEqual([
+        '110px',
+        '90px',
+        '300px',
       ]);
     });
   });

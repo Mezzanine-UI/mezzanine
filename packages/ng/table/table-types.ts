@@ -1,3 +1,6 @@
+import type { TemplateRef } from '@angular/core';
+import type { EmptySize } from '@mezzanine-ui/core/empty';
+import type { EmptyActions, EmptyType } from '@mezzanine-ui/ng/empty';
 import type { IconDefinition } from '@mezzanine-ui/icons';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import type { Placement } from '@floating-ui/dom';
@@ -58,7 +61,8 @@ export function getRowKey(record: TableDataSource): string {
 /** Drag-and-drop configuration for the table. */
 export interface TableDraggable {
   readonly enabled: boolean;
-  readonly fixedRowKeys?: readonly string[];
+  /** Whether the drag handle column stays at the left edge while scrolling. */
+  readonly fixed?: boolean;
   readonly onDragEnd?: (
     newDataSource: readonly TableDataSource[],
     options: { draggingId: string; fromIndex: number; toIndex: number },
@@ -613,19 +617,24 @@ export interface TableExpandable<T extends TableDataSource = TableDataSource> {
 
 /** 空狀態設定，對應 MznEmpty 元件的 inputs。 */
 export interface TableEmptyProps {
-  /** 空狀態標題。 */
-  readonly title: string;
-  /** 空狀態描述文字。 */
+  /** Action buttons below the text. Not shown when `size` is `'minor'`. */
+  readonly actions?: EmptyActions;
+  /** Text below the title. */
   readonly description?: string;
-  /** 空狀態類型。 @default 'initial-data' */
-  readonly type?:
-    | 'initial-data'
-    | 'result'
-    | 'system'
-    | 'notification'
-    | 'custom';
-  /** 空狀態尺寸。 @default 'main' */
-  readonly size?: 'main' | 'sub' | 'minor';
-  /** 容器高度。 */
+  /** Height of the cell around the empty state. */
   readonly height?: number | string;
+  /** Replaces the icon chosen by `type`. */
+  readonly pictogram?: TemplateRef<unknown>;
+  /**
+   * Size of the empty state.
+   * @default the size of the table
+   */
+  readonly size?: EmptySize;
+  /** Title of the empty state. */
+  readonly title: string;
+  /**
+   * Kind of empty state, which decides its icon.
+   * @default 'initial-data'
+   */
+  readonly type?: EmptyType;
 }
