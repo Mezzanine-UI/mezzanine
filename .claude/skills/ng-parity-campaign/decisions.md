@@ -563,6 +563,13 @@
 - **理由**：採建議。
 - **沒選**：維持常駐，改要求 App 在 render 之前呼叫 `initializePortals()`。
 
+### D-57 點另一個輸入框時關閉前一個浮層（2026-12-31）
+
+- **決定**：React 與 Vue 的所有內建浮層（picker、Select、AutoComplete、Dropdown、Cascader、溢出選單）改在點擊被攔下之前就偵測。Angular 的 Cascader 補上「點外面關閉」。都放在 #597。
+- **背景**：`TextField` 從 2022 年（`c59898eb`，沒有寫原因）起會攔下自己的點擊，浮層在 `document` 上收不到，所以兩個面板會同時開著。Angular 的 `ClickAwayService` 已經在 capture 階段偵測；Angular 的 Cascader 則完全沒有偵測。
+- **理由**：採建議。`TextField` 與公開的 `useClickAway` 都不變，使用端不受影響。
+- **沒選**：`TextField` 不再攔點擊（放在可點擊的列或卡片裡時，會開始觸發外層的 `onClick`）；公開的 `useClickAway` 也改（使用端的浮層裡放 DatePicker 時，點日曆會被當成點外面）。
+
 ---
 
 ## 三、待確認事項（動工前要問）

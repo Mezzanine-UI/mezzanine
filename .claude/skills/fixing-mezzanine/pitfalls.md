@@ -354,6 +354,27 @@ Vue-port-specific traps (P1–P19) live in
   order.
 - **PR:** #597.
 
+### F43 — A click on a text field does not close an open overlay
+
+- **Symptom:** two pickers, or a Select and a picker, are open at the same time.
+- **Cause:** `TextField` stops its clicks, so a bubble listener on `document` never runs.
+- **Fix:** use `useOverlayClickAway` (`_internal`, React and Vue). It judges the click in the
+  capture phase, and reports it after the clicked element has reacted. Closing in the capture
+  phase would let a button that toggles `open` open the overlay again.
+- **Test:** click another field, a button outside that toggles the overlay, and a button inside
+  that is replaced by its own click.
+- **PR:** #597.
+
+### F44 — Moving focus inside a Vue `watchEffect` tracks what the focus handler reads
+
+- **Symptom:** picking a date inside a Modal opens the calendar again.
+- **Cause:** `focus()` runs the element's focus handlers synchronously, so the state they read
+  becomes a dependency of the effect. The focus trap restarted on every new value and moved
+  focus back to the first field.
+- **Fix:** `watch` with explicit sources.
+- **Test:** enable the trap after mounting. Enabled from the start, the test passes with the bug.
+- **PR:** #597.
+
 ---
 
 ## Vue-specific
