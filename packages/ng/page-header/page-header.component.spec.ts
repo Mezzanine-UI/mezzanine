@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
+import { MznButton } from '@mezzanine-ui/ng/button';
+import { MznContentHeader } from '@mezzanine-ui/ng/content-header';
 import { MznPageHeader } from './page-header.component';
 
 @Component({
@@ -62,5 +64,60 @@ describe('MznPageHeader role (as React)', () => {
     expect(
       fixture.nativeElement.querySelector('header').hasAttribute('role'),
     ).toBe(false);
+  });
+});
+
+@Component({
+  imports: [MznButton, MznContentHeader, MznPageHeader],
+  template: `
+    <header mznPageHeader>
+      <header mznContentHeader id="header" title="Title" [size]="size"></header>
+      <button mznButton id="button">Button</button>
+      <div>
+        <header mznContentHeader id="nested" size="sub" title="Title"></header>
+      </div>
+    </header>
+  `,
+})
+class SizeHost {
+  size: 'main' | 'sub' | undefined = undefined;
+}
+
+describe('MznPageHeader size (as React)', () => {
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation();
+  });
+
+  afterEach(() => warn.mockRestore());
+
+  const classesOf = (id: string, size?: 'main' | 'sub'): string => {
+    const fixture = TestBed.createComponent(SizeHost);
+
+    fixture.componentInstance.size = size;
+    fixture.detectChanges();
+
+    return fixture.nativeElement.querySelector(`#${id}`).className;
+  };
+
+  it('should make its ContentHeader main and warn about another size', () => {
+    expect(classesOf('header', 'sub')).toContain('mzn-content-header--main');
+    expect(warn.mock.calls).toEqual([
+      [
+        '[Mezzanine][PageHeader] ContentHeader size prop will be overridden to "main".',
+      ],
+    ]);
+  });
+
+  it('should not warn when the size is main or left out', () => {
+    classesOf('header', 'main');
+    classesOf('header');
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('should leave deeper headers alone', () => {
+    expect(classesOf('nested')).toContain('mzn-content-header--sub');
   });
 });

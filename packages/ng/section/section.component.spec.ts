@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MznContentHeader } from '@mezzanine-ui/ng/content-header';
+import { MznFilterArea, MznFilterLine } from '@mezzanine-ui/ng/filter-area';
 import { MznSection } from './section.component';
 import {
   MznSectionGroup,
@@ -140,5 +141,48 @@ describe('MznSectionGroup', () => {
     const { getEl } = createFixture();
 
     expect(getEl().querySelectorAll('[mznSection]')).toHaveLength(2);
+  });
+});
+
+@Component({
+  imports: [MznContentHeader, MznFilterArea, MznFilterLine, MznSection],
+  template: `
+    <div mznSection>
+      <header mznContentHeader id="header" title="Title"></header>
+      <div mznFilterArea id="filters"><div mznFilterLine></div></div>
+      <div>
+        <header mznContentHeader id="nested" title="Title"></header>
+      </div>
+    </div>
+    <div mznSection>
+      <header mznContentHeader id="own" size="main" title="Title"></header>
+      <div mznFilterArea id="own-filters" size="main">
+        <div mznFilterLine></div>
+      </div>
+    </div>
+    <header mznContentHeader id="outside" title="Title"></header>
+  `,
+})
+class SizeHost {}
+
+describe('MznSection size (as React, direct children only)', () => {
+  const classesOf = (id: string): string => {
+    const fixture = TestBed.createComponent(SizeHost);
+
+    fixture.detectChanges();
+
+    return fixture.nativeElement.querySelector(`#${id}`).className;
+  };
+
+  it('should make its ContentHeader and FilterArea sub, whatever size they set', () => {
+    expect(classesOf('header')).toContain('mzn-content-header--sub');
+    expect(classesOf('own')).toContain('mzn-content-header--sub');
+    expect(classesOf('filters')).toContain('mzn-filter-area--sub');
+    expect(classesOf('own-filters')).toContain('mzn-filter-area--sub');
+  });
+
+  it('should leave deeper and outside headers alone', () => {
+    expect(classesOf('nested')).toContain('mzn-content-header--main');
+    expect(classesOf('outside')).toContain('mzn-content-header--main');
   });
 });
