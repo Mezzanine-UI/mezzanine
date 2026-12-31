@@ -6,6 +6,7 @@ import {
   provide,
   shallowRef,
   useId,
+  watch,
 } from 'vue';
 import type { ComputedRef, CSSProperties, InjectionKey, ShallowRef } from 'vue';
 import {
@@ -90,6 +91,47 @@ const DRAG_Z_INDEX = 5000;
  */
 const DISPLACEMENT_TRANSITION = 'transform 0.2s cubic-bezier(0.2, 0, 0, 1)';
 
+/** Keys that would scroll the page or leave the handle while a row is lifted. */
+const BLOCKED_KEYS: ReadonlySet<string> = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'End',
+  'Enter',
+  'Home',
+  'PageDown',
+  'PageUp',
+  'Tab',
+]);
+
+/** Interactions that put a row lifted with the keyboard back. */
+const CANCEL_EVENTS = [
+  'mousedown',
+  'resize',
+  'touchstart',
+  'visibilitychange',
+  'wheel',
+] as const;
+
+/** The elements whose scrolling moves `element` on screen, inside out. */
+function getScrollParents(element: Element | undefined): Element[] {
+  const parents: Element[] = [];
+  let parent = element?.parentElement;
+
+  while (parent && parent !== document.body) {
+    const { overflowY, position } = getComputedStyle(parent);
+
+    if (overflowY === 'auto' || overflowY === 'scroll') parents.push(parent);
+    // The page scrolls behind a fixed element.
+    if (position === 'fixed') return parents;
+
+    parent = parent.parentElement;
+  }
+
+  return document.scrollingElement
+    ? [...parents, document.scrollingElement]
+    : parents;
+}
+
 /** The lifted row follows the pointer, so only its opacity may animate. */
 const DRAGGED_TRANSITION = 'opacity 0.2s cubic-bezier(0.2, 0, 0, 1)';
 
@@ -121,7 +163,7 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
  *    `data-rfd-drag-handle-*`。這些一字不差地照抄（D-H1）。
  * 2. **拖曳本身。** 自己實作單一垂直列表的重排：滑鼠拖曳時被拖的列改用 `position: fixed`
  *    跟著游標，中間的列平移讓出空位；鍵盤則是空白鍵拿起、上下鍵移動、空白鍵放下、
- *    Esc 取消。結束時以與 React 相同的參數呼叫 `onDragEnd`。
+ *    Esc 取消；拿起後點擊、滾動或改變視窗大小也會取消，Tab 不會離開。結束時以與 React 相同的參數呼叫 `onDragEnd`。
  *
  * @example
  * ```ts
@@ -164,11 +206,58 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
    */
   const animateDisplacement = shallowRef(false);
 
+  /** Whether the row was lifted with the keyboard rather than the pointer. */
+  const keyboardLifted = shallowRef(false);
+
   /** React keeps the row elements in refs; a Map is the equivalent. */
   const rowElements = new Map<string, HTMLElement>();
   let pointerStartY = 0;
 
+  /** What can scroll the table up or down, from the inside out. */
+  let scrollParents: Element[] = [];
+  let scrollStart = 0;
+  /** How far the table was scrolled since the row was lifted. */
+  const scrolledY = shallowRef(0);
+
   const isDragging = computed((): boolean => draggingKey.value !== null);
+
+  const readScroll = (): number =>
+    scrollParents.reduce((sum, parent) => sum + parent.scrollTop, 0);
+
+  // The lifted row is placed in the viewport, so scrolling does not move it.
+  function syncScroll(): void {
+    scrolledY.value = readScroll() - scrollStart;
+  }
+
+  /** Scrolls the table, then the page, until the lifted row is in view. */
+  function revealLiftedRow(): void {
+    const current = layout.value;
+
+    if (!current) return;
+
+    const header = scrollParents[0]?.querySelector('thead');
+    const headerHeight =
+      header && getComputedStyle(header).position === 'sticky'
+        ? header.offsetHeight
+        : 0;
+
+    scrollParents.forEach((parent, index) => {
+      const top = current.top + offsetY.value - scrolledY.value;
+      const bottom = top + current.height;
+      const isPage = parent === document.scrollingElement;
+      const area = parent.getBoundingClientRect();
+      const areaTop = isPage ? 0 : area.top + (index === 0 ? headerHeight : 0);
+      const areaBottom = isPage ? window.innerHeight : area.bottom;
+
+      if (top < areaTop) {
+        parent.scrollTop -= areaTop - top;
+      } else if (bottom > areaBottom) {
+        parent.scrollTop += bottom - areaBottom;
+      }
+
+      syncScroll();
+    });
+  }
 
   /** Snapshot every row's box, plus the lifted row's own, before it moves. */
   function measure(index: number): TableDragLayout | null {
@@ -199,6 +288,7 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
     targetIndex.value = -1;
     layout.value = null;
     offsetY.value = 0;
+    scrolledY.value = 0;
     animateDisplacement.value = false;
     pointerStartY = 0;
   }
@@ -295,7 +385,18 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
     targetIndex.value = indexUnderPointer();
   }
 
+  /** Escape puts the row back, and must not also close a modal around it. */
+  function handleEscapeWhilePointing(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    stopListening();
+    cancel();
+  }
+
   function stopListening(): void {
+    window.removeEventListener('keydown', handleEscapeWhilePointing, true);
     document.removeEventListener('mousemove', handleMousemove);
     document.removeEventListener('mouseup', handleMouseup);
   }
@@ -318,6 +419,7 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
 
     event.preventDefault();
 
+    window.addEventListener('keydown', handleEscapeWhilePointing, true);
     document.addEventListener('mousemove', handleMousemove);
     document.addEventListener('mouseup', handleMouseup);
   }
@@ -329,43 +431,95 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
   ): void {
     if (!draggable()?.enabled) return;
 
-    const lifted = draggingKey.value === rowKey;
+    if (event.key !== ' ') return;
 
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
+    event.preventDefault();
 
-      if (lifted) {
-        commit();
+    if (event.repeat || isDragging.value || !lift(rowKey, index)) return;
 
-        return;
-      }
+    keyboardLifted.value = true;
+    scrollParents = getScrollParents(rowElements.get(rowKey));
+    scrollStart = readScroll();
+    window.addEventListener('scroll', syncScroll, true);
+    // On the window, so the keys keep working wherever the focus goes.
+    window.addEventListener('keydown', handleLiftedKeydown, true);
+    CANCEL_EVENTS.forEach((type) =>
+      window.addEventListener(type, cancelKeyboardDrag, {
+        capture: true,
+        passive: true,
+      }),
+    );
+  }
 
-      lift(rowKey, index);
+  function stopKeyboardListening(): void {
+    if (!keyboardLifted.value) return;
 
-      return;
+    keyboardLifted.value = false;
+    window.removeEventListener('scroll', syncScroll, true);
+    window.removeEventListener('keydown', handleLiftedKeydown, true);
+    CANCEL_EVENTS.forEach((type) =>
+      window.removeEventListener(type, cancelKeyboardDrag, true),
+    );
+  }
+
+  function cancelKeyboardDrag(): void {
+    stopKeyboardListening();
+    cancel();
+  }
+
+  function dropWithKeyboard(): void {
+    const element = rowElements.get(draggingKey.value ?? '');
+    const handle = element?.querySelector<HTMLElement>(
+      '[data-rfd-drag-handle-draggable-id]',
+    );
+    const hadFocus = !!handle && handle === document.activeElement;
+
+    stopKeyboardListening();
+    commit();
+
+    if (!hadFocus) return;
+
+    // Moving a focused element in the DOM takes the focus away from it.
+    void nextTick().then(() => {
+      if (document.activeElement === document.body) handle.focus();
+    });
+  }
+
+  function moveBy(step: -1 | 1): void {
+    const next = targetIndex.value + step;
+
+    if (next < 0 || next > dataSource().length - 1) return;
+
+    targetIndex.value = next;
+    // No pointer to follow, so the row is moved a slot at a time itself.
+    offsetY.value = (next - sourceIndex.value) * (layout.value?.height ?? 0);
+    message.value = `You have moved the item to position ${next + 1}.`;
+    // After the other rows made room, which decides how far there is to scroll.
+    void nextTick().then(revealLiftedRow);
+  }
+
+  /** Handles every key pressed while a row is lifted with the keyboard. */
+  function handleLiftedKeydown(event: KeyboardEvent): void {
+    switch (event.key) {
+      case ' ':
+        if (!event.repeat) dropWithKeyboard();
+        break;
+      case 'ArrowDown':
+        moveBy(1);
+        break;
+      case 'ArrowUp':
+        moveBy(-1);
+        break;
+      case 'Escape':
+        cancelKeyboardDrag();
+        break;
+      default:
+        if (!BLOCKED_KEYS.has(event.key)) return;
     }
 
-    if (!lifted) return;
-
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      cancel();
-
-      return;
-    }
-
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault();
-
-      const next = targetIndex.value + (event.key === 'ArrowUp' ? -1 : 1);
-
-      if (next < 0 || next > dataSource().length - 1) return;
-
-      targetIndex.value = next;
-      // No pointer to follow, so the row is moved a slot at a time itself.
-      offsetY.value = (next - sourceIndex.value) * (layout.value?.height ?? 0);
-      message.value = `You have moved the item to position ${next + 1}.`;
-    }
+    event.preventDefault();
+    // Escape must not also close a modal around the table.
+    event.stopPropagation();
   }
 
   /**
@@ -394,7 +548,7 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
         left: `${current.left}px`,
         pointerEvents: 'none',
         position: 'fixed',
-        top: `${current.top + offsetY.value}px`,
+        top: `${current.top + offsetY.value - scrolledY.value}px`,
         transition: DRAGGED_TRANSITION,
         width: `${current.width}px`,
         zIndex: DRAG_Z_INDEX,
@@ -455,7 +609,22 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
     ),
   );
 
-  onBeforeUnmount(stopListening);
+  // The lifted row and its position no longer mean anything once the rows
+  // change or dragging is turned off.
+  watch(
+    (): string | null =>
+      keyboardLifted.value
+        ? JSON.stringify([!!draggable()?.enabled, dataSource().map(getRowKey)])
+        : null,
+    (rows, previousRows) => {
+      if (rows !== null && previousRows !== null) cancelKeyboardDrag();
+    },
+  );
+
+  onBeforeUnmount(() => {
+    stopListening();
+    stopKeyboardListening();
+  });
 
   const droppable = computed(
     (): TableDroppableProvided => ({
@@ -465,6 +634,14 @@ export const TABLE_DRAG_VISUALLY_HIDDEN: CSSProperties = {
       },
       innerRef: () => {},
       placeholder: true,
+      placeholderStyle: layout.value
+        ? {
+            boxSizing: 'border-box',
+            display: 'table-row',
+            height: `${layout.value.height}px`,
+            pointerEvents: 'none',
+          }
+        : undefined,
     }),
   );
 

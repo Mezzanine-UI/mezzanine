@@ -57,6 +57,9 @@ const stubRects = (wrapper: Wrapper): void => {
   });
 };
 
+const isLifted = (wrapper: Wrapper, index: number): boolean =>
+  bodyRows(wrapper)[index].classes().includes(classes.bodyRowDragging);
+
 /** The `translate` each row carries, or null when it carries none. */
 const rowTransforms = (wrapper: Wrapper): (string | null)[] =>
   bodyRows(wrapper).map((row) => {
@@ -202,6 +205,137 @@ describe('useTableDragAndDrop', () => {
     await handle.trigger('keydown', { key: ' ' });
 
     expect(onDragEnd).not.toHaveBeenCalled();
+  });
+
+  it('should lift with the space bar only', async () => {
+    const { wrapper } = render();
+
+    await handles(wrapper)[0].trigger('keydown', { key: 'Enter' });
+
+    expect(isLifted(wrapper, 0)).toBe(false);
+  });
+
+  it.each(['mousedown', 'touchstart', 'wheel', 'resize', 'visibilitychange'])(
+    'should put a row lifted with the keyboard back on %s',
+    async (type) => {
+      const { onDragEnd, wrapper } = render();
+      const live = document.querySelector('[aria-live="assertive"]');
+
+      await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+      await handles(wrapper)[0].trigger('keydown', { key: 'ArrowDown' });
+      expect(isLifted(wrapper, 0)).toBe(true);
+
+      (type === 'resize' ? window : document).dispatchEvent(
+        new Event(type, { bubbles: true }),
+      );
+      await nextTick();
+
+      expect(isLifted(wrapper, 0)).toBe(false);
+      expect(rowTransforms(wrapper)).toEqual([null, null, null]);
+      expect(live?.textContent).toContain('Movement cancelled');
+      expect(onDragEnd).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['Tab', 'Enter', 'Home', 'End', 'PageUp', 'PageDown'])(
+    'should keep %s from leaving the handle while a row is lifted',
+    async (key) => {
+      const { wrapper } = render();
+      const press = (): KeyboardEvent => {
+        const event = new KeyboardEvent('keydown', {
+          bubbles: true,
+          cancelable: true,
+          key,
+        });
+
+        handles(wrapper)[0].element.dispatchEvent(event);
+
+        return event;
+      };
+
+      expect(press().defaultPrevented).toBe(false);
+
+      await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+
+      expect(press().defaultPrevented).toBe(true);
+      expect(isLifted(wrapper, 0)).toBe(true);
+    },
+  );
+
+  it('should drop with the space bar wherever the focus went', async () => {
+    const { onDragEnd, wrapper } = render();
+
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    await handles(wrapper)[0].trigger('keydown', { key: 'ArrowDown' });
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: ' ' }),
+    );
+
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not let escape reach what surrounds the table while a row is lifted', async () => {
+    const { wrapper } = render();
+    const onKeydown = vi.fn();
+
+    document.addEventListener('keydown', onKeydown);
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    onKeydown.mockClear();
+    await handles(wrapper)[0].trigger('keydown', { key: 'Escape' });
+    expect(onKeydown).not.toHaveBeenCalled();
+
+    await handles(wrapper)[0].trigger('keydown', { key: 'Escape' });
+    expect(onKeydown).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onKeydown);
+  });
+
+  it('should keep the focus on the handle of a row moved up', async () => {
+    const { onDragEnd, wrapper } = render();
+
+    onDragEnd.mockImplementation((dataSource: Row[]) =>
+      wrapper.setProps({ dataSource } as never),
+    );
+
+    const handle = handles(wrapper)[2];
+
+    (handle.element as HTMLElement).focus();
+    await handle.trigger('keydown', { key: ' ' });
+    await handle.trigger('keydown', { key: 'ArrowUp' });
+    await handle.trigger('keydown', { key: ' ' });
+    await nextTick();
+
+    expect(document.activeElement).toBe(handles(wrapper)[1].element);
+    expect(
+      document.activeElement?.getAttribute('data-rfd-drag-handle-draggable-id'),
+    ).toBe('3');
+  });
+
+  it('should put a lifted row back when the rows change under it', async () => {
+    const { onDragEnd, wrapper } = render();
+
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    await wrapper.setProps({ dataSource: [rows[1], rows[2]] } as never);
+    await nextTick();
+
+    expect(isLifted(wrapper, 0)).toBe(false);
+    await handles(wrapper)[0].trigger('keydown', { key: 'Escape' });
+    expect(onDragEnd).not.toHaveBeenCalled();
+  });
+
+  it('should give the keys back when the table is unmounted', async () => {
+    const { wrapper } = render();
+
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    wrapper.unmount();
+
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'Tab',
+    });
+
+    document.body.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('should ignore the arrow keys until a row is lifted', async () => {
@@ -435,6 +569,80 @@ describe('useTableDragAndDrop', () => {
       classes.bodyRowDragging,
     );
     expect(rowTransforms(wrapper)).toEqual([null, null, null]);
+  });
+
+  it('should cancel a pointer drag on escape without telling what is around the table', async () => {
+    const { onDragEnd, wrapper } = render();
+    const onKeydown = vi.fn();
+    const escape = (): boolean =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+
+    document.addEventListener('keydown', onKeydown);
+    stubRects(wrapper);
+    await handles(wrapper)[0].trigger('mousedown', { button: 0, clientY: 10 });
+    mouseTo(60);
+    escape();
+    await nextTick();
+
+    expect(isLifted(wrapper, 0)).toBe(false);
+    expect(onKeydown).not.toHaveBeenCalled();
+
+    document.dispatchEvent(new MouseEvent('mouseup'));
+    expect(onDragEnd).not.toHaveBeenCalled();
+
+    escape();
+    expect(onKeydown).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onKeydown);
+  });
+
+  it('should scroll a row moved with the keyboard into view and keep it in its slot', async () => {
+    const { wrapper } = render();
+    const box = document.createElement('div');
+    const visibleHeight = ROW_HEIGHT * 1.5;
+
+    box.style.overflowY = 'auto';
+    box.getBoundingClientRect = (): DOMRect =>
+      ({ bottom: visibleHeight, height: visibleHeight, top: 0 }) as DOMRect;
+    document.body.append(box);
+    box.append(wrapper.element);
+    stubRects(wrapper);
+
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    await handles(wrapper)[0].trigger('keydown', { key: 'ArrowDown' });
+    await nextTick();
+
+    // The second slot ends half a row below the visible area.
+    expect(box.scrollTop).toBe(ROW_HEIGHT / 2);
+    expect(bodyRows(wrapper)[0].attributes('style')).toContain(
+      `top: ${ROW_HEIGHT / 2}px`,
+    );
+
+    await handles(wrapper)[0].trigger('keydown', { key: 'ArrowUp' });
+    await nextTick();
+
+    expect(box.scrollTop).toBe(0);
+    expect(bodyRows(wrapper)[0].attributes('style')).toContain('top: 0px');
+    box.remove();
+  });
+
+  it('should hold the height of the lifted row at the end of the table', async () => {
+    const { wrapper } = render();
+    const placeholder = (): string | undefined =>
+      wrapper.find<HTMLElement>('tbody:last-child > div').exists()
+        ? wrapper.find<HTMLElement>('tbody:last-child > div').element.style
+            .height
+        : undefined;
+
+    stubRects(wrapper);
+    expect(placeholder()).toBeUndefined();
+
+    await handles(wrapper)[0].trigger('keydown', { key: ' ' });
+    expect(placeholder()).toBe(`${ROW_HEIGHT}px`);
+
+    await handles(wrapper)[0].trigger('keydown', { key: 'Escape' });
+    expect(placeholder()).toBeUndefined();
   });
 
   it('should ignore anything but the primary button', async () => {

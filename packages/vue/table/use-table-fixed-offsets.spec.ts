@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
+import { COLLECTABLE_KEY, TOGGLEABLE_KEY } from '@mezzanine-ui/core/table';
 import { useTableFixedOffsets } from './use-table-fixed-offsets';
 import type { UseTableFixedOffsetsOptions } from './use-table-fixed-offsets';
 import type { ActionColumnConfig } from './table-hooks.types';
@@ -110,6 +111,28 @@ describe('useTableFixedOffsets', () => {
 
     expect(declared.value.getColumnOffset('c')?.offset).toBe(250);
     expect(resized.value.getColumnOffset('c')?.offset).toBe(350);
+  });
+
+  it('should measure a control column at the width the user dragged it to', () => {
+    const resized = run({
+      actionConfig: () => ({
+        ...noActionColumns,
+        collectableFixed: true,
+        hasCollectable: true,
+        hasToggleable: true,
+        toggleableFixed: true,
+      }),
+      columns: () => [
+        col('name'),
+        col(TOGGLEABLE_KEY, { fixed: 'end', width: 80 }),
+        col(COLLECTABLE_KEY, { fixed: 'end', width: 80 }),
+      ],
+      getResizedColumnWidth: (key) =>
+        key === COLLECTABLE_KEY ? 180 : undefined,
+    });
+
+    expect(resized.value.getCollectableOffset()?.offset).toBe(0);
+    expect(resized.value.getToggleableOffset()?.offset).toBe(180);
   });
 
   it('should refuse an offset for a handle column that is not pinned', () => {
