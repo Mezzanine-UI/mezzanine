@@ -20,7 +20,7 @@ export interface UsePickerDocumentEventCloseProps {
   onClose: () => void;
   /** Whether the popper is open. */
   open?: Ref<boolean | undefined>;
-  /** The popper element. */
+  /** The panel. A click outside it and the anchor closes the picker, also when that click is stopped. */
   popperRef: Ref<HTMLElement | null>;
 }
 

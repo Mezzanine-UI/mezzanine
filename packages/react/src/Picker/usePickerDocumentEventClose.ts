@@ -15,6 +15,7 @@ export interface UsePickerDocumentEventCloseProps {
   onClose: VoidFunction;
   onChangeClose: VoidFunction;
   open?: boolean;
+  /** The panel. A click outside it and the anchor closes the picker, also when that click is stopped. */
   popperRef: RefObject<HTMLElement | null>;
 }
 
