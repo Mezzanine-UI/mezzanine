@@ -23,8 +23,13 @@ import {
   WarningFilledIcon,
 } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
-import { MznButtonGroup } from '@mezzanine-ui/ng/button';
+import {
+  type ButtonProps,
+  MznButton,
+  MznButtonGroup,
+} from '@mezzanine-ui/ng/button';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import type { ResultStateActions } from './typings';
 
 const iconMap: Record<ResultStateType, IconDefinition> = {
   information: InfoFilledIcon,
@@ -39,7 +44,10 @@ const iconMap: Record<ResultStateType, IconDefinition> = {
  * 結果狀態元件，用於操作結果或狀態頁面的顯示。
  *
  * 根據 `type` 自動選擇對應圖示（information、success、help、warning、error、failure），
- * 搭配 `title` 及 `description` 傳遞訊息。使用 content projection 投射操作按鈕。
+ * 搭配 `title` 及 `description` 傳遞訊息。
+ *
+ * Action buttons come from `actions`, or from content projected with the
+ * `actions` attribute; the projected content is ignored while `actions` is set.
  *
  * @example
  * ```html
@@ -47,18 +55,27 @@ const iconMap: Record<ResultStateType, IconDefinition> = {
  *
  * <div mznResultState type="success" title="操作成功" description="您的資料已儲存" ></div>
  *
+ * <div mznResultState
+ *   type="error"
+ *   title="操作失敗"
+ *   [actions]="{ secondaryButton: { children: '重試', onClick: retry } }"
+ * ></div>
+ *
  * <div mznResultState type="error" title="操作失敗" size="sub">
- *   <button actions>重試</button>
+ *   <button mznButton actions size="sub" variant="base-secondary">重試</button>
  * </div>
  * ```
+ *
+ * @see MznButton
  */
 @Component({
   selector: '[mznResultState]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MznButtonGroup, MznIcon],
+  imports: [MznButton, MznButtonGroup, MznIcon],
   host: {
     '[class]': 'hostClasses()',
+    '[attr.actions]': 'null',
     '[attr.description]': 'null',
     '[attr.size]': 'null',
     '[attr.title]': 'null',
@@ -71,7 +88,40 @@ const iconMap: Record<ResultStateType, IconDefinition> = {
       @if (description()) {
         <p [class]="classes.description">{{ description() }}</p>
       }
-      @if (hasProjectedActions()) {
+      @if (actionButtons(); as buttons) {
+        <div mznButtonGroup [class]="classes.actions">
+          @for (button of buttons; track button.variant) {
+            <button
+              mznButton
+              [attr.type]="button.props.type"
+              [disabled]="button.props.disabled"
+              [iconType]="button.props.iconType"
+              [loading]="!!button.props.loading"
+              [size]="size()"
+              [tooltipText]="button.props.children"
+              [variant]="button.variant"
+              (click)="button.props.onClick?.($event)"
+            >
+              @if (button.props.icon; as icon) {
+                @if (
+                  button.props.iconType === 'leading' ||
+                  button.props.iconType === 'icon-only'
+                ) {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
+              @if (button.props.iconType !== 'icon-only') {
+                {{ button.props.children }}
+              }
+              @if (button.props.icon; as icon) {
+                @if (button.props.iconType === 'trailing') {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
+            </button>
+          }
+        </div>
+      } @else if (hasProjectedActions()) {
         <div #actionsGroup mznButtonGroup [class]="classes.actions">
           <ng-content select="[actions]" />
         </div>
@@ -81,6 +131,13 @@ const iconMap: Record<ResultStateType, IconDefinition> = {
 })
 export class MznResultState {
   protected readonly classes = classes;
+
+  /**
+   * The action buttons. `size` and `variant` of each button are ignored: the
+   * size follows the result state, and the variant is `'base-secondary'` or
+   * `'base-primary'`. Takes precedence over projected buttons.
+   */
+  readonly actions = input<ResultStateActions>();
 
   /** 描述文字，顯示在標題下方。 */
   readonly description = input<string>();
@@ -121,6 +178,28 @@ export class MznResultState {
       }
     });
   }
+
+  protected readonly actionButtons = computed(
+    ():
+      | {
+          readonly props: ButtonProps;
+          readonly variant: 'base-primary' | 'base-secondary';
+        }[]
+      | undefined => {
+      const actions = this.actions();
+
+      if (!actions) return undefined;
+
+      const { primaryButton, secondaryButton } = actions;
+
+      return [
+        { props: secondaryButton, variant: 'base-secondary' },
+        ...(primaryButton
+          ? [{ props: primaryButton, variant: 'base-primary' as const }]
+          : []),
+      ];
+    },
+  );
 
   protected readonly iconDef = computed(
     (): IconDefinition => iconMap[this.type()],

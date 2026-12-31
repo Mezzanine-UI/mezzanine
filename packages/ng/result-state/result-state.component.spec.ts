@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ResultStateSize,
   ResultStateType,
 } from '@mezzanine-ui/core/result-state';
+import { PlusIcon } from '@mezzanine-ui/icons';
 import { MznResultState } from './result-state.component';
+import type { ResultStateActions } from './typings';
 
 @Component({
   standalone: true,
@@ -194,5 +196,93 @@ describe('MznResultState', () => {
         'Action',
       );
     });
+  });
+});
+
+@Component({
+  imports: [MznResultState],
+  template: `
+    <div mznResultState size="sub" title="Failed" [actions]="actions()">
+      <button actions id="projected">Projected</button>
+    </div>
+  `,
+})
+class ActionsHost {
+  readonly actions = signal<ResultStateActions | undefined>(undefined);
+}
+
+describe('MznResultState actions', () => {
+  const setup = (actions?: ResultStateActions) => {
+    const fixture = TestBed.createComponent(ActionsHost);
+
+    fixture.componentInstance.actions.set(actions);
+    fixture.detectChanges();
+
+    return Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll(
+        '.mzn-result-state__actions button',
+      ),
+    );
+  };
+
+  it('should render one secondary button in the size of the result state', () => {
+    const buttons = setup({
+      secondaryButton: {
+        children: 'Back',
+        size: 'main',
+        variant: 'base-ghost',
+      },
+    });
+
+    expect(buttons.map(({ textContent }) => textContent?.trim())).toEqual([
+      'Back',
+    ]);
+    expect(buttons[0].classList).toContain('mzn-button--base-secondary');
+    expect(buttons[0].classList).toContain('mzn-button--sub');
+  });
+
+  it('should render the primary button after the secondary one', () => {
+    const buttons = setup({
+      primaryButton: { children: 'Retry' },
+      secondaryButton: { children: 'Back' },
+    });
+
+    expect(buttons.map(({ textContent }) => textContent?.trim())).toEqual([
+      'Back',
+      'Retry',
+    ]);
+    expect(buttons[1].classList).toContain('mzn-button--base-primary');
+  });
+
+  it('should pass the settings of a button through', () => {
+    const onClick = jest.fn();
+    const [secondary, primary] = setup({
+      primaryButton: { children: 'Retry', disabled: true, onClick },
+      secondaryButton: {
+        children: 'Back',
+        icon: PlusIcon,
+        iconType: 'leading',
+        onClick,
+        type: 'button',
+      },
+    });
+
+    primary.click();
+    expect(primary.disabled).toBe(true);
+    expect(primary.hasAttribute('type')).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+
+    secondary.click();
+    expect(secondary.firstElementChild?.classList).toContain('mzn-icon');
+    expect(secondary.getAttribute('type')).toBe('button');
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('should ignore projected buttons only while actions is set', () => {
+    const texts = (actions?: ResultStateActions): (string | undefined)[] =>
+      setup(actions).map(({ textContent }) => textContent?.trim());
+
+    expect(texts()).toEqual(['Projected']);
+    expect(texts({ secondaryButton: { children: 'Back' } })).toEqual(['Back']);
   });
 });
