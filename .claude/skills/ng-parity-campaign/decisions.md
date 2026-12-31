@@ -570,6 +570,8 @@
 - **理由**：採建議。`TextField` 與公開的 `useClickAway` 都不變，使用端不受影響。
 - **沒選**：`TextField` 不再攔點擊（放在可點擊的列或卡片裡時，會開始觸發外層的 `onClick`）；公開的 `useClickAway` 也改（使用端的浮層裡放 DatePicker 時，點日曆會被當成點外面）。
 - **補充（同日）**：公開的 `usePickerDocumentEventClose` 也採用新的偵測，使用端自製的 picker 同樣會關閉。採建議：`popperRef` 本來就應該指到面板。代價是 `popperRef` 沒有指到面板，或面板裡還有另一個 portal 浮層時，點裡面會被當成點外面。沒選：公開版維持舊行為，要多維護一個內部版本。
+- **`TextField` 為什麼攔點擊**：擁有者回憶，當初的理念是元件之間不要互相影響，避免難以量測的 side effect（2026-12-31；commit 沒有記載）。例如輸入框放在可點擊的列裡，點輸入框不會觸發列的 `onClick`。這行不是多餘的，不要刪。浮層只在 `document` 上判斷點擊落在哪裡，不攔也不改事件，所以不違背這個理念。
+- **後果**：點另一個輸入框和點空白處走同一套關閉規則，還沒確認的選取會被捨棄。明細在 `breaking-changes.md` 第 9i 節。
 
 ---
 
@@ -613,6 +615,7 @@
 | O-41 | Message 與 AlertBanner 的 notifier 分開後，公開的 `MznNotifierService` 保留成什麼角色；AlertBanner 是否也改成自動掛載                                                           | D-21           | 做 WP-58 前                       |
 | O-44 | Modal「有沒有設定 header／footer input」用什麼規則判斷（決定由元件渲染還是用投影的備援）                                                                                        | D-10           | 做 WP-56 前                       |
 | O-52 | Collapse 收合後 React 卸載它，Angular 的 directive 只能把 host 設成 `display: none`，報告剩 1 筆。要記一列精確的 deviation、讓 harness 略過隱藏的 transition host，還是別的做法 | D-22           | 收尾之前                          |
+| O-53 | Angular 的 TextField 要不要和 React、Vue 一樣攔下自己的點擊。現在輸入框放在可點擊的列或卡片裡，點輸入框會觸發外層的點擊，React、Vue 不會                                        | D-57           | 下次動到 TextField 前             |
 
 擁有者回答「還不知道」是正常的：保留在這張表，並在 `work-packages.md` 把相關工作包標為等待中，先做不被擋住的項目。
 
@@ -714,6 +717,12 @@ O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答�
 - (B) 任何一個 header／footer input 有值。
 - (C) `showModalHeader`／`showModalFooter` 為真且沒有投影內容。
 - 三者在「設了 `showModalHeader` 又投影自訂 header」時結果不同；(C) 等於投影優先，與 D-10 的「input 優先」相反。
+
+**O-53 Angular 的 TextField 要不要攔下自己的點擊**（React `TextField.tsx`、Vue `text-field.vue` 都在 root 攔；Angular 的 `text-field.component.ts` 沒有）
+
+- (A) 攔下：三個框架一致，也符合 D-57 記下的理念。使用端若靠外層或 `document` 接這個點擊，會收不到，屬於行為變更。內建浮層用 `ClickAwayService` 在 capture 階段偵測，不受影響。
+- (B) 維持現狀：使用端不受影響，但同一個畫面在 Angular 會多觸發一次外層的點擊。parity 報告看不到這個差異。
+- 建議 (A)，排在破壞性變更的 rc 裡做，並先確認沒有元件靠這個點擊運作。
 
 ---
 
