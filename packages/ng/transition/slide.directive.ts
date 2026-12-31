@@ -1,21 +1,12 @@
-import {
-  computed,
-  Directive,
-  effect,
-  ElementRef,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { computed, Directive, input, output } from '@angular/core';
 import { MOTION_DURATION } from '@mezzanine-ui/system/motion/duration';
 import { MOTION_EASING } from '@mezzanine-ui/system/motion/easing';
-import {
-  type TransitionDelay,
-  type TransitionDuration,
-  type TransitionEasing,
+import { createTransitionRunner } from './transition-runner';
+import type {
+  TransitionDelay,
+  TransitionDuration,
+  TransitionEasing,
 } from './transition-types';
-import { buildTransitionString, reflow } from './transition-utils';
 
 /** The position the element will slide from. */
 export type SlideFrom = 'right' | 'top';
@@ -25,7 +16,7 @@ const slideTransforms: Record<SlideFrom, string> = {
   right: 'translate3d(100%, 0, 0)',
 };
 
-const defaultDuration: TransitionDuration = {
+const defaultDuration = {
   enter: MOTION_DURATION.slow,
   exit: MOTION_DURATION.slow,
 };
@@ -61,17 +52,23 @@ const defaultEasing: TransitionEasing = {
   host: {
     '[style.transform]': 'transformStyle()',
     '[style.transitionProperty]': '"transform"',
-    '[style.visibility]': 'visibilityStyle()',
+    '[style.visibility]': 'runner.visibility()',
+    '[attr.appear]': 'null',
     '[attr.delay]': 'null',
     '[attr.duration]': 'null',
     '[attr.easing]': 'null',
     '[attr.from]': 'null',
     '[attr.in]': 'null',
     '[attr.keepMount]': 'null',
+    '[attr.lazyMount]': 'null',
   },
 })
 export class MznSlide {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  /**
+   * Whether to run the enter transition when the element starts with `in` set.
+   * @default true
+   */
+  readonly appear = input(true);
 
   /**
    * The delay of the transition, in milliseconds.
@@ -104,45 +101,69 @@ export class MznSlide {
   readonly in = input(false);
 
   /**
-   * Whether to keep mounting the child if exited.
+   * Whether the element keeps its place in the layout once exited. Without it
+   * the host is `display: none`, where React unmounts the child.
    * @default false
    */
   readonly keepMount = input(false);
 
   /**
-   * Callback fired before the entering state applied.
+   * Whether the element stays out of the layout until it first enters. Only
+   * has an effect together with `keepMount`.
+   * @default true
    */
-  readonly onEnter = output<{ element: HTMLElement; isAppearing: boolean }>();
+  readonly lazyMount = input(true);
 
   /**
-   * Callback fired after the entered state applied.
+   * Emitted before the entering state is applied. Mirrors React `onEnter`.
    */
-  readonly onEntered = output<{ element: HTMLElement; isAppearing: boolean }>();
+  readonly enter = output<{ element: HTMLElement; isAppearing: boolean }>();
 
   /**
-   * Callback fired before the exiting state applied.
+   * Emitted after the entered state is applied. Mirrors React `onEntered`.
    */
-  readonly onExit = output<{ element: HTMLElement }>();
+  readonly entered = output<{ element: HTMLElement; isAppearing: boolean }>();
 
   /**
-   * Callback fired after the exited state applied.
+   * Emitted after the entering state is applied. Mirrors React `onEntering`.
    */
-  readonly onExited = output<{ element: HTMLElement }>();
+  readonly entering = output<{ element: HTMLElement; isAppearing: boolean }>();
 
-  private readonly state = signal<
-    'entered' | 'entering' | 'exiting' | 'exited'
-  >('exited');
-  private isFirstRun = true;
+  /**
+   * Emitted before the exiting state is applied. Mirrors React `onExit`.
+   */
+  readonly exit = output<{ element: HTMLElement }>();
 
-  /** Resolved duration (fallback for 'auto'). */
-  private readonly resolvedDuration = computed(() => {
-    const d = this.duration();
+  /**
+   * Emitted after the exited state is applied. Mirrors React `onExited`.
+   */
+  readonly exited = output<{ element: HTMLElement }>();
 
-    return d === 'auto' ? defaultDuration : d;
+  /**
+   * Emitted after the exiting state is applied. Mirrors React `onExiting`.
+   */
+  readonly exiting = output<{ element: HTMLElement }>();
+
+  protected readonly runner = createTransitionRunner({
+    appear: this.appear,
+    delay: this.delay,
+    duration: this.duration,
+    easing: this.easing,
+    enter: this.enter,
+    entered: this.entered,
+    entering: this.entering,
+    exit: this.exit,
+    exited: this.exited,
+    exiting: this.exiting,
+    in: this.in,
+    keepMount: this.keepMount,
+    lazyMount: this.lazyMount,
+    properties: ['transform'],
+    resolveAutoDuration: (mode) => defaultDuration[mode],
   });
 
   protected readonly transformStyle = computed(() => {
-    const s = this.state();
+    const s = this.runner.state();
     const from = this.from();
 
     if (s === 'entering' || s === 'entered') {
@@ -151,86 +172,4 @@ export class MznSlide {
 
     return slideTransforms[from];
   });
-
-  protected readonly visibilityStyle = computed(() => {
-    const s = this.state();
-    const inProp = this.in();
-
-    return s === 'exited' && !inProp ? 'hidden' : undefined;
-  });
-
-  constructor() {
-    effect(() => {
-      const inProp = this.in();
-
-      if (this.isFirstRun) {
-        this.isFirstRun = false;
-
-        if (inProp) {
-          this.state.set('entered');
-        }
-
-        return;
-      }
-
-      if (inProp) {
-        this.handleEnter();
-      } else {
-        this.handleExit();
-      }
-    });
-  }
-
-  private getRootElement(): HTMLElement {
-    return this.elementRef.nativeElement;
-  }
-
-  private setTransition(node: HTMLElement, mode: 'enter' | 'exit'): void {
-    node.style.transition = buildTransitionString(mode, ['transform'], {
-      delay: this.delay(),
-      duration: this.resolvedDuration(),
-      easing: this.easing(),
-    });
-  }
-
-  private resetTransition(node: HTMLElement): void {
-    node.style.transition = '';
-  }
-
-  private handleEnter(): void {
-    const node = this.getRootElement();
-
-    this.setTransition(node, 'enter');
-    reflow(node);
-    this.onEnter.emit({ element: node, isAppearing: false });
-
-    this.state.set('entering');
-
-    const handler = (): void => {
-      node.removeEventListener('transitionend', handler);
-      this.state.set('entered');
-      this.resetTransition(node);
-      this.onEntered.emit({ element: node, isAppearing: false });
-    };
-
-    node.addEventListener('transitionend', handler);
-  }
-
-  private handleExit(): void {
-    const node = this.getRootElement();
-
-    this.setTransition(node, 'exit');
-    this.onExit.emit({ element: node });
-
-    this.state.set('exiting');
-
-    const handler = (): void => {
-      node.removeEventListener('transitionend', handler);
-      this.state.set('exited');
-      this.resetTransition(node);
-      this.onExited.emit({ element: node });
-    };
-
-    node.addEventListener('transitionend', handler);
-  }
 }

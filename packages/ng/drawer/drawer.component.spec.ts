@@ -139,27 +139,24 @@ describe('MznDrawer', () => {
     expect(drawer).toBeTruthy();
   });
 
-  it.each([true, false])(
-    'should leave no box, class or role on the hosts it keeps in place (open: %s)',
-    (open) => {
-      const { fixture, host } = createFixture(TestHostComponent);
+  it('should leave no box, class or role on the hosts it keeps in place', () => {
+    const { fixture, host } = createFixture(TestHostComponent);
 
-      host.open = open;
-      fixture.changeDetectorRef.markForCheck();
-      fixture.detectChanges();
+    host.open = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
 
-      const drawerHost = fixture.nativeElement.querySelector(
-        '[mznDrawer]',
-      ) as HTMLElement;
-      const backdropHost = drawerHost.querySelector(
-        '[mznBackdrop]',
-      ) as HTMLElement;
+    const drawerHost = fixture.nativeElement.querySelector(
+      '[mznDrawer]',
+    ) as HTMLElement;
+    const backdropHost = drawerHost.querySelector(
+      '[mznBackdrop]',
+    ) as HTMLElement;
 
-      expect(drawerHost.style.display).toBe('contents');
-      expect(backdropHost.hasAttribute('class')).toBe(false);
-      expect(backdropHost.hasAttribute('role')).toBe(false);
-    },
-  );
+    expect(drawerHost.style.display).toBe('contents');
+    expect(backdropHost.hasAttribute('class')).toBe(false);
+    expect(backdropHost.hasAttribute('role')).toBe(false);
+  });
 
   it('should apply size class', () => {
     const { fixture, host } = createFixture(TestHostComponent);

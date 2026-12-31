@@ -166,7 +166,7 @@ const TOOLTIP_OFFSET = 8 + 6;
         mznCollapse
         [class]="childrenWrapperClass"
         [in]="open()"
-        (onExited)="childrenMounted.set(false)"
+        (exited)="childrenMounted.set(false)"
       >
         <ul [class]="groupClass">
           <ng-content />

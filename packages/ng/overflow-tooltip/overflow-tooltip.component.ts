@@ -86,7 +86,7 @@ const FADE_FAST_EASING = {
         [in]="open()"
         [duration]="fadeFastDuration"
         [easing]="fadeFastEasing"
-        (onExited)="onFadeExited()"
+        (exited)="onFadeExited()"
       >
         <div #contentEl [class]="classes.content">
           @for (tag of tags(); track $index) {

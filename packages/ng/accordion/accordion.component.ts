@@ -95,16 +95,10 @@ import { MznAccordionTitle } from './accordion-title.component';
     @if (contentMounted()) {
       <div
         mznFade
-        [in]="contentVisible()"
-        (onExited)="contentMounted.set(false)"
+        [in]="resolvedExpanded()"
+        (exited)="contentMounted.set(false)"
       >
-        <div
-          mznCollapse
-          style="width: 100%;"
-          [in]="resolvedExpanded()"
-          (onEnter)="contentVisible.set(true)"
-          (onExit)="contentVisible.set(false)"
-        >
+        <div mznCollapse style="width: 100%;" [in]="resolvedExpanded()">
           <ng-content select="[mznAccordionContent]" />
         </div>
       </div>
@@ -172,9 +166,6 @@ export class MznAccordion implements OnInit {
     source: this.resolvedExpanded,
     computation: (expanded, previous) => expanded || (previous?.value ?? false),
   });
-
-  /** Follows the collapse, so the content also fades in when it mounts. */
-  protected readonly contentVisible = signal(false);
 
   private readonly groupControl = inject<AccordionGroupControl>(
     MZN_ACCORDION_GROUP,

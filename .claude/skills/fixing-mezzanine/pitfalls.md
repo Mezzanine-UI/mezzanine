@@ -293,6 +293,102 @@ Vue-port-specific traps (P1–P19) live in
 - **Also:** the overlay pane is a flex row. Its child needs `width: 100%` to fill it.
 - **Test:** pick two options in the first opening, after awaiting one frame (see F34).
 
+### F37 — A portal swaps out the node a transition has just prepared
+
+- **Symptom:** an overlay fades out but never in (React), or not at all, with a "non-element
+  root node" warning (Vue).
+- **Cause:** React's `Portal` renders in place first and then into its container, so a `Fade`
+  around it sets its start style on a node that is thrown away. Vue's `Transition` cannot
+  reach a component whose root is a portal.
+- **Fix:** put the portal outside and the transition inside it, on the node that stays. Do
+  not keep that portal mounted while closed (F42).
+- **Test:** sample the opacity of the first frames in a real browser.
+- **PR:** #597.
+
+### F38 — A closing overlay still takes clicks
+
+- **Symptom:** double-clicking the end date of a range clears the range.
+- **Cause:** the panel stays mounted while it fades out, and the second click lands on it.
+- **Fix:** set `inert` while it closes. `pointer-events: none` is not enough: `.mzn-calendar`
+  sets `pointer-events: auto` itself.
+- **PR:** #597.
+
+### F39 — Hiding a transition's host makes everything inside measure 0
+
+- **Symptom:** the first expansion of an Angular Accordion jumps open.
+- **Cause:** `MznCollapse` reads its content height while an ancestor `mznFade` is still
+  `display: none`.
+- **Fix:** drive nested transitions from the same state, not one from the other's event.
+- **Why tests missed it:** they mocked `clientHeight` as a constant. Return 0 inside a hidden
+  ancestor, as a browser does.
+- **PR:** #597.
+
+### F40 — An Angular host binding loses to a `display` in the template
+
+- **Symptom:** `[style.display]` in a directive's `host` does not hide the element.
+- **Cause:** a static `style="display: flex"` in the template outranks the directive's host
+  binding.
+- **Fix:** write `element.style.display` in an effect and restore the old value afterwards
+  (`hideWhile` in `transition-runner.ts`).
+- **PR:** #597.
+
+### F41 — `linkedSignal` misses changes while nobody reads it
+
+- **Symptom:** a "has been open once" latch stays `false`.
+- **Cause:** linked signals are lazy. In `shown() || latch()` the latch is not read while
+  `shown()` is true, so it never sees that value.
+- **Fix:** read every latch before combining them.
+- **PR:** #597.
+
+### F42 — A portal that stays mounted while its content is closed
+
+- **Symptom:** every overlay lands in `body` although the app calls
+  `initializePortals('#app')`; in Vue, a popper opened later lies under an earlier one.
+- **Cause:** effects run child first, so a closed picker's portal creates the default
+  container before the app's own effect. Vue's `Teleport` also takes its place in the
+  container when it mounts, not when its content appears.
+- **Fix:** mount the portal from opening until the exit has finished. In React, mount the
+  `Fade` only once the portal has its container, and set `in` after that, so that later
+  openings do not count as `appear`.
+- **Test:** call `initializePortals` in a parent's effect, and open two poppers in reverse
+  order.
+- **PR:** #597.
+
+### F43 — A click on a text field does not close an open overlay
+
+- **Symptom:** two pickers, or a Select and a picker, are open at the same time.
+- **Cause:** `TextField` stops its clicks, so a bubble listener on `document` never runs.
+- **Fix:** use `useOverlayClickAway` (`_internal`, React and Vue). It judges the click in the
+  capture phase, and reports it after the clicked element has reacted. Closing in the capture
+  phase would let a button that toggles `open` open the overlay again.
+- **Watch for:** the overlay now sees clicks in its own panel, which used to be stopped there. The
+  panel element must be right (in Vue, `resolveElement` on a component whose root is a portal is
+  `null`), and a second panel opened from the trigger, such as the tooltip of an overflow counter,
+  must count as inside.
+- **Test:** click another field, a button outside that toggles the overlay, a button inside that is
+  replaced by its own click, and the panel itself, also after it was closed and opened again.
+- **PR:** #597.
+
+### F44 — Moving focus inside a Vue `watchEffect` tracks what the focus handler reads
+
+- **Symptom:** picking a date inside a Modal opens the calendar again.
+- **Cause:** `focus()` runs the element's focus handlers synchronously, so the state they read
+  becomes a dependency of the effect. The focus trap restarted on every new value and moved
+  focus back to the first field.
+- **Fix:** `watch` with explicit sources.
+- **Test:** enable the trap after mounting. Enabled from the start, the test passes with the bug.
+- **PR:** #597.
+
+### F45 — An effect depends on a prop whose default is `[]`
+
+- **Symptom:** React's MultipleDatePicker without `value` renders without end, logs "Maximum update
+  depth exceeded", and drops every picked date.
+- **Cause:** `value = []` in the parameters is a new array on every render, so the effect that copies
+  it into state runs every time.
+- **Fix:** a constant outside the component, or no default at all where a hook already has one.
+- **Test:** render without the optional prop. Every existing test and story passed `value`.
+- **PR:** #597.
+
 ---
 
 ## Vue-specific

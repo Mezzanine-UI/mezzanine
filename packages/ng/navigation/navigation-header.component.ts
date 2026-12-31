@@ -70,7 +70,7 @@ import {
           mznFade
           [class]="titleClass"
           [in]="titleVisible()"
-          (onExited)="titleMounted.set(false)"
+          (exited)="titleMounted.set(false)"
           >{{ displayTitle() }}</span
         >
       }

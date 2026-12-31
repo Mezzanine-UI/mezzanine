@@ -20,6 +20,7 @@ import {
   type TransitionMode,
   type TransitionState,
 } from './transition-types';
+import { hideWhile, isUnmounted } from './transition-runner';
 import {
   getAutoSizeDuration,
   getTransitionStyleProps,
@@ -38,14 +39,15 @@ const defaultEasing: TransitionEasing = {
  * reaches that element. A run that is interrupted continues from the height
  * it had reached.
  *
- * To mount the content only while it is needed, as React does by default, wrap
- * the element in an `@if` that stays true until `onExited`.
+ * A collapsed element is hidden, not removed. To mount the content only while
+ * it is needed, as React does by default, wrap the element in an `@if` that
+ * stays true until `exited`.
  *
  * @example
  * ```html
  * import { MznCollapse } from '@mezzanine-ui/ng/transition';
  *
- * <div mznCollapse [in]="isOpen" collapsedHeight="48px">
+ * <div mznCollapse [in]="isOpen" collapsedHeight="48px" [lazyMount]="false">
  *   <div>Partially visible when collapsed</div>
  * </div>
  * ```
@@ -60,7 +62,7 @@ const defaultEasing: TransitionEasing = {
  * ```
  * ```html
  * @if (mounted()) {
- *   <div mznCollapse [in]="open()" (onExited)="mounted.set(false)">...</div>
+ *   <div mznCollapse [in]="open()" (exited)="mounted.set(false)">...</div>
  * }
  * ```
  *
@@ -81,6 +83,7 @@ const defaultEasing: TransitionEasing = {
     '[attr.easing]': 'null',
     '[attr.in]': 'null',
     '[attr.keepMount]': 'null',
+    '[attr.lazyMount]': 'null',
   },
   template: `
     <div #wrapper style="display: flex; width: 100%;">
@@ -128,44 +131,50 @@ export class MznCollapse {
   readonly in = input(false);
 
   /**
-   * The content stays mounted whatever this is set to: an Angular element
-   * cannot remove itself, so unmounting is up to an `@if` around it.
+   * Whether the element keeps its place in the layout once collapsed. Without
+   * it the host is `display: none`, where React unmounts the content. A
+   * `collapsedHeight` other than 0 implies it.
    * @default false
    */
   readonly keepMount = input(false);
 
   /**
-   * Callback fired before the entering state applied.
+   * Whether the element stays out of the layout until it first expands.
+   * Set it to `false` with a `collapsedHeight` to show that height from the
+   * start.
+   * @default true
    */
-  readonly onEnter = output<{ element: HTMLElement; isAppearing: boolean }>();
+  readonly lazyMount = input(true);
 
   /**
-   * Callback fired after the entered state applied.
+   * Emitted before the entering state is applied. Mirrors React `onEnter`.
    */
-  readonly onEntered = output<{ element: HTMLElement; isAppearing: boolean }>();
+  readonly enter = output<{ element: HTMLElement; isAppearing: boolean }>();
 
   /**
-   * Callback fired after the entering state applied.
+   * Emitted after the entered state is applied. Mirrors React `onEntered`.
    */
-  readonly onEntering = output<{
-    element: HTMLElement;
-    isAppearing: boolean;
-  }>();
+  readonly entered = output<{ element: HTMLElement; isAppearing: boolean }>();
 
   /**
-   * Callback fired before the exiting state applied.
+   * Emitted after the entering state is applied. Mirrors React `onEntering`.
    */
-  readonly onExit = output<{ element: HTMLElement }>();
+  readonly entering = output<{ element: HTMLElement; isAppearing: boolean }>();
 
   /**
-   * Callback fired after the exited state applied.
+   * Emitted before the exiting state is applied. Mirrors React `onExit`.
    */
-  readonly onExited = output<{ element: HTMLElement }>();
+  readonly exit = output<{ element: HTMLElement }>();
 
   /**
-   * Callback fired after the exiting state applied.
+   * Emitted after the exited state is applied. Mirrors React `onExited`.
    */
-  readonly onExiting = output<{ element: HTMLElement }>();
+  readonly exited = output<{ element: HTMLElement }>();
+
+  /**
+   * Emitted after the exiting state is applied. Mirrors React `onExiting`.
+   */
+  readonly exiting = output<{ element: HTMLElement }>();
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -175,6 +184,8 @@ export class MznCollapse {
 
   private readonly state =
     signal<Exclude<TransitionState, 'unmounted'>>('exited');
+
+  private readonly hasEntered = signal(false);
 
   private endTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -201,6 +212,21 @@ export class MznCollapse {
   );
 
   constructor() {
+    hideWhile(
+      this.host,
+      computed(
+        () =>
+          this.state() === 'exited' &&
+          !this.in() &&
+          isUnmounted({
+            hasEntered: this.hasEntered(),
+            keepMount:
+              this.normalizedCollapsedHeight() !== '0px' || this.keepMount(),
+            lazyMount: this.lazyMount(),
+          }),
+      ),
+    );
+
     // After render, so the content is measured with its bindings applied.
     afterRenderEffect(() => {
       const inProp = this.in();
@@ -218,48 +244,50 @@ export class MznCollapse {
 
     this.lastIn = inProp;
 
+    if (inProp) this.hasEntered.set(true);
+
     if (isFirst && inProp && !this.appear()) {
       this.state.set('entered');
     } else if (isFirst && !inProp) {
       this.host.style.height = collapsedHeight;
     } else if (changed) {
-      if (inProp) this.enter(collapsedHeight, isFirst);
-      else this.exit(collapsedHeight);
+      if (inProp) this.expand(collapsedHeight, isFirst);
+      else this.collapse(collapsedHeight);
     } else if (this.state() === 'exited') {
       this.host.style.height = collapsedHeight;
     }
   }
 
-  private enter(collapsedHeight: string, isAppearing: boolean): void {
+  private expand(collapsedHeight: string, isAppearing: boolean): void {
     const element = this.host;
 
     // A run interrupted on its way out goes on from where it is.
     this.hold(
       this.state() === 'exiting' ? this.currentHeight() : collapsedHeight,
     );
-    this.onEnter.emit({ element, isAppearing });
+    this.enter.emit({ element, isAppearing });
 
     this.state.set('entering');
     this.animateTo(`${this.wrapperHeight()}px`, 'enter', () => {
       this.state.set('entered');
       element.style.height = 'auto';
-      this.onEntered.emit({ element, isAppearing });
+      this.entered.emit({ element, isAppearing });
     });
-    this.onEntering.emit({ element, isAppearing });
+    this.entering.emit({ element, isAppearing });
   }
 
-  private exit(collapsedHeight: string): void {
+  private collapse(collapsedHeight: string): void {
     const element = this.host;
 
     this.hold(this.currentHeight());
-    this.onExit.emit({ element });
+    this.exit.emit({ element });
 
     this.state.set('exiting');
     this.animateTo(collapsedHeight, 'exit', () => {
       this.state.set('exited');
-      this.onExited.emit({ element });
+      this.exited.emit({ element });
     });
-    this.onExiting.emit({ element });
+    this.exiting.emit({ element });
   }
 
   /** Stop the running transition at `height` and commit it as a start value. */

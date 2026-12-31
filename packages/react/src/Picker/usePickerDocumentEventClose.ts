@@ -1,5 +1,6 @@
+import { overflowTooltipClasses } from '@mezzanine-ui/core/overflow-tooltip';
 import { RefObject, useCallback, useRef } from 'react';
-import { useClickAway } from '../hooks/useClickAway';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
 import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect';
 import {
@@ -14,6 +15,7 @@ export interface UsePickerDocumentEventCloseProps {
   onClose: VoidFunction;
   onChangeClose: VoidFunction;
   open?: boolean;
+  /** The panel. A click outside it and the anchor closes the picker, also when that click is stopped. */
   popperRef: RefObject<HTMLElement | null>;
 }
 
@@ -68,21 +70,26 @@ export function usePickerDocumentEventClose({
     onChangeCloseRef.current = onChangeClose;
   });
 
-  useClickAway(
-    () => (event) => {
-      if (!openRef.current) return;
+  useOverlayClickAway({
+    enabled: Boolean(open),
+    isInside: (target) =>
+      Boolean(
+        anchorRef.current?.contains(target) ||
+          popperRef.current?.contains(target) ||
+          // The tooltip of the trigger's overflow counter is portalled.
+          (target instanceof Element &&
+            target.closest(`.${overflowTooltipClasses.host}`)),
+      ),
+    onClickAway: (event) => {
       // A click that began before the popper opened cannot be a click away
       // from it. It is the click that opened it: the one that focused the
       // input, or that opened a Modal which focuses the input, and that is
       // still on its way to document.
       if (startedBeforeOpen(event, openedAtRef.current)) return;
-      if (!popperRef.current?.contains(event.target as HTMLElement)) {
-        onChangeCloseRef.current();
-      }
+
+      onChangeCloseRef.current();
     },
-    anchorRef,
-    [],
-  );
+  });
 
   /**
    * Close popper on Escape and return focus to the trigger input so the

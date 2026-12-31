@@ -17,7 +17,10 @@ function mountPicker(props: Record<string, unknown> = {}): VueWrapper {
   });
 }
 
-const panel = () => document.body.querySelector(`.${timePanelClasses.host}`);
+const panel = () =>
+  document.body.querySelector(
+    `.mzn-input-trigger-popper:not([inert]) .${timePanelClasses.host}`,
+  );
 
 function columnButtons(columnIndex: number): HTMLButtonElement[] {
   const column = document.body.querySelectorAll(`.${timePanelClasses.column}`)[

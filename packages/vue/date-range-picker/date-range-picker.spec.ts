@@ -22,7 +22,10 @@ function mountPicker(props: Record<string, unknown> = {}): VueWrapper {
   });
 }
 
-const panel = () => document.body.querySelector(`.${calendarClasses.host}`);
+const panel = () =>
+  document.body.querySelector(
+    `.mzn-input-trigger-popper:not([inert]) .${calendarClasses.host}`,
+  );
 
 const dayButton = (label: string) =>
   document.body.querySelector(

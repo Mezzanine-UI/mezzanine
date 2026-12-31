@@ -24,6 +24,7 @@ import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import { CalendarIcon } from '@mezzanine-ui/icons';
 import {
+  createPanelPresence,
   listenPickerEscapeClose,
   MznCalendarViewState,
 } from '@mezzanine-ui/ng/_internal';
@@ -47,6 +48,7 @@ import {
   MznDatePickerCalendar,
   type MznDatePickerCalendarProps,
 } from './date-picker-calendar.component';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 export type { MznDatePickerCalendarProps };
 
@@ -140,6 +142,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
     '[attr.disableOnNext]': 'null',
     '[attr.disableOnPrev]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.disabledYearSwitch]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.displayWeekDayLocale]': 'null',
@@ -204,11 +207,12 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
         (click)="toggleCalendar($event)"
       ></i>
     </div>
-    @if (isOpen()) {
+    @if (panel.mounted()) {
       <div
         mznDatePickerCalendar
         [anchor]="triggerElement()"
-        [open]="true"
+        [fadeProps]="panel.fadeProps()"
+        [open]="isOpen()"
         [mode]="mode()"
         [referenceDate]="internalReferenceDate()"
         [value]="internalValue()"
@@ -303,6 +307,21 @@ export class MznDatePicker
 
   /** 顯示格式。 */
   readonly format = input<string | undefined>(undefined);
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDatePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /** 是否全寬。 @default false */
   readonly fullWidth = input(false);
@@ -425,6 +444,9 @@ export class MznDatePicker
   protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   readonly isOpen = signal(false);
+
+  protected readonly panel = createPanelPresence(this.isOpen, this.fadeProps);
+
   readonly internalValue = signal<DateType | undefined>(undefined);
   readonly internalReferenceDate = signal<DateType>('');
 

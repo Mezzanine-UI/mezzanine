@@ -9,8 +9,8 @@ import { MznFade } from './fade.directive';
       mznFade
       [duration]="200"
       [in]="open()"
-      (onEntered)="events.push('entered')"
-      (onExited)="events.push('exited')"
+      (entered)="events.push('entered')"
+      (exited)="events.push('exited')"
     >
       <p>content</p>
     </div>

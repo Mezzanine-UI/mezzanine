@@ -5,7 +5,7 @@ import { breadcrumbClasses } from '@mezzanine-ui/core/breadcrumb';
 import { DotHorizontalIcon } from '@mezzanine-ui/icons';
 import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import clsx from 'clsx';
-import { useDocumentEvents } from '../_internal/use-document-events';
+import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
 import MznIcon from '../icon/icon.vue';
 import MznPopper from '../popper/popper.vue';
 import type { PopperController } from '../popper/popper.types';
@@ -43,33 +43,20 @@ const TRANSLATE_PROPS = {
   },
 };
 
-useDocumentEvents(() => {
-  if (!menuOpen.value) {
-    return undefined;
-  }
-
-  const handleClickAway = (event: MouseEvent | TouchEvent): void => {
-    const clicked = event.target as HTMLElement | null;
+useOverlayClickAway({
+  enabled: () => menuOpen.value,
+  isInside: (clicked) => {
     const anchor = target.value;
     const popper = popperRef.value?.controllerRef.elements.floating
       .value as HTMLElement | null;
 
-    if (!clicked) return;
-
-    if (
-      anchor &&
-      popper &&
-      !anchor.contains(clicked) &&
-      !popper.contains(clicked)
-    ) {
-      menuOpen.value = false;
-    }
-  };
-
-  return {
-    click: handleClickAway,
-    touchend: handleClickAway,
-  };
+    return (
+      !anchor || !popper || anchor.contains(clicked) || popper.contains(clicked)
+    );
+  },
+  onClickAway: () => {
+    menuOpen.value = false;
+  },
 });
 
 const zIndexMiddleware: Middleware = {

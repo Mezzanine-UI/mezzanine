@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   ANGULAR_API_NOT_COMPARED,
+  diffAngularPairs,
   diffApi,
   locateAngularApiPairs,
 } from '../api.ts';
@@ -71,14 +72,24 @@ test('Angular: the newly paired components are compared', () => {
 });
 
 test('Angular: with several pairs, each diff names its pair', () => {
-  const diffs = names('Transition', 'ng');
+  const pairs = locateAngularApiPairs('Transition') ?? [];
+  const [fade, rotate] = ['Fade', 'Rotate'].map(
+    (label) => pairs.find((pair) => pair.label === label)!,
+  );
+  // Fade against Rotate's directive, so that this pair has diffs.
+  const mismatched = { ...fade, targetFile: rotate.targetFile };
+  const diffs = diffAngularPairs([mismatched, rotate]).map(
+    (d) => `${d.kind}.${d.name}`,
+  );
 
   assert.ok(diffs.includes('input.Fade.lazyMount'));
-  assert.ok(diffs.includes('input.Slide.appear'));
-  assert.ok(!diffs.includes('input.Fade.appear'));
-  // Rotate mirrors React, so no diff carries its label.
-  assert.ok(!diffs.some((d) => d.includes('.Rotate.')));
-  assert.ok(diffs.every((d) => /^(input|output)\.[A-Z][a-z]+\./.test(d)));
+  assert.ok(diffs.includes('output.Fade.entered'));
+  assert.ok(diffs.every((d) => /^(input|output)\.Fade\./.test(d)));
+  assert.ok(diffAngularPairs([mismatched]).some((d) => d.name === 'lazyMount'));
+});
+
+test('Angular: every transition directive mirrors its React component', () => {
+  assert.deepEqual(names('Transition', 'ng'), []);
 });
 
 test('Angular: a single pair keeps plain member names', () => {

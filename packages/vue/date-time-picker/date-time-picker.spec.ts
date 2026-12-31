@@ -28,10 +28,14 @@ function mountPicker(props: Record<string, unknown> = {}): VueWrapper {
 }
 
 const calendarPanel = () =>
-  document.body.querySelector(`.${calendarClasses.host}`);
+  document.body.querySelector(
+    `.mzn-input-trigger-popper:not([inert]) .${calendarClasses.host}`,
+  );
 
 const timePanel = () =>
-  document.body.querySelector(`.${timePanelClasses.host}`);
+  document.body.querySelector(
+    `.mzn-input-trigger-popper:not([inert]) .${timePanelClasses.host}`,
+  );
 
 const dayButton = (label: string) =>
   document.body.querySelector(

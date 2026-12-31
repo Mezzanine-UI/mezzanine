@@ -17,8 +17,8 @@ const AUTO_DURATION = getAutoSizeDuration(CONTENT_HEIGHT);
       [delay]="delay"
       [duration]="duration"
       [in]="open()"
-      (onEntered)="events.push('entered')"
-      (onExited)="events.push('exited')"
+      (entered)="events.push('entered')"
+      (exited)="events.push('exited')"
     >
       <p>content</p>
     </div>

@@ -11,7 +11,7 @@ import { TransitionGroup } from 'react-transition-group';
 import { breadcrumbClasses } from '@mezzanine-ui/core/breadcrumb';
 import { DotHorizontalIcon } from '@mezzanine-ui/icons';
 import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
-import { useDocumentEvents } from '../hooks/useDocumentEvents';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import Icon from '../Icon';
 import Popper from '../Popper';
 import { Translate } from '../Transition';
@@ -45,33 +45,18 @@ export const BreadcrumbOverflowMenu = (
     [],
   );
 
-  useDocumentEvents(() => {
-    if (!menuOpen) {
-      return;
-    }
-
-    const handleClickAway = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as HTMLElement | null;
+  useOverlayClickAway({
+    enabled: menuOpen,
+    isInside: (target) => {
       const anchor = targetRef.current;
       const popper = popperRef.current;
 
-      if (!target) return;
-
-      if (
-        anchor &&
-        popper &&
-        !anchor.contains(target) &&
-        !popper.contains(target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    return {
-      click: handleClickAway,
-      touchend: handleClickAway,
-    };
-  }, [menuOpen]);
+      return (
+        !anchor || !popper || anchor.contains(target) || popper.contains(target)
+      );
+    },
+    onClickAway: () => setMenuOpen(false),
+  });
 
   const zIndexMiddleware = useMemo(() => {
     const zIndexValue = 1;

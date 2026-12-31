@@ -89,8 +89,8 @@ export class MznMessage implements OnInit {
     this.translate.from.set('bottom');
 
     // Forward the host-directive transition callbacks under React's names.
-    this.translate.onEnter.subscribe(({ element }) => this.enter.emit(element));
-    this.translate.onEntered.subscribe(({ element }) =>
+    this.translate.enter.subscribe(({ element }) => this.enter.emit(element));
+    this.translate.entered.subscribe(({ element }) =>
       this.entered.emit(element),
     );
 

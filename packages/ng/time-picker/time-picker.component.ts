@@ -18,7 +18,10 @@ import { DateType } from '@mezzanine-ui/core/calendar';
 import { TextFieldSize } from '@mezzanine-ui/core/text-field';
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { ClockIcon } from '@mezzanine-ui/icons';
-import { listenPickerEscapeClose } from '@mezzanine-ui/ng/_internal';
+import {
+  createPanelPresence,
+  listenPickerEscapeClose,
+} from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import {
@@ -32,6 +35,7 @@ import type {
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTimePickerPanel } from './time-picker-panel.component';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * Input bundle of the time picker, mirroring the parts of React `inputProps`
@@ -93,6 +97,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
     '[attr.readOnly]': 'null',
     '[attr.clearable]': 'null',
     '[attr.error]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.fullWidth]': 'null',
     '[attr.hideHour]': 'null',
     '[attr.hideMinute]': 'null',
@@ -147,11 +152,12 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
         (click)="togglePanel($event)"
       ></i>
     </div>
-    @if (isOpen()) {
+    @if (panel.mounted()) {
       <div
         mznTimePickerPanel
         [anchor]="triggerElement()"
-        [open]="true"
+        [fadeProps]="panel.fadeProps()"
+        [open]="isOpen()"
         [value]="pendingValue()"
         [hideHour]="hideHour()"
         [hideMinute]="hideMinute()"
@@ -189,6 +195,21 @@ export class MznTimePicker
   readonly clearable = input(true);
   /** 是否有錯誤。 */
   readonly error = input(false);
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznTimePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
+
   /** 是否全寬。 */
   readonly fullWidth = input(false);
   /** 是否隱藏小時。 */
@@ -275,6 +296,9 @@ export class MznTimePicker
   protected readonly triggerElement = computed(() => this.triggerRef() ?? null);
 
   readonly isOpen = signal(false);
+
+  protected readonly panel = createPanelPresence(this.isOpen, this.fadeProps);
+
   readonly internalValue = signal<DateType | undefined>(undefined);
   readonly pendingValue = signal<DateType | undefined>(undefined);
 

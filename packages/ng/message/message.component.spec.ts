@@ -45,11 +45,12 @@ function render(overrides: Partial<TestHostComponent> = {}): {
 
   return {
     element: debugEl.nativeElement,
-    // Flush the queueMicrotask that flips the transition in, then let the
-    // transition effect run.
+    // Flush the queueMicrotask that flips the transition in, then the two
+    // frames after which the transition starts.
     flushEnter: () => {
       jest.advanceTimersByTime(0);
       fixture.detectChanges();
+      jest.advanceTimersByTime(40);
     },
     host: fixture.componentInstance,
     translate: debugEl.injector.get(MznTranslate),

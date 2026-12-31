@@ -20,6 +20,7 @@ import { pickerClasses } from '@mezzanine-ui/core/picker';
 import { TextFieldSize, textFieldClasses } from '@mezzanine-ui/core/text-field';
 import { CalendarTimeIcon } from '@mezzanine-ui/icons';
 import {
+  createPanelPresence,
   listenPickerEscapeClose,
   MznCalendarViewState,
 } from '@mezzanine-ui/ng/_internal';
@@ -42,6 +43,7 @@ import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTimePickerPanel } from '@mezzanine-ui/ng/time-picker';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 type FocusedInput = 'left' | 'right' | null;
 
@@ -179,6 +181,7 @@ export interface MznDateTimePickerPopperProps {
     '[attr.disableOnPrev]': 'null',
     '[attr.disabled]': 'null',
     '[attr.disabledMonthSwitch]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.disabledYearSwitch]': 'null',
     '[attr.displayMonthLocale]': 'null',
     '[attr.error]': 'null',
@@ -292,11 +295,12 @@ export interface MznDateTimePickerPopperProps {
         <ng-container [ngTemplateOutlet]="suffixIcon" />
       }
     </div>
-    @if (openCalendar()) {
+    @if (calendarPanel.mounted()) {
       <div
         mznDatePickerCalendar
         [anchor]="hostElement"
-        [open]="true"
+        [fadeProps]="calendarPanel.fadeProps()"
+        [open]="openCalendar()"
         [mode]="mode()"
         [referenceDate]="internalReferenceDate()"
         [value]="dateValue()"
@@ -322,11 +326,12 @@ export interface MznDateTimePickerPopperProps {
         (leave)="onCalendarLeave()"
       ></div>
     }
-    @if (openTimePanel()) {
+    @if (timePanel.mounted()) {
       <div
         mznTimePickerPanel
         [anchor]="hostElement"
-        [open]="true"
+        [fadeProps]="timePanel.fadeProps()"
+        [open]="openTimePanel()"
         [value]="pendingTimeValue()"
         [hideHour]="hideHour()"
         [hideMinute]="hideMinute()"
@@ -404,6 +409,21 @@ export class MznDateTimePicker
 
   /** 時間部分顯示格式（右側輸入框）。未設定時依 hideSecond 決定格式。 */
   readonly formatTime = input<string | undefined>(undefined);
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznDateTimePicker [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /** 是否全寬。 @default false */
   readonly fullWidth = input(false);
@@ -697,6 +717,16 @@ export class MznDateTimePicker
 
   protected readonly openTimePanel = computed(
     (): boolean => this.focusedInput() === 'right' && !this.readOnly(),
+  );
+
+  protected readonly calendarPanel = createPanelPresence(
+    this.openCalendar,
+    this.fadeProps,
+  );
+
+  protected readonly timePanel = createPanelPresence(
+    this.openTimePanel,
+    this.fadeProps,
   );
 
   /** 任一 popover 是否開啟。 */

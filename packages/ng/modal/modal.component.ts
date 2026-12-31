@@ -113,49 +113,53 @@ let modalTitleSeq = 0;
     },
   ],
   template: `
-    <div
-      mznBackdrop
-      [open]="open()"
-      [class]="backdropClassName()"
-      [container]="container()"
-      [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
-      [disablePortal]="disablePortal()"
-      [disableScrollLock]="disableScrollLock()"
-      (closed)="onBackdropClose()"
-      (backdropClick)="backdropClick.emit()"
-    >
+    @if (mounted()) {
       <div
-        #contentWrapper
-        mznScale
-        [in]="open()"
-        [class]="contentWrapperClass"
-        tabindex="-1"
+        mznBackdrop
+        [open]="open()"
+        [className]="backdropClassName()"
+        [container]="container()"
+        [disableCloseOnBackdropClick]="disableCloseOnBackdropClick()"
+        [disablePortal]="disablePortal()"
+        [disableScrollLock]="disableScrollLock()"
+        (close)="onBackdropClose()"
+        (backdropClick)="backdropClick.emit()"
       >
         <div
-          [class]="hostClasses()"
-          [style]="dialogStyle() ?? null"
-          role="dialog"
-          [attr.aria-labelledby]="ariaLabelledBy()"
-          [attr.aria-modal]="open() ? 'true' : null"
+          #contentWrapper
+          mznScale
+          [in]="open()"
+          [class]="contentWrapperClass"
+          tabindex="-1"
+          (entered)="exited.set(false)"
+          (exited)="exited.set(true)"
         >
-          @if (showModalHeader()) {
-            <ng-content select="[mznModalHeader]" />
-          }
-          <ng-content />
-          @if (showModalFooter()) {
-            <ng-content select="[mznModalFooter]" />
-          }
-          @if (showDismissButton()) {
-            <button
-              mznClearActions
-              [class]="closeIconClass"
-              variant="base"
-              (clicked)="emitClose()"
-            ></button>
-          }
+          <div
+            [class]="hostClasses()"
+            [style]="dialogStyle() ?? null"
+            role="dialog"
+            [attr.aria-labelledby]="ariaLabelledBy()"
+            [attr.aria-modal]="open() ? 'true' : null"
+          >
+            @if (showModalHeader()) {
+              <ng-content select="[mznModalHeader]" />
+            }
+            <ng-content />
+            @if (showModalFooter()) {
+              <ng-content select="[mznModalFooter]" />
+            }
+            @if (showDismissButton()) {
+              <button
+                mznClearActions
+                [class]="closeIconClass"
+                variant="base"
+                (clicked)="emitClose()"
+              ></button>
+            }
+          </div>
         </div>
       </div>
-    </div>
+    }
   `,
 })
 export class MznModal {
@@ -269,6 +273,14 @@ export class MznModal {
         [classes.withCloseIcon]: this.showDismissButton(),
       },
     ),
+  );
+
+  /** Whether the exit transition has finished, or it never opened. */
+  protected readonly exited = signal(true);
+
+  /** The overlay leaves nothing behind once closed, as in React. */
+  protected readonly mounted = computed(
+    (): boolean => this.open() || !this.exited(),
   );
 
   protected readonly closeIconClass = classes.closeIcon;

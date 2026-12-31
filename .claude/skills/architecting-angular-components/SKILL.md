@@ -176,13 +176,11 @@ Angular output 名稱必須跟 React 對齊（去掉 `on` 前綴、lowerCamelCas
 
 元件內以 `@ViewChild` + public API method 暴露，不當 input。
 
-### 3. 無對應物的 React 專屬 lib（如 `fadeProps`）
+### 3. 無對應物的 React 專屬 lib
 
-寫入 `DEVIATIONS.md`：
+先向擁有者說明並取得核可，再寫入 `DEVIATIONS.md`，格式照該檔檔頭（API 類要寫明成員名稱）。
 
-```markdown
-| date-time-picker | **api** | input | fadeProps | — | React 用 react-transition-group... Angular 用 CSS transition，無同等抽象 | 2026-04-11 |
-```
+`fadeProps` 不屬於這一類：它是 bundle input，型別是 `@mezzanine-ui/ng/transition` 的 `FadeProps`，callback 是函式欄位（`onEntered` 等）。要淡入淡出的 picker 面板用內部的 `MznPickerPopper`，父元件以 `createPanelPresence` 決定面板掛載到什麼時候。
 
 ### 4. 函式型別的 `xxxOnYyy` callback → output `xxxYyy`
 
@@ -250,7 +248,7 @@ Vue 不適用：Vue 鏡像了 `component` prop，harness 照比。
 
 ## 已採用此規範的參考實作
 
-- **`MznDateTimePicker`** — 首個 hybrid 鏡像實作，**parity 0 diff**（除 `fadeProps` deviation）
+- **`MznDateTimePicker`** — 首個 hybrid 鏡像實作，**parity 0 diff**
 - `packages/ng/date-time-picker/date-time-picker.component.ts`
 
 ## 遷移進度（picker family）

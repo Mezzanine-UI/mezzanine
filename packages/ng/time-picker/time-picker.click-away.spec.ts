@@ -75,7 +75,8 @@ describe('MznTimePicker click-away', () => {
     (fixture.nativeElement.querySelector('#outside') as HTMLElement).click();
     fixture.detectChanges();
 
-    expect(popper()).toBeNull();
+    // It fades out, and no longer reacts to clicks meanwhile.
+    expect(popper()?.hasAttribute('inert')).toBe(true);
     expect(fixture.componentInstance.toggles).toEqual([true, false]);
     expect(fixture.componentInstance.changes).toEqual([]);
 

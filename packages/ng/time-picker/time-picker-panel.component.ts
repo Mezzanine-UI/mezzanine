@@ -6,12 +6,13 @@ import {
   output,
 } from '@angular/core';
 import { DateType } from '@mezzanine-ui/core/calendar';
-import { MznPopper } from '@mezzanine-ui/ng/popper';
+import { MznPickerPopper } from '@mezzanine-ui/ng/_internal';
 import type {
   PopperOffsetOptions,
   PopperPlacement,
 } from '@mezzanine-ui/ng/popper';
 import { MznTimePanel } from '@mezzanine-ui/ng/time-panel';
+import { type FadeProps } from '@mezzanine-ui/ng/transition';
 
 /**
  * 時間選擇面板元件，將 `MznTimePanel` 包裹在 `MznPopper` 浮動層中。
@@ -41,6 +42,7 @@ import { MznTimePanel } from '@mezzanine-ui/ng/time-panel';
   selector: '[mznTimePickerPanel]',
   host: {
     '[attr.anchor]': 'null',
+    '[attr.fadeProps]': 'null',
     '[attr.hideHour]': 'null',
     '[attr.hideMinute]': 'null',
     '[attr.hideSecond]': 'null',
@@ -51,16 +53,16 @@ import { MznTimePanel } from '@mezzanine-ui/ng/time-panel';
     '[attr.value]': 'null',
   },
   standalone: true,
-  imports: [MznPopper, MznTimePanel],
+  imports: [MznPickerPopper, MznTimePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      mznPopper
+      mznPickerPopper
       [anchor]="anchor()"
+      [fadeProps]="fadeProps()"
       [open]="open()"
       [placement]="popperPlacement()"
       [offsetOptions]="popperOffsetOptions()"
-      style="z-index: var(--mzn-z-index-popover)"
     >
       <div
         mznTimePanel
@@ -114,6 +116,21 @@ export class MznTimePickerPanel {
    * @default 1
    */
   readonly minuteStep = input(1);
+
+  /**
+   * Fade settings of the panel, mirroring React `fadeProps`. Hoist them to a
+   * class field or signal: an object written inline in the template is a new
+   * one on every change detection.
+   *
+   * @example
+   * ```ts
+   * readonly fadeProps: FadeProps = { duration: { enter: 100, exit: 100 } };
+   * ```
+   * ```html
+   * <div mznTimePickerPanel [fadeProps]="fadeProps"></div>
+   * ```
+   */
+  readonly fadeProps = input<FadeProps | undefined>(undefined);
 
   /**
    * 是否顯示面板。

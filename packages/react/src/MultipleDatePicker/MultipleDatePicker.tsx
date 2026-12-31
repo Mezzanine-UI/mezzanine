@@ -174,7 +174,7 @@ function MultipleDatePicker({
     readOnly = false,
     referenceDate: referenceDateProp,
     size = 'main',
-    value = [],
+    value,
   } = props;
 
   const format = formatProp || getDefaultModeFormat('day');

@@ -10,6 +10,7 @@ import { formControlKey } from '../_internal/form-control';
 import { resolveElement } from '../_internal/resolve-element';
 import { useControlValueState } from '../_internal/use-control-value-state';
 import { useDocumentEvents } from '../_internal/use-document-events';
+import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
 import MznPopper from '../popper/popper.vue';
 import MznSelectTrigger from '../select/select-trigger.vue';
 import type { SelectTriggerInputProps } from '../select/select-trigger.types';
@@ -188,25 +189,13 @@ const panels = computed((): CascaderOption[][] => {
   return result;
 });
 
-useDocumentEvents(() => {
-  if (!open.value) return undefined;
-
-  const handleClickAway = (event: MouseEvent | TouchEvent): void => {
-    const target = event.target as HTMLElement | null;
-
-    if (!target) return;
-
-    if (
-      anchorElement.value?.contains(target) ||
-      dropdown.value?.contains(target)
-    ) {
-      return;
-    }
-
-    handleClose();
-  };
-
-  return { click: handleClickAway, touchend: handleClickAway };
+useOverlayClickAway({
+  enabled: () => open.value,
+  isInside: (target) =>
+    Boolean(
+      anchorElement.value?.contains(target) || dropdown.value?.contains(target),
+    ),
+  onClickAway: handleClose,
 });
 
 useDocumentEvents(() => {

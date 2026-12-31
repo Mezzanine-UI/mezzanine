@@ -31,6 +31,8 @@ async function render(props: Partial<MultipleDatePickerProps> = {}) {
   return wrapper;
 }
 
+const openCalendar = '.mzn-input-trigger-popper:not([inert]) .mzn-calendar';
+
 const query = (selector: string): HTMLElement | null =>
   document.body.querySelector(selector);
 
@@ -106,18 +108,18 @@ describe('<MznMultipleDatePicker />', () => {
   it('should open the calendar on a trigger click and close it on cancel', async () => {
     const wrapper = await render({ value: ['2025-01-01'] as DateType[] });
 
-    expect(query('.mzn-calendar')).toBeNull();
+    expect(query(openCalendar)).toBeNull();
 
     await wrapper.get(`.${classes.trigger}`).trigger('click');
     await flushPromises();
 
-    expect(query('.mzn-calendar')).not.toBeNull();
+    expect(query(openCalendar)).not.toBeNull();
     const [cancel] = queryAll(`.${calendarClasses.footerActions} button`);
 
     cancel.click();
     await flushPromises();
 
-    expect(query('.mzn-calendar')).toBeNull();
+    expect(query(openCalendar)).toBeNull();
   });
 
   it('should stay shut while disabled', async () => {
@@ -126,7 +128,7 @@ describe('<MznMultipleDatePicker />', () => {
     await wrapper.get(`.${classes.trigger}`).trigger('click');
     await flushPromises();
 
-    expect(query('.mzn-calendar')).toBeNull();
+    expect(query(openCalendar)).toBeNull();
   });
 
   it('should keep the confirm button off until something is selected', async () => {
@@ -161,7 +163,7 @@ describe('<MznMultipleDatePicker />', () => {
     await flushPromises();
 
     expect(picker.emitted('change')).toHaveLength(1);
-    expect(query('.mzn-calendar')).toBeNull();
+    expect(query(openCalendar)).toBeNull();
   });
 
   it('should stop offering new dates once the maximum is reached', async () => {

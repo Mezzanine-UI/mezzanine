@@ -5,10 +5,12 @@ import {
   effect,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { modalClasses } from '@mezzanine-ui/core/modal';
 import { MznBackdrop } from '@mezzanine-ui/ng/backdrop';
 import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
+import { MznScale } from '@mezzanine-ui/ng/transition';
 
 /**
  * 單圖片預覽 Modal，對應 React `MediaPreviewModal` 的單圖行為。
@@ -31,31 +33,41 @@ import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
 @Component({
   selector: 'mzn-upload-media-preview-modal',
   standalone: true,
-  imports: [MznBackdrop, MznClearActions],
+  imports: [MznBackdrop, MznClearActions, MznScale],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div mznBackdrop [open]="open()" (closed)="onClose()">
-      <div [class]="dialogClass" role="dialog">
-        <div [class]="contentClass">
-          <div [class]="mediaContainerClass">
-            @if (currentImage()) {
-              <img
-                [class]="imageClass"
-                [src]="currentImage()"
-                alt="Media preview"
-              />
-            }
+    @if (mounted()) {
+      <div mznBackdrop [open]="open()" (close)="onClose()">
+        <div
+          mznScale
+          [in]="open()"
+          [class]="contentWrapperClass"
+          (entered)="exited.set(false)"
+          (exited)="exited.set(true)"
+        >
+          <div [class]="dialogClass" role="dialog">
+            <div [class]="contentClass">
+              <div [class]="mediaContainerClass">
+                @if (currentImage()) {
+                  <img
+                    [class]="imageClass"
+                    [src]="currentImage()"
+                    alt="Media preview"
+                  />
+                }
+              </div>
+            </div>
           </div>
+          <button
+            mznClearActions
+            type="embedded"
+            variant="contrast"
+            [class]="closeButtonClass"
+            (clicked)="onClose()"
+          ></button>
         </div>
       </div>
-      <button
-        mznClearActions
-        type="embedded"
-        variant="contrast"
-        [class]="closeButtonClass"
-        (clicked)="onClose()"
-      ></button>
-    </div>
+    }
   `,
 })
 export class MznUploadMediaPreviewModal {
@@ -72,6 +84,15 @@ export class MznUploadMediaPreviewModal {
     (): string | undefined => this.mediaItems()[0],
   );
 
+  /** Whether the exit transition has finished, or it never opened. */
+  protected readonly exited = signal(true);
+
+  /** The overlay leaves nothing behind once closed, as in React. */
+  protected readonly mounted = computed(
+    (): boolean => this.open() || !this.exited(),
+  );
+
+  protected readonly contentWrapperClass = modalClasses.contentWrapper;
   protected readonly dialogClass = `${modalClasses.host} ${modalClasses.mediaPreview}`;
   protected readonly contentClass = modalClasses.mediaPreviewContent;
   protected readonly mediaContainerClass =
