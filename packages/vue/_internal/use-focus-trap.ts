@@ -1,4 +1,4 @@
-import { watchEffect } from 'vue';
+import { watch } from 'vue';
 import type { Ref } from 'vue';
 import { useDocumentTabKeyDown } from './use-document-tab-key-down';
 
@@ -128,7 +128,11 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
     focusWithoutScroll(firstFocusable ?? container);
   };
 
-  watchEffect((onCleanup) => {
+  /**
+   * `watch` rather than `watchEffect`: moving focus runs the focus handlers of
+   * the element synchronously, and whatever they read would restart the trap.
+   */
+  const activate = (onCleanup: (cleanup: () => void) => void): void => {
     if (!enabled()) {
       return;
     }
@@ -169,7 +173,13 @@ export function useFocusTrap(options: UseFocusTrapOptions): UseFocusTrapResult {
         focusWithoutScroll(previous);
       }
     });
-  });
+  };
+
+  watch(
+    [enabled, containerRef],
+    (_values, _oldValues, onCleanup) => activate(onCleanup),
+    { immediate: true },
+  );
 
   useDocumentTabKeyDown(() => {
     if (!enabled()) {
