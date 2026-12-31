@@ -23,6 +23,7 @@ import {
   createPanelPresence,
   listenPickerEscapeClose,
   MznCalendarViewState,
+  injectResolvedSize,
 } from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznClearActions } from '@mezzanine-ui/ng/clear-actions';
@@ -502,7 +503,13 @@ export class MznDateTimePicker
   readonly secondStep = input(1);
 
   /** 尺寸。 @default 'main' */
-  readonly size = input<TextFieldSize>('main');
+  readonly size = input<TextFieldSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): TextFieldSize => this.sizeFromParent() ?? 'main',
+  );
 
   /** 左側輸入框自訂驗證函式。 */
   readonly validateLeft = input<((isoDate: string) => boolean) | undefined>(
@@ -850,7 +857,9 @@ export class MznDateTimePicker
       pickerClasses.host,
       pickerClasses.hostDatetime,
       textFieldClasses.host,
-      this.size() === 'sub' ? textFieldClasses.sub : textFieldClasses.main,
+      this.resolvedSize() === 'sub'
+        ? textFieldClasses.sub
+        : textFieldClasses.main,
       {
         // React's PickerTriggerWithSeparator passes
         // `clearable={!readOnly && clearable}` to its TextField.

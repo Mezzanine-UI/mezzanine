@@ -14,6 +14,7 @@ import {
   TextFieldSize,
 } from '@mezzanine-ui/core/text-field';
 import clsx from 'clsx';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 
 /**
  * Attribute directive 負責套用 `mzn-text-field*` host classes 與追蹤 input/textarea
@@ -109,7 +110,13 @@ export class MznTextFieldHost implements AfterViewInit {
    * 欄位尺寸。
    * @default 'main'
    */
-  readonly size = input<TextFieldSize>('main');
+  readonly size = input<TextFieldSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  readonly resolvedSize = computed(
+    (): TextFieldSize => this.sizeFromParent() ?? 'main',
+  );
 
   /**
    * 外部覆蓋 typing 狀態;未提供時由內部自動偵測。
@@ -147,8 +154,8 @@ export class MznTextFieldHost implements AfterViewInit {
     clsx(classes.host, {
       [classes.slimGap]:
         (this.hasPrefix() && this.hasSuffix()) || this.clearable(),
-      [classes.main]: this.size() === 'main',
-      [classes.sub]: this.size() === 'sub',
+      [classes.main]: this.resolvedSize() === 'main',
+      [classes.sub]: this.resolvedSize() === 'sub',
       [classes.clearable]: this.clearable(),
       [classes.disabled]: this.disabled(),
       [classes.error]: this.error(),

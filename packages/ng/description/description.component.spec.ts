@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MznBadge } from '@mezzanine-ui/ng/badge';
+import { MznButton } from '@mezzanine-ui/ng/button';
 import { MznDescription } from './description.component';
 import { MznDescriptionContent } from './description-content.component';
 import { MznDescriptionGroup } from './description-group.component';
@@ -185,5 +187,95 @@ describe('MznDescriptionGroup', () => {
     ) as HTMLElement;
 
     expect(group.classList.contains('mzn-description-group')).toBe(true);
+  });
+});
+
+@Component({
+  imports: [MznBadge, MznButton, MznDescription, MznDescriptionContent],
+  template: `
+    <div mznDescription badge="dot-error" size="sub" title="Badge">
+      <div mznBadge id="direct" text="Text" variant="dot-success"></div>
+    </div>
+    <div mznDescription size="sub" title="Own size">
+      <div
+        mznBadge
+        id="own"
+        size="main"
+        text="Text"
+        variant="dot-success"
+      ></div>
+    </div>
+    <div mznDescription size="sub" title="Nested">
+      <span mznDescriptionContent>
+        <div mznBadge id="nested" text="Text" variant="dot-success"></div>
+        <button mznButton id="nested-button">Button</button>
+      </span>
+    </div>
+    <div mznDescription size="sub" title="Button">
+      <button mznButton id="button">Button</button>
+    </div>
+    <div mznDescription size="sub" title="Button with its own size">
+      <button mznButton id="own-button" size="minor">Button</button>
+    </div>
+    <div mznDescription [size]="size()" title="Conditional">
+      @if (shown()) {
+        <button mznButton id="conditional">Button</button>
+      }
+    </div>
+    <div mznBadge id="outside" text="Text" variant="dot-success"></div>
+  `,
+})
+class SizeHost {
+  readonly shown = signal(false);
+  readonly size = signal<'main' | 'sub'>('main');
+}
+
+describe('MznDescription size (as React, direct children only)', () => {
+  const setup = () => {
+    const fixture = TestBed.createComponent(SizeHost);
+
+    fixture.detectChanges();
+
+    return {
+      badge: (id: string): string =>
+        fixture.nativeElement.querySelector(`#${id} > .mzn-badge`).className,
+      button: (id: string): string =>
+        fixture.nativeElement.querySelector(`#${id}`).className,
+      fixture,
+    };
+  };
+
+  it('should reach a Badge, unless it has its own', () => {
+    const { badge } = setup();
+
+    expect(badge('direct')).toContain('mzn-badge--sub');
+    expect(badge('own')).toContain('mzn-badge--main');
+  });
+
+  it('should reach a Button, unless it has its own', () => {
+    const { button } = setup();
+
+    expect(button('button')).toContain('mzn-button--sub');
+    expect(button('own-button')).toContain('mzn-button--minor');
+  });
+
+  it('should leave deeper and outside elements alone', () => {
+    const { badge, button } = setup();
+
+    expect(badge('nested')).not.toMatch(/mzn-badge--(main|sub)/);
+    expect(badge('outside')).not.toMatch(/mzn-badge--(main|sub)/);
+    expect(button('nested-button')).toContain('mzn-button--main');
+  });
+
+  it('should reach a child shown later and follow later changes', () => {
+    const { button, fixture } = setup();
+
+    fixture.componentInstance.shown.set(true);
+    fixture.detectChanges();
+    expect(button('conditional')).toContain('mzn-button--main');
+
+    fixture.componentInstance.size.set('sub');
+    fixture.detectChanges();
+    expect(button('conditional')).toContain('mzn-button--sub');
   });
 });

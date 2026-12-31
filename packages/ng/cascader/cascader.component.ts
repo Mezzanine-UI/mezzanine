@@ -19,7 +19,10 @@ import {
 } from '@mezzanine-ui/core/cascader';
 import clsx from 'clsx';
 
-import { MznInputTriggerPopper } from '@mezzanine-ui/ng/_internal';
+import {
+  MznInputTriggerPopper,
+  injectResolvedSize,
+} from '@mezzanine-ui/ng/_internal';
 import { MznSelectTrigger } from '@mezzanine-ui/ng/select';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
@@ -99,7 +102,7 @@ interface PanelDescriptor {
       [mode]="'single'"
       [placeholder]="placeholder() ?? ''"
       [readOnly]="readOnly()"
-      [size]="size()"
+      [size]="resolvedSize()"
       (change)="$event.stopPropagation()"
       (cleared)="clear($event)"
       (triggerClicked)="toggleOpen()"
@@ -195,7 +198,13 @@ export class MznCascader implements AfterViewInit {
    * 元件尺寸。
    * @default 'main'
    */
-  readonly size = input<CascaderSize>('main');
+  readonly size = input<CascaderSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): CascaderSize => this.sizeFromParent() ?? 'main',
+  );
 
   /** 目前選取的路徑（從根到葉的 CascaderOption 陣列）。 */
   readonly value = input<CascaderOption[]>();

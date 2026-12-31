@@ -39,6 +39,7 @@ import { SelectTriggerTagValue } from '@mezzanine-ui/ng/select';
 import { MznTag } from '@mezzanine-ui/ng/tag';
 import { MznTextField } from '@mezzanine-ui/ng/text-field';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import { AutocompleteCreationTracker } from './creation-tracker';
 import { isSameOptionName, normalizeOptionName } from './is-same-option-name';
 
@@ -401,7 +402,7 @@ let autocompleteListboxSeq = 0;
                       <span
                         mznTag
                         type="static"
-                        [size]="size()"
+                        [size]="resolvedSize()"
                         [label]="item.name"
                         [readOnly]="true"
                       ></span>
@@ -411,7 +412,7 @@ let autocompleteListboxSeq = 0;
                         type="dismissable"
                         [disabled]="disabled()"
                         [label]="item.name"
-                        [size]="size()"
+                        [size]="resolvedSize()"
                         (close)="onTagClose(item); $event.stopPropagation()"
                       ></span>
                     }
@@ -422,7 +423,7 @@ let autocompleteListboxSeq = 0;
                       type="overflow-counter"
                       [count]="counterOverflowCount()"
                       [disabled]="disabled()"
-                      [size]="size()"
+                      [size]="resolvedSize()"
                     ></button>
                   }
                   <!-- Fake tags for measurement (hidden, uses triggerTags WITHOUT --ellipsis so tags don't shrink) -->
@@ -437,7 +438,7 @@ let autocompleteListboxSeq = 0;
                           mznTag
                           type="dismissable"
                           [disabled]="true"
-                          [size]="size()"
+                          [size]="resolvedSize()"
                           [label]="item.name"
                         ></span>
                       </span>
@@ -447,7 +448,7 @@ let autocompleteListboxSeq = 0;
                         mznTag
                         type="overflow-counter"
                         [count]="99"
-                        [size]="size()"
+                        [size]="resolvedSize()"
                       ></button>
                     </span>
                   </div>
@@ -460,7 +461,7 @@ let autocompleteListboxSeq = 0;
                       <span
                         mznTag
                         type="static"
-                        [size]="size()"
+                        [size]="resolvedSize()"
                         [label]="item.name"
                         [readOnly]="true"
                       ></span>
@@ -470,7 +471,7 @@ let autocompleteListboxSeq = 0;
                         type="dismissable"
                         [disabled]="disabled()"
                         [label]="item.name"
-                        [size]="size()"
+                        [size]="resolvedSize()"
                         (close)="onTagClose(item); $event.stopPropagation()"
                       ></span>
                     }
@@ -775,7 +776,13 @@ export class MznAutocomplete implements ControlValueAccessor {
    * 欄位尺寸。
    * @default 'main'
    */
-  readonly size = input<AutoCompleteInputSize>('main');
+  readonly size = input<AutoCompleteInputSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): AutoCompleteInputSize => this.sizeFromParent() ?? 'main',
+  );
 
   /**
    * 逐步批次新增模式。啟用時，貼上多筆項目後一次只建立第一筆。
@@ -1192,8 +1199,8 @@ export class MznAutocomplete implements ControlValueAccessor {
       textFieldClasses.host,
       {
         [textFieldClasses.slimGap]: this.shouldUseSlimGap(),
-        [textFieldClasses.main]: this.size() === 'main',
-        [textFieldClasses.sub]: this.size() === 'sub',
+        [textFieldClasses.main]: this.resolvedSize() === 'main',
+        [textFieldClasses.sub]: this.resolvedSize() === 'sub',
         [textFieldClasses.active]: this.isOpen(),
         [textFieldClasses.error]: this.error(),
         [textFieldClasses.disabled]: this.disabled(),
@@ -1238,7 +1245,7 @@ export class MznAutocomplete implements ControlValueAccessor {
   protected readonly fakeTagsContainerClass = classes.triggerTags;
 
   protected readonly insideInputTextFieldSize = computed((): 'main' | 'sub' =>
-    this.size() === 'sub' ? 'sub' : 'main',
+    this.resolvedSize() === 'sub' ? 'sub' : 'main',
   );
 
   protected readonly insideInputContainerClass = inputClasses.container;

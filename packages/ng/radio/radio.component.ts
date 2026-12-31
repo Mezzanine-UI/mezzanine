@@ -30,6 +30,7 @@ import { MznInput } from '@mezzanine-ui/ng/input';
 import { IconDefinition } from '@mezzanine-ui/icons';
 import { MZN_RADIO_GROUP, RadioGroupContextValue } from './radio-group-context';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 
 /**
  * withInputConfig 設定，與 radio 並排顯示文字輸入框。
@@ -303,7 +304,9 @@ export class MznRadio implements ControlValueAccessor, OnInit {
   readonly name = input<string>();
 
   /** 尺寸。 */
-  readonly size = input<RadioSize>('main');
+  readonly size = input<RadioSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
 
   /** 類型。 */
   readonly type = input<RadioType>('radio');
@@ -362,7 +365,7 @@ export class MznRadio implements ControlValueAccessor, OnInit {
   });
 
   readonly resolvedSize = computed(
-    (): InputCheckSize => this.group?.size() ?? this.size(),
+    (): InputCheckSize => this.sizeFromParent() ?? this.group?.size() ?? 'main',
   );
 
   readonly resolvedType = computed(

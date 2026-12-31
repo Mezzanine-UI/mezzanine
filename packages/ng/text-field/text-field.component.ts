@@ -213,7 +213,7 @@ export class MznTextField {
    * (保留此 proxy 以維持原本的公開 API signature。)
    */
   get size(): TextFieldSize {
-    return this.host.size();
+    return this.host.resolvedSize();
   }
 
   protected onClearClick(event: MouseEvent): void {

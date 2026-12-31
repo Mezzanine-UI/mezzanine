@@ -37,6 +37,7 @@ import {
   CheckboxGroupContextValue,
 } from './checkbox-group-context';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 
 let checkboxAutoIdCounter = 0;
 
@@ -350,7 +351,9 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   readonly severity = input<CheckboxSeverity>();
 
   /** 尺寸。 */
-  readonly size = input<CheckboxSize>('main');
+  readonly size = input<CheckboxSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
 
   /** Checkbox 值（用於群組）。 */
   readonly value = input<string>('');
@@ -493,7 +496,8 @@ export class MznCheckbox implements AfterContentInit, ControlValueAccessor {
   });
 
   readonly resolvedSize = computed(
-    (): CheckboxSize => this.effectiveGroup()?.size() ?? this.size(),
+    (): CheckboxSize =>
+      this.sizeFromParent() ?? this.effectiveGroup()?.size() ?? 'main',
   );
 
   protected readonly hostClasses = computed((): string => {

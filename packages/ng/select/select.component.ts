@@ -36,7 +36,10 @@ import clsx from 'clsx';
 import { isImeComposing } from '@mezzanine-ui/core/utils';
 import { MznDropdownItemCard } from '@mezzanine-ui/ng/dropdown';
 import { MznSpin } from '@mezzanine-ui/ng/spin';
-import { MznInputTriggerPopper } from '@mezzanine-ui/ng/_internal';
+import {
+  MznInputTriggerPopper,
+  injectResolvedSize,
+} from '@mezzanine-ui/ng/_internal';
 import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
@@ -146,7 +149,7 @@ interface FlatOption {
         [placeholder]="resolvedPlaceholder()"
         [prefix]="prefix()"
         [readOnly]="readOnly()"
-        [size]="size()"
+        [size]="resolvedSize()"
         [suffixActionIcon]="resolvedSuffixIcon()"
         [warning]="warning()"
         [forceHideSuffixActionIcon]="forceHideSuffixActionIcon()"
@@ -162,7 +165,7 @@ interface FlatOption {
             [disabled]="disabled()"
             [overflowStrategy]="overflowStrategy()"
             [readOnly]="readOnly()"
-            [size]="size()"
+            [size]="resolvedSize()"
             [value]="selectedTagValues()"
             (tagClosed)="onTagClose($event)"
           ></div>
@@ -313,7 +316,13 @@ export class MznSelect implements ControlValueAccessor {
   readonly suffixActionIcon = input<typeof ChevronDownIcon>(ChevronDownIcon);
 
   /** 輸入框尺寸。 */
-  readonly size = input<SelectInputSize>('main');
+  readonly size = input<SelectInputSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): SelectInputSize => this.sizeFromParent() ?? 'main',
+  );
 
   /** 是否為必填欄位。 */
   readonly required = input(false);

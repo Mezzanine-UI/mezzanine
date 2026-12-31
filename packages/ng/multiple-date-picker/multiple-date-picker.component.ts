@@ -24,6 +24,7 @@ import {
   listenPickerEscapeClose,
   MznCalendarViewState,
   MznPickerPopper,
+  injectResolvedSize,
 } from '@mezzanine-ui/ng/_internal';
 import {
   MZN_CALENDAR_CONFIG,
@@ -165,7 +166,7 @@ export interface MznMultipleDatePickerPopperProps {
       [placeholder]="placeholder()"
       [readOnly]="readOnly()"
       [required]="required()"
-      [size]="size()"
+      [size]="resolvedSize()"
       [value]="pendingDateValues()"
       (cleared)="onClear()"
       (focused)="openCalendar()"
@@ -367,7 +368,13 @@ export class MznMultipleDatePicker implements ControlValueAccessor {
   readonly required = input(false);
 
   /** 觸發器尺寸。 @default 'main' */
-  readonly size = input<TextFieldSize>('main');
+  readonly size = input<TextFieldSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): TextFieldSize => this.sizeFromParent() ?? 'main',
+  );
 
   /** 外部控制的日期值（非 CVA 模式時使用）。 */
   readonly value = input<ReadonlyArray<DateType> | undefined>(undefined);

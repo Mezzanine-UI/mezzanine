@@ -27,6 +27,7 @@ import {
   parseNumberWithCommas,
   provideValueAccessor,
 } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import { MznInputSpinnerButton } from './spinner-button.component';
 import { MznInputActionButton } from './action-button.component';
 import { MznInputSelectButtonTrigger } from './select-button-trigger.component';
@@ -128,7 +129,7 @@ export type InputVariant =
           [disabled]="actionButtonDisabled()"
           [icon]="actionButton()?.icon"
           [label]="actionButton()?.label ?? 'Copy'"
-          [size]="size()"
+          [size]="resolvedSize()"
           (clicked)="actionButton()?.onClick?.()"
         ></button>
       }
@@ -162,7 +163,7 @@ export type InputVariant =
             #prefixSelectTrigger
             [disabled]="selectButtonDisabled()"
             [open]="prefixSelectOpen()"
-            [size]="size()"
+            [size]="resolvedSize()"
             [value]="selectButton()?.value"
             (click)="toggleSelectButton(prefixSelectOpen)"
           ></button>
@@ -182,7 +183,7 @@ export type InputVariant =
           !!resolvedSuffix() || (showSpinner() && variant() === 'measure')
         "
         [readonly]="readonlyState()"
-        [size]="size()"
+        [size]="resolvedSize()"
         [typing]="typing()"
         (cleared)="onClear()"
       >
@@ -232,14 +233,14 @@ export type InputVariant =
               <div
                 mznInputSpinnerButton
                 type="up"
-                [size]="size()"
+                [size]="resolvedSize()"
                 [disabled]="disabled()"
                 (clicked)="onSpinUp()"
               ></div>
               <div
                 mznInputSpinnerButton
                 type="down"
-                [size]="size()"
+                [size]="resolvedSize()"
                 [disabled]="disabled()"
                 (clicked)="onSpinDown()"
               ></div>
@@ -273,7 +274,7 @@ export type InputVariant =
           [disabled]="actionButtonDisabled()"
           [icon]="actionButton()?.icon"
           [label]="actionButton()?.label ?? 'Copy'"
-          [size]="size()"
+          [size]="resolvedSize()"
           (clicked)="actionButton()?.onClick?.()"
         ></button>
       }
@@ -307,7 +308,7 @@ export type InputVariant =
             #suffixSelectTrigger
             [disabled]="selectButtonDisabled()"
             [open]="suffixSelectOpen()"
-            [size]="size()"
+            [size]="resolvedSize()"
             [value]="selectButton()?.value"
             (click)="toggleSelectButton(suffixSelectOpen)"
           ></button>
@@ -543,7 +544,13 @@ export class MznInput implements ControlValueAccessor, OnInit {
    * 欄位尺寸。
    * @default 'main'
    */
-  readonly size = input<'main' | 'sub'>('main');
+  readonly size = input<'main' | 'sub'>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): 'main' | 'sub' => this.sizeFromParent() ?? 'main',
+  );
 
   /**
    * 是否顯示密碼強度指示器（password 變體用）。
@@ -692,7 +699,7 @@ export class MznInput implements ControlValueAccessor, OnInit {
         [textFieldClasses.tinyGap]:
           this.variant() === 'measure' && this.showSpinner(),
       },
-      classes.size(this.size()),
+      classes.size(this.resolvedSize()),
     ),
   );
 

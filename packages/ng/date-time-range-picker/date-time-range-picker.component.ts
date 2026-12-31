@@ -23,6 +23,7 @@ import type { FormattedInputErrorMessages } from '@mezzanine-ui/ng/picker';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
 import clsx from 'clsx';
 import { type FadeProps } from '@mezzanine-ui/ng/transition';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 
 /**
  * Calendar bundle shared by both pickers, mirroring React `calendarProps`.
@@ -168,7 +169,7 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [readOnly]="readOnly()"
       [required]="required()"
       [secondStep]="secondStep()"
-      [size]="size()"
+      [size]="resolvedSize()"
       [validateLeft]="validateLeft()"
       [validateRight]="validateRight()"
       [value]="fromValue()"
@@ -221,7 +222,7 @@ export type MznDateTimeRangePickerPanelToggleEvent =
       [readOnly]="readOnly()"
       [required]="required()"
       [secondStep]="secondStep()"
-      [size]="size()"
+      [size]="resolvedSize()"
       [validateLeft]="validateLeft()"
       [validateRight]="validateRight()"
       [value]="toValue()"
@@ -314,7 +315,13 @@ export class MznDateTimeRangePicker implements ControlValueAccessor {
    * 觸發器尺寸。
    * @default 'main'
    */
-  readonly size = input<TextFieldSize>('main');
+  readonly size = input<TextFieldSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): TextFieldSize => this.sizeFromParent() ?? 'main',
+  );
 
   readonly value = input<RangePickerValue | undefined>(undefined);
 
