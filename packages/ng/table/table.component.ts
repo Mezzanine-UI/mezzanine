@@ -3,7 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  DOCUMENT,
   ElementRef,
+  Injector,
   NgZone,
   TemplateRef,
   computed,
@@ -13,6 +15,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -24,6 +27,7 @@ import {
   CdkDragEnd,
   CdkDragHandle,
   type CdkDragMove,
+  type CdkDragSortEvent,
   CdkDragStart,
   CdkDropList,
   moveItemInArray,
@@ -107,6 +111,12 @@ import {
   calculateColumnWidths,
   sanitizeColumnWidths,
 } from './calculate-column-widths';
+import {
+  TABLE_DRAG_HANDLE_DESCRIPTION,
+  TABLE_DRAG_VISUALLY_HIDDEN,
+  TableKeyboardDrag,
+  tableDragMessages,
+} from './table-keyboard-drag';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -114,6 +124,8 @@ import {
 
 /** Shared empty widths record, so resets keep a stable reference. */
 const EMPTY_COLUMN_WIDTHS: Readonly<Record<string, number>> = Object.freeze({});
+
+let nextDragDescriptionId = 0;
 
 const CELL_ALIGN_MAP: Record<ColumnAlign, string> = {
   start: tableClasses.cellAlignStart,
@@ -236,10 +248,10 @@ function throttleRaf(
       useFactory: (table: MznTable): TableContextValue => ({
         columns: (): readonly TableColumn[] => table.columns(),
         expandedRowKeys: (): ReadonlySet<string> =>
-          table.internalExpandedKeys(),
+          table.resolvedExpandedKeys(),
         highlightMode: (): HighlightMode => table.highlight(),
         selectedRowKeys: (): ReadonlySet<string> =>
-          table.internalSelectedKeys(),
+          table.resolvedSelectedKeys(),
         selectionMode: (): TableSelectionMode => table.selectionMode(),
         size: (): TableSize => table.size(),
         toggleExpansion: (key: string): void => {
@@ -265,7 +277,6 @@ function throttleRaf(
     '[attr.dataSource]': 'null',
     '[attr.draggable]': 'null',
     '[attr.emptyProps]': 'null',
-    '[attr.emptyText]': 'null',
     '[attr.expandable]': 'null',
     '[attr.fullWidth]': 'null',
     '[attr.highlight]': 'null',
@@ -284,7 +295,6 @@ function throttleRaf(
     '[attr.rowHeightPreset]': 'null',
     '[attr.rowSelection]': 'null',
     '[attr.rowState]': 'null',
-    '[attr.selectedRowKeys]': 'null',
     '[attr.separatorAtRowIndexes]': 'null',
     '[attr.showHeader]': 'null',
     '[attr.size]': 'null',
@@ -329,31 +339,10 @@ function throttleRaf(
               [style.max-width]="formatWidth(col.maxWidth)"
             />
           }
-          @if (toggleable(); as t) {
-            @if (t.enabled) {
-              <col
-                [style.width.px]="t.minWidth ?? 80"
-                [style.min-width.px]="t.minWidth ?? 80"
-              />
-            }
-          }
-          @if (collectable(); as c) {
-            @if (c.enabled) {
-              <col
-                [style.width.px]="c.minWidth ?? 80"
-                [style.min-width.px]="c.minWidth ?? 80"
-              />
-            }
-          }
-          @if (actions(); as act) {
-            <!-- React spreads actions into the merged actions column, so its minWidth reaches the col. -->
+          @for (col of rightControlColumns(); track col.key) {
             <col
-              [style.width]="
-                formatWidth(
-                  act.width ?? resolvedColumnWidths().get(actionsColumnKey)
-                )
-              "
-              [style.min-width]="formatWidth(act.minWidth)"
+              [style.width]="getColWidth(col)"
+              [style.min-width]="formatWidth(col.minWidth)"
             />
           }
         </colgroup>
@@ -401,7 +390,7 @@ function throttleRaf(
                   </div>
                 </th>
               }
-              @for (col of columns(); track col.key; let colIndex = $index) {
+              @for (col of columns(); track col.key) {
                 <th
                   [attr.aria-sort]="getAriaSort(col)"
                   [class]="getHeaderCellClasses(col)"
@@ -473,16 +462,12 @@ function throttleRaf(
                       </div>
                     }
                   </div>
-                  @if (
-                    resizable() &&
-                    (resizeStrategy() === 'grow-table' ||
-                      colIndex < columns().length - 1)
-                  ) {
+                  @if (resizableColumnKeys().has(col.key)) {
                     <div
                       aria-hidden="true"
                       [class]="resizeHandleClass"
                       role="presentation"
-                      (pointerdown)="onResizeStart($event, colIndex)"
+                      (pointerdown)="onResizeStart($event, col.key)"
                     ></div>
                   }
                 </th>
@@ -500,6 +485,14 @@ function throttleRaf(
                       }}</span>
                     </div>
                   </div>
+                  @if (resizableColumnKeys().has(toggleableColumnKey)) {
+                    <div
+                      aria-hidden="true"
+                      [class]="resizeHandleClass"
+                      role="presentation"
+                      (pointerdown)="onResizeStart($event, toggleableColumnKey)"
+                    ></div>
+                  }
                 </th>
               }
               @if (collectable()?.enabled) {
@@ -515,6 +508,16 @@ function throttleRaf(
                       }}</span>
                     </div>
                   </div>
+                  @if (resizableColumnKeys().has(collectableColumnKey)) {
+                    <div
+                      aria-hidden="true"
+                      [class]="resizeHandleClass"
+                      role="presentation"
+                      (pointerdown)="
+                        onResizeStart($event, collectableColumnKey)
+                      "
+                    ></div>
+                  }
                 </th>
               }
               @if (actions(); as act) {
@@ -530,16 +533,27 @@ function throttleRaf(
                       }}</span>
                     </div>
                   </div>
+                  @if (resizableColumnKeys().has(actionsColumnKey)) {
+                    <div
+                      aria-hidden="true"
+                      [class]="resizeHandleClass"
+                      role="presentation"
+                      (pointerdown)="onResizeStart($event, actionsColumnKey)"
+                    ></div>
+                  }
                 </th>
               }
             </tr>
           </thead>
         }
         <tbody
+          #bodyEl
           [class]="bodyClass"
+          [class.mzn-table__body--sorting]="keyboardDrag.liftedIndex() !== null"
           cdkDropList
           [cdkDropListDisabled]="!isDragEnabled()"
           (cdkDropListDropped)="onDrop($event)"
+          (cdkDropListSorted)="onDragSorted($event)"
         >
           @if (dataSourceForRender().length === 0 && !loading()) {
             <tr [class]="emptyRowClass">
@@ -549,17 +563,15 @@ function throttleRaf(
                 [class]="emptyClass"
                 [style.height]="formatEmptyHeight(emptyProps()?.height)"
               >
-                @if (emptyProps(); as ep) {
-                  <div
-                    mznEmpty
-                    [title]="ep.title"
-                    [type]="ep.type ?? 'initial-data'"
-                    [size]="ep.size ?? 'main'"
-                    [description]="ep.description"
-                  ></div>
-                } @else {
-                  {{ emptyText() }}
-                }
+                <div
+                  mznEmpty
+                  [actions]="emptyProps()?.actions"
+                  [description]="emptyProps()?.description"
+                  [pictogram]="emptyProps()?.pictogram"
+                  [size]="emptyProps()?.size ?? size()"
+                  [title]="emptyProps()?.title ?? ''"
+                  [type]="emptyProps()?.type ?? 'initial-data'"
+                ></div>
               </td>
             </tr>
           }
@@ -574,14 +586,18 @@ function throttleRaf(
               [attr.data-index]="idx"
               [attr.data-row-key]="getRowKeyOf(record)"
               [class]="rowClassesMap().get(idx) ?? ''"
+              [class.mzn-table__body__row--lifted]="
+                keyboardDrag.liftedIndex() === idx
+              "
               [style.height]="resolvedRowHeight()"
+              [style.transform]="getRowTransform(idx)"
               tabindex="0"
               (click)="onRowClick(record)"
               (mouseleave)="onRowMouseLeave()"
               cdkDrag
-              [cdkDragDisabled]="!isDragEnabled() || isDragDisabled(record)"
+              [cdkDragDisabled]="!isDragEnabled() || loading()"
               [cdkDragPreviewClass]="dragPreviewClassNames"
-              (cdkDragStarted)="onDragStarted($event)"
+              (cdkDragStarted)="onDragStarted($event, idx)"
               (cdkDragEnded)="onDragEnded($event)"
               (cdkDragMoved)="onDragMoved($event)"
             >
@@ -608,7 +624,6 @@ function throttleRaf(
                 <td
                   [class]="bodyDragOrPinCellClass()"
                   [style]="dragOrPinCellStyle()"
-                  cdkDragHandle
                 >
                   @if (loading()) {
                     <div
@@ -617,7 +632,14 @@ function throttleRaf(
                       variant="body-highlight"
                     ></div>
                   } @else {
-                    <span [class]="dragOrPinHandleClass">
+                    <span
+                      [attr.aria-describedby]="dragDescriptionId"
+                      [class]="dragOrPinHandleClass"
+                      cdkDragHandle
+                      role="button"
+                      tabindex="0"
+                      (keydown)="keyboardDrag.onHandleKeydown($event, idx)"
+                    >
                       <i
                         mznIcon
                         [icon]="dotDragVerticalIcon"
@@ -894,6 +916,10 @@ function throttleRaf(
               <tr
                 [attr.data-row-key]="getRowKeyOf(record) + '-expanded'"
                 [class]="getExpandedRowClasses(record)"
+                [class.mzn-table__body__row--lifted]="
+                  keyboardDrag.liftedIndex() === idx
+                "
+                [style.transform]="getRowTransform(idx)"
               >
                 <td
                   [attr.colspan]="totalColumns()"
@@ -956,7 +982,7 @@ function throttleRaf(
               size="sub"
               variant="inverse"
               iconType="trailing"
-              (click)="onBulkClearSelection(cfg)"
+              (click)="onBulkClearSelection()"
             >
               {{ getBulkSummaryLabel(cfg) }}
               <i mznIcon [icon]="closeIcon" [size]="16"></i>
@@ -1089,50 +1115,29 @@ export class MznTable {
   /** 資料來源。 */
   readonly dataSource = input<readonly TableDataSource[]>([]);
 
-  /** 拖曳排序設定。 */
+  /**
+   * Row reordering settings. Rows are dragged by the handle in their first
+   * cells, or with the keyboard while it is focused: Space lifts and drops the
+   * row, the arrow keys move it and Escape puts it back.
+   * `onDragEnd` receives the reordered data, which the consumer has to apply.
+   */
   readonly draggable = input<TableDraggable>();
 
   /**
-   * 空狀態元件設定。提供後會在無資料時渲染 MznEmpty 元件。
-   * 優先於 emptyText。
-   * @default undefined
+   * Props of the `MznEmpty` shown when there is no data. `size` follows the
+   * size of the table unless set, and `height` sizes the cell around it.
    */
   readonly emptyProps = input<TableEmptyProps>();
 
   /**
-   * 無資料時顯示的文字。當 emptyProps 未設定時使用。
-   * @default 'No data'
+   * Row expansion settings. Rows can be expanded once this is set.
+   * Hoist the object to a class field or signal rather than an inline literal.
    */
-  readonly emptyText = input('No data');
-
-  /**
-   * 展開列設定。
-   *
-   * 相容兩種型別：
-   * - `boolean` — 啟用展開列但不渲染自訂內容（僅保留 toggle）。
-   *   等同於 React 未提供 `expandedRowRender` 的情況。
-   * - `TableExpandable<T>` — 完整設定：提供 `template` 以客製展開
-   *   內容、`expandedRowKeys` 受控、`onExpand` / `onExpandedRowsChange`
-   *   事件、以及 `rowExpandable` 決定哪些列可展開。
-   *
-   * @default false
-   */
-  readonly expandable = input<TableExpandable | boolean>(false);
-
-  /**
-   * 解析後的展開設定物件；`true` 會轉成空物件，`false`/`undefined`
-   * 則回傳 `null`。內部邏輯統一從這邊讀取設定。
-   */
-  protected readonly expandableConfig = computed((): TableExpandable | null => {
-    const value = this.expandable();
-    if (value === false || value == null) return null;
-    if (value === true) return {};
-    return value;
-  });
+  readonly expandable = input<TableExpandable>();
 
   /** 展開列功能是否啟用（展開圖示欄位是否顯示）。 */
   protected readonly isExpandableEnabled = computed(
-    (): boolean => this.expandableConfig() !== null,
+    (): boolean => !!this.expandable(),
   );
 
   /**
@@ -1153,11 +1158,13 @@ export class MznTable {
 
   /**
    * Resolve a column's rendered width in px for fixed-offset accumulation.
-   * Prefers the resized override (via `resolvedColumnWidths`), then the
-   * explicit `column.width`, then `minWidth`, and finally a conservative 0.
+   * Prefers the resized override, then the resolved width, then the explicit
+   * `column.width`, then `minWidth`, and finally a conservative 0.
    */
   private getColumnRenderedWidth(col: TableColumn): number {
-    const resolved = this.resolvedColumnWidths().get(col.key);
+    const resolved =
+      this.getResizedColumnWidth(col.key) ??
+      this.resolvedColumnWidths().get(col.key);
 
     if (resolved != null) return resolved;
 
@@ -1178,25 +1185,19 @@ export class MznTable {
    * collectable}Fixed` flags used in `useTableFixedOffsets`.
    */
   protected readonly isExpandFixed = computed(
-    (): boolean =>
-      this.isExpandableEnabled() &&
-      typeof this.expandable() === 'object' &&
-      !!(this.expandable() as TableExpandable).fixed,
+    (): boolean => !!this.expandable()?.fixed,
   );
 
   protected readonly isDragOrPinFixed = computed((): boolean => {
-    // `TableDraggable` in Angular has no `fixed` field — draggable columns
-    // are never sticky. Only `TablePinnable.fixed` participates.
+    if (this.isDragEnabled()) return !!this.draggable()?.fixed;
     if (this.isPinEnabled()) return !!this.pinnable()?.fixed;
 
     return false;
   });
 
-  protected readonly isSelectionFixed = computed((): boolean => {
-    const rs = this.rowSelection();
-
-    return this.hasSelection() && typeof rs === 'object' && !!rs.fixed;
-  });
+  protected readonly isSelectionFixed = computed(
+    (): boolean => !!this.rowSelection()?.fixed,
+  );
 
   protected readonly isToggleableFixed = computed(
     (): boolean => !!this.toggleable()?.enabled && !!this.toggleable()?.fixed,
@@ -1238,40 +1239,13 @@ export class MznTable {
     return acc;
   });
 
-  /** Actions width when `actions.fixed === 'end'`, else 0. */
-  private readonly fixedActionsWidth = computed((): number => {
-    const act = this.actions();
-
-    if (act?.fixed !== 'end') return 0;
-
-    return typeof act.width === 'number'
-      ? act.width
-      : typeof act.width === 'string'
-        ? parseFloat(act.width) || 0
-        : (act.minWidth ?? 0);
-  });
-
-  /**
-   * Right-side offsets accumulate right-to-left over the actual DOM
-   * order, which mirrors React `Table.tsx:177-226`:
-   *   data columns → Toggleable → Collectable → Actions
-   * So Actions sits at the right edge (offset 0 when fixed); Collectable
-   * is one step inward (skips Actions if fixed); Toggleable is two steps
-   * inward (skips Collectable + Actions if those are fixed).
-   */
-  protected readonly collectableFixedOffset = computed((): number =>
-    this.fixedActionsWidth(),
+  protected readonly collectableFixedOffset = computed(
+    (): number => this.fixedEndOffsetMap().get(COLLECTABLE_KEY) ?? 0,
   );
 
-  protected readonly toggleableFixedOffset = computed((): number => {
-    let acc = this.fixedActionsWidth();
-    const c = this.collectable();
-
-    if (this.isCollectableFixed())
-      acc += c?.minWidth ?? COLLECTABLE_COLUMN_WIDTH;
-
-    return acc;
-  });
+  protected readonly toggleableFixedOffset = computed(
+    (): number => this.fixedEndOffsetMap().get(TOGGLEABLE_KEY) ?? 0,
+  );
 
   /**
    * Map of column key → cumulative left offset (px) for `fixed: 'start'`
@@ -1325,25 +1299,9 @@ export class MznTable {
         pos += SELECTION_COLUMN_WIDTH;
       }
 
-      for (const col of this.columns()) {
+      for (const col of this.columnsWithRightControls()) {
         map.set(col.key, pos);
         pos += this.getColumnRenderedWidth(col);
-      }
-
-      if (this.toggleable()?.enabled) {
-        map.set(TOGGLEABLE_KEY, pos);
-        pos += this.toggleable()?.minWidth ?? TOGGLEABLE_COLUMN_WIDTH;
-      }
-
-      if (this.collectable()?.enabled) {
-        map.set(COLLECTABLE_KEY, pos);
-        pos += this.collectable()?.minWidth ?? COLLECTABLE_COLUMN_WIDTH;
-      }
-
-      const act = this.actions();
-
-      if (act) {
-        map.set(TABLE_ACTIONS_KEY, pos);
       }
 
       return map;
@@ -1357,29 +1315,7 @@ export class MznTable {
     if (key === DRAG_OR_PIN_HANDLE_KEY) return DRAG_OR_PIN_HANDLE_COLUMN_WIDTH;
     if (key === SELECTION_KEY) return SELECTION_COLUMN_WIDTH;
 
-    if (key === TOGGLEABLE_KEY) {
-      return this.toggleable()?.minWidth ?? TOGGLEABLE_COLUMN_WIDTH;
-    }
-
-    if (key === COLLECTABLE_KEY) {
-      return this.collectable()?.minWidth ?? COLLECTABLE_COLUMN_WIDTH;
-    }
-
-    if (key === TABLE_ACTIONS_KEY) {
-      const act = this.actions();
-
-      if (!act) return 0;
-
-      return typeof act.width === 'number'
-        ? act.width
-        : typeof act.width === 'string'
-          ? parseFloat(act.width) || 0
-          : (this.resolvedColumnWidths().get(TABLE_ACTIONS_KEY) ??
-            act.minWidth ??
-            0);
-    }
-
-    const col = this.columns().find((c) => c.key === key);
+    const col = this.columnsWithRightControls().find((c) => c.key === key);
 
     return col ? this.getColumnRenderedWidth(col) : 0;
   }
@@ -1529,49 +1465,6 @@ export class MznTable {
   });
 
   /**
-   * Map of column key → cumulative right offset (px) for `fixed: 'end'`
-   * columns. Mirrors React `useTableFixedOffsets.endOffsets` — iterates
-   * end-fixed columns *right-to-left*, so the rightmost column has
-   * offset 0 and earlier end-fixed columns accumulate the sum of widths
-   * to their right.
-   *
-   * The actions column is treated as the rightmost end-fixed entry when
-   * `actions.fixed === 'end'`.
-   */
-  protected readonly fixedEndOffsets = computed(
-    (): ReadonlyMap<string, number> => {
-      const map = new Map<string, number>();
-      let acc = 0;
-      const act = this.actions();
-
-      if (act?.fixed === 'end') {
-        map.set(TABLE_ACTIONS_KEY, acc);
-        const w =
-          typeof act.width === 'number'
-            ? act.width
-            : typeof act.width === 'string'
-              ? parseFloat(act.width) || 0
-              : (act.minWidth ?? 0);
-
-        acc += w;
-      }
-
-      const cols = this.columns();
-
-      for (let i = cols.length - 1; i >= 0; i--) {
-        const col = cols[i];
-
-        if (col.fixed === 'end') {
-          map.set(col.key, acc);
-          acc += this.getColumnRenderedWidth(col);
-        }
-      }
-
-      return map;
-    },
-  );
-
-  /**
    * Offset (px) for the actions column when `actions.fixed === 'end'`.
    * Convenience accessor used by template `<td>`/`<th>` of the actions cell.
    */
@@ -1580,13 +1473,13 @@ export class MznTable {
 
     if (act?.fixed !== 'end') return 0;
 
-    return this.fixedEndOffsets().get(TABLE_ACTIONS_KEY) ?? 0;
+    return this.fixedEndOffsetMap().get(TABLE_ACTIONS_KEY) ?? 0;
   });
 
   /** 展開列內容模板（若未提供則回傳 null，不渲染自訂內容）。 */
   protected readonly expandedTemplate = computed(
     (): TemplateRef<{ $implicit: TableDataSource }> | null =>
-      this.expandableConfig()?.template ?? null,
+      this.expandable()?.template ?? null,
   );
 
   constructor() {
@@ -1594,20 +1487,39 @@ export class MznTable {
     this.destroyRef.onDestroy(() => {
       this.stopResizeDrag();
       this.discardResizedColumnWidths();
+      this.keyboardDrag.release();
+      this.releaseEscape();
     });
 
-    // Sync controlled expandedRowKeys → internal signal whenever input changes.
+    // A lifted row holds on to an order that no longer exists once the rows
+    // change or can no longer be dragged.
     effect(() => {
-      const controlled = this.expandableConfig()?.expandedRowKeys;
-      if (!controlled) return;
-      const next = new Set(controlled);
-      const current = this.internalExpandedKeys();
-      if (
-        next.size !== current.size ||
-        [...next].some((k) => !current.has(k))
-      ) {
-        this.internalExpandedKeys.set(next);
-      }
+      this.draggableRowKeys();
+      untracked(() => this.keyboardDrag.cancel());
+    });
+
+    // React also renders these nodes in the body: the text that describes the
+    // handles, and the live region that reads out each step of a drag.
+    effect((onCleanup) => {
+      if (!this.isDragEnabled()) return;
+
+      const description = this.document.createElement('div');
+      const liveRegion = this.document.createElement('div');
+
+      description.id = this.dragDescriptionId;
+      description.style.display = 'none';
+      description.textContent = TABLE_DRAG_HANDLE_DESCRIPTION;
+      liveRegion.setAttribute('aria-atomic', 'true');
+      liveRegion.setAttribute('aria-live', 'assertive');
+      Object.assign(liveRegion.style, TABLE_DRAG_VISUALLY_HIDDEN);
+
+      this.dragLiveRegion = liveRegion;
+      this.document.body.append(description, liveRegion);
+      onCleanup(() => {
+        description.remove();
+        liveRegion.remove();
+        this.dragLiveRegion = null;
+      });
     });
 
     // Measure the MznTable host element's width — a block element whose width
@@ -1882,11 +1794,11 @@ export class MznTable {
   readonly rowHeightPreset = input<RowHeightPreset>('base');
 
   /**
-   * 列選取設定。傳入 `true` 啟用簡易 checkbox 模式，
-   * 或傳入 TableRowSelection 物件以使用完整設定（含 mode、onChange、selectedRowKeys 等）。
-   * @default false
+   * Row selection settings: `mode: 'checkbox'` or `mode: 'radio'`, with the
+   * selected keys and an `onChange` that updates them.
+   * Hoist the object to a class field or signal rather than an inline literal.
    */
-  readonly rowSelection = input<TableRowSelection | boolean>(false);
+  readonly rowSelection = input<TableRowSelection>();
 
   /**
    * 各列的語意狀態，接受固定字串或依列資料回傳狀態的函式。
@@ -1894,12 +1806,6 @@ export class MznTable {
   readonly rowState = input<
     TableRowState | ((rowData: TableDataSource) => TableRowState | undefined)
   >();
-
-  /**
-   * 受控的已選取列 key 陣列。
-   * @default []
-   */
-  readonly selectedRowKeys = input<readonly string[]>([]);
 
   /**
    * 在指定列索引處顯示分隔線。
@@ -1943,24 +1849,21 @@ export class MznTable {
    */
   readonly columnWidthsChange = output<Record<string, number>>();
 
-  /** 展開列 key 變更事件。 */
-  readonly expandedRowKeysChange = output<readonly string[]>();
-
-  /** 已選取列 key 變更事件。 */
-  readonly selectedRowKeysChange = output<readonly string[]>();
-
-  /** 排序變更事件。 */
-  readonly sortChange = output<{
-    readonly key: string;
-    readonly order: SortOrder;
-  }>();
-
   /* ---------------------------------------------------------------- */
   /*  Internal state                                                   */
   /* ---------------------------------------------------------------- */
 
-  readonly internalSelectedKeys = signal<ReadonlySet<string>>(new Set());
-  readonly internalExpandedKeys = signal<ReadonlySet<string>>(new Set());
+  /** Expanded keys kept by the table while `expandable.expandedRowKeys` is not set. */
+  private readonly uncontrolledExpandedKeys = signal<ReadonlySet<string>>(
+    new Set(),
+  );
+
+  /** Keys of the expanded rows. */
+  readonly resolvedExpandedKeys = computed((): ReadonlySet<string> => {
+    const controlled = this.expandable()?.expandedRowKeys;
+
+    return controlled ? new Set(controlled) : this.uncontrolledExpandedKeys();
+  });
 
   /**
    * Hover highlight state, mirroring React `highlight` context (hoveredRowIndex
@@ -2045,7 +1948,7 @@ export class MznTable {
       const controlled = this.columnWidths();
 
       return controlled
-        ? sanitizeColumnWidths(controlled, this.columns())
+        ? sanitizeColumnWidths(controlled, this.columnsWithRightControls())
         : undefined;
     },
   );
@@ -2065,6 +1968,10 @@ export class MznTable {
   private readonly containerWidth = signal(0);
 
   private readonly destroyRef = inject(DestroyRef);
+
+  private readonly document = inject(DOCUMENT);
+
+  private readonly injector = inject(Injector);
 
   private readonly ngZone = inject(NgZone);
 
@@ -2369,6 +2276,9 @@ export class MznTable {
     read: ElementRef,
   });
 
+  private readonly bodyElRef =
+    viewChild<ElementRef<HTMLTableSectionElement>>('bodyEl');
+
   /** `<table>` element ref — measured for the intrinsic sizer. */
   private readonly tableElRef =
     viewChild<ElementRef<HTMLTableElement>>('tableEl');
@@ -2378,20 +2288,8 @@ export class MznTable {
    * the current `rowSelection` is checkbox mode with `bulkActions` defined.
    */
   protected readonly bulkActionsConfig = computed(
-    (): TableBulkActions | null => {
-      const rs = this.rowSelection();
-
-      if (
-        typeof rs === 'object' &&
-        rs !== null &&
-        'mode' in rs &&
-        rs.mode === 'checkbox'
-      ) {
-        return rs.bulkActions ?? null;
-      }
-
-      return null;
-    },
+    (): TableBulkActions | null =>
+      this.checkboxSelection()?.bulkActions ?? null,
   );
 
   /** Resolve row objects for keys currently in `selectedRowKeys`. */
@@ -2439,23 +2337,10 @@ export class MznTable {
   }
 
   /** Close button clears the current selection. */
-  protected onBulkClearSelection(_cfg: TableBulkActions): void {
-    const rs = this.rowSelection();
-
-    if (
-      typeof rs === 'object' &&
-      rs !== null &&
-      'mode' in rs &&
-      rs.mode === 'checkbox'
-    ) {
-      (rs as TableRowSelectionCheckbox).onChange([], null, []);
-
-      return;
-    }
-
-    this.internalSelectedKeys.set(new Set());
-    this.selectedRowKeysChange.emit([]);
+  protected onBulkClearSelection(): void {
+    this.checkboxSelection()?.onChange([], null, []);
   }
+
   protected readonly emptyRowClass = tableClasses.emptyRow;
   protected readonly pinHandleIconClass = tableClasses.pinHandleIcon;
   /**
@@ -2584,34 +2469,27 @@ export class MznTable {
   /*  Computed selection helpers                                       */
   /* ---------------------------------------------------------------- */
 
-  /** Whether any form of row selection is active. */
-  protected readonly hasSelection = computed((): boolean => {
-    const rs = this.rowSelection();
+  protected readonly hasSelection = computed(
+    (): boolean => !!this.rowSelection(),
+  );
 
-    return rs === true || (typeof rs === 'object' && rs !== null);
-  });
+  private readonly checkboxSelection = computed(
+    (): TableRowSelectionCheckbox | null => {
+      const selection = this.rowSelection();
+
+      return selection?.mode === 'checkbox' ? selection : null;
+    },
+  );
 
   /** The selection mode (checkbox or radio). Defaults to checkbox. */
-  protected readonly selectionMode = computed((): 'checkbox' | 'radio' => {
-    const rs = this.rowSelection();
-
-    if (typeof rs === 'object' && rs !== null && 'mode' in rs) {
-      return rs.mode;
-    }
-
-    return 'checkbox';
-  });
+  protected readonly selectionMode = computed(
+    (): TableSelectionMode => this.rowSelection()?.mode ?? 'checkbox',
+  );
 
   /** Whether to hide the select-all checkbox in the header. */
-  protected readonly hideSelectAll = computed((): boolean => {
-    const rs = this.rowSelection();
-
-    if (typeof rs === 'object' && rs !== null && 'hideSelectAll' in rs) {
-      return rs.hideSelectAll ?? false;
-    }
-
-    return false;
-  });
+  protected readonly hideSelectAll = computed(
+    (): boolean => this.checkboxSelection()?.hideSelectAll ?? false,
+  );
 
   protected readonly isDragEnabled = computed(
     (): boolean => this.draggable()?.enabled === true,
@@ -2654,16 +2532,6 @@ export class MznTable {
     return count;
   });
 
-  protected isDragDisabled(record: TableDataSource): boolean {
-    const drag = this.draggable();
-
-    if (!drag?.enabled) return true;
-
-    const key = getRowKey(record);
-
-    return drag.fixedRowKeys?.includes(key) ?? false;
-  }
-
   /**
    * Keys of rows that are actually selectable — excludes rows whose
    * `isSelectionDisabled(record)` returns true. Mirrors React
@@ -2673,12 +2541,7 @@ export class MznTable {
    * so the header checkbox never toggles disabled rows on or off.
    */
   private readonly selectableRowKeys = computed((): readonly string[] => {
-    const rs = this.rowSelection();
-    const isDisabled =
-      typeof rs === 'object' && rs !== null && 'isSelectionDisabled' in rs
-        ? rs.isSelectionDisabled
-        : undefined;
-
+    const isDisabled = this.rowSelection()?.isSelectionDisabled;
     const records = this.dataSource();
 
     if (!isDisabled) return records.map(getRowKey).filter(Boolean);
@@ -2704,29 +2567,18 @@ export class MznTable {
     return count > 0 && count < keys.length;
   });
 
-  protected readonly resolvedSelectedKeys = computed(
-    (): ReadonlySet<string> => {
-      const rs = this.rowSelection();
+  /** Keys of the selected rows. */
+  readonly resolvedSelectedKeys = computed((): ReadonlySet<string> => {
+    const selection = this.rowSelection();
 
-      // Config object: use selectedRowKeys from config
-      if (typeof rs === 'object' && rs !== null && 'mode' in rs) {
-        if (rs.mode === 'checkbox' && 'selectedRowKeys' in rs) {
-          return new Set(rs.selectedRowKeys);
-        }
+    if (selection?.mode === 'radio') {
+      return new Set(
+        selection.selectedRowKey ? [selection.selectedRowKey] : [],
+      );
+    }
 
-        if (rs.mode === 'radio' && 'selectedRowKey' in rs) {
-          return rs.selectedRowKey ? new Set([rs.selectedRowKey]) : new Set();
-        }
-      }
-
-      // Fallback: use the standalone selectedRowKeys input or internal state
-      const controlled = this.selectedRowKeys();
-
-      return controlled.length > 0
-        ? new Set(controlled)
-        : this.internalSelectedKeys();
-    },
-  );
+    return new Set(selection?.selectedRowKeys);
+  });
 
   /* ---------------------------------------------------------------- */
   /*  Class builders                                                   */
@@ -2800,14 +2652,14 @@ export class MznTable {
 
   /**
    * Column-keyed map of fixed-offset CSS custom properties. Rebuilt only
-   * when `columns`, `fixedStartOffsets`, or `fixedEndOffsets` signals
+   * when `columns`, `fixedStartOffsets`, or `fixedEndOffsetMap` signals
    * change — cheaper than recomputing the object literal per cell per CD.
    */
   protected readonly fixedOffsetStyleMap = computed(
     (): ReadonlyMap<string, Record<string, string>> => {
       const cols = this.columns();
       const starts = this.fixedStartOffsets();
-      const ends = this.fixedEndOffsets();
+      const ends = this.fixedEndOffsetMap();
       const map = new Map<string, Record<string, string>>();
 
       for (const col of cols) {
@@ -2837,7 +2689,7 @@ export class MznTable {
     }
 
     if (col.fixed === 'end') {
-      const offset = this.fixedEndOffsets().get(col.key) ?? 0;
+      const offset = this.fixedEndOffsetMap().get(col.key) ?? 0;
 
       return { '--fixed-end-offset': `${offset}px` };
     }
@@ -3096,27 +2948,11 @@ export class MznTable {
     return getRowKey(record);
   }
 
-  /**
-   * Current selected radio value — reads `rowSelection.selectedRowKey` in
-   * config-object mode, otherwise falls back to the first key of the
-   * internal selected set. Feeds the `<div mznRadio [ngModel]>` binding so
-   * the checked radio is determined by value match (not boolean).
-   */
+  /** The selected key, which checks the row radio whose value matches it. */
   protected readonly selectedRadioValue = computed((): string | undefined => {
-    const rs = this.rowSelection();
+    const selection = this.rowSelection();
 
-    if (
-      typeof rs === 'object' &&
-      rs !== null &&
-      'mode' in rs &&
-      rs.mode === 'radio'
-    ) {
-      return (rs as TableRowSelection & { mode: 'radio' }).selectedRowKey;
-    }
-
-    const set = this.resolvedSelectedKeys();
-
-    return set.size > 0 ? [...set][0] : undefined;
+    return selection?.mode === 'radio' ? selection.selectedRowKey : undefined;
   });
 
   /**
@@ -3150,33 +2986,17 @@ export class MznTable {
   private getCheckboxProps(
     record: TableDataSource,
   ): ReturnType<NonNullable<TableRowSelectionCheckbox['getCheckboxProps']>> {
-    const rs = this.rowSelection();
+    if (this.loading()) return {};
 
-    if (
-      this.loading() ||
-      typeof rs !== 'object' ||
-      rs === null ||
-      !('mode' in rs) ||
-      rs.mode !== 'checkbox'
-    ) {
-      return {};
-    }
-
-    return (rs as TableRowSelectionCheckbox).getCheckboxProps?.(record) ?? {};
+    return this.checkboxSelection()?.getCheckboxProps?.(record) ?? {};
   }
 
   protected isSelectionDisabled(record: TableDataSource): boolean {
-    const rs = this.rowSelection();
-
-    if (typeof rs === 'object' && rs !== null && 'isSelectionDisabled' in rs) {
-      return rs.isSelectionDisabled?.(record) ?? false;
-    }
-
-    return false;
+    return this.rowSelection()?.isSelectionDisabled?.(record) ?? false;
   }
 
   protected isExpanded(record: TableDataSource): boolean {
-    return this.internalExpandedKeys().has(getRowKey(record));
+    return this.resolvedExpandedKeys().has(getRowKey(record));
   }
 
   protected getCellValue(record: TableDataSource, col: TableColumn): string {
@@ -3246,56 +3066,83 @@ export class MznTable {
       (this.hasSelection() ? 1 : 0),
   );
 
+  protected readonly actionsColumnKey = TABLE_ACTIONS_KEY;
+  protected readonly collectableColumnKey = COLLECTABLE_KEY;
+  protected readonly toggleableColumnKey = TOGGLEABLE_KEY;
+
+  /** The toggleable, collectable and actions columns, in rendering order. */
+  protected readonly rightControlColumns = computed(
+    (): readonly TableColumn[] => {
+      const actions = this.actions();
+      const collectable = this.collectable();
+      const toggleable = this.toggleable();
+      const result: TableColumn[] = [];
+
+      if (toggleable?.enabled) {
+        const width = toggleable.minWidth ?? TOGGLEABLE_COLUMN_WIDTH;
+
+        result.push({ key: TOGGLEABLE_KEY, minWidth: width, width });
+      }
+
+      if (collectable?.enabled) {
+        const width = collectable.minWidth ?? COLLECTABLE_COLUMN_WIDTH;
+
+        result.push({ key: COLLECTABLE_KEY, minWidth: width, width });
+      }
+
+      if (actions) {
+        result.push({
+          key: TABLE_ACTIONS_KEY,
+          minWidth: actions.minWidth,
+          width: actions.width,
+        });
+      }
+
+      return result;
+    },
+  );
+
   /**
-   * Right-control column (collectable / toggleable / actions) widths.
-   * They live **inside** `columns()` as reserved keys in React's
-   * `columnsWithRightControls`; Angular renders them outside `columns()`,
-   * so subtract their explicit widths from the available space.
+   * Every column that shares the width of the table. Mirrors React
+   * `columnsWithRightControls`.
    */
-  private readonly rightControlColumnsWidth = computed((): number => {
-    let w = 0;
-    const coll = this.collectable();
-    const tog = this.toggleable();
-    const act = this.actions();
+  private readonly columnsWithRightControls = computed(
+    (): readonly TableColumn[] => [
+      ...this.columns(),
+      ...this.rightControlColumns(),
+    ],
+  );
 
-    if (coll?.enabled) w += coll.minWidth ?? 80;
-    if (tog?.enabled) w += tog.minWidth ?? 80;
+  /**
+   * Keys of the columns with a resize handle. Preserving the table width needs
+   * a column to the right to borrow from, so the last one has none.
+   */
+  protected readonly resizableColumnKeys = computed((): ReadonlySet<string> => {
+    if (!this.resizable()) return new Set();
 
-    // Without a width it shares the remaining space, see resolvedColumnWidths.
-    if (act) {
-      const aw =
-        typeof act.width === 'number'
-          ? act.width
-          : act.width
-            ? parseFloat(String(act.width))
-            : 0;
+    const keys = this.columnsWithRightControls().map(({ key }) => key);
 
-      w += aw;
-    }
-
-    return w;
+    return new Set(
+      this.resizeStrategy() === 'grow-table' ? keys : keys.slice(0, -1),
+    );
   });
 
-  protected readonly actionsColumnKey = TABLE_ACTIONS_KEY;
-
   /**
-   * Resolved px widths for data columns, and for an actions column without
-   * a width (key `actionsColumnKey`), given container width and each
-   * column's explicit/min/max constraints. Mirrors React
-   * `utils/calculateColumnWidths.ts`.
+   * Resolved px widths for the data columns and the right control columns,
+   * given container width and each column's explicit/min/max constraints.
+   * Mirrors React `utils/calculateColumnWidths.ts`.
    */
   protected readonly resolvedColumnWidths = computed(
     (): ReadonlyMap<string, number> => {
       const map = new Map<string, number>();
       const cw = this.containerWidth();
-      const cols = this.columns();
+      const cols = this.columnsWithRightControls();
 
       if (cw <= 0 || cols.length === 0 || this.nested()) {
         return map;
       }
 
-      const available =
-        cw - this.actionColumnsWidth() - this.rightControlColumnsWidth();
+      const available = cw - this.actionColumnsWidth();
 
       if (available <= 0) return map;
 
@@ -3330,16 +3177,6 @@ export class MznTable {
           flex.push(col);
         }
       });
-
-      const actions = this.actions();
-
-      if (actions && actions.width === undefined) {
-        flex.push({
-          key: this.actionsColumnKey,
-          minWidth: actions.minWidth,
-          title: '',
-        });
-      }
 
       if (flex.length > 0) {
         const avg = (available - totalFixed) / flex.length;
@@ -3482,7 +3319,6 @@ export class MznTable {
     const order = nextSortOrder(col.sortOrder ?? null);
 
     col.onSort?.(col.key, order);
-    this.sortChange.emit({ key: col.key, order });
   }
 
   /**
@@ -3511,54 +3347,30 @@ export class MznTable {
 
   onToggleSelection(record: TableDataSource): void {
     const key = getRowKey(record);
-    const rs = this.rowSelection();
+    const selection = this.rowSelection();
 
-    // Config object mode
-    if (typeof rs === 'object' && rs !== null && 'mode' in rs) {
-      if (rs.mode === 'radio') {
-        const radioConfig = rs as TableRowSelection & { mode: 'radio' };
-        const isAlreadySelected = radioConfig.selectedRowKey === key;
+    if (!selection) return;
 
-        radioConfig.onChange(
-          isAlreadySelected ? undefined : key,
-          isAlreadySelected ? null : record,
-        );
+    if (selection.mode === 'radio') {
+      const isAlreadySelected = selection.selectedRowKey === key;
 
-        return;
-      }
+      selection.onChange(
+        isAlreadySelected ? undefined : key,
+        isAlreadySelected ? null : record,
+      );
 
-      if (rs.mode === 'checkbox') {
-        const checkboxConfig = rs as TableRowSelection & { mode: 'checkbox' };
-        const currentKeys = [...checkboxConfig.selectedRowKeys];
-        const idx = currentKeys.indexOf(key);
-
-        if (idx >= 0) {
-          currentKeys.splice(idx, 1);
-        } else {
-          currentKeys.push(key);
-        }
-
-        const selectedRows = this.dataSource().filter((r) =>
-          currentKeys.includes(getRowKey(r)),
-        );
-
-        checkboxConfig.onChange(currentKeys, record, selectedRows);
-
-        return;
-      }
+      return;
     }
 
-    // Simple boolean mode: use internal state
-    const current = new Set(this.internalSelectedKeys());
+    const nextKeys = selection.selectedRowKeys.includes(key)
+      ? selection.selectedRowKeys.filter((k) => k !== key)
+      : [...selection.selectedRowKeys, key];
 
-    if (current.has(key)) {
-      current.delete(key);
-    } else {
-      current.add(key);
-    }
-
-    this.internalSelectedKeys.set(current);
-    this.selectedRowKeysChange.emit([...current]);
+    selection.onChange(
+      nextKeys,
+      record,
+      this.dataSource().filter((r) => nextKeys.includes(getRowKey(r))),
+    );
   }
 
   /**
@@ -3578,17 +3390,14 @@ export class MznTable {
    *     `selectableRowKeys` only.
    */
   onSelectAll(_keys?: readonly string[]): void {
+    const selection = this.checkboxSelection();
+
+    if (!selection) return;
+
     const selectable = this.selectableRowKeys();
     const selected = this.resolvedSelectedKeys();
     const currentDataKeys = this.dataSource().map(getRowKey);
-    const rs = this.rowSelection();
-    const preserve =
-      typeof rs === 'object' &&
-      rs !== null &&
-      'mode' in rs &&
-      rs.mode === 'checkbox'
-        ? ((rs as TableRowSelectionCheckbox).preserveSelectedRowKeys ?? false)
-        : false;
+    const preserve = selection.preserveSelectedRowKeys ?? false;
 
     const selectedArr = [...selected];
 
@@ -3613,56 +3422,39 @@ export class MznTable {
       nextKeys = [...existingNonDataKeys, ...selectable];
     }
 
-    // Config object mode.
-    if (
-      typeof rs === 'object' &&
-      rs !== null &&
-      'mode' in rs &&
-      rs.mode === 'checkbox'
-    ) {
-      const checkboxConfig = rs as TableRowSelectionCheckbox;
-      const selectedRows = this.dataSource().filter((r) =>
-        nextKeys.includes(getRowKey(r)),
-      );
-
-      checkboxConfig.onChange(nextKeys, null, selectedRows);
-      checkboxConfig.onSelectAll?.(type);
-
-      return;
-    }
-
-    // Plain boolean `rowSelection` / standalone `selectedRowKeys` input mode.
-    this.internalSelectedKeys.set(new Set(nextKeys));
-    this.selectedRowKeysChange.emit(nextKeys);
+    selection.onChange(
+      nextKeys,
+      null,
+      this.dataSource().filter((r) => nextKeys.includes(getRowKey(r))),
+    );
+    selection.onSelectAll?.(type);
   }
 
   onToggleExpansion(record: TableDataSource): void {
     if (!this.canExpandRow(record)) return;
 
     const key = getRowKey(record);
-    const current = new Set(this.internalExpandedKeys());
-    const willExpand = !current.has(key);
+    const expandable = this.expandable();
+    const next = new Set(this.resolvedExpandedKeys());
+    const willExpand = !next.has(key);
 
     if (willExpand) {
-      current.add(key);
+      next.add(key);
     } else {
-      current.delete(key);
+      next.delete(key);
     }
 
-    this.internalExpandedKeys.set(current);
-    const nextKeys = [...current];
-    this.expandedRowKeysChange.emit(nextKeys);
+    if (!expandable?.expandedRowKeys) this.uncontrolledExpandedKeys.set(next);
 
-    const config = this.expandableConfig();
-    config?.onExpand?.(willExpand, record);
-    config?.onExpandedRowsChange?.(nextKeys);
+    expandable?.onExpand?.(willExpand, record);
+    expandable?.onExpandedRowsChange?.([...next]);
   }
 
   /** Phase 3A #3: respect `TableExpandable.rowExpandable` predicate. */
   protected canExpandRow(record: TableDataSource): boolean {
-    const config = this.expandableConfig();
-    if (!config) return false;
-    return config.rowExpandable?.(record) ?? true;
+    const expandable = this.expandable();
+
+    return !!expandable && (expandable.rowExpandable?.(record) ?? true);
   }
 
   /**
@@ -3680,56 +3472,180 @@ export class MznTable {
     // Reserved for future row-click handling.
   }
 
-  protected onDrop(event: CdkDragDrop<readonly TableDataSource[]>): void {
-    const drag = this.draggable();
+  /** Moves lifted rows with the keyboard; the pointer is left to the CDK. */
+  protected readonly keyboardDrag = new TableKeyboardDrag({
+    announce: (message) => this.announce(message),
+    measureRows: () => this.measureRowHeights(),
+    onDrop: (fromIndex, toIndex) => {
+      const key = getRowKey(this.dataSource()[fromIndex]);
 
-    if (!drag?.enabled) return;
+      this.moveRow(fromIndex, toIndex);
+      // Reordering the DOM takes the focus away from the handle.
+      afterNextRender(() => this.focusDragHandle(key), {
+        injector: this.injector,
+      });
+    },
+    onMove: () =>
+      afterNextRender(() => this.revealLiftedRow(), {
+        injector: this.injector,
+      }),
+  });
 
-    const { previousIndex, currentIndex } = event;
+  protected readonly dragDescriptionId = `mzn-table-drag-description-${nextDragDescriptionId++}`;
 
-    if (previousIndex === currentIndex) return;
+  /** The keys of the rows that can be dragged now, compared by content. */
+  private readonly draggableRowKeys = computed(
+    (): readonly string[] =>
+      this.isDragEnabled() && !this.loading()
+        ? this.dataSource().map(getRowKey)
+        : [],
+    {
+      equal: (a, b) =>
+        a.length === b.length && a.every((key, index) => key === b[index]),
+    },
+  );
 
-    const newData = [...this.dataSource()];
-    const draggingRecord = newData[previousIndex];
-    const draggingId = getRowKey(draggingRecord);
+  protected getRowTransform(index: number): string | null {
+    const shift = this.keyboardDrag.shiftOf(index);
 
-    moveItemInArray(newData, previousIndex, currentIndex);
-    drag.onDragEnd?.(newData, {
-      draggingId,
-      fromIndex: previousIndex,
-      toIndex: currentIndex,
-    });
+    return shift === null ? null : `translateY(${shift}px)`;
   }
 
-  protected onDragStarted(event: CdkDragStart): void {
+  private dragLiveRegion: HTMLElement | null = null;
+
+  private announce(message: string): void {
+    if (this.dragLiveRegion) this.dragLiveRegion.textContent = message;
+  }
+
+  private getBodyRows(): readonly HTMLElement[] {
+    return Array.from(
+      this.bodyElRef()?.nativeElement.querySelectorAll<HTMLElement>(
+        ':scope > tr[data-index]',
+      ) ?? [],
+    );
+  }
+
+  private measureRowHeights(): readonly number[] {
+    const bottom =
+      this.bodyElRef()?.nativeElement.getBoundingClientRect().bottom ?? 0;
+    const tops = this.getBodyRows().map(
+      (row) => row.getBoundingClientRect().top,
+    );
+
+    return tops.map((top, index) => (tops[index + 1] ?? bottom) - top);
+  }
+
+  private focusDragHandle(rowKey: string): void {
+    this.getBodyRows()
+      .find((row) => row.getAttribute('data-row-key') === rowKey)
+      ?.querySelector<HTMLElement>(`.${this.dragOrPinHandleClass}`)
+      ?.focus();
+  }
+
+  /** Scrolls the table, then the page, until the lifted row is in view. */
+  private revealLiftedRow(): void {
+    const index = this.keyboardDrag.liftedIndex();
+    const row = index === null ? undefined : this.getBodyRows()[index];
+
+    if (!row) return;
+
+    const viewport = this.scrollViewport;
+
+    if (viewport) {
+      const { bottom, top } = row.getBoundingClientRect();
+      const area = viewport.getBoundingClientRect();
+      const header = viewport.querySelector('thead');
+      const visibleTop =
+        area.top + (this.sticky() ? (header?.offsetHeight ?? 0) : 0);
+
+      if (top < visibleTop) {
+        viewport.scrollTop -= visibleTop - top;
+      } else if (bottom > area.bottom) {
+        viewport.scrollTop += bottom - area.bottom;
+      }
+    }
+
+    // The cell is as high as the row, but not as wide as the whole table.
+    row
+      .querySelector(`.${this.dragOrPinHandleClass}`)
+      ?.closest('td')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  private moveRow(fromIndex: number, toIndex: number): void {
+    const newData = [...this.dataSource()];
+    const draggingId = getRowKey(newData[fromIndex]);
+
+    moveItemInArray(newData, fromIndex, toIndex);
+    this.draggable()?.onDragEnd?.(newData, { draggingId, fromIndex, toIndex });
+  }
+
+  protected onDragSorted({ currentIndex }: CdkDragSortEvent): void {
+    this.announce(tableDragMessages.moved(currentIndex));
+  }
+
+  protected onDrop({
+    currentIndex,
+    previousIndex,
+  }: CdkDragDrop<readonly TableDataSource[]>): void {
+    if (!this.isDragEnabled() || this.pointerDragCancelled) return;
+
+    this.announce(tableDragMessages.dropped(previousIndex, currentIndex));
+
+    if (previousIndex !== currentIndex)
+      this.moveRow(previousIndex, currentIndex);
+  }
+
+  private pointerDragCancelled = false;
+
+  /** Escape puts the row back, and must not also close a modal around it. */
+  private readonly onEscapeWhilePointing = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.releaseEscape();
+    this.pointerDragCancelled = true;
+    this.announce(tableDragMessages.cancelled);
+    // The CDK can end a drag but not cancel it, so `onDrop` ignores this one.
+    this.document.dispatchEvent(new MouseEvent('mouseup'));
+  };
+
+  private releaseEscape(): void {
+    this.document.defaultView?.removeEventListener(
+      'keydown',
+      this.onEscapeWhilePointing,
+      true,
+    );
+  }
+
+  protected onDragStarted(event: CdkDragStart, index: number): void {
+    this.pointerDragCancelled = false;
+    this.document.defaultView?.addEventListener(
+      'keydown',
+      this.onEscapeWhilePointing,
+      true,
+    );
+    this.announce(tableDragMessages.lifted(index));
+
     // Run the preview-styling pipeline outside Angular so neither the DOM
     // measurements nor the RAF callback trigger change detection.
     this.ngZone.runOutsideAngular(() => {
       const row = event.source.element.nativeElement as HTMLTableRowElement;
       const rowHeight = row.getBoundingClientRect().height;
-      const columns = this.columns();
 
       // Derive width for each data column the same way React does
       // (`calculateColumnWidths` → packages/react/src/Table/utils/…). This
       // avoids measuring `getBoundingClientRect` which, with the default
       // content-box box-sizing, would double-count horizontal padding and
       // drift the preview cells a couple of pixels wider than their source.
-      const actionColumnsWidth =
-        (this.isDragEnabled() || this.isPinEnabled()
-          ? DRAG_OR_PIN_HANDLE_COLUMN_WIDTH
-          : 0) +
-        (this.hasSelection() ? SELECTION_COLUMN_WIDTH : 0) +
-        (this.isExpandableEnabled() ? EXPANSION_COLUMN_WIDTH : 0) +
-        (this.toggleable()?.enabled ? TOGGLEABLE_COLUMN_WIDTH : 0) +
-        (this.collectable()?.enabled ? COLLECTABLE_COLUMN_WIDTH : 0);
-
       const containerEl = row.closest<HTMLElement>('tbody')?.parentElement;
       const containerWidth =
         containerEl?.getBoundingClientRect().width ?? this.containerWidth();
 
       const columnWidthMap = calculateColumnWidths({
-        actionColumnsWidth,
-        columns,
+        actionColumnsWidth: this.actionColumnsWidth(),
+        columns: this.columnsWithRightControls(),
         containerWidth,
         getResizedColumnWidth: (key) => this.getResizedColumnWidth(key),
         resizeStrategy: this.resizeStrategy(),
@@ -3804,6 +3720,8 @@ export class MznTable {
   }
 
   protected onDragEnded(event: CdkDragEnd): void {
+    this.releaseEscape();
+
     this.ngZone.runOutsideAngular(() => {
       const row = event.source.element.nativeElement as HTMLElement;
 
@@ -3949,18 +3867,21 @@ export class MznTable {
     this.draftColumnWidths.set(EMPTY_COLUMN_WIDTHS);
   }
 
-  protected onResizeStart(event: PointerEvent, colIndex: number): void {
+  protected onResizeStart(event: PointerEvent, columnKey: string): void {
     event.preventDefault();
     (event.target as HTMLElement).setPointerCapture(event.pointerId);
 
     // A drag that never received its pointerup must not leak listeners
     this.stopResizeDrag();
 
+    const colDefs = this.columnsWithRightControls();
+    const colIndex = colDefs.findIndex(({ key }) => key === columnKey);
+
     this.resizingColIndex.set(colIndex);
     this.resizeStartX.set(event.clientX);
     this.resizeAppliedDelta = 0;
 
-    // Snapshot current widths from this table's own data <col>s, skipping the
+    // Snapshot current widths from this table's own <col>s, skipping the
     // leading action <col>s (and any nested table's colgroup).
     const cols = Array.from(
       this.tableElRef()?.nativeElement.querySelectorAll<HTMLElement>(
@@ -3968,7 +3889,6 @@ export class MznTable {
       ) ?? [],
     ).slice(this.leadingActionColumnCount());
     const startWidths = new Map<string, number>();
-    const colDefs = this.columns();
 
     cols.forEach((col: HTMLElement, idx: number) => {
       const colDef = colDefs[idx];
@@ -4007,7 +3927,7 @@ export class MznTable {
    * when the move violates the column's min/max width and was ignored.
    */
   private applyGrowTableResize(delta: number, colIndex: number): boolean {
-    const currentCol = this.columns()[colIndex];
+    const currentCol = this.columnsWithRightControls()[colIndex];
 
     if (!currentCol) return false;
 
@@ -4034,7 +3954,7 @@ export class MznTable {
     delta: number,
     colIndex: number,
   ): boolean {
-    const colDefs = this.columns();
+    const colDefs = this.columnsWithRightControls();
     const currentCol = colDefs[colIndex];
     const nextCol = colDefs[colIndex + 1];
 

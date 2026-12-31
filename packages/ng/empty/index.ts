@@ -1,2 +1,2 @@
 export { MznEmpty } from './empty.component';
-export type { EmptyType } from './typings';
+export type { EmptyActionConfig, EmptyActions, EmptyType } from './typings';
