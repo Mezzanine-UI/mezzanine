@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { resetPortals } from '../portal/portal-registry';
+import { defineComponent, onMounted } from 'vue';
+import { initializePortals, resetPortals } from '../portal/portal-registry';
 import type { InputTriggerPopperProps } from './input-trigger-popper.types';
 import MznInputTriggerPopper from './input-trigger-popper.vue';
 
@@ -130,5 +131,79 @@ describe('<MznInputTriggerPopper />', () => {
     await flushPromises();
 
     expect(popper()).not.toBeNull();
+  });
+
+  it('should animate later openings with `appear` false', async () => {
+    wrapper = await render({ fadeProps: { appear: false }, open: true });
+
+    await wrapper.setProps({ open: false });
+    vi.runAllTimers();
+    await flushPromises();
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+
+    expect(popper()?.style.transition).toContain('opacity');
+  });
+
+  describe('portal container', () => {
+    it('should not create the container while closed', async () => {
+      wrapper = await render({ open: false });
+
+      expect(document.getElementById('mzn-portal-container')).toBeNull();
+    });
+
+    it('should leave the root to an app that sets it once mounted', async () => {
+      const app = mount(
+        defineComponent({
+          components: { MznInputTriggerPopper },
+          props: { open: Boolean },
+          setup() {
+            onMounted(() => initializePortals('#app'));
+          },
+          template:
+            '<div id="app"><MznInputTriggerPopper :open="open" /></div>',
+        }),
+        { attachTo: document.body, props: { open: false } },
+      );
+
+      await flushPromises();
+      await app.setProps({ open: true });
+      await flushPromises();
+
+      expect(
+        document.querySelector(
+          '#app > #mzn-portal-container > .mzn-input-trigger-popper',
+        ),
+      ).not.toBeNull();
+
+      app.unmount();
+    });
+
+    it('should put the popper opened last on top', async () => {
+      const app = mount(
+        defineComponent({
+          components: { MznInputTriggerPopper },
+          props: { first: Boolean, second: Boolean },
+          template: `
+            <MznInputTriggerPopper :open="first">first</MznInputTriggerPopper>
+            <MznInputTriggerPopper :open="second">second</MznInputTriggerPopper>
+          `,
+        }),
+        { attachTo: document.body, props: { first: false, second: false } },
+      );
+
+      await flushPromises();
+      await app.setProps({ second: true });
+      await flushPromises();
+      await app.setProps({ first: true });
+      await flushPromises();
+
+      expect(
+        document.getElementById('mzn-portal-container')?.lastElementChild
+          ?.textContent,
+      ).toBe('first');
+
+      app.unmount();
+    });
   });
 });

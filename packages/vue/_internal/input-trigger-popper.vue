@@ -205,9 +205,14 @@ const hostClass = classes.host;
 </script>
 
 <template>
-  <MznPortal :container="container" :disable-portal="disablePortal">
+  <!-- No portal while closed: it would create the portal container, and hold a
+  place in it that puts a popper opened later underneath. -->
+  <MznPortal
+    v-if="mounted"
+    :container="container"
+    :disable-portal="disablePortal"
+  >
     <MznPopper
-      v-if="mounted"
       ref="popper"
       :anchor="anchor"
       :arrow="arrow"
