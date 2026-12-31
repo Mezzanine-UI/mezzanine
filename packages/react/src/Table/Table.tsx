@@ -56,6 +56,14 @@ import { useComposeRefs } from '../hooks/useComposeRefs';
 import Scrollbar from '../Scrollbar';
 import type { TableProps, TableNonVirtualizedProps } from './typings';
 
+/** Escape cancels a drag and must not also close a modal around the table. */
+const stopEscapePropagation = (event: KeyboardEvent): void => {
+  if (event.key === 'Escape') event.stopPropagation();
+};
+
+const releaseEscape = (): void =>
+  window.removeEventListener('keydown', stopEscapePropagation, true);
+
 /**
  * 資料表格元件，支援排序、選取、展開、虛擬捲動與拖曳排序等功能。
  *
@@ -373,8 +381,16 @@ export function Table<T extends TableDataSource = TableDataSource>({
   });
 
   /** Feature: Drag n Drop */
+  // Listens before `@hello-pangea/dnd` does, which ends the drag and with it
+  // this listener.
+  const handleBeforeCapture = useCallback(() => {
+    window.addEventListener('keydown', stopEscapePropagation, true);
+  }, []);
+
   const handleDragEnd = useCallback(
     (result: DropResult) => {
+      releaseEscape();
+
       if (!result.destination || !draggable) return;
 
       const sourceIndex = result.source.index;
@@ -804,7 +820,10 @@ export function Table<T extends TableDataSource = TableDataSource>({
   }
 
   return (
-    <DragDropContext onDragEnd={handleDragEnd}>
+    <DragDropContext
+      onBeforeCapture={handleBeforeCapture}
+      onDragEnd={handleDragEnd}
+    >
       <Droppable droppableId="mzn-table-dnd">
         {(provided) => (
           <TableSuperContext value={superContextValue}>

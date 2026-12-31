@@ -124,21 +124,21 @@ export function useTableFixedOffsets(
     collectableMinWidth,
   ]);
 
-  // Get width for a column (prioritize measured, then computed, then defined, then fallback)
+  // Get width for a column (prioritize resized, then static, then defined, then fallback)
   const getWidth = useCallback(
     (key: string, fallback = 0): number => {
-      // Get static widths first
+      // A resized control column is wider or narrower than its static width
+      const resized = getResizedColumnWidth?.(key);
+
+      if (resized !== undefined) {
+        return resized;
+      }
+
+      // Then the static width of the control columns
       const measured = measuredWidths.get(key);
 
       if (measured !== undefined && measured > 0) {
         return measured;
-      }
-
-      // get resized column width
-      const computed = getResizedColumnWidth?.(key);
-
-      if (computed !== undefined) {
-        return computed;
       }
 
       // Then try to find column definition width
