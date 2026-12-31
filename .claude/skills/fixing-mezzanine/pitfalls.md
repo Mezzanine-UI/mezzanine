@@ -379,6 +379,16 @@ Vue-port-specific traps (P1–P19) live in
 - **Test:** enable the trap after mounting. Enabled from the start, the test passes with the bug.
 - **PR:** #597.
 
+### F45 — An effect depends on a prop whose default is `[]`
+
+- **Symptom:** React's MultipleDatePicker without `value` renders without end, logs "Maximum update
+  depth exceeded", and drops every picked date.
+- **Cause:** `value = []` in the parameters is a new array on every render, so the effect that copies
+  it into state runs every time.
+- **Fix:** a constant outside the component, or no default at all where a hook already has one.
+- **Test:** render without the optional prop. Every existing test and story passed `value`.
+- **PR:** #597.
+
 ---
 
 ## Vue-specific

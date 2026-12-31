@@ -569,6 +569,7 @@
 - **背景**：`TextField` 從 2022 年（`c59898eb`，沒有寫原因）起會攔下自己的點擊，浮層在 `document` 上收不到，所以兩個面板會同時開著。Angular 的 `ClickAwayService` 已經在 capture 階段偵測；Angular 的 Cascader 則完全沒有偵測。
 - **理由**：採建議。`TextField` 與公開的 `useClickAway` 都不變，使用端不受影響。
 - **沒選**：`TextField` 不再攔點擊（放在可點擊的列或卡片裡時，會開始觸發外層的 `onClick`）；公開的 `useClickAway` 也改（使用端的浮層裡放 DatePicker 時，點日曆會被當成點外面）。
+- **補充（同日）**：公開的 `usePickerDocumentEventClose` 也採用新的偵測，使用端自製的 picker 同樣會關閉。採建議：`popperRef` 本來就應該指到面板。代價是 `popperRef` 沒有指到面板，或面板裡還有另一個 portal 浮層時，點裡面會被當成點外面。沒選：公開版維持舊行為，要多維護一個內部版本。
 
 ---
 
