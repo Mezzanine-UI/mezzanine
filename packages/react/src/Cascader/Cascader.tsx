@@ -16,6 +16,7 @@ import {
 import { TransitionGroup } from 'react-transition-group';
 import { FormControlContext } from '../Form';
 import { useControlValueState } from '../Form/useControlValueState';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { useDocumentEvents } from '../hooks/useDocumentEvents';
 import Popper from '../Popper';
 import SelectTrigger from '../Select/SelectTrigger';
@@ -157,27 +158,15 @@ function Cascader({
     return result;
   }, [activePath, options]);
 
-  useDocumentEvents(() => {
-    if (!open) return;
-
-    const handleClickAway = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as HTMLElement | null;
-
-      if (!target) return;
-
-      const anchor = anchorRef.current;
-      const dropdown = dropdownRef.current;
-
-      if (anchor?.contains(target) || dropdown?.contains(target)) return;
-
-      handleClose();
-    };
-
-    return {
-      click: handleClickAway,
-      touchend: handleClickAway,
-    };
-  }, [handleClose, open]);
+  useOverlayClickAway({
+    enabled: open,
+    isInside: (target) =>
+      Boolean(
+        anchorRef.current?.contains(target) ||
+          dropdownRef.current?.contains(target),
+      ),
+    onClickAway: handleClose,
+  });
 
   useDocumentEvents(() => {
     if (!open) return;

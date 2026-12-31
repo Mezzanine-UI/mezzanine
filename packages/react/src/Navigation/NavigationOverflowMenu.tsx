@@ -22,7 +22,7 @@ import {
   NavigationActivatedContext,
   NavigationOptionLevelContext,
 } from './context';
-import { useDocumentEvents } from '../hooks/useDocumentEvents';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 
 export interface NavigationOverflowMenuProps {
   items: ReactElement<NavigationOptionProps>[];
@@ -101,33 +101,18 @@ export const NavigationOverflowMenu: FC<NavigationOverflowMenuProps> = ({
     [],
   );
 
-  useDocumentEvents(() => {
-    if (!menuOpen) {
-      return;
-    }
-
-    const handleClickAway = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as HTMLElement | null;
+  useOverlayClickAway({
+    enabled: menuOpen,
+    isInside: (target) => {
       const anchor = targetRef.current;
       const popper = popperRef.current;
 
-      if (!target) return;
-
-      if (
-        anchor &&
-        popper &&
-        !anchor.contains(target) &&
-        !popper.contains(target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    return {
-      click: handleClickAway,
-      touchend: handleClickAway,
-    };
-  }, [menuOpen]);
+      return (
+        !anchor || !popper || anchor.contains(target) || popper.contains(target)
+      );
+    },
+    onClickAway: () => setMenuOpen(false),
+  });
 
   return (
     <>

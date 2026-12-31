@@ -4,7 +4,7 @@ import { type RefAttributes, useEffect, useRef, useState } from 'react';
 import OverflowTooltip, { OverflowTooltipProps } from './OverflowTooltip';
 import Tag from '../Tag';
 import { useComposeRefs } from '../hooks/useComposeRefs';
-import { useDocumentEvents } from '../hooks/useDocumentEvents';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { NativeElementPropsWithoutKeyAndRef } from '../utils/jsx-types';
 import { cx } from '../utils/cx';
 import { overflowTooltipClasses as classes } from '@mezzanine-ui/core/overflow-tooltip';
@@ -46,26 +46,14 @@ function OverflowCounterTag({
   const composedTriggerRef = useComposeRefs([ref, triggerRef]);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  useDocumentEvents(() => {
-    const handler = (e: PointerEvent | TouchEvent) => {
-      const target = e.target as HTMLElement | null;
-
-      if (
-        target === triggerRef.current ||
-        target === tooltipRef.current ||
+  useOverlayClickAway({
+    enabled: open,
+    isInside: (target) =>
+      Boolean(
         triggerRef.current?.contains(target) ||
-        tooltipRef.current?.contains(target)
-      ) {
-        return;
-      }
-
-      setOpen(false);
-    };
-
-    return {
-      click: handler,
-      touchend: handler,
-    };
+          tooltipRef.current?.contains(target),
+      ),
+    onClickAway: () => setOpen(false),
   });
 
   useEffect(() => setOpen(false), [disabled, readOnly, tagSize]);

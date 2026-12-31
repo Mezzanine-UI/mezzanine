@@ -36,7 +36,7 @@ import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import { TransitionGroup } from 'react-transition-group';
 
 import Button, { ButtonProps } from '../Button';
-import { useDocumentEvents } from '../hooks/useDocumentEvents';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { InputProps } from '../Input';
 import Popper, { PopperPlacement } from '../Popper';
 import Translate, { TranslateFrom } from '../Transition/Translate';
@@ -1057,41 +1057,21 @@ export default function Dropdown(props: DropdownProps) {
     focusable?.focus();
   }, [isButtonTrigger, isInline, isOpen]);
 
-  useDocumentEvents(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handleClickAway = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as HTMLElement | null;
+  useOverlayClickAway({
+    enabled: isOpen,
+    isInside: (target) => {
       const anchor = anchorRef.current;
       const popper = popperRef.current;
       const container = containerRef.current;
 
-      if (!target) return;
+      if (isInline) return !container || container.contains(target);
 
-      if (isInline) {
-        if (container && !container.contains(target)) {
-          setOpen(false);
-        }
-        return;
-      }
-
-      if (
-        anchor &&
-        popper &&
-        !anchor.contains(target) &&
-        !popper.contains(target)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    return {
-      click: handleClickAway,
-      touchend: handleClickAway,
-    };
-  }, [isInline, isOpen, setOpen]);
+      return (
+        !anchor || !popper || anchor.contains(target) || popper.contains(target)
+      );
+    },
+    onClickAway: () => setOpen(false),
+  });
 
   return (
     <div

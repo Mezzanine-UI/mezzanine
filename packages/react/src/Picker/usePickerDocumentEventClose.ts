@@ -1,5 +1,5 @@
 import { RefObject, useCallback, useRef } from 'react';
-import { useClickAway } from '../hooks/useClickAway';
+import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
 import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect';
 import {
@@ -68,21 +68,23 @@ export function usePickerDocumentEventClose({
     onChangeCloseRef.current = onChangeClose;
   });
 
-  useClickAway(
-    () => (event) => {
-      if (!openRef.current) return;
+  useOverlayClickAway({
+    enabled: Boolean(open),
+    isInside: (target) =>
+      Boolean(
+        anchorRef.current?.contains(target) ||
+          popperRef.current?.contains(target),
+      ),
+    onClickAway: (event) => {
       // A click that began before the popper opened cannot be a click away
       // from it. It is the click that opened it: the one that focused the
       // input, or that opened a Modal which focuses the input, and that is
       // still on its way to document.
       if (startedBeforeOpen(event, openedAtRef.current)) return;
-      if (!popperRef.current?.contains(event.target as HTMLElement)) {
-        onChangeCloseRef.current();
-      }
+
+      onChangeCloseRef.current();
     },
-    anchorRef,
-    [],
-  );
+  });
 
   /**
    * Close popper on Escape and return focus to the trigger input so the
