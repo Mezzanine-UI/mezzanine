@@ -1,4 +1,5 @@
 /* global document */
+import { Profiler } from 'react';
 import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   act,
@@ -57,6 +58,45 @@ describe('<MultipleDatePicker />', () => {
       </CalendarConfigProvider>,
     ),
   );
+
+  it('should keep the picked dates until they are confirmed when `value` is omitted', async () => {
+    jest.useFakeTimers();
+
+    const onChange = jest.fn();
+    let commits = 0;
+    // An endless loop would otherwise hang the test instead of failing it.
+    const onRender = () => {
+      commits += 1;
+
+      if (commits > 100) throw new Error('MultipleDatePicker keeps rendering');
+    };
+    const { container, getByText } = render(
+      <CalendarConfigProvider methods={CalendarMethodsMoment}>
+        <Profiler id="picker" onRender={onRender}>
+          <MultipleDatePicker
+            onChange={onChange}
+            referenceDate="2026-11-01T00:00:00.000Z"
+          />
+        </Profiler>
+      </CalendarConfigProvider>,
+    );
+
+    fireEvent.click(container.querySelector('input')!);
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    fireEvent.click(getByText('15'));
+    fireEvent.click(getByText('16'));
+    fireEvent.click(getByText('Confirm'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toHaveLength(2);
+
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+  });
 
   describe('calendar toggle', () => {
     it('should toggle calendar when icon clicked', async () => {

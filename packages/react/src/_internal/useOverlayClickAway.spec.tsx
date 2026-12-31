@@ -150,14 +150,12 @@ describe('useOverlayClickAway', () => {
     expect(option()).toBeUndefined();
   });
 
-  const noDates: string[] = [];
-
   const pickers = [
     ['DatePicker', <DatePicker key="picker" />],
     ['DateRangePicker', <DateRangePicker key="picker" />],
     ['DateTimePicker', <DateTimePicker key="picker" />],
     ['DateTimeRangePicker', <DateTimeRangePicker key="picker" />],
-    ['MultipleDatePicker', <MultipleDatePicker key="picker" value={noDates} />],
+    ['MultipleDatePicker', <MultipleDatePicker key="picker" />],
     ['TimePicker', <TimePicker key="picker" />],
     ['TimeRangePicker', <TimeRangePicker key="picker" />],
   ] as const;
@@ -196,7 +194,7 @@ describe('useOverlayClickAway', () => {
   it('should keep a picker open when a tag is dismissed in an overflow tooltip', () => {
     const { container } = render(
       <CalendarConfigProvider methods={CalendarMethodsMoment}>
-        <MultipleDatePicker value={noDates} />
+        <MultipleDatePicker />
         <OverflowTooltip
           anchor={null}
           onTagDismiss={jest.fn()}

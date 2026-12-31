@@ -59,10 +59,13 @@ export interface UseMultipleDatePickerValueReturn {
   formatDate: (date: DateType) => string;
 }
 
+/** One array for every render, because the effect below runs again when `value` changes. */
+const NO_DATES: MultipleDatePickerValue = [];
+
 export function useMultipleDatePickerValue({
   format,
   maxSelections,
-  value = [],
+  value = NO_DATES,
 }: UseMultipleDatePickerValueProps): UseMultipleDatePickerValueReturn {
   const { formatToString, isBefore, isSameDate, locale } = useCalendarContext();
 
