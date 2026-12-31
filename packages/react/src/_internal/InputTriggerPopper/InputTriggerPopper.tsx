@@ -1,6 +1,6 @@
 import { inputTriggerPopperClasses as classes } from '@mezzanine-ui/core/_internal/input-trigger-popper';
 import { flip, offset, size } from '@floating-ui/react-dom';
-import { type RefAttributes } from 'react';
+import { type RefAttributes, useEffect, useState } from 'react';
 import Popper, { PopperProps } from '../../Popper';
 import Portal from '../../Portal';
 import { Fade, FadeProps } from '../../Transition';
@@ -27,19 +27,22 @@ const sameWidthMiddleware = size({
 });
 
 /**
- * The react component for `mezzanine` input popper.
+ * The popper inside its portal, mounted from opening until the fade-out ends.
  *
- * The portal wraps the fade and stays mounted while closed: a portal replaces
- * its children once it has found its container, and a fade that already runs
- * would be left on the replaced node. While fading out the popper is `inert`,
- * so a second click on a date cannot start a new selection.
+ * A portal replaces its children once it has found its container, and a fade
+ * that already runs would be left on the replaced node. So the fade is mounted
+ * after the portal has its container, and starts to run after that.
  */
-function InputTriggerPopper({
+function PortalledPopper({
   ref,
   ...props
-}: InputTriggerPopperProps & RefAttributes<HTMLDivElement>) {
+}: InputTriggerPopperProps & {
+  /** Whether the popper was open when `InputTriggerPopper` first rendered. */
+  appearing: boolean;
+} & RefAttributes<HTMLDivElement>) {
   const {
     anchor,
+    appearing,
     children,
     className,
     container,
@@ -50,38 +53,88 @@ function InputTriggerPopper({
     sameWidth,
     ...restPopperProps
   } = props;
+  const [step, setStep] = useState<'portal' | 'fade' | 'run'>(
+    disablePortal ? 'fade' : 'portal',
+  );
+
+  useEffect(() => {
+    if (step !== 'run') setStep(step === 'portal' ? 'fade' : 'run');
+  }, [step]);
+
   const { middleware = [], ...restPopperOptions } = options || {};
 
   return (
     <Portal container={container} disablePortal={disablePortal}>
-      <Fade {...fadeProps} in={open} ref={ref}>
-        <Popper
-          {...restPopperProps}
-          open
-          anchor={anchor}
-          className={cx(classes.host, className)}
-          disablePortal
-          inert={!open}
-          /** Prevent event bubble (Because popper may use portal, then click away function would be buggy) */
-          onClick={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          onTouchMove={(e) => e.stopPropagation()}
-          onTouchEnd={(e) => e.stopPropagation()}
-          options={{
-            placement: 'bottom-start',
-            ...restPopperOptions,
-            middleware: [
-              offset({ mainAxis: 4 }),
-              flip({ fallbackAxisSideDirection: 'end', padding: 8 }),
-              ...(sameWidth ? [sameWidthMiddleware] : []),
-              ...middleware,
-            ],
-          }}
+      {step !== 'portal' && (
+        <Fade
+          {...fadeProps}
+          in={open && (appearing || step === 'run')}
+          ref={ref}
         >
-          {children}
-        </Popper>
-      </Fade>
+          <Popper
+            {...restPopperProps}
+            open
+            anchor={anchor}
+            className={cx(classes.host, className)}
+            disablePortal
+            inert={!open}
+            /** Prevent event bubble (Because popper may use portal, then click away function would be buggy) */
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            options={{
+              placement: 'bottom-start',
+              ...restPopperOptions,
+              middleware: [
+                offset({ mainAxis: 4 }),
+                flip({ fallbackAxisSideDirection: 'end', padding: 8 }),
+                ...(sameWidth ? [sameWidthMiddleware] : []),
+                ...middleware,
+              ],
+            }}
+          >
+            {children}
+          </Popper>
+        </Fade>
+      )}
     </Portal>
+  );
+}
+
+/**
+ * The react component for `mezzanine` input popper.
+ *
+ * While closed it mounts no portal, so it neither creates the portal container
+ * nor keeps a place in it. While fading out the popper is `inert`, so a second
+ * click on a date cannot start a new selection.
+ */
+function InputTriggerPopper(
+  props: InputTriggerPopperProps & RefAttributes<HTMLDivElement>,
+) {
+  const { fadeProps, open } = props;
+  const { keepMount = false, lazyMount = true, onExited } = fadeProps ?? {};
+  const [presence, setPresence] = useState<'appearing' | 'mounted' | 'none'>(
+    open ? 'appearing' : 'none',
+  );
+
+  if (open && presence === 'none') setPresence('mounted');
+
+  if (!open && presence === 'none' && (!keepMount || lazyMount)) return null;
+
+  return (
+    <PortalledPopper
+      {...props}
+      appearing={presence === 'appearing'}
+      fadeProps={{
+        ...fadeProps,
+        onExited: (node) => {
+          if (!keepMount) setPresence('none');
+
+          onExited?.(node);
+        },
+      }}
+    />
   );
 }
 
