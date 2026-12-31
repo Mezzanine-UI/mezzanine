@@ -1,9 +1,19 @@
 import { useRef, useState } from 'react';
 import { act, cleanup, fireEvent, render } from '../../__test-utils__';
+import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import AutoComplete from '../AutoComplete';
+import { CalendarConfigProvider } from '../Calendar';
 import Cascader from '../Cascader';
+import DatePicker from '../DatePicker';
+import DateRangePicker from '../DateRangePicker';
+import DateTimePicker from '../DateTimePicker';
+import { DateTimeRangePicker } from '../DateTimeRangePicker';
 import Input from '../Input';
+import MultipleDatePicker from '../MultipleDatePicker';
+import OverflowTooltip from '../OverflowTooltip';
 import Select from '../Select';
+import TimePicker from '../TimePicker';
+import TimeRangePicker from '../TimeRangePicker';
 import { useOverlayClickAway } from './useOverlayClickAway';
 
 function Overlay({ onClickAway }: { onClickAway?: VoidFunction }) {
@@ -49,6 +59,8 @@ function Overlay({ onClickAway }: { onClickAway?: VoidFunction }) {
 describe('useOverlayClickAway', () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    // jsdom does not implement it, and the time panel scrolls to its value.
+    Element.prototype.scrollTo = jest.fn();
   });
 
   afterEach(() => {
@@ -136,5 +148,67 @@ describe('useOverlayClickAway', () => {
       jest.advanceTimersByTime(1000);
     });
     expect(option()).toBeUndefined();
+  });
+
+  const noDates: string[] = [];
+
+  const pickers = [
+    ['DatePicker', <DatePicker key="picker" />],
+    ['DateRangePicker', <DateRangePicker key="picker" />],
+    ['DateTimePicker', <DateTimePicker key="picker" />],
+    ['DateTimeRangePicker', <DateTimeRangePicker key="picker" />],
+    ['MultipleDatePicker', <MultipleDatePicker key="picker" value={noDates} />],
+    ['TimePicker', <TimePicker key="picker" />],
+    ['TimeRangePicker', <TimeRangePicker key="picker" />],
+  ] as const;
+
+  const panel = () =>
+    document.querySelector('.mzn-input-trigger-popper:not([inert])');
+
+  it.each(pickers)(
+    'should keep %s open on clicks in its panel, each time it opens',
+    (_name, picker) => {
+      const { container } = render(
+        <CalendarConfigProvider methods={CalendarMethodsMoment}>
+          {picker}
+        </CalendarConfigProvider>,
+      );
+      const input = container.querySelector('input')!;
+
+      [1, 2].forEach(() => {
+        act(() => input.focus());
+        click(input);
+        expect(panel()).not.toBeNull();
+
+        click(panel()!.firstElementChild!);
+        expect(panel()).not.toBeNull();
+
+        act(() => input.blur());
+        click(document.body);
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+        expect(panel()).toBeNull();
+      });
+    },
+  );
+
+  it('should keep a picker open when a tag is dismissed in an overflow tooltip', () => {
+    const { container } = render(
+      <CalendarConfigProvider methods={CalendarMethodsMoment}>
+        <MultipleDatePicker value={noDates} />
+        <OverflowTooltip
+          anchor={null}
+          onTagDismiss={jest.fn()}
+          open
+          tags={['2026-11-02']}
+        />
+      </CalendarConfigProvider>,
+    );
+
+    click(container.querySelector('input')!);
+    click(document.querySelector('.mzn-overflow-tooltip button')!);
+
+    expect(panel()).not.toBeNull();
   });
 });

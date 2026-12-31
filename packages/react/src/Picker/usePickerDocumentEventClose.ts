@@ -1,3 +1,4 @@
+import { overflowTooltipClasses } from '@mezzanine-ui/core/overflow-tooltip';
 import { RefObject, useCallback, useRef } from 'react';
 import { useOverlayClickAway } from '../_internal/useOverlayClickAway';
 import { useDocumentEscapeKeyDown } from '../hooks/useDocumentEscapeKeyDown';
@@ -73,7 +74,10 @@ export function usePickerDocumentEventClose({
     isInside: (target) =>
       Boolean(
         anchorRef.current?.contains(target) ||
-          popperRef.current?.contains(target),
+          popperRef.current?.contains(target) ||
+          // The tooltip of the trigger's overflow counter is portalled.
+          (target instanceof Element &&
+            target.closest(`.${overflowTooltipClasses.host}`)),
       ),
     onClickAway: (event) => {
       // A click that began before the popper opened cannot be a click away
