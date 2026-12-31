@@ -1241,7 +1241,7 @@
 
 - **狀態**：已合併（PR 597，2026-12-30；WP-39、WP-61、WP-62、WP-63 共用）
 - **結果（2026-12-30，baseline `24a67d57`，519 筆）**：date-picker、date-range-picker、date-time-range-picker、time-picker、time-range-picker 各 −1，靠修正。刪掉 `DEVIATIONS.md` 那一列之後 date-time-picker 沒有新的 diff。
-  - **React 與 Vue 一起修**：React 的面板只有淡出，Vue 兩者都沒有（D-54）；淡出期間點得到面板，雙擊會清掉範圍（D-55）。
+  - **React 與 Vue 一起修**：React 的面板只有淡出，Vue 兩者都沒有（D-54）；淡出期間點得到面板，雙擊會清掉範圍（D-55）。Portal 只在面板開啟或淡出期間掛載（D-56）。
   - **做法**：面板共用內部的 `MznPickerPopper`，掛載到什麼時候由 `createPanelPresence` 決定。
   - **瀏覽器**：七個 picker 在三個框架逐格取樣，淡入、淡出、時間、位置都相同；單擊與雙擊結束日的結果相同。
 - **階段**：階段 3 共用根因

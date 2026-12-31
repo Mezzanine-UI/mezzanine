@@ -300,7 +300,8 @@ Vue-port-specific traps (P1–P19) live in
 - **Cause:** React's `Portal` renders in place first and then into its container, so a `Fade`
   around it sets its start style on a node that is thrown away. Vue's `Transition` cannot
   reach a component whose root is a portal.
-- **Fix:** put the portal outside and the transition inside it, on the node that stays.
+- **Fix:** put the portal outside and the transition inside it, on the node that stays. Do
+  not keep that portal mounted while closed (F42).
 - **Test:** sample the opacity of the first frames in a real browser.
 - **PR:** #597.
 
@@ -337,6 +338,20 @@ Vue-port-specific traps (P1–P19) live in
 - **Cause:** linked signals are lazy. In `shown() || latch()` the latch is not read while
   `shown()` is true, so it never sees that value.
 - **Fix:** read every latch before combining them.
+- **PR:** #597.
+
+### F42 — A portal that stays mounted while its content is closed
+
+- **Symptom:** every overlay lands in `body` although the app calls
+  `initializePortals('#app')`; in Vue, a popper opened later lies under an earlier one.
+- **Cause:** effects run child first, so a closed picker's portal creates the default
+  container before the app's own effect. Vue's `Teleport` also takes its place in the
+  container when it mounts, not when its content appears.
+- **Fix:** mount the portal from opening until the exit has finished. In React, mount the
+  `Fade` only once the portal has its container, and set `in` after that, so that later
+  openings do not count as `appear`.
+- **Test:** call `initializePortals` in a parent's effect, and open two poppers in reverse
+  order.
 - **PR:** #597.
 
 ---

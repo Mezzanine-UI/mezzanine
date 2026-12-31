@@ -555,6 +555,14 @@
 - **理由**：採建議。
 - **沒選**：照 React 現況。
 
+### D-56 picker 面板關閉時不掛載 Portal（2026-12-31）
+
+- **決定**：React 與 Vue 的 `InputTriggerPopper` 只在面板開啟或淡出期間掛載 Portal，在 #597 一起修正。
+- **背景**：Portal 移到淡入淡出外層之後，一度在關閉時也掛載著。App 在根元件的 effect 或 `onMounted` 呼叫 `initializePortals('#app')` 時，子層的 Portal 會先把容器建在 `body`；Vue 的面板還會照元件掛載的順序疊放，不是後開的在上面。
+- **過去的紀錄**：`ebfeefaa`（2025-12-03）曾寫死 `disablePortal`，沒有寫原因；`c657c636`（#437，2026-04-22）因為面板在 Modal 底部被裁切而恢復 Portal。
+- **理由**：採建議。
+- **沒選**：維持常駐，改要求 App 在 render 之前呼叫 `initializePortals()`。
+
 ---
 
 ## 三、待確認事項（動工前要問）
