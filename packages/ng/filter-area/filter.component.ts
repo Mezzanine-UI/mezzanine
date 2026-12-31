@@ -1,4 +1,5 @@
 import {
+  ElementRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -11,6 +12,10 @@ import {
   FilterAlign,
   FilterSpan,
 } from '@mezzanine-ui/core/filter-area';
+import {
+  MZN_PARENT_SIZE,
+  type ParentSizeContext,
+} from '@mezzanine-ui/ng/_internal';
 import clsx from 'clsx';
 import { MZN_FILTER_AREA_CONTEXT } from './filter-area-context';
 
@@ -19,7 +24,7 @@ import { MZN_FILTER_AREA_CONTEXT } from './filter-area-context';
  *
  * 使用 6 欄 Grid，`span` 決定欄位佔用幾欄（1-6）；
  * `grow` 設為 `true` 時欄位自動填滿整行。
- * 從 MZN_FILTER_AREA_CONTEXT 繼承 `size`，統一套用至內部的輸入元件。
+ * 從 FilterArea 繼承 `size`，套用至 MznFormField 直接包住的輸入元件。
  *
  * @example
  * ```html
@@ -39,6 +44,20 @@ import { MZN_FILTER_AREA_CONTEXT } from './filter-area-context';
   selector: '[mznFilter]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: MZN_PARENT_SIZE,
+      useFactory: (
+        filter: MznFilter,
+        { nativeElement }: ElementRef<HTMLElement>,
+      ): ParentSizeContext => ({
+        isChild: (element) => element.parentElement === nativeElement,
+        only: ['form-field'],
+        size: filter.contextSize,
+      }),
+      deps: [MznFilter, ElementRef],
+    },
+  ],
   host: {
     '[class]': 'hostClasses()',
     '[style]': 'hostStyles()',
