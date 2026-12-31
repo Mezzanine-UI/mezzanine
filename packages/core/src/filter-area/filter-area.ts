@@ -41,7 +41,12 @@ export const filterAreaClasses = {
     `${filterAreaPrefix}__actions--align-${align}`,
   actionsExpanded: `${filterAreaPrefix}__actions--expanded`,
   row: `${filterAreaPrefix}__row`,
-  rowAlign: (align: FilterAreaRowAlign) => `${filterAreaPrefix}__row--align-${align}`,
+  rowAlign: (align: FilterAreaRowAlign) =>
+    `${filterAreaPrefix}__row--align-${align}`,
+  /** Several lines, of which only the first one shows. */
+  rowCollapsed: `${filterAreaPrefix}__row--collapsed`,
+  /** Every line shows, stacked above the actions. */
+  rowExpanded: `${filterAreaPrefix}__row--expanded`,
   size: (size: FilterAreaSize) => `${filterAreaPrefix}--${size}`,
   line: `${filterAreaPrefix}__line`,
   filter: `${filterAreaPrefix}__filter`,
