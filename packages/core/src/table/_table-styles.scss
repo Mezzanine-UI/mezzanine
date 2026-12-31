@@ -490,6 +490,12 @@ $z-index-config: (
   vertical-align: middle;
 }
 
+// Contains the pointer area of the drag handle. No specificity, so that a
+// fixed cell stays sticky.
+:where(.#{$prefix}__drag-or-pin-handle-cell) {
+  position: relative;
+}
+
 .#{$prefix}__drag-or-pin-handle {
   display: inline-flex;
   align-items: center;
@@ -498,6 +504,13 @@ $z-index-config: (
 
   &:active {
     cursor: grabbing;
+  }
+
+  // The whole cell starts a drag, not only the icon.
+  &:not(.#{$prefix}__pin-handle-icon)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 }
 
@@ -749,5 +762,18 @@ $z-index-config: (
   /* Ease the drop-settle animation when the user releases. */
   .cdk-drag-animating {
     transition: transition.standard(transform, moderate);
+  }
+
+  /* While a row is lifted with the keyboard, the others slide to make room. */
+  &__body--sorting > tr {
+    transition: transition.standard(transform, moderate);
+  }
+
+  /* The lifted row stays in the table and is moved by a transform. */
+  &__body--sorting > .#{$body-prefix}__row--lifted {
+    position: relative;
+    z-index: map.get($z-index-config, sticky-cell-at-end);
+    filter: drop-shadow(0 4px 20px palette.semantic-variable(shadow, dark));
+    transition: none;
   }
 }
