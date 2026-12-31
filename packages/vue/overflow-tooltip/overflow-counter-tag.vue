@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useAttrs,
-  watch,
-} from 'vue';
+import { computed, ref, useAttrs, watch } from 'vue';
 import { overflowTooltipClasses as classes } from '@mezzanine-ui/core/overflow-tooltip';
 import clsx from 'clsx';
 import { resolveElement } from '../_internal/resolve-element';
+import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
 import MznTag from '../tag/tag.vue';
 import MznOverflowTooltip from './overflow-tooltip.vue';
 import type { OverflowCounterTagProps } from './overflow-counter-tag.types';
@@ -67,31 +61,16 @@ defineExpose({ element: triggerElement });
  * portalled, so it cannot be reached by containment from the trigger — both
  * elements are checked, exactly as React checks both of its refs.
  */
-function handleClickAway(event: MouseEvent | TouchEvent): void {
-  const target = event.target as HTMLElement | null;
-  const triggerNode = triggerElement.value;
-  const tooltipNode = tooltip.value?.element ?? null;
-
-  if (
-    target === triggerNode ||
-    target === tooltipNode ||
-    triggerNode?.contains(target) ||
-    tooltipNode?.contains(target)
-  ) {
-    return;
-  }
-
-  open.value = false;
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickAway, false);
-  document.addEventListener('touchend', handleClickAway, false);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickAway, false);
-  document.removeEventListener('touchend', handleClickAway, false);
+useOverlayClickAway({
+  enabled: () => open.value,
+  isInside: (target) =>
+    Boolean(
+      triggerElement.value?.contains(target) ||
+        tooltip.value?.element?.contains(target),
+    ),
+  onClickAway: () => {
+    open.value = false;
+  },
 });
 
 watch([() => props.disabled, () => props.readOnly, () => props.tagSize], () => {

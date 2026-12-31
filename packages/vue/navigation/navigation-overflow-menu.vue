@@ -5,7 +5,7 @@ import { navigationOverflowMenuClasses as classes } from '@mezzanine-ui/core/nav
 import { DotHorizontalIcon } from '@mezzanine-ui/icons';
 import { MOTION_DURATION, MOTION_EASING } from '@mezzanine-ui/system/motion';
 import { resolveElement } from '../_internal/resolve-element';
-import { useDocumentEvents } from '../_internal/use-document-events';
+import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
 import MznPopper from '../popper/popper.vue';
 import MznScrollbar from '../scrollbar/scrollbar.vue';
 import MznTranslate from '../transition/translate.vue';
@@ -117,27 +117,22 @@ const renderedItems3 = computed((): VNode[] =>
   level3Items.value.map((item) => renderMenuItem(item, 3)),
 );
 
-useDocumentEvents(() => {
-  if (!menuOpen.value) return undefined;
-
-  const handleClickAway = (event: MouseEvent | TouchEvent): void => {
-    const eventTarget = event.target as HTMLElement | null;
+useOverlayClickAway({
+  enabled: () => menuOpen.value,
+  isInside: (target) => {
     const anchor = targetElement.value;
     const popperElement = resolveElement(popper.value);
 
-    if (!eventTarget) return;
-
-    if (
-      anchor &&
-      popperElement &&
-      !anchor.contains(eventTarget) &&
-      !popperElement.contains(eventTarget)
-    ) {
-      menuOpen.value = false;
-    }
-  };
-
-  return { click: handleClickAway, touchend: handleClickAway };
+    return (
+      !anchor ||
+      !popperElement ||
+      anchor.contains(target) ||
+      popperElement.contains(target)
+    );
+  },
+  onClickAway: () => {
+    menuOpen.value = false;
+  },
 });
 
 const TRANSLATE_PROPS = {

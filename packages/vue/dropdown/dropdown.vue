@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-  watch,
-} from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import type {
   ComponentPublicInstance,
   VNode,
@@ -28,6 +20,7 @@ import {
   type Middleware,
 } from '@floating-ui/dom';
 import { flattenChildren } from '../_internal/flatten-children';
+import { useOverlayClickAway } from '../_internal/use-overlay-click-away';
 import { useHasListener } from '../_internal/use-has-listener';
 import { resolveElement } from '../_internal/resolve-element';
 import MznButton from '../button/button.vue';
@@ -643,42 +636,24 @@ watch(isOpen, async (open) => {
     ?.focus();
 });
 
-function handleClickAway(event: MouseEvent | TouchEvent): void {
-  if (!isOpen.value) return;
-
-  const target = event.target as HTMLElement | null;
-
-  if (!target) return;
-
-  if (isInline.value) {
-    if (container.value && !container.value.contains(target)) {
-      setOpen(false);
+useOverlayClickAway({
+  enabled: () => isOpen.value,
+  isInside: (target) => {
+    if (isInline.value) {
+      return !container.value || container.value.contains(target);
     }
 
-    return;
-  }
+    const popperElement = popper.value?.controllerRef.elements.floating
+      .value as HTMLElement | null;
 
-  const popperElement = popper.value?.controllerRef.elements.floating
-    .value as HTMLElement | null;
-
-  if (
-    anchor.value &&
-    popperElement &&
-    !anchor.value.contains(target) &&
-    !popperElement.contains(target)
-  ) {
-    setOpen(false);
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickAway, false);
-  document.addEventListener('touchend', handleClickAway, false);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickAway, false);
-  document.removeEventListener('touchend', handleClickAway, false);
+    return (
+      !anchor.value ||
+      !popperElement ||
+      anchor.value.contains(target) ||
+      popperElement.contains(target)
+    );
+  },
+  onClickAway: () => setOpen(false),
 });
 
 function inlineHeaderContent(): VNodeChild {
