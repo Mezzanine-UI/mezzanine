@@ -24,7 +24,11 @@ import { CloseIcon, DotHorizontalIcon } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznBadge } from '@mezzanine-ui/ng/badge';
-import { MznButton, MznButtonGroup } from '@mezzanine-ui/ng/button';
+import {
+  type ButtonProps,
+  MznButton,
+  MznButtonGroup,
+} from '@mezzanine-ui/ng/button';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznPopper } from '@mezzanine-ui/ng/popper';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
@@ -94,7 +98,9 @@ function getStartOfDay(date: Date): number {
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '[attr.appendTips]': 'null',
+    '[attr.cancelButtonProps]': 'null',
     '[attr.cancelButtonText]': 'null',
+    '[attr.confirmButtonProps]': 'null',
     '[attr.confirmButtonText]': 'null',
     '[attr.description]': 'null',
     '[attr.duration]': 'null',
@@ -130,22 +136,61 @@ function getStartOfDay(date: Date): number {
           @if (showCancelButton() && cancelButtonText()) {
             <button
               mznButton
-              type="button"
-              variant="base-secondary"
-              size="minor"
-              (click)="onCancelClick()"
+              [attr.type]="cancelButtonProps()?.type ?? 'button'"
+              [disabled]="cancelButtonProps()?.disabled"
+              [iconType]="cancelButtonProps()?.iconType"
+              [loading]="!!cancelButtonProps()?.loading"
+              [size]="cancelButtonProps()?.size ?? 'minor'"
+              [tooltipText]="cancelButtonText()"
+              [variant]="cancelButtonProps()?.variant ?? 'base-secondary'"
+              (click)="onCancelButtonClick($event)"
             >
-              {{ cancelButtonText() }}
+              @if (cancelButtonProps()?.icon; as icon) {
+                @if (
+                  cancelButtonProps()?.iconType === 'leading' ||
+                  cancelButtonProps()?.iconType === 'icon-only'
+                ) {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
+              @if (cancelButtonProps()?.iconType !== 'icon-only') {
+                {{ cancelButtonText() }}
+              }
+              @if (cancelButtonProps()?.icon; as icon) {
+                @if (cancelButtonProps()?.iconType === 'trailing') {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
             </button>
           }
           @if (showConfirmButton() && confirmButtonText()) {
             <button
               mznButton
-              type="button"
-              size="minor"
-              (click)="onConfirmClick()"
+              [attr.type]="confirmButtonProps()?.type ?? 'button'"
+              [disabled]="confirmButtonProps()?.disabled"
+              [iconType]="confirmButtonProps()?.iconType"
+              [loading]="!!confirmButtonProps()?.loading"
+              [size]="confirmButtonProps()?.size ?? 'minor'"
+              [tooltipText]="confirmButtonText()"
+              [variant]="confirmButtonProps()?.variant"
+              (click)="onConfirmButtonClick($event)"
             >
-              {{ confirmButtonText() }}
+              @if (confirmButtonProps()?.icon; as icon) {
+                @if (
+                  confirmButtonProps()?.iconType === 'leading' ||
+                  confirmButtonProps()?.iconType === 'icon-only'
+                ) {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
+              @if (confirmButtonProps()?.iconType !== 'icon-only') {
+                {{ confirmButtonText() }}
+              }
+              @if (confirmButtonProps()?.icon; as icon) {
+                @if (confirmButtonProps()?.iconType === 'trailing') {
+                  <i mznIcon [icon]="icon" [size]="16"></i>
+                }
+              }
             </button>
           }
         </div>
@@ -230,8 +275,24 @@ export class MznNotificationCenter implements OnInit {
   /** 附加在項目底部的備註（僅 drawer 模式）。 */
   readonly appendTips = input<string>();
 
+  /**
+   * Settings of the cancel button (notification mode only), defaulting to
+   * `variant: 'base-secondary'` and `size: 'minor'`. `children` is ignored in favour of
+   * `cancelButtonText`, and `onClick` replaces the whole click handling: the
+   * `cancel` output does not fire and the notification stays open.
+   */
+  readonly cancelButtonProps = input<ButtonProps>();
+
   /** 取消按鈕文字（僅 notification 模式）。@default 'Cancel' */
   readonly cancelButtonText = input<string>('Cancel');
+
+  /**
+   * Settings of the confirm button (notification mode only), defaulting to
+   * `size: 'minor'`. `children` is ignored in favour of
+   * `confirmButtonText`, and `onClick` replaces the whole click handling: the
+   * `confirm` output does not fire and the notification stays open.
+   */
+  readonly confirmButtonProps = input<ButtonProps>();
 
   /** 確認按鈕文字（僅 notification 模式）。@default 'Confirm' */
   readonly confirmButtonText = input<string>('Confirm');
@@ -584,6 +645,26 @@ export class MznNotificationCenter implements OnInit {
   protected onMouseLeave(): void {
     if (this.type() !== 'drawer') return;
     this.timeStampAnchor.set(null);
+  }
+
+  protected onCancelButtonClick(event: MouseEvent): void {
+    const onClick = this.cancelButtonProps()?.onClick;
+
+    if (onClick) {
+      onClick(event);
+    } else {
+      this.onCancelClick();
+    }
+  }
+
+  protected onConfirmButtonClick(event: MouseEvent): void {
+    const onClick = this.confirmButtonProps()?.onClick;
+
+    if (onClick) {
+      onClick(event);
+    } else {
+      this.onConfirmClick();
+    }
   }
 
   protected onConfirmClick(): void {

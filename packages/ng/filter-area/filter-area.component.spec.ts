@@ -106,6 +106,23 @@ class LoadingHost {
   onSubmit = jest.fn();
 }
 
+@Component({
+  imports: [MznFilter, MznFilterArea, MznFilterLine],
+  template: `
+    <form>
+      <div mznFilterArea>
+        <div mznFilterLine>
+          <div mznFilter><input name="first" /></div>
+        </div>
+        <div mznFilterLine>
+          <div mznFilter><input name="second" /></div>
+        </div>
+      </div>
+    </form>
+  `,
+})
+class FormHost {}
+
 describe('MznFilterArea', () => {
   describe('single line', () => {
     let fixture: ComponentFixture<SingleLineHost>;
@@ -215,52 +232,69 @@ describe('MznFilterArea', () => {
       expect(expandBtn).not.toBeNull();
     });
 
-    it('should hide non-first lines when collapsed', () => {
-      const lines = getHost().querySelectorAll<HTMLElement>('[mznFilterLine]');
+    it('should keep every line in the row and mark whether it is collapsed', () => {
+      const row = getHost().querySelector('.mzn-filter-area__row')!;
+      const lines = (): number =>
+        row.querySelectorAll('.mzn-filter-area__line').length;
+      const toggle = getHost().querySelector<HTMLButtonElement>(
+        'button[aria-expanded]',
+      )!;
 
-      expect(lines[0].style.display).not.toBe('none');
-      expect(lines[1].style.display).toBe('none');
-    });
+      expect(lines()).toBe(2);
+      expect(row.classList).toContain('mzn-filter-area__row--collapsed');
+      expect(row.classList).not.toContain('mzn-filter-area__row--expanded');
 
-    it('should toggle expanded state', () => {
-      const secondLine = getHost().querySelectorAll(
-        '[mznFilterLine]',
-      )[1] as HTMLElement;
-
-      expect(secondLine.style.display).toBe('none');
-
-      // Click expand
-      const expandBtn = getHost().querySelector(
-        'button[aria-label="Expand filters"]',
-      ) as HTMLButtonElement;
-
-      expandBtn.click();
+      toggle.click();
       fixture.detectChanges();
 
-      expect(secondLine.style.display).not.toBe('none');
-
-      // Verify collapse button appears
-      const collapseBtn = getHost().querySelector(
-        'button[aria-label="Collapse filters"]',
-      );
-
-      expect(collapseBtn).not.toBeNull();
+      expect(lines()).toBe(2);
+      expect(row.classList).toContain('mzn-filter-area__row--expanded');
+      expect(row.classList).not.toContain('mzn-filter-area__row--collapsed');
+      expect(toggle.getAttribute('aria-label')).toBe('Collapse filters');
     });
 
-    it('should show all lines when expanded', () => {
-      const expandBtn = getHost().querySelector(
-        'button[aria-label="Expand filters"]',
-      ) as HTMLButtonElement;
+    it('should not submit a surrounding form from the toggle', () => {
+      expect(
+        getHost().querySelector('button[aria-expanded]')!.getAttribute('type'),
+      ).toBe('button');
+    });
+  });
 
-      expandBtn.click();
+  it('should keep what was typed when toggled, and submit it with a form', () => {
+    const fixture = TestBed.createComponent(FormHost);
+
+    fixture.detectChanges();
+
+    const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
+    const [first, second] = Array.from(form.querySelectorAll('input'));
+    const toggle = (): void => {
+      form.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click();
       fixture.detectChanges();
+    };
 
-      const lines = getHost().querySelectorAll('[mznFilterLine]');
+    first.value = 'one';
+    toggle();
+    second.value = 'two';
+    toggle();
 
-      lines.forEach((line) => {
-        expect((line as HTMLElement).style.display).not.toBe('none');
-      });
+    expect(Array.from(form.querySelectorAll('input'))).toEqual([first, second]);
+    expect(Object.fromEntries(new FormData(form).entries())).toEqual({
+      first: 'one',
+      second: 'two',
     });
+  });
+
+  it('should not mark a single line as collapsed', () => {
+    const fixture = TestBed.createComponent(SingleLineHost);
+
+    fixture.detectChanges();
+
+    const { classList } = fixture.nativeElement.querySelector(
+      '.mzn-filter-area__row',
+    );
+
+    expect(classList).not.toContain('mzn-filter-area__row--collapsed');
+    expect(classList).not.toContain('mzn-filter-area__row--expanded');
   });
 
   describe('sub size', () => {

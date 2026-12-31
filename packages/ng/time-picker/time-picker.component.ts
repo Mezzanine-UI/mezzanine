@@ -21,6 +21,7 @@ import { ClockIcon } from '@mezzanine-ui/icons';
 import {
   createPanelPresence,
   listenPickerEscapeClose,
+  injectResolvedSize,
 } from '@mezzanine-ui/ng/_internal';
 import { MZN_CALENDAR_CONFIG } from '@mezzanine-ui/ng/calendar';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
@@ -135,7 +136,7 @@ const DEFAULT_ERROR_MESSAGES: FormattedInputErrorMessages = {
       [clearable]="clearable()"
       [error]="error()"
       [fullWidth]="fullWidth()"
-      [size]="size()"
+      [size]="resolvedSize()"
       [validate]="validateFn"
       [warning]="warning()"
       (inputFocused)="openPanel()"
@@ -225,7 +226,13 @@ export class MznTimePicker
   /** 秒鐘步長。 */
   readonly secondStep = input(1);
   /** 輸入框尺寸。 */
-  readonly size = input<TextFieldSize>('main');
+  readonly size = input<TextFieldSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  protected readonly resolvedSize = computed(
+    (): TextFieldSize => this.sizeFromParent() ?? 'main',
+  );
   /** 顯示格式。 */
   readonly format = input<string | undefined>(undefined);
   /**

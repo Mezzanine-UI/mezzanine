@@ -18,6 +18,7 @@ import { ButtonVariant } from '@mezzanine-ui/core/button';
 import clsx from 'clsx';
 import { MznButton } from '@mezzanine-ui/ng/button';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import {
   MZN_FILTER_AREA_CONTEXT,
   FilterAreaContextValue,
@@ -47,6 +48,11 @@ export interface FilterAreaButtonProps {
  * 透過 `isDirty` 控制重設按鈕的啟用狀態（`false` 時禁用）；
  * 透過 `loading` 讓送出按鈕在等待查詢結果時顯示 loading 並忽略點擊，
  * 其餘按鈕設定可透過 `submitButtonProps` / `resetButtonProps` 傳入。
+ *
+ * Collapsed lines are hidden but stay in the DOM, so their fields keep what was
+ * typed and are part of a native `<form>` submit. Avoid the native `required`
+ * attribute past the first line: the browser blocks the submit on a hidden
+ * field without showing why.
  *
  * @example
  * ```html
@@ -78,9 +84,8 @@ export interface FilterAreaButtonProps {
     {
       provide: MZN_FILTER_AREA_CONTEXT,
       useFactory: (area: MznFilterArea): FilterAreaContextValue => ({
-        expanded: area.expanded,
         get size(): FilterAreaSize {
-          return area.size();
+          return area.resolvedSize();
         },
       }),
       deps: [MznFilterArea],
@@ -101,16 +106,7 @@ export interface FilterAreaButtonProps {
     '[attr.submitButtonType]': 'null',
   },
   template: `
-    <!--
-      Angular limitation: ng-content cannot appear in two separate structural branches.
-      Workaround: single __row wrapper always present. When expanded, flex-direction is
-      overridden to column so filter lines stack vertically as in React's expanded layout.
-    -->
-    <div
-      [class]="rowClasses()"
-      [style.flex-direction]="expanded() ? 'column' : null"
-      [style.align-items]="expanded() ? 'stretch' : null"
-    >
+    <div [class]="rowClasses()">
       <ng-content />
       <div [class]="actionsClasses()">
         <button
@@ -118,7 +114,7 @@ export interface FilterAreaButtonProps {
           [type]="submitButtonType()"
           [disabled]="submitButtonProps()?.disabled"
           [loading]="submitLoading()"
-          [size]="size()"
+          [size]="resolvedSize()"
           [variant]="submitButtonProps()?.variant"
           (click)="filterSubmit.emit()"
           >{{ submitText() }}</button
@@ -129,16 +125,17 @@ export interface FilterAreaButtonProps {
           [variant]="resetButtonProps()?.variant ?? 'base-secondary'"
           [disabled]="resetDisabled()"
           [loading]="resetButtonProps()?.loading ?? false"
-          [size]="size()"
+          [size]="resolvedSize()"
           (click)="filterReset.emit()"
           >{{ resetText() }}</button
         >
         @if (hasMultipleLines()) {
           <button
             mznButton
+            type="button"
             variant="base-ghost"
             iconType="icon-only"
-            [size]="size()"
+            [size]="resolvedSize()"
             [attr.aria-expanded]="expanded()"
             [attr.aria-label]="
               expanded() ? 'Collapse filters' : 'Expand filters'
@@ -193,7 +190,16 @@ export class MznFilterArea {
    * 篩選器的整體尺寸。
    * @default 'main'
    */
-  readonly size = input<FilterAreaSize>('main');
+  readonly size = input<FilterAreaSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(
+    () => this.size(),
+    'filter-area',
+  );
+
+  readonly resolvedSize = computed(
+    (): FilterAreaSize => this.sizeFromParent() ?? 'main',
+  );
 
   /**
    * 送出按鈕的額外設定（ButtonProps 子集），鏡像 React `submitButtonProps`。
@@ -248,11 +254,14 @@ export class MznFilterArea {
   );
 
   protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, classes.size(this.size())),
+    clsx(classes.host, classes.size(this.resolvedSize())),
   );
 
   protected readonly rowClasses = computed((): string =>
-    clsx(classes.row, classes.rowAlign(this.rowAlign())),
+    clsx(classes.row, classes.rowAlign(this.rowAlign()), {
+      [classes.rowCollapsed]: this.hasMultipleLines() && !this.expanded(),
+      [classes.rowExpanded]: this.expanded(),
+    }),
   );
 
   protected readonly actionsClasses = computed((): string =>

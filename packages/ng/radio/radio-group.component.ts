@@ -17,8 +17,12 @@ import {
 } from '@mezzanine-ui/core/_internal/input-check';
 import { IconDefinition } from '@mezzanine-ui/icons';
 import clsx from 'clsx';
-import { MZN_RADIO_GROUP } from './radio-group-context';
+import {
+  MZN_RADIO_GROUP,
+  type RadioGroupContextValue,
+} from './radio-group-context';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import { MznRadio, RadioWithInputConfig } from './radio.component';
 
 /**
@@ -65,7 +69,15 @@ export interface RadioGroupOption {
     provideValueAccessor(MznRadioGroup),
     {
       provide: MZN_RADIO_GROUP,
-      useExisting: forwardRef(() => MznRadioGroup),
+      useFactory: (group: MznRadioGroup): RadioGroupContextValue => ({
+        disabled: group.disabled,
+        name: group.name,
+        select: (value) => group.select(value),
+        size: group.resolvedSize,
+        type: group.type,
+        value: group.value,
+      }),
+      deps: [forwardRef(() => MznRadioGroup)],
     },
   ],
   host: {
@@ -111,7 +123,13 @@ export class MznRadioGroup implements ControlValueAccessor {
   readonly name = input('');
 
   /** 尺寸。 */
-  readonly size = input<InputCheckSize>('main');
+  readonly size = input<InputCheckSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
+  readonly resolvedSize = computed(
+    (): InputCheckSize => this.sizeFromParent() ?? 'main',
+  );
 
   /** 類型。 */
   readonly type = input<RadioType>('radio');
@@ -123,7 +141,7 @@ export class MznRadioGroup implements ControlValueAccessor {
     clsx(
       inputCheckGroupClasses.host,
       inputCheckGroupClasses.orientation(this.orientation()),
-      inputCheckGroupClasses.size(this.size()),
+      inputCheckGroupClasses.size(this.resolvedSize()),
       this.type() === 'segment' ? inputCheckGroupClasses.segmented : undefined,
     ),
   );

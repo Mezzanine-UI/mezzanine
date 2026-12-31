@@ -232,7 +232,7 @@
 - **決定**：版面與 DOM 類整批核可，可以直接動工，每個 PR 內文逐項列出畫面變化。行為類動工前逐項問。
 - **理由**：採建議。行為類會改變使用者的操作方式，各自也有做法要談。
 - **版面與 DOM 類（約 120 筆，已核可）**：關閉的 Layout 側欄不再佔 240px；沒有 logo 的 NavigationHeader 不留 28px 空位；ContentHeader 少掉空白間距；Slider 刻度文字移到軌道下方置中；Breadcrumb 不再自動補 id；非圖片的 minor 圖卡不渲染；以及同類的小幅位移（Section 標題位移 4px、PageFooter 多一個空 ButtonGroup、通知抽屜與 portal host 不佔版面、Drawer 的 class 移到 backdrop 根節點、Popper 改用 transform 定位）。
-- **行為類（約 160 筆，逐項問）**：見 O-06 到 O-09；Checkbox 的 `editableInput` 已回答，見 D-42。
+- **行為類（約 160 筆，逐項問）**：見 O-06 到 O-08；Checkbox 的 `editableInput` 已回答，見 D-42；FilterArea 收合的行已回答，見 D-58。
 - **沒選**：整批核可；全部逐項問。
 
 ### D-15 React 的行為本身有疑慮時
@@ -573,6 +573,30 @@
 - **`TextField` 為什麼攔點擊**：擁有者回憶，當初的理念是元件之間不要互相影響，避免難以量測的 side effect（2026-12-31；commit 沒有記載）。例如輸入框放在可點擊的列裡，點輸入框不會觸發列的 `onClick`。這行不是多餘的，不要刪。浮層只在 `document` 上判斷點擊落在哪裡，不攔也不改事件，所以不違背這個理念。
 - **後果**：點另一個輸入框和點空白處走同一套關閉規則，還沒確認的選取會被捨棄。明細在 `breaking-changes.md` 第 9i 節。
 
+### D-58 FilterArea 收合的行留在 DOM，只是隱藏（2026-12-31，原 O-09）
+
+- **決定**：三個框架都把第一行以後的篩選行留在 DOM 並隱藏。React 與 Vue 改成和 Angular 原本的做法相同；隱藏與展開的樣式由 core 的 `rowCollapsed`、`rowExpanded` 兩個 class 負責。
+- **背景**：React 與 Vue 收合時會卸載第二行以後的內容，展開時連第一行也會重新掛載，沒有受控的欄位因此遺失輸入值。已用測試確認三個框架的實際行為。
+- **理由**：採建議。使用者收合篩選器時，不會預期打好的條件消失。
+- **後果**：原生 form 送出與 `FormData` 會包含收合行的欄位。收合行的欄位若設了原生 `required` 且沒有值，瀏覽器會擋下送出，而且看不到原因；三個框架的元件說明都寫明不要這樣用。
+- **必要測試**：收合時每一行都在 DOM；收合再展開後值仍在；只有一行時不加這兩個 class；展開按鈕是 `type="button"`。
+- **沒選**：Angular 改成和 React 一樣卸載收合的行（三個框架都會遺失輸入值）；維持兩邊不同並記 deviation。
+
+### D-59 共用的按鈕設定型別 `ButtonProps`（2026-12-31，原 O-29）
+
+- **決定**：在 `@mezzanine-ui/ng/button` 新增並匯出 `ButtonProps`，欄位是 `children`、`disabled`、`icon`、`iconType`、`loading`、`onClick`、`size`、`type`、`variant`。ResultState 與 NotificationCenter 使用它，之後的 PageFooter（WP-47）、Modal（WP-56）、ContentHeader（WP-67）也用同一個。既有的 `EmptyActionConfig` 等型別不變。
+- **理由**：採建議。名稱與 React 相同，其他元件不必各自再定一個。
+- **範圍**：樣板不能把物件展開到元件上，所以只支援上列欄位。由元件自己決定的欄位寫在該 input 的說明：ResultState 忽略 `size`、`variant`；NotificationCenter 忽略 `children`，文字用 `cancelButtonText`、`confirmButtonText`。
+- **後果**：定名後再改就是破壞性變更。NotificationCenter 的 `onClick` 和 React 相同，會取代內建的處理，所以 `(cancel)`、`(confirm)` 不會發出，通知也不會自動關閉。
+- **沒選**：擴充並搬移 `EmptyActionConfig`；每個元件各自定義。
+
+### D-60 父層 size 的共用 token（2026-12-31，原 O-33）
+
+- **決定**：在 `@mezzanine-ui/ng/_internal` 新增 `MZN_PARENT_SIZE`，由 Description、Section、PageHeader、Filter 共用，不算公開 API。已匯出的 `MZN_DESCRIPTION_CONTEXT` 不變。
+- **理由**：採建議。Badge 不能反過來 import description，`_internal` 是兩邊都能用的位置。
+- **範圍**：token 會到達所有後代，所以由父層用 host 的父子關係判斷是不是直屬。父層可以用 `only` 指定對象，被指定的子元件自己的 size 會被取代（D-30）；沒有 `only` 時，子元件自己的 size 優先（D-17）。FilterArea 的 size 經過 FormField 再交給欄位，和 React 的 `Filter.tsx` 相同。
+- **沒選**：搬移並擴充 `MZN_DESCRIPTION_CONTEXT`；每個父層各一個 token。
+
 ---
 
 ## 三、待確認事項（動工前要問）
@@ -588,7 +612,6 @@
 | O-06 | Table 拖曳改成只有圖示可拖並支援鍵盤排序：做法與把手範圍                                                                                                                        | D-14 行為類    | 做 Table 鍵盤拖曳前               |
 | O-07 | resizable 表格在最後一欄與控制欄多出調整把手                                                                                                                                    | D-14 行為類    | 做 Table resize 把手前            |
 | O-08 | RangeCalendar 跨過停用日期的範圍不可選（移植 `useRangeScan`）                                                                                                                   | D-14 行為類    | 做 RangeCalendar 前               |
-| O-09 | FilterArea 收合行的欄位離開 DOM（原生 form 送出不再包含那些欄位）                                                                                                               | D-14 行為類    | 做 FilterArea 前                  |
 | O-11 | ContentHeader 的 `filter` 或 `utilities` bundle 做不到完整對應時，要做子集還是記精確 deviation（`utilities` 裡 Dropdown 的觸發鈕是 children，沒有 bundle 形式）                 | D-10           | 試做之後、確定做不到時            |
 | O-12 | 公開的 MznDropdown 按鈕組是否改成依事件綁定判斷（目前依 `actionClearText`／`actionText`）                                                                                       | D-05           | 做 DropdownAction 前              |
 | O-13 | harness 不比對的子元件（MznRangeCalendar、MznModalHeader、MznBreadcrumbItem 等）裡的非 React 名稱，要不要在同一批 rc 一併改名                                                   | D-01、P-02     | 第一批破壞性 rc 動工前            |
@@ -604,9 +627,7 @@
 | O-25 | MznPopper 內建的 `flip()`／`hide()` middleware 是否隨 `disableFlip` 一起移除                                                                                                    | D-02 (2)       | 做 WP-46 的 `options` bundle 前   |
 | O-26 | 公開的 MznDropdown 在 `inputPosition="inside"` 時，`customWidth` 照 React 修正後不再讓清單變窄                                                                                  | D-02、D-14     | 做 WP-50 的 `dropdown-item-5` 前  |
 | O-27 | MznInput 的 `prefixIcon`／`prefixText`／`suffixText`（樣板沒有投影插槽，移除會失去功能）的去留，以及 React `inputProps` 在 Angular 的對應形式                                   | D-02 (3)、D-06 | 做 WP-54 的這幾項前               |
-| O-29 | 共用按鈕設定型別的名稱、欄位與放置位置；ResultState 與 NotificationCenter 是否與 D-10 的三個元件共用同一個                                                                      | D-10           | 做 WP-14 前                       |
 | O-31 | 對外匯出的 MznTextFieldHost directive 自己宣告的 `hoveredChange`／`focusedChange`／`hasValueChange` 要不要連同 MznTextField 的轉出一起刪除                                      | D-02 (2)       | 做 WP-24 的 `text-field-5` 前     |
-| O-33 | 父層 size 的 DI token 放在哪一個 entry、是否沿用或搬移既有且已對外匯出的 `MZN_DESCRIPTION_CONTEXT`                                                                              | D-17           | 做 WP-25 前（WP-81 沿用）         |
 | O-35 | Tooltip 的 `tooltipDisablePortal` 預設（Angular false、React true）是否依 D-16 改成 true；牽涉 pitfall F10 的固定欄遮蓋                                                         | D-16           | 做 WP-82 前，與 O-14 一起問       |
 | O-36 | Checkbox 的 Angular 專屬 input：`hint`（會渲染提示文字）、`detached`（群組內部在用的公開 input）、`error`（宣告了但沒有作用）各自的去留                                         | D-02           | 做 WP-85 的 checkbox 前           |
 | O-37 | Textarea 與 MznInput 的 `readonly` 是否依 D-01 改名為 `readOnly`（Textarea 先前核可的 deviation 理由是避免破壞性改名）                                                          | D-01           | 做 WP-85 的 textarea 或 WP-54 前  |
@@ -621,7 +642,7 @@
 
 ### O-21 起各題的選項與後果
 
-O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答，移到 D-45 與 D-47；O-43 與 O-50 在 2026-12-30 回答，移到 D-49 與 D-52；O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
+O-09、O-29、O-33 在 2026-12-31 回答，移到 D-58、D-59、D-60；O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答，移到 D-45 與 D-47；O-43 與 O-50 在 2026-12-30 回答，移到 D-49 與 D-52；O-10 與 O-30 在 2026-12-30 回答，移到 D-42 與 D-43；O-49 是 2026-12-30 做 WP-86 時找到的，同一天已回答，移到 D-41；O-48 是 2026-12-30 做 WP-26 時找到的，同一天已回答，移到 D-38；O-47 是 2026-12-29 建立 WP-86 時找到的，同一天已回答，移到 D-36；O-20 到 O-46 是 2026-12-23 反向檢查計劃檔時找到的（O-20、O-28、O-32、O-45 同一天已回答，移到 D-31、P-09、D-30、D-29；O-42、O-34、O-39 於 2026-12-28 回答，移到 D-32、D-33、D-34）：決策沒有涵蓋、卡片原本自行選了做法或留白的地方。下面只列選項與後果；提問時建議與理由另外寫。位置都是 2026-12-23 的原始碼。
 
 **O-21 MznInput `change` 的 payload**（React `Input.tsx:96` 收 `ChangeEvent`；Angular 現有 `valueChange` 發字串，`input.component.ts:572`）
 
@@ -661,22 +682,10 @@ O-51 在 2026-12-30 回答，移到 D-53；O-05 與 O-46 在 2026-12-30 回答�
 - 三個 input：(A) 改成投影（依 `prefix`／`suffix` 用內容投影的既有例外），三個 input 移除，屬破壞性；(B) 保留並各記一列精確 deviation，不破壞現有樣板；(C) 新增投影、input 留作備援（比照 D-10），兩種寫法都要測試。
 - `inputProps`：(A) 新增同名的物件 input，元件把內容逐一設到原生 input 上；(B) 不提供並記精確 deviation（checkbox 的 `editableInput.inputProps` 已有同樣的列）。
 
-**O-29 共用按鈕設定型別**（現有 `EmptyActionConfig`：children、disabled、loading、onClick；`DropdownActionButtonProps`：disabled、loading、size、variant）
-
-- (A) 新定一個共用型別並放在共用位置：欄位可以涵蓋 React 的 `ButtonProps` 常用部分；多一個公開型別，定名後再改就是破壞性變更。
-- (B) 擴充並搬移 `EmptyActionConfig`：不新增型別；名稱帶 Empty，用在 Modal、PageFooter 不貼切，已匯出型別的位置會變。
-- 另一題：ResultState 的 `actions` 與 NotificationCenter 的 `cancelButtonProps`／`confirmButtonProps` 是否與 Modal、PageFooter、ContentHeader 用同一個。React 的 NotificationCenter 收完整的 `ButtonProps`（`NotificationCenter.tsx:76、84`），`EmptyActionConfig` 原樣不夠用。
-
 **O-31 MznTextFieldHost 的三個 output**（`text-field-host.directive.ts:126-132`，從 `@mezzanine-ui/ng/text-field` 匯出）
 
 - (A) 連 directive 的宣告一起刪：直接使用 `mznTextFieldHost` 並綁這三個事件的樣板編譯失敗；套件內沒有這種綁定。
 - (B) 只拿掉 MznTextField 的轉出：報告的 3 筆同樣歸零；directive 繼續帶著 React 沒有的 output，harness 看不到。
-
-**O-33 size token 的位置**（`description-title.component.ts:17` 已 import badge，所以 Badge 不能反向 import description）
-
-- (A) 在中立的 entry 新增 token：Description 會同時提供兩個帶 size 的 token；該 entry 是否算公開 API 要一併決定。
-- (B) 把既有的 `MZN_DESCRIPTION_CONTEXT` 搬到中立的 entry 並擴充欄位，由 description 重新匯出：只有一個 token；已匯出型別的形狀改變。
-- (C) 每個父層各一個 token，放在子元件那一側（比照 `MZN_BUTTON_GROUP` 放在 button）：Badge、Button 各要一個，WP-81 的三處再多幾個。
 
 **O-35 Tooltip 的 `tooltipDisablePortal` 預設**（`tooltip.directive.ts:111` 為 false；`Tooltip.tsx:154` 為 true）
 

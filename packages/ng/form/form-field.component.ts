@@ -2,8 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
+  viewChild,
 } from '@angular/core';
+import {
+  injectParentSize,
+  MZN_PARENT_SIZE,
+  type ParentSizeContext,
+} from '@mezzanine-ui/ng/_internal';
 import {
   ControlFieldSlotLayout,
   formFieldClasses as classes,
@@ -63,6 +70,15 @@ import { MznFormHintText } from './form-hint-text.component';
       }),
       deps: [MznFormField],
     },
+    {
+      provide: MZN_PARENT_SIZE,
+      useFactory: (field: MznFormField): ParentSizeContext => ({
+        isChild: (element) =>
+          element.parentElement === field.controlFieldSlot()?.nativeElement,
+        size: field.sizeFromFilter,
+      }),
+      deps: [MznFormField],
+    },
   ],
   host: {
     '[class]': 'hostClasses()',
@@ -99,7 +115,7 @@ import { MznFormHintText } from './form-hint-text.component';
       ></label>
     }
     <div [class]="classes.dataEntry">
-      <div [class]="controlFieldSlotClasses()">
+      <div #controlFieldSlot [class]="controlFieldSlotClasses()">
         <ng-content />
       </div>
       @if (hintText() || hintTextIcon() || counter()) {
@@ -123,6 +139,12 @@ import { MznFormHintText } from './form-hint-text.component';
 })
 export class MznFormField {
   protected readonly classes = classes;
+
+  readonly controlFieldSlot =
+    viewChild<ElementRef<HTMLElement>>('controlFieldSlot');
+
+  /** The size of the FilterArea around, handed on to the fields inside. */
+  readonly sizeFromFilter = injectParentSize('form-field');
 
   /** 控制欄位插槽的欄數（2 | 3 | 4）。 */
   readonly controlFieldSlotColumns = input<2 | 3 | 4>();

@@ -20,6 +20,7 @@ import clsx from 'clsx';
 import { MZN_FORM_CONTROL } from '@mezzanine-ui/ng/form';
 import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { provideValueAccessor } from '@mezzanine-ui/ng/utils';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 
 /** Native input attributes the toggle binds itself; `inputProps` skips them. */
 const MANAGED_INPUT_ATTRS: ReadonlySet<string> = new Set([
@@ -125,7 +126,9 @@ export class MznToggle implements ControlValueAccessor {
   readonly label = input<string>();
 
   /** 尺寸。 */
-  readonly size = input<ToggleSize>('main');
+  readonly size = input<ToggleSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
 
   /** 輔助說明文字。 */
   readonly supportingText = input<string>();
@@ -191,13 +194,8 @@ export class MznToggle implements ControlValueAccessor {
     return this.disabled() !== undefined || this.formControl ? 'false' : null;
   });
 
-  // Defensive fallback: if a parent binds `[size]="undefined"` (e.g. a
-  // wrapper that declares its own optional size input without a default),
-  // Angular signal inputs hand us undefined rather than the declared
-  // default of 'main'. Treat undefined as 'main' so the size modifier
-  // class is always emitted.
   private readonly resolvedSize = computed(
-    (): ToggleSize => this.size() ?? 'main',
+    (): ToggleSize => this.sizeFromParent() ?? 'main',
   );
 
   protected readonly hostClasses = computed((): string =>

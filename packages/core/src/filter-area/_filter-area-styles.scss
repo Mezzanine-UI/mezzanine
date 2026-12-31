@@ -121,6 +121,15 @@ $layout-configs: (
       }
     }
 
+    &--collapsed > :not(:first-child, .#{$prefix}__actions) {
+      display: none;
+    }
+
+    &--expanded {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
     > .#{$prefix}__line {
       flex: 1 1 auto;
       min-width: 0;

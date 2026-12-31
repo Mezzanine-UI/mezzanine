@@ -17,6 +17,7 @@ import { MznTypography } from '@mezzanine-ui/ng/typography';
 import { MznIcon } from '@mezzanine-ui/ng/icon';
 import { MznButton } from '@mezzanine-ui/ng/button';
 import { ChevronLeftIcon } from '@mezzanine-ui/icons';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import clsx from 'clsx';
 
 export type ContentHeaderSize = 'main' | 'sub';
@@ -84,7 +85,7 @@ export type ContentHeaderTitleComponent =
   },
   template: `
     <span [class]="titleAreaClass">
-      @if (size() === 'main') {
+      @if (resolvedSize() === 'main') {
         @if (showBackButton()) {
           <span [class]="backButtonClass">
             <button
@@ -262,7 +263,16 @@ export class MznContentHeader {
    * 尺寸。`main` 時顯示返回按鈕插槽，`sub` 時隱藏。
    * @default 'main'
    */
-  readonly size = input<ContentHeaderSize>('main');
+  readonly size = input<ContentHeaderSize>();
+
+  private readonly sizeFromParent = injectResolvedSize(
+    () => this.size(),
+    'content-header',
+  );
+
+  protected readonly resolvedSize = computed(
+    (): ContentHeaderSize => this.sizeFromParent() ?? 'main',
+  );
 
   /**
    * 是否顯示自動返回按鈕（等效 React `onBackClick` 有值的情境）。
@@ -291,15 +301,16 @@ export class MznContentHeader {
   readonly titleComponent = input<ContentHeaderTitleComponent>();
 
   protected readonly hostClasses = computed((): string =>
-    clsx(classes.host, classes.size(this.size())),
+    clsx(classes.host, classes.size(this.resolvedSize())),
   );
 
   protected readonly resolvedTitleComponent = computed(
     (): ContentHeaderTitleComponent =>
-      this.titleComponent() ?? (this.size() === 'main' ? 'h1' : 'h2'),
+      this.titleComponent() ?? (this.resolvedSize() === 'main' ? 'h1' : 'h2'),
   );
 
   protected readonly titleTypographyVariant = computed(
-    (): TypographySemanticType => (this.size() === 'main' ? 'h2' : 'h3'),
+    (): TypographySemanticType =>
+      this.resolvedSize() === 'main' ? 'h2' : 'h3',
   );
 }

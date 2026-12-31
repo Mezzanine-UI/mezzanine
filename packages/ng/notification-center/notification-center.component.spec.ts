@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type { DropdownOption } from '@mezzanine-ui/core/dropdown';
 import type { NotificationType } from '@mezzanine-ui/core/notification-center';
+import type { ButtonProps } from '@mezzanine-ui/ng/button';
 import { MznDropdown } from '@mezzanine-ui/ng/dropdown';
 import { MznNotificationCenter } from './notification-center.component';
 import { MznNotificationCenterContainer } from './notification-center-container.component';
@@ -364,4 +365,94 @@ describe('MznNotificationCenter buttons', () => {
       );
     },
   );
+});
+
+@Component({
+  imports: [MznNotificationCenter],
+  template: `
+    <div
+      mznNotificationCenter
+      cancelButtonText="No"
+      confirmButtonText="Yes"
+      [cancelButtonProps]="cancelButtonProps"
+      [confirmButtonProps]="confirmButtonProps"
+      [showCancelButton]="true"
+      [showConfirmButton]="true"
+      (cancel)="events.push('cancel')"
+      (confirm)="events.push('confirm')"
+    ></div>
+  `,
+})
+class ButtonPropsHost {
+  cancelButtonProps?: ButtonProps;
+  confirmButtonProps?: ButtonProps;
+  events: string[] = [];
+}
+
+describe('MznNotificationCenter button props', () => {
+  const setup = (props: Partial<ButtonPropsHost> = {}) => {
+    const fixture = TestBed.createComponent(ButtonPropsHost);
+
+    Object.assign(fixture.componentInstance, props);
+    fixture.detectChanges();
+
+    const [cancel, confirm]: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.mzn-notification-center__action button',
+      ),
+    );
+
+    return { cancel, confirm, events: fixture.componentInstance.events };
+  };
+
+  it('should keep the default look and outputs without them', () => {
+    const { cancel, confirm, events } = setup();
+
+    expect(cancel.className).toContain('mzn-button--base-secondary');
+    expect(cancel.className).toContain('mzn-button--minor');
+    expect(cancel.getAttribute('type')).toBe('button');
+    expect(confirm.className).toContain('mzn-button--base-primary');
+    expect(confirm.className).toContain('mzn-button--minor');
+    expect(confirm.getAttribute('type')).toBe('button');
+
+    cancel.click();
+    confirm.click();
+    expect(events).toEqual(['cancel', 'confirm']);
+  });
+
+  it('should let them replace the defaults but not the text', () => {
+    const { cancel, confirm } = setup({
+      cancelButtonProps: {
+        children: 'Ignored',
+        size: 'sub',
+        type: 'submit',
+        variant: 'destructive-primary',
+      },
+      confirmButtonProps: { disabled: true, variant: 'base-tertiary' },
+    });
+
+    expect(cancel.className).toContain('mzn-button--destructive-primary');
+    expect(cancel.className).toContain('mzn-button--sub');
+    expect(cancel.getAttribute('type')).toBe('submit');
+    expect(cancel.textContent?.trim()).toBe('No');
+    expect(confirm.className).toContain('mzn-button--base-tertiary');
+    expect(confirm.className).toContain('mzn-button--minor');
+    expect(confirm.disabled).toBe(true);
+  });
+
+  it('should call their onClick instead of the outputs, as React', () => {
+    const onCancel = jest.fn();
+    const onConfirm = jest.fn();
+    const { cancel, confirm, events } = setup({
+      cancelButtonProps: { onClick: onCancel },
+      confirmButtonProps: { onClick: onConfirm },
+    });
+
+    cancel.click();
+    confirm.click();
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(events).toEqual([]);
+  });
 });

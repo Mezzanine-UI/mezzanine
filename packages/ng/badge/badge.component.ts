@@ -15,6 +15,7 @@ import {
   badgeClasses as classes,
   badgePrefix,
 } from '@mezzanine-ui/core/badge';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import clsx from 'clsx';
 
 const COUNT_VARIANTS: readonly string[] = [
@@ -76,6 +77,8 @@ export class MznBadge {
   /** 文字型或圓點帶文字徽章的尺寸。 */
   readonly size = input<BadgeTextSize>();
 
+  private readonly resolvedSize = injectResolvedSize(() => this.size());
+
   /** 文字型或圓點帶文字徽章的文字內容。 */
   readonly text = input<string>();
 
@@ -95,7 +98,7 @@ export class MznBadge {
   );
 
   protected readonly hostClasses = computed((): string => {
-    const size = this.size();
+    const size = this.resolvedSize();
 
     return clsx(
       classes.host,

@@ -1,4 +1,5 @@
 import {
+  ElementRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,6 +13,10 @@ import {
 } from '@mezzanine-ui/core/description';
 import { BadgeDotVariant } from '@mezzanine-ui/core/badge';
 import { IconDefinition } from '@mezzanine-ui/icons';
+import {
+  MZN_PARENT_SIZE,
+  type ParentSizeContext,
+} from '@mezzanine-ui/ng/_internal';
 import { type Placement } from '@floating-ui/dom';
 import clsx from 'clsx';
 import {
@@ -24,6 +29,8 @@ import { MznDescriptionTitle } from './description-title.component';
  * 描述區塊容器元件，包含標題與內容。
  *
  * 透過 `MZN_DESCRIPTION_CONTEXT` 向子元件注入 `size`。
+ * A Badge or Button placed directly inside takes `size` too, unless it sets
+ * its own.
  * `title` 為必填，會在內部自動渲染 `MznDescriptionTitle`。
  * 其餘 `badge`、`icon`、`tooltip`、`tooltipPlacement`、`widthType` 皆為標題相關屬性。
  *
@@ -50,6 +57,17 @@ import { MznDescriptionTitle } from './description-title.component';
         },
       }),
       deps: [MznDescription],
+    },
+    {
+      provide: MZN_PARENT_SIZE,
+      useFactory: (
+        self: MznDescription,
+        { nativeElement }: ElementRef<HTMLElement>,
+      ): ParentSizeContext => ({
+        isChild: (element) => element.parentElement === nativeElement,
+        size: self.size,
+      }),
+      deps: [MznDescription, ElementRef],
     },
   ],
   host: {

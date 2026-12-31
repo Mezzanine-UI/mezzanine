@@ -434,3 +434,28 @@ describe('MznRadio name', () => {
     expect(nameOf({})).toBe('group');
   });
 });
+
+@Component({
+  imports: [MznRadio, MznRadioGroup],
+  template: `
+    <div mznRadioGroup name="group" size="sub">
+      <div mznRadio class="own" size="main" value="a"></div>
+      <div mznRadio class="group" value="b"></div>
+    </div>
+  `,
+})
+class RadioSizeHost {}
+
+describe('MznRadio size', () => {
+  it("takes its own size over the group's, as React", () => {
+    const fixture = TestBed.createComponent(RadioSizeHost);
+
+    fixture.detectChanges();
+
+    const sizeOf = (name: string): string =>
+      fixture.nativeElement.querySelector(`.${name}`).outerHTML;
+
+    expect(sizeOf('own')).toContain('mzn-radio--main');
+    expect(sizeOf('group')).toContain('mzn-radio--sub');
+  });
+});

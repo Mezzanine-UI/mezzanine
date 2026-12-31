@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { filterAreaClasses as classes } from '@mezzanine-ui/core/filter-area';
-import { MZN_FILTER_AREA_CONTEXT } from './filter-area-context';
 
 /**
  * 篩選器中的單行條件列，包含一或多個 MznFilter 欄位。
@@ -34,46 +27,9 @@ import { MZN_FILTER_AREA_CONTEXT } from './filter-area-context';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass',
-    '[style.display]': 'hostDisplay()',
   },
   template: '<ng-content />',
 })
 export class MznFilterLine {
-  private readonly context = inject(MZN_FILTER_AREA_CONTEXT, {
-    optional: true,
-  });
-
-  private readonly elRef = inject(ElementRef<HTMLElement>);
-
   protected readonly hostClass = classes.line;
-
-  /**
-   * 判斷是否為第一個 FilterLine 子元件。
-   * 透過檢查前方兄弟元素是否帶有 `mzn-filter-area__line` class 來判斷。
-   */
-  private isFirstLine(): boolean {
-    const el = this.elRef.nativeElement;
-    let sibling = el.previousElementSibling;
-
-    while (sibling) {
-      if (sibling.classList.contains(classes.line)) {
-        return false;
-      }
-
-      sibling = sibling.previousElementSibling;
-    }
-
-    return true;
-  }
-
-  protected readonly hostDisplay = computed((): string | null => {
-    const ctx = this.context;
-
-    if (!ctx) return null;
-
-    const isFirst = this.isFirstLine();
-    const expanded = ctx.expanded();
-
-    return !isFirst && !expanded ? 'none' : null;
-  });
 }

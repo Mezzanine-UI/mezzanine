@@ -389,6 +389,28 @@ Vue-port-specific traps (P1–P19) live in
 - **Test:** render without the optional prop. Every existing test and story passed `value`.
 - **PR:** #597.
 
+### F46 — A `computed` that reads a class from the DOM keeps the first answer
+
+- **Symptom:** a component inside FilterArea never takes the parent's size, although the parent
+  provides it.
+- **Cause:** the check looked for a class on an ancestor. Classes bound in a template are not set
+  yet when the children first read their size, and the DOM is not a signal, so nothing makes the
+  `computed` run again.
+- **Fix:** decide by position (`element.parentElement === slot`), which holds from the first
+  update pass, and let the component in between hand the value on.
+- **Test:** render the real parents around the component; a hand-made context hides the timing.
+- **PR:** #598.
+
+### F47 — Moving children to another wrapper remounts them
+
+- **Symptom:** expanding React's FilterArea clears what was typed, even in the line that was
+  visible all along.
+- **Cause:** the two branches render the lines under different parents, so the framework unmounts
+  and mounts them again. Uncontrolled fields lose their value.
+- **Fix:** one wrapper for both states, with a class that says which one it is.
+- **Test:** type into an uncontrolled field, toggle twice, then check the value.
+- **PR:** #598.
+
 ---
 
 ## Vue-specific

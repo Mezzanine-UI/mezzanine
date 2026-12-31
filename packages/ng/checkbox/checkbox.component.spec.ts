@@ -610,3 +610,28 @@ describe('MznCheckbox label', () => {
     ).toBe('Projected');
   });
 });
+
+@Component({
+  imports: [MznCheckbox, MznCheckboxGroup],
+  template: `
+    <div mznCheckboxGroup name="group">
+      <div mznCheckbox class="own" size="sub" value="a"></div>
+      <div mznCheckbox class="group" value="b"></div>
+    </div>
+  `,
+})
+class CheckboxSizeHost {}
+
+describe('MznCheckbox size', () => {
+  it('keeps its own size inside a group, as React', () => {
+    const fixture = TestBed.createComponent(CheckboxSizeHost);
+
+    fixture.detectChanges();
+
+    const sizeOf = (name: string): string =>
+      fixture.nativeElement.querySelector(`.${name}`).outerHTML;
+
+    expect(sizeOf('own')).toContain('mzn-checkbox--sub');
+    expect(sizeOf('group')).toContain('mzn-checkbox--main');
+  });
+});

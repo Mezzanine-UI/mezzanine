@@ -17,6 +17,7 @@ import {
 } from '@mezzanine-ui/core/button';
 import { iconClasses as spinClasses } from '@mezzanine-ui/core/spin';
 import { tooltipClasses } from '@mezzanine-ui/core/tooltip';
+import { injectResolvedSize } from '@mezzanine-ui/ng/_internal';
 import {
   autoUpdate,
   computePosition,
@@ -136,6 +137,8 @@ export class MznButton {
   /** 按鈕尺寸。 @default 'main' */
   readonly size = input<ButtonSize>();
 
+  private readonly sizeFromParent = injectResolvedSize(() => this.size());
+
   /** 是否禁用按鈕。 @default false */
   readonly disabled = input<boolean>();
 
@@ -180,7 +183,7 @@ export class MznButton {
 
   /** 解析後的 size（優先使用自身，否則沿用 group）。 */
   protected readonly resolvedSize = computed(
-    (): ButtonSize => this.size() ?? this.group?.size ?? 'main',
+    (): ButtonSize => this.sizeFromParent() ?? this.group?.size ?? 'main',
   );
 
   /** 解析後的 disabled（優先使用自身，否則沿用 group）。 */

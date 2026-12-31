@@ -4,6 +4,7 @@ import {
   ResultStateType,
 } from '@mezzanine-ui/core/result-state';
 import { MznResultState } from './result-state.component';
+import type { ResultStateActions } from './typings';
 import { MznButton } from '@mezzanine-ui/ng/button';
 
 const types: ResultStateType[] = [
@@ -112,29 +113,32 @@ export const Sizes: Story = {
 
 export const WithActions: Story = {
   render: () => ({
+    props: {
+      failedActions: {
+        primaryButton: {
+          children: 'Try Again',
+          onClick: (): void => alert('Primary action clicked'),
+        },
+        secondaryButton: {
+          children: 'Go Back',
+          onClick: (): void => alert('Secondary action clicked'),
+        },
+      } satisfies ResultStateActions,
+      savedActions: {
+        secondaryButton: {
+          children: 'Continue',
+          onClick: (): void => alert('Continue clicked'),
+        },
+      } satisfies ResultStateActions,
+    },
     template: `
       <div style="display: flex; flex-direction: column; gap: 48px;">
-        <!-- 對齊 React 變體 1：actions object（secondaryButton only）+ size="sub" -->
-        <div mznResultState description="Your changes have been saved successfully." size="sub" title="Changes Saved" type="success">
-          <button mznButton actions size="sub" variant="base-secondary">Continue</button>
-        </div>
-        <!-- 對齊 React 變體 2：actions object（secondary + primary）+ default size -->
-        <div mznResultState description="The operation failed. You can try again or go back to the previous page." title="Operation Failed" type="error">
-          <button mznButton actions variant="base-secondary">Go Back</button>
-          <button mznButton actions variant="base-primary">Try Again</button>
-        </div>
-        <!--
-          對齊 React 變體 3：children 模式（單一 Button）。React 透過 cloneElement
-          將 size 與 variant="base-secondary" 注入 child；Angular 的 content projection
-          無法 cloneElement，需要呼叫端顯式宣告。
-        -->
+        <div mznResultState [actions]="savedActions" description="Your changes have been saved successfully." size="sub" title="Changes Saved" type="success" ></div>
+        <div mznResultState [actions]="failedActions" description="The operation failed. You can try again or go back to the previous page." title="Operation Failed" type="error" ></div>
+        <!-- Projected buttons carry their own size and variant. -->
         <div mznResultState description="Your changes have been saved successfully." size="sub" title="Changes Saved" type="success">
           <button mznButton actions size="sub" variant="base-secondary">Button 1</button>
         </div>
-        <!--
-          對齊 React 變體 4：children 模式（雙 Button）。React cloneElement 會把
-          第一個 button 視為 secondary、第二個視為 primary；Angular 需顯式宣告。
-        -->
         <div mznResultState description="Your changes have been saved successfully." size="sub" title="Changes Saved" type="success">
           <button mznButton actions size="sub" variant="base-secondary">Button 1</button>
           <button mznButton actions size="sub" variant="base-primary">Button 2</button>
@@ -146,16 +150,15 @@ export const WithActions: Story = {
 
 export const WithoutDescription: Story = {
   render: () => ({
+    props: {
+      actions: {
+        secondaryButton: { children: 'Confirm' },
+      } satisfies ResultStateActions,
+    },
     template: `
       <div style="display: flex; flex-direction: column; gap: 48px;">
         <div mznResultState title="No Description" type="information" ></div>
-        <div mznResultState size="sub" title="Compact Result" type="success">
-          <!-- Projected buttons do not inherit the size; set it like React's
-               ResultState does for its actions. -->
-          <button mznButton actions size="sub" variant="base-secondary">
-            Confirm
-          </button>
-        </div>
+        <div mznResultState [actions]="actions" size="sub" title="Compact Result" type="success" ></div>
       </div>
     `,
   }),
