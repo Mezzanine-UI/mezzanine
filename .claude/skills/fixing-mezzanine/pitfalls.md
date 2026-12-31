@@ -456,11 +456,34 @@ Vue-port-specific traps (P1–P19) live in
 - **Fix:** give leftover space to one designated column (the last) when no column flexes.
 - **PR:** #532.
 
-### F19 — Angular renders right-control columns outside `columns()`
+### F19 — A control column is resized but its offset is not
 
-- **Symptom:** Angular's last resizable column differs from React's when `actions` exists.
-- **Note:** pre-existing difference; document it, do not fix it inside an unrelated PR.
-- **PR:** #532.
+- **Symptom:** widening a fixed toggleable or collectable column covers the fixed column beside it.
+- **Cause:** the offsets read the static width of a control column before its resized width.
+- **Fix:** look up the resized width first. All three frameworks merge the right-control columns
+  into the list that drives the handles, widths and offsets.
+- **Test:** fix both columns, drag the last one wider, compare the offset of the other.
+- **PR:** #532, #599.
+
+### F48 — A keyboard drag outlives its handle
+
+- **Symptom:** a row lifted with the keyboard keeps floating after a click or a scroll, or Escape
+  closes the modal around the table as well.
+- **Cause:** the key listener sits on the handle, so nothing hears the interruption; a modal
+  listens for Escape on `document`.
+- **Fix:** while a row is lifted, listen on `window` in the capture phase, stop the propagation of
+  the keys that were handled, and cancel on `mousedown`, `touchstart`, `wheel`, `resize` and
+  `visibilitychange`. Release the listeners on unmount and when the rows change.
+- **Test:** press the key on `document.body`, and check that a listener on `document` stays silent.
+- **PR:** #599.
+
+### F49 — A `position: fixed` row stays behind when the table scrolls
+
+- **Symptom:** scrolling the lifted row into view moves every other row but not the lifted one.
+- **Cause:** its `top` is a viewport coordinate taken when it was lifted. The row also left the
+  table, which is now one row shorter and cannot scroll to its end.
+- **Fix:** subtract the distance scrolled since the lift, and keep a placeholder as high as the row.
+- **PR:** #599.
 
 ---
 
