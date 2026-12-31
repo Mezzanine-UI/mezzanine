@@ -58,10 +58,13 @@ describe('<MznFilterArea />', () => {
     expect(wrapper.findAll('button')).toHaveLength(2);
   });
 
-  it('should show only the first line until it is expanded', async () => {
+  it('should keep every line in the row and mark whether it is collapsed', async () => {
     const wrapper = render({}, 3);
+    const row = wrapper.get(`.${classes.row}`);
 
-    expect(wrapper.findAll(`.${classes.line}`)).toHaveLength(1);
+    expect(row.findAll(`.${classes.line}`)).toHaveLength(3);
+    expect(row.classes()).toContain(classes.rowCollapsed);
+    expect(row.classes()).not.toContain(classes.rowExpanded);
 
     const toggle = wrapper.findAll('button')[2];
 
@@ -71,8 +74,11 @@ describe('<MznFilterArea />', () => {
 
     await toggle.trigger('click');
 
-    expect(wrapper.findAll(`.${classes.line}`)).toHaveLength(3);
-    expect(wrapper.get(`.${classes.actions}`).classes()).toContain(
+    expect(wrapper.findAll(`.${classes.row}`)).toHaveLength(1);
+    expect(row.findAll(`.${classes.line}`)).toHaveLength(3);
+    expect(row.classes()).toContain(classes.rowExpanded);
+    expect(row.classes()).not.toContain(classes.rowCollapsed);
+    expect(row.get(`.${classes.actions}`).classes()).toContain(
       classes.actionsExpanded,
     );
     expect(wrapper.findAll('button')[2].attributes('aria-label')).toBe(
@@ -80,15 +86,27 @@ describe('<MznFilterArea />', () => {
     );
   });
 
-  it('should move the actions into a row of their own once expanded', async () => {
+  it('should not mark a single line as collapsed', () => {
+    const row = render().get(`.${classes.row}`);
+
+    expect(row.classes()).not.toContain(classes.rowCollapsed);
+    expect(row.classes()).not.toContain(classes.rowExpanded);
+  });
+
+  it('should keep what was typed into uncontrolled fields when toggled', async () => {
     const wrapper = render({}, 2);
+    const fields = () => wrapper.findAll('input').map((input) => input.element);
+    const toggle = () => wrapper.findAll('button')[2].trigger('click');
+    const before = fields();
 
-    await wrapper.findAll('button')[2].trigger('click');
+    await wrapper.findAll('input')[0].setValue('one');
+    await toggle();
+    await wrapper.findAll('input')[1].setValue('two');
+    await toggle();
 
-    const row = wrapper.get(`.${classes.row}`);
-
-    expect(row.find(`.${classes.line}`).exists()).toBe(false);
-    expect(row.find(`.${classes.actions}`).exists()).toBe(true);
+    expect(fields()).toEqual(before);
+    expect(fields()[0]).toBe(before[0]);
+    expect(fields().map(({ value }) => value)).toEqual(['one', 'two']);
   });
 
   it('should align the actions and the row as asked', () => {

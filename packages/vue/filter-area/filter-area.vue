@@ -17,6 +17,11 @@ import type { FilterAreaProps } from './filter-area.types';
  * 查詢結果時顯示 loading 並擋下點擊，其餘按鈕設定可透過 `submitButtonProps` /
  * `resetButtonProps` 傳入。
  *
+ * Collapsed lines are hidden but stay in the DOM, so their fields keep what was
+ * typed and are part of a native form submit. Avoid the native `required`
+ * attribute past the first line: the browser blocks the submit on a hidden
+ * field without showing why.
+ *
  * @example
  * ```vue
  * <script setup lang="ts">
@@ -81,7 +86,10 @@ const hostClasses = computed((): string =>
 );
 
 const rowClasses = computed((): string =>
-  clsx(classes.row, classes.rowAlign(props.rowAlign)),
+  clsx(classes.row, classes.rowAlign(props.rowAlign), {
+    [classes.rowCollapsed]: hasMultipleLines.value && !expanded.value,
+    [classes.rowExpanded]: expanded.value,
+  }),
 );
 
 const actionsClasses = computed((): string =>
@@ -95,14 +103,12 @@ const toggleLabel = computed((): string =>
 );
 
 const FilterLines: FunctionalComponent = () => filterLines.value;
-const FirstLine: FunctionalComponent = () => filterLines.value[0] ?? null;
 </script>
 
 <template>
   <div :class="hostClasses">
-    <FilterLines v-if="expanded" />
     <div v-if="expanded || filterLines.length" :class="rowClasses">
-      <FirstLine v-if="!expanded" />
+      <FilterLines />
       <div :class="actionsClasses">
         <MznButton
           v-bind="submitButtonProps"
