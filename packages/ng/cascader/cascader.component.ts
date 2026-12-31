@@ -21,6 +21,7 @@ import clsx from 'clsx';
 
 import { MznInputTriggerPopper } from '@mezzanine-ui/ng/_internal';
 import { MznSelectTrigger } from '@mezzanine-ui/ng/select';
+import { ClickAwayService } from '@mezzanine-ui/ng/services';
 import { MznTranslate } from '@mezzanine-ui/ng/transition';
 import { MznCascaderPanel } from './cascader-panel.component';
 import { CascaderOption } from './cascader-option';
@@ -125,6 +126,7 @@ interface PanelDescriptor {
   `,
 })
 export class MznCascader implements AfterViewInit {
+  private readonly clickAway = inject(ClickAwayService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostElRef = inject(ElementRef<HTMLElement>);
   private resizeObserver: ResizeObserver | null = null;
@@ -132,6 +134,8 @@ export class MznCascader implements AfterViewInit {
   protected readonly triggerElRef = viewChild(MznSelectTrigger, {
     read: ElementRef<HTMLElement>,
   });
+
+  private readonly panelPopperRef = viewChild(MznInputTriggerPopper);
 
   private readonly measureElRef =
     viewChild<ElementRef<HTMLElement>>('measureEl');
@@ -206,8 +210,8 @@ export class MznCascader implements AfterViewInit {
   readonly dropdownZIndex = input<number | string | undefined>(undefined);
 
   /**
-   * Emitted when the panel closes (leaf selected, toggled closed or cleared
-   * while open). Mirrors React `onBlur`.
+   * Emitted when the panel closes (leaf selected, toggled closed, cleared
+   * while open, or a click elsewhere). Mirrors React `onBlur`.
    */
   readonly blur = output<void>();
 
@@ -351,6 +355,26 @@ export class MznCascader implements AfterViewInit {
   );
 
   constructor() {
+    effect((onCleanup) => {
+      if (!this.isOpen()) return;
+
+      const stopListening = this.clickAway.listen(
+        this.hostElRef.nativeElement,
+        ({ target }) => {
+          // The panels are portalled out of the host.
+          const popperEl = this.panelPopperRef()?.popperElRef;
+
+          if (popperEl?.contains(target as Node)) return;
+
+          this.isOpen.set(false);
+          this.emitBlur();
+        },
+        this.destroyRef,
+      );
+
+      onCleanup(stopListening);
+    });
+
     effect(() => {
       const isOpen = this.isOpen();
       const display = this.fullDisplayValue();

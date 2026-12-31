@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { cascaderClasses as classes } from '@mezzanine-ui/core/cascader';
 
 import { MznCascader } from './cascader.component';
@@ -408,6 +409,31 @@ describe('MznCascader', () => {
       fixture.detectChanges();
 
       expect(getTriggerInput().value).toBe('Option 1 / Option 1-2');
+    });
+
+    it('closes on a click elsewhere, but not on one in its panels', async () => {
+      const { fixture, getTrigger, getPanelItems } = createFixture();
+      const nextFrame = (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+      const cascader = fixture.debugElement.query(By.directive(MznCascader))
+        .componentInstance as MznCascader;
+      const onBlur = jest.fn();
+
+      cascader.blur.subscribe(onBlur);
+      getTrigger().click();
+      fixture.detectChanges();
+      await nextFrame();
+
+      getPanelItems(0)[0].click();
+      fixture.detectChanges();
+      expect(cascader.isOpen()).toBe(true);
+
+      document.body.click();
+      fixture.detectChanges();
+      expect(cascader.isOpen()).toBe(false);
+      expect(onBlur).toHaveBeenCalledTimes(1);
     });
 
     it('lets value win over defaultValue', () => {
